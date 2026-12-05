@@ -32,7 +32,7 @@ def test_theme_registry():
         "Тёмная",
         "Светлая",
         "Океан",
-        "Изумруд",
+        "Лайм",
         "Синяя",
         "Оранжевая",
         "Фиолетовая",
@@ -43,7 +43,7 @@ def test_resolve_theme_aliases():
     assert resolve_theme("dark") == "m7t-dark"
     assert resolve_theme("Светлая") == "m7t-light"
     assert resolve_theme("океан") == "m7t-ocean"
-    assert resolve_theme("ИЗУМРУД") == "m7t-emerald"
+    assert resolve_theme("ЛАЙМ") == "m7t-lime"
     assert resolve_theme("blue") == "m7t-blue"
     assert resolve_theme("оранжевая") == "m7t-orange"
     assert resolve_theme("violet") == "m7t-violet"
@@ -74,8 +74,8 @@ def test_theme_persisted_in_progress():
     tmpdir = tempfile.mkdtemp(prefix="m7t_theme_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
     assert store.load_theme() is None
-    store.save_theme("m7t-emerald")
-    assert store.load_theme() == "m7t-emerald"
+    store.save_theme("m7t-lime")
+    assert store.load_theme() == "m7t-lime"
     # прогресс не должен теряться при смене темы
     store.solve("l01t1", 20)
     store.save_theme("m7t-ocean")

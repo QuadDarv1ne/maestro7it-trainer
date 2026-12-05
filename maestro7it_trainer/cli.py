@@ -110,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--theme",
         metavar="ИМЯ",
         help=(
-            "тема оформления для запуска: dark, light, ocean, emerald, "
+            "тема оформления для запуска: dark, light, ocean, lime, "
             "blue, orange, violet (или русское название)"
         ),
     )

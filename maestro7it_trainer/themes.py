@@ -81,12 +81,13 @@ THEMES: List[Dict[str, Any]] = [
         ),
     },
     {
-        "id": "m7t-emerald",
-        "title": "Изумруд",
-        "description": "зелёный с лаймовыми акцентами",
-        "aliases": ["emerald", "изумруд", "зеленая"],
+        "id": "m7t-lime",
+        "title": "Лайм",
+        "description": "сочный лайм и зелёный",
+        # emerald/изумруд — прежнее название темы, оставлено для совместимости
+        "aliases": ["lime", "лайм", "зеленая", "emerald", "изумруд", "m7t-emerald"],
         "theme": Theme(
-            name="m7t-emerald",
+            name="m7t-lime",
             primary="#34d399",
             secondary="#10b981",
             accent="#a3e635",
