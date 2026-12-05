@@ -8,18 +8,21 @@ from __future__ import annotations
 from typing import Optional
 
 from textual.app import App, ComposeResult
+from textual.containers import Horizontal
 from textual.screen import Screen
-from textual.widgets import Footer, Header, ListView, ListItem, ProgressBar, Static
+from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
 from .progress import ProgressStore
 from .screens import LessonScreen
+from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
+from .theme_screen import ThemeScreen
 
 BANNER = (
-    "[b cyan]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
+    "[b]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
     "[dim]Тренажёр Python в вашем терминале[/]\n"
-    "[dim]Автор: " + __author__ + " · " + __school__ + "[/]\n"
+    "[dim]" + __author__ + " · " + __school__ + "[/]\n"
     "[dim]" + __site__ + " · " + __email__ + "[/]"
 )
 
@@ -29,7 +32,55 @@ class MainMenuScreen(Screen):
 
     BINDINGS = [
         ("escape", "quit", "Выход"),
+        ("ctrl+t", "themes", "Тема"),
     ]
+
+    DEFAULT_CSS = """
+    #banner {
+        height: auto;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
+    }
+    #stats_row {
+        height: auto;
+        margin: 0 1;
+    }
+    #stats {
+        width: 1fr;
+        height: auto;
+        padding: 1 2;
+        border: round $accent;
+        background: $surface;
+    }
+    #stats_right {
+        width: 1fr;
+        height: auto;
+        padding: 1 2;
+        border: round $secondary;
+        background: $surface;
+    }
+    #lesson_list {
+        height: 1fr;
+        margin: 0 1;
+        border: round $primary;
+        background: $surface;
+    }
+    #progress_row {
+        height: auto;
+        margin: 0 1;
+        padding: 0 1;
+    }
+    #course_progress {
+        width: 1fr;
+    }
+    #progress_label {
+        width: auto;
+        padding: 0 1;
+        content-align: right middle;
+    }
+    """
 
     def __init__(self, store: ProgressStore) -> None:
         super().__init__()
@@ -38,9 +89,13 @@ class MainMenuScreen(Screen):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         yield Static(BANNER, id="banner")
-        yield Static(id="stats")
+        with Horizontal(id="stats_row"):
+            yield Static(id="stats")
+            yield Static(id="stats_right")
         yield ListView(id="lesson_list")
-        yield ProgressBar(id="course_progress", show_percentage=True, show_eta=False)
+        with Horizontal(id="progress_row"):
+            yield ProgressBar(id="course_progress", show_percentage=False, show_eta=False)
+            yield Static(id="progress_label")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -62,23 +117,33 @@ class MainMenuScreen(Screen):
         progress_bar.total = TOTAL_TASKS
         progress_bar.progress = int(stats["solved"])
 
+        percent = int(stats["solved"] * 100 / TOTAL_TASKS) if TOTAL_TASKS else 0
+        self.query_one("#progress_label", Static).update(
+            f"[b]{stats['solved']}[/]/{TOTAL_TASKS} задач · [b]{percent}%[/]"
+        )
+
     def _refresh_stats(self, stats: dict) -> None:
         nxt = stats["next_level"]
         if nxt is None:
-            level_line = "Достигнут максимальный уровень!"
+            level_line = "[green]Максимальный уровень достигнут[/]"
         else:
-            level_line = f"До уровня «{nxt[0]}»: {nxt[2]} XP"
+            level_line = f"До «{nxt[0]}»: [b]{nxt[2]}[/] XP"
 
-        lines = [
+        left = [
             f"[b]Уровень {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
-            f"XP: {stats['xp']}",
+            f"XP: [b]{stats['xp']}[/]",
             level_line,
-            f"Серия занятий: {stats['streak']} дн.",
-            f"Решено задач: {stats['solved']} из {stats['total_tasks']}",
-            f"Достижения: {stats['achievements']} из {stats['achievements_total']}",
+            f"Серия занятий: [b]{stats['streak']}[/] дн.",
         ]
-        stats_widget = self.query_one("#stats", Static)
-        stats_widget.update("\n".join(lines))
+        self.query_one("#stats", Static).update("\n".join(left))
+
+        right = [
+            f"[b]Решено задач[/]  {stats['solved']} из {stats['total_tasks']}",
+            f"[b]Достижения[/]   {stats['achievements']} из {stats['achievements_total']}",
+            f"[b]Тема[/]         {theme_title(self.app.theme)}",
+            "[dim]Ctrl+T — сменить оформление[/]",
+        ]
+        self.query_one("#stats_right", Static).update("\n".join(right))
 
     def _refresh_lessons(self, solved_ids: list) -> None:
         lesson_list = self.query_one("#lesson_list", ListView)
@@ -89,13 +154,13 @@ class MainMenuScreen(Screen):
             unlocked = lesson_unlocked(lesson, index, solved_ids)
 
             if solved == total:
-                marker = "[green]✓[/]"
+                marker = "[green]✔[/]"
             elif unlocked:
-                marker = "[cyan]•[/]"
+                marker = "[cyan]▸[/]"
             else:
-                marker = "[dim]×[/]"
+                marker = "[dim]✕[/]"
 
-            label = f"{marker} {index + 1}. {lesson['title']}  [dim]{solved}/{total}[/]"
+            label = f"{marker} {index + 1:2}. {lesson['title']}  [dim]{solved}/{total}[/]"
             if not unlocked:
                 label += "  [dim](заблокирован)[/]"
 
@@ -124,6 +189,12 @@ class MainMenuScreen(Screen):
             return
         self.app.push_screen(LessonScreen(self.store, index))
 
+    def action_themes(self) -> None:
+        self.app.push_screen(ThemeScreen(self.store))
+
+    def action_quit(self) -> None:
+        self.app.exit()
+
 
 class CoachApp(App):
     """Тренажёр Python «Maestro7IT Code Coach»."""
@@ -135,40 +206,43 @@ class CoachApp(App):
     Screen {
         layout: vertical;
     }
-    #banner {
-        height: auto;
-        padding: 0 1;
-        background: $surface;
-    }
-    #stats {
-        height: 8;
-        border: round $accent;
-        padding: 0 1;
-        background: $surface;
-    }
-    #lesson_list {
-        height: 1fr;
-        border: round $primary;
-        background: $surface;
-    }
-    #course_progress {
-        height: 1;
-        margin: 0 1;
-    }
     """
 
     BINDINGS = [
         ("ctrl+q", "quit", "Выход"),
+        ("ctrl+t", "themes", "Тема"),
     ]
 
-    def __init__(self, store: Optional[ProgressStore] = None) -> None:
+    def __init__(
+        self,
+        store: Optional[ProgressStore] = None,
+        theme: Optional[str] = None,
+    ) -> None:
         super().__init__()
         self.store = store or ProgressStore()
+        self._requested_theme = theme
 
     def on_mount(self) -> None:
+        register_themes(self)
+        self.theme = self._initial_theme()
         self.push_screen(MainMenuScreen(self.store))
 
+    def _initial_theme(self) -> str:
+        """Тема из флага --theme, иначе сохранённая, иначе тёмная по умолчанию."""
+        if self._requested_theme:
+            resolved = resolve_theme(self._requested_theme)
+            if resolved:
+                return resolved
+        try:
+            saved = self.store.load_theme()
+        except OSError:
+            saved = None
+        return resolve_theme(saved) or DEFAULT_THEME
 
-def run_app(store: Optional[ProgressStore] = None) -> None:
+    def action_themes(self) -> None:
+        self.push_screen(ThemeScreen(self.store))
+
+
+def run_app(store: Optional[ProgressStore] = None, theme: Optional[str] = None) -> None:
     """Запустить тренажёр в интерактивном режиме."""
-    CoachApp(store=store).run()
+    CoachApp(store=store, theme=theme).run()

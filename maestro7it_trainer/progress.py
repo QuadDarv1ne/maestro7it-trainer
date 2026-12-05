@@ -81,6 +81,8 @@ class Progress:
     streak_days: int = 0
     last_solved_date: Optional[str] = None
     first_run_date: Optional[str] = None
+    #: Идентификатор выбранной темы оформления (см. themes.py)
+    theme: Optional[str] = None
 
     @property
     def level(self) -> int:
@@ -116,6 +118,7 @@ class ProgressStore:
                 streak_days=int(raw.get("streak_days", 0)),
                 last_solved_date=raw.get("last_solved_date"),
                 first_run_date=raw.get("first_run_date"),
+                theme=raw.get("theme"),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -133,6 +136,7 @@ class ProgressStore:
             "streak_days": progress.streak_days,
             "last_solved_date": progress.last_solved_date,
             "first_run_date": progress.first_run_date,
+            "theme": progress.theme,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -145,6 +149,17 @@ class ProgressStore:
             os.remove(self.path)
         except OSError:
             pass
+
+    # --------------------------------------------------------------- тема
+    def load_theme(self) -> Optional[str]:
+        """Идентификатор сохранённой темы оформления (или None)."""
+        return self.load().theme
+
+    def save_theme(self, theme_id: str) -> None:
+        """Запомнить выбранную тему оформления."""
+        progress = self.load()
+        progress.theme = theme_id
+        self.save(progress)
 
     # ------------------------------------------------------------- проверки
     def record_attempt(self, task_id: str) -> None:

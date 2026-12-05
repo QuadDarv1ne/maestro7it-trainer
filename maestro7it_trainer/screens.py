@@ -27,6 +27,7 @@ from .checker import TIME_LIMIT, check_task, run_snippet
 from .content import LESSONS, lesson_solved_count
 from .content.hints import hint_for
 from .progress import ProgressStore
+from .theme_screen import ThemeScreen
 
 
 def _enable_syntax(editor: TextArea) -> None:
@@ -43,22 +44,26 @@ class LessonScreen(Screen):
 
     BINDINGS = [
         ("escape", "back", "К списку уроков"),
+        ("ctrl+t", "themes", "Тема"),
     ]
 
     DEFAULT_CSS = """
     #lesson_title {
         height: auto;
-        padding: 0 1;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
     }
     #lesson_intro {
         height: 1fr;
-        border: round $primary;
+        border: round $secondary;
         background: $surface;
-        padding: 0 1;
+        padding: 0 2;
         margin: 0 1;
     }
     #task_list {
-        height: 10;
+        height: 12;
         border: round $accent;
         background: $surface;
         margin: 0 1;
@@ -127,6 +132,9 @@ class LessonScreen(Screen):
     def action_back(self) -> None:
         self.app.pop_screen()
 
+    def action_themes(self) -> None:
+        self.app.push_screen(ThemeScreen(self.store))
+
 
 class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
@@ -135,17 +143,19 @@ class TaskScreen(Screen):
         ("ctrl+r", "run", "Запустить"),
         ("ctrl+s", "check", "Проверить"),
         ("ctrl+h", "hint", "Подсказка"),
+        ("ctrl+t", "themes", "Тема"),
         ("escape", "back", "К задачам урока"),
     ]
 
     DEFAULT_CSS = """
     #task_body {
         height: 1fr;
+        margin: 1 0 0 0;
     }
     #statement {
         width: 42%;
         height: 100%;
-        padding: 0 1;
+        padding: 0 2;
         border: round $primary;
         background: $surface;
         margin: 0 0 0 1;
@@ -161,7 +171,7 @@ class TaskScreen(Screen):
     }
     #stdin_area {
         height: 6;
-        border: tall $accent-muted;
+        border: tall $secondary;
         margin: 0 1;
     }
     #buttons {
@@ -256,6 +266,9 @@ class TaskScreen(Screen):
 
     def action_back(self) -> None:
         self.app.pop_screen()
+
+    def action_themes(self) -> None:
+        self.app.push_screen(ThemeScreen(self.store))
 
     def action_next_task(self) -> None:
         if self.task_index + 1 < len(self.lesson["tasks"]):

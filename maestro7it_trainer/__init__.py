@@ -8,7 +8,7 @@
 """
 
 __title__ = "Maestro7IT Code Coach"
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __author__ = "Дуплей Максим Игоревич"
 __school__ = "Школа программирования Maestro7IT"
 __email__ = "maksimqwe42@mail.ru"

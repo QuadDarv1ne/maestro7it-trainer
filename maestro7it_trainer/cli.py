@@ -5,7 +5,9 @@
 * ``maestro7it-trainer``            — запустить тренажёр;
 * ``maestro7it-trainer --stats``    — показать прогресс в терминале;
 * ``maestro7it-trainer --lessons``  — показать программу курса;
-* ``maestro7it-trainer --reset``    — сбросить прогресс.
+* ``maestro7it-trainer --reset``    — сбросить прогресс;
+* ``maestro7it-trainer --themes``   — список тем оформления;
+* ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -20,6 +22,7 @@ from typing import List, Optional
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
 from .progress import ProgressStore
+from .themes import DEFAULT_THEME, THEMES, resolve_theme
 
 
 def _print_lessons() -> None:
@@ -62,6 +65,16 @@ def _print_stats(store: ProgressStore) -> None:
             print(f"  · {achievement['description']}")
 
 
+def _print_themes(store: ProgressStore) -> None:
+    current = resolve_theme(store.load_theme()) or DEFAULT_THEME
+    print(f"{__title__} — темы оформления\n")
+    for theme in THEMES:
+        mark = "*" if theme["id"] == current else " "
+        print(f" {mark} {theme['title']:<12} {theme['id']:<12} {theme['description']}")
+    print("\nВыбрать: maestro7it-trainer --theme ИМЯ")
+    print("Или в тренажёре: Ctrl+T")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="maestro7it-trainer",
@@ -88,6 +101,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="сбросить прогресс (с подтверждением)",
     )
+    parser.add_argument(
+        "--themes",
+        action="store_true",
+        help="показать доступные темы оформления и выйти",
+    )
+    parser.add_argument(
+        "--theme",
+        metavar="ИМЯ",
+        help=(
+            "тема оформления для запуска: dark, light, ocean, emerald, "
+            "blue, orange, violet (или русское название)"
+        ),
+    )
     return parser
 
 
@@ -110,14 +136,33 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("Сброс отменён.")
             return 0
 
+        if args.themes:
+            _print_themes(store)
+            return 0
+
         if args.stats:
             _print_stats(store)
             return 0
 
+        theme = None
+        if args.theme:
+            theme = resolve_theme(args.theme)
+            if theme is None:
+                print(
+                    f"Неизвестная тема: {args.theme}. "
+                    f"Доступны: {', '.join(t['id'] for t in THEMES)}",
+                    file=sys.stderr,
+                )
+                return 2
+            try:
+                store.save_theme(theme)
+            except OSError:
+                pass
+
         try:
             from .app import run_app
 
-            run_app(store=store)
+            run_app(store=store, theme=theme)
         except KeyboardInterrupt:
             print("\nЗанятие завершено. Успехов в решении задач!")
             return 0
