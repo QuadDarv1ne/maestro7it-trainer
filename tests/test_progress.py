@@ -1,0 +1,125 @@
+"""Тесты модуля прогресса: XP, уровни, серия занятий, сохранение."""
+
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from maestro7it_trainer.progress import (
+    FIRST_TRY_BONUS,
+    ProgressStore,
+    level_for_xp,
+    next_level_progress,
+)
+
+
+def test_level_for_xp():
+    assert level_for_xp(0) == (1, "Новичок")
+    assert level_for_xp(99) == (1, "Новичок")
+    assert level_for_xp(100)[0] == 2
+    assert level_for_xp(2500) == (9, "Маэстро")
+    assert level_for_xp(10000) == (9, "Маэстро")
+
+
+def test_full_course_reaches_top_level():
+    """Базовых XP всего курса (2740) хватает на уровень «Маэстро»."""
+    from maestro7it_trainer.content import LESSONS
+
+    base_xp = sum(
+        task["xp"] for lesson in LESSONS for task in lesson["tasks"]
+    )
+    assert base_xp == 2740
+    assert level_for_xp(base_xp)[0] == 9
+
+
+def test_next_level_progress():
+    assert next_level_progress(0) == ("Ученик", 100, 100)
+    assert next_level_progress(50) == ("Ученик", 100, 50)
+    assert next_level_progress(2400) == ("Маэстро", 2500, 100)
+    assert next_level_progress(2500) is None
+
+
+def test_solve_first_try_bonus(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.record_attempt("t1")
+    outcome = store.solve("t1", 20)
+    assert outcome["gained"] == 20 + FIRST_TRY_BONUS
+    assert outcome["first_try"] is True
+    assert outcome["streak"] == 1
+
+    # Повторное решение XP не приносит
+    outcome = store.solve("t1", 20)
+    assert outcome["gained"] == 0
+
+    # Вторая задача после неудачной первой попытки — без бонуса
+    store.record_attempt("t2")
+    store.record_attempt("t2")
+    outcome = store.solve("t2", 30)
+    assert outcome["gained"] == 30
+    assert outcome["first_try"] is False
+
+
+def test_streak_continues_and_resets(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("t1", 20)
+    assert store.load().streak_days == 1
+
+    # Решение в тот же день не меняет серию
+    store.solve("t2", 20)
+    assert store.load().streak_days == 1
+
+    # Решение на следующий день продлевает серию
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=1)).isoformat()
+    store.save(progress)
+    store.solve("t3", 20)
+    assert store.load().streak_days == 2
+
+    # Пропуск двух дней сбрасывает серию
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=3)).isoformat()
+    store.save(progress)
+    store.solve("t4", 20)
+    assert store.load().streak_days == 1
+
+
+def test_persistence_roundtrip(tmp_path):
+    path = str(tmp_path / "progress.json")
+    store = ProgressStore(path=path)
+    store.record_attempt("t1")
+    store.solve("t1", 40)
+    reloaded = ProgressStore(path=path)
+    progress = reloaded.load()
+    assert progress.xp == 50
+    assert progress.is_solved("t1")
+    assert progress.attempts["t1"] == 1
+    assert progress.streak_days == 1
+
+
+def test_corrupted_file_returns_fresh(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_text("{битый json", encoding="utf-8")
+    store = ProgressStore(path=str(path))
+    assert store.load().xp == 0
+
+
+def test_reset(tmp_path):
+    path = str(tmp_path / "progress.json")
+    store = ProgressStore(path=path)
+    store.solve("t1", 20)
+    store.reset()
+    assert store.load().xp == 0
+    assert not store.load().is_solved("t1")
+
+
+def test_stats(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("t1", 20)
+    stats = store.stats()
+    assert stats["solved"] == 1
+    assert stats["xp"] == 30
+    assert stats["streak"] == 1
+    assert stats["total_tasks"] == 93
+    assert stats["achievements"] == 1  # «Первый шаг»
+    assert stats["achievements_total"] == 10

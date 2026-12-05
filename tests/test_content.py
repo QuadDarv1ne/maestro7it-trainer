@@ -1,0 +1,102 @@
+"""Тесты контента курса: структура, уникальность, эталонные решения."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from maestro7it_trainer.checker import check_task
+from maestro7it_trainer.content import (
+    LESSONS,
+    TOTAL_TASKS,
+    lesson_solved_count,
+    lesson_unlocked,
+)
+
+
+def test_course_size():
+    assert len(LESSONS) == 31
+    assert TOTAL_TASKS == 93
+
+
+def test_unique_ids_and_fields():
+    seen = set()
+    for lesson in LESSONS:
+        assert lesson["id"]
+        assert lesson["title"]
+        assert lesson["intro"]
+        for task in lesson["tasks"]:
+            assert task["id"] not in seen, f"дубликат id: {task['id']}"
+            seen.add(task["id"])
+            assert task["title"]
+            assert task["statement"]
+            assert task["xp"] > 0
+            assert task["kind"] in ("io", "func")
+            assert task["tests"], f"нет тестов: {task['id']}"
+            assert task["solution"], f"нет решения: {task['id']}"
+            if task["kind"] == "func":
+                assert task.get("target")
+    assert len(seen) == TOTAL_TASKS
+
+
+def test_reference_solutions_pass():
+    """Эталонные решения должны проходить все автотесты."""
+    for lesson in LESSONS:
+        for task in lesson["tasks"]:
+            with_solution = dict(task)
+            with_solution["code"] = task["solution"]
+            result = check_task(with_solution)
+            assert result.ok, (
+                f"{task['id']} ({task['title']}): "
+                + (result.error or "; ".join(
+                    f"{c.name}: got={c.got!r} exp={c.expected!r}"
+                    for c in result.cases if not c.ok
+                ))
+            )
+
+
+def test_starter_solutions_do_not_pass():
+    """Стартовый код не должен проходить проверку (задачи не решены заранее)."""
+    checked = 0
+    for lesson in LESSONS:
+        task = lesson["tasks"][0]
+        with_starter = dict(task)
+        with_starter["code"] = task.get("starter", "")
+        result = check_task(with_starter)
+        if not result.ok:
+            checked += 1
+    # Стартовые коды содержат только заготовки — все должны проваливаться
+    assert checked == len(LESSONS)
+
+
+def test_bonus_tracks_at_the_end():
+    """Дополнительные модули SQL и Алгоритмы идут после основного курса."""
+    assert LESSONS[25]["id"] == "l26"
+    assert LESSONS[27]["id"] == "l28"
+    assert LESSONS[28]["id"] == "l29"
+    assert LESSONS[30]["id"] == "l31"
+    bonus_xp = sum(
+        task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"]
+    )
+    assert bonus_xp == 650
+
+
+def test_hints_cover_all_tasks():
+    """У каждой задачи курса есть подсказка — и только у задач курса."""
+    from maestro7it_trainer.content.hints import HINTS, hint_for
+
+    course_ids = {task["id"] for lesson in LESSONS for task in lesson["tasks"]}
+    assert set(HINTS) == course_ids
+    for hint in HINTS.values():
+        assert hint.strip()
+    assert hint_for("no-such-task") is None
+
+
+def test_unlock_rule():
+    solved_two = [LESSONS[0]["tasks"][0]["id"], LESSONS[0]["tasks"][1]["id"]]
+    solved_one = [LESSONS[0]["tasks"][0]["id"]]
+
+    assert lesson_unlocked(LESSONS[0], 0, [])
+    assert not lesson_unlocked(LESSONS[1], 1, solved_one)
+    assert lesson_unlocked(LESSONS[1], 1, solved_two)
+    assert lesson_solved_count(LESSONS[0], solved_two) == 2

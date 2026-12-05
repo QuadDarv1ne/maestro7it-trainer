@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maestro7it-trainer"
+version = "1.2.0"
+description = "Maestro7IT Code Coach — интерактивный тренажёр Python в вашем терминале: 31 урок (основы, SQL, алгоритмы), 93 задачи с автопроверкой, XP, подсказки, достижения"
+readme = "README.md"
+license = "LicenseRef-Maestro7IT-Educational-1.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+    { name = "Дуплей Максим Игоревич", email = "maksimqwe42@mail.ru" },
+]
+maintainers = [
+    { name = "Школа программирования Maestro7IT" },
+]
+keywords = [
+    "python", "тренажёр", "обучение", "education", "learning",
+    "coding-practice", "tui", "terminal", "task-runner", "quiz",
+    "sql", "sqlite", "algorithms", "sorting", "recursion",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Russian",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+    "Topic :: Education :: Computer Aided Instruction (CAI)",
+    "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = [
+    "textual>=1.0.0",
+    "platformdirs>=4.0.0",
+]
+
+[project.optional-dependencies]
+# Подсветка синтаксиса Python в редакторе кода (как textual[syntax])
+syntax = [
+    "tree-sitter>=0.21.0",
+    "tree-sitter-python>=0.21.0",
+]
+dev = [
+    "pytest>=7.0",
+    "build>=1.0",
+]
+
+[project.scripts]
+maestro7it-trainer = "maestro7it_trainer.cli:main"
+maestro7it = "maestro7it_trainer.cli:main"
+
+[project.urls]
+Homepage = "https://school-maestro7it.ru/"
+
+
+[tool.setuptools.packages.find]
+include = ["maestro7it_trainer*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,233 @@
+"""Модуль прогресса ученика: XP, уровни, серия занятий, статистика.
+
+Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Dict, List, Optional, Tuple
+
+from .achievements import ACHIEVEMENTS_TOTAL, new_achievements
+from .content import TOTAL_TASKS
+
+#: Таблица уровней: (порог XP, название уровня).
+#: В курсе 2740 XP базовых и до 3670 XP с бонусами за первую попытку:
+#: полное прохождение курса (2740 XP) достигает уровня «Маэстро».
+LEVELS: List[Tuple[int, str]] = [
+    (0, "Новичок"),
+    (100, "Ученик"),
+    (250, "Практик"),
+    (450, "Кодер"),
+    (700, "Инженер"),
+    (1000, "Мастер"),
+    (1400, "Эксперт"),
+    (1900, "Гуру"),
+    (2500, "Маэстро"),
+]
+
+#: Бонус XP за задачу, решённую с первой попытки.
+FIRST_TRY_BONUS = 10
+
+
+def level_for_xp(xp: int) -> Tuple[int, str]:
+    """Вернуть (номер уровня, название уровня) для количества XP."""
+    level = 1
+    name = LEVELS[0][1]
+    for i, (threshold, level_name) in enumerate(LEVELS, start=1):
+        if xp >= threshold:
+            level, name = i, level_name
+    return level, name
+
+
+def next_level_progress(xp: int) -> Optional[Tuple[int, str, int]]:
+    """Вернуть (название следующего уровня, его порог, сколько XP не хватает).
+
+    Если все уровни пройдены, вернуть ``None``.
+    """
+    for threshold, name in LEVELS:
+        if xp < threshold:
+            return name, threshold, threshold - xp
+    return None
+
+
+def default_data_dir() -> str:
+    """Каталог хранения прогресса (переопределяется переменной окружения)."""
+    override = os.environ.get("M7T_HOME")
+    if override:
+        return override
+    try:
+        from platformdirs import user_data_dir
+
+        return user_data_dir("maestro7it-trainer", "Maestro7IT")
+    except Exception:  # pragma: no cover — страховка для редких систем
+        return os.path.expanduser("~/.maestro7it-trainer")
+
+
+@dataclass
+class Progress:
+    """Состояние прогресса, сохраняемое на диск в формате JSON."""
+
+    xp: int = 0
+    #: task_id -> дата первого решения (ISO)
+    solved: Dict[str, str] = field(default_factory=dict)
+    #: task_id -> количество попыток проверки
+    attempts: Dict[str, int] = field(default_factory=dict)
+    #: achievement_id -> дата открытия (ISO)
+    achievements: Dict[str, str] = field(default_factory=dict)
+    streak_days: int = 0
+    last_solved_date: Optional[str] = None
+    first_run_date: Optional[str] = None
+
+    @property
+    def level(self) -> int:
+        return level_for_xp(self.xp)[0]
+
+    @property
+    def level_name(self) -> str:
+        return level_for_xp(self.xp)[1]
+
+    def is_solved(self, task_id: str) -> bool:
+        return task_id in self.solved
+
+
+class ProgressStore:
+    """Загрузка и сохранение прогресса в JSON-файл."""
+
+    def __init__(self, path: Optional[str] = None) -> None:
+        if path is None:
+            path = os.path.join(default_data_dir(), "progress.json")
+        self.path = path
+
+    # ------------------------------------------------------------------ I/O
+    def load(self) -> Progress:
+        """Прочитать прогресс с диска; при ошибке вернуть свежий."""
+        try:
+            with open(self.path, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            return Progress(
+                xp=int(raw.get("xp", 0)),
+                solved=dict(raw.get("solved", {})),
+                attempts=dict(raw.get("attempts", {})),
+                achievements=dict(raw.get("achievements", {})),
+                streak_days=int(raw.get("streak_days", 0)),
+                last_solved_date=raw.get("last_solved_date"),
+                first_run_date=raw.get("first_run_date"),
+            )
+        except (OSError, ValueError, TypeError):
+            return Progress()
+
+    def save(self, progress: Progress) -> None:
+        """Записать прогресс на диск (каталог создаётся при необходимости)."""
+        directory = os.path.dirname(self.path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        payload = {
+            "xp": progress.xp,
+            "solved": progress.solved,
+            "attempts": progress.attempts,
+            "achievements": progress.achievements,
+            "streak_days": progress.streak_days,
+            "last_solved_date": progress.last_solved_date,
+            "first_run_date": progress.first_run_date,
+        }
+        tmp_path = self.path + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, self.path)
+
+    def reset(self) -> None:
+        """Полностью сбросить прогресс."""
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+    # ------------------------------------------------------------- проверки
+    def record_attempt(self, task_id: str) -> None:
+        """Учесть попытку проверки задачи (независимо от результата)."""
+        progress = self.load()
+        progress.attempts[task_id] = progress.attempts.get(task_id, 0) + 1
+        if progress.first_run_date is None:
+            progress.first_run_date = date.today().isoformat()
+        self.save(progress)
+
+    def solve(self, task_id: str, base_xp: int) -> Dict[str, object]:
+        """Зарегистрировать решение задачи.
+
+        Возвращает словарь с информацией о награде:
+        ``gained`` — получено XP, ``first_try`` — решено с первой попытки,
+        ``level_up`` — название нового уровня (если повышен),
+        ``streak`` — текущая серия занятий,
+        ``new_achievements`` — список открытых достижений.
+        Повторное решение задачи XP не приносит.
+        """
+        progress = self.load()
+        today = date.today().isoformat()
+        if task_id in progress.solved:
+            return {
+                "gained": 0,
+                "first_try": False,
+                "level_up": None,
+                "streak": progress.streak_days,
+                "new_achievements": [],
+            }
+
+        first_try = progress.attempts.get(task_id, 0) <= 1
+        gained = base_xp + (FIRST_TRY_BONUS if first_try else 0)
+
+        # Серия занятий: решение каждый день продлевает серию,
+        # пропуск дня обнуляет её.
+        if progress.last_solved_date == today:
+            pass
+        elif (
+            progress.last_solved_date
+            and progress.last_solved_date
+            == (date.today() - timedelta(days=1)).isoformat()
+        ):
+            progress.streak_days += 1
+        else:
+            progress.streak_days = 1
+        progress.last_solved_date = today
+
+        old_level = progress.level_name
+        progress.xp += gained
+        progress.solved[task_id] = today
+        new_level = progress.level_name
+
+        # Достижения: оцениваем по обновлённому прогрессу
+        unlocked = new_achievements(progress)
+        for achievement in unlocked:
+            progress.achievements[achievement["id"]] = today
+        self.save(progress)
+
+        return {
+            "gained": gained,
+            "first_try": first_try,
+            "level_up": new_level if new_level != old_level else None,
+            "streak": progress.streak_days,
+            "new_achievements": unlocked,
+        }
+
+    def stats(self) -> Dict[str, object]:
+        """Краткая сводка для боковой панели и команды ``--stats``."""
+        progress = self.load()
+        solved_count = len(progress.solved)
+        level, level_name = level_for_xp(progress.xp)
+        nxt = next_level_progress(progress.xp)
+        return {
+            "xp": progress.xp,
+            "level": level,
+            "level_name": level_name,
+            "next_level": nxt,
+            "solved": solved_count,
+            "total_tasks": TOTAL_TASKS,
+            "achievements": len(progress.achievements),
+            "achievements_total": ACHIEVEMENTS_TOTAL,
+            "streak": progress.streak_days,
+            "last_solved_date": progress.last_solved_date,
+            "first_run_date": progress.first_run_date,
+        }

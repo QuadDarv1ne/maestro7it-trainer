@@ -1,0 +1,296 @@
+"""Запуск и проверка кода ученика в изолированных процессах.
+
+Два вида проверки задач:
+
+* ``io``   — задачам подаётся ввод (stdin), сравнивается вывод (stdout);
+* ``func`` — ученик реализует функцию или класс, тесты вызывают её
+  в отдельном процессе и сравнивают возвращаемое значение.
+
+Код ученика всегда запускается в отдельном процессе ``python -I`` с
+лимитом времени, поэтому «зависший» код не блокирует интерфейс.
+
+Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+#: Лимит времени на один запуск кода ученика, секунд.
+TIME_LIMIT = 6
+
+#: Маркер строки с результатами автотестов (для проверки ``func``).
+RESULT_MARKER = "M7RES:"
+
+
+@dataclass
+class CaseResult:
+    """Итог одного тест-кейса."""
+
+    name: str
+    ok: bool
+    got: str = ""
+    expected: str = ""
+    error: Optional[str] = None
+
+
+@dataclass
+class RunResult:
+    """Результат простого запуска кода (кнопка «Запустить»)."""
+
+    stdout: str
+    stderr: str
+    returncode: int
+    timed_out: bool
+
+
+@dataclass
+class CheckResult:
+    """Итог проверки задачи."""
+
+    ok: bool
+    cases: List[CaseResult] = field(default_factory=list)
+    kind: str = "io"
+    error: Optional[str] = None
+
+
+def _run_python(code: str, stdin_text: str = "") -> RunResult:
+    """Запустить код ученика в отдельном изолированном процессе.
+
+    Флаг ``-X utf8`` принудительно включает UTF-8 для потоков ввода-вывода
+    и для работы с файлами, поэтому кириллица одинаково работает на всех
+    платформах и во всех поддерживаемых версиях Python.
+    """
+    workdir = tempfile.mkdtemp(prefix="m7t_run_")
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-B", "-X", "utf8", "-c", code],
+            input=stdin_text,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=TIME_LIMIT,
+            cwd=workdir,
+        )
+        return RunResult(proc.stdout, proc.stderr, proc.returncode, False)
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
+        stderr = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode("utf-8", "replace")
+        return RunResult(stdout, stderr, -1, True)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def _normalize(text: str) -> List[str]:
+    """Нормализовать вывод: без хвостовых пробелов и пустых строк в конце."""
+    lines = [line.rstrip() for line in text.strip("\n").splitlines()]
+    while lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+def _same_output(a: str, b: str) -> bool:
+    """Сравнить вывод с допуском по пробелам и точности дробных чисел."""
+    lines_a, lines_b = _normalize(a), _normalize(b)
+    if len(lines_a) != len(lines_b):
+        return False
+    for la, lb in zip(lines_a, lines_b):
+        if la == lb:
+            continue
+        # Дробные числа сравниваем с допуском: 4.50 == 4.5
+        try:
+            if abs(float(la) - float(lb)) <= 1e-9:
+                continue
+        except ValueError:
+            pass
+        return False
+    return True
+
+
+def _short_error(stderr: str, limit: int = 6) -> str:
+    """Последние строки трассировки ошибки — для показа ученику."""
+    lines = [line for line in stderr.strip().splitlines() if line.strip()]
+    tail = lines[-limit:]
+    return "\n".join(tail)
+
+
+# --------------------------------------------------------------------- func
+HARNESS = '''
+# ==== Maestro7IT Code Coach: автотесты ====
+import sys as _m7_sys
+import json as _m7_json
+
+
+def _m7_eq(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        try:
+            fa, fb = float(a), float(b)
+            return abs(fa - fb) <= 1e-6 * max(1.0, abs(fa), abs(fb))
+        except (TypeError, ValueError):
+            return False
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_m7_eq(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a.keys()) == set(b.keys()) and all(
+            _m7_eq(a[k], b[k]) for k in a
+        )
+    if isinstance(a, set) and isinstance(b, set):
+        return a == b
+    return a == b
+
+
+def _m7_run():
+    tests = _m7_json.load(_m7_sys.stdin)
+    target = globals().get("__M7_TARGET__")
+    if target is None:
+        raise NameError("__M7_TARGET__")
+    out = []
+    for t in tests:
+        name = t.get("name") or "тест " + str(len(out) + 1)
+        entry = {"name": name, "ok": False, "got": None, "expected": None,
+                 "error": None}
+        out.append(entry)
+        try:
+            setup = t.get("setup_write")
+            if setup is not None:
+                with open(setup[0], "w", encoding="utf-8") as _m7_f:
+                    _m7_f.write(setup[1])
+            construct = t.get("construct")
+            if construct is not None:
+                obj = target(*construct)
+            else:
+                obj = None
+            if t.get("stringify"):
+                got = str(obj)
+            elif t.get("method"):
+                got = getattr(obj, t["method"])(*t.get("args", []))
+            elif obj is not None:
+                got = obj
+            else:
+                got = target(*t.get("args", []))
+        except Exception as exc:  # noqa: BLE001 — ученический код
+            entry["error"] = type(exc).__name__ + ": " + str(exc)
+            continue
+        entry["got"] = repr(got)
+        entry["expected"] = repr(t["expected"])
+        entry["ok"] = bool(_m7_eq(got, t["expected"]))
+    _m7_sys.stdout.write("M7RES:" + _m7_json.dumps(
+        out, ensure_ascii=False) + "\\n")
+
+
+_m7_run()
+'''
+
+
+def _build_func_script(task: Dict[str, Any]) -> str:
+    """Собрать проверочный скрипт: код ученика + автотесты.
+
+    Код ученика идёт первым, затем добавляется шаблон автотестов,
+    в котором токен ``__M7_TARGET__`` заменяется именем функции или класса.
+    """
+    starter = task.get("starter") or ""
+    user_code = task.get("code") or starter
+    return user_code + "\n\n" + HARNESS.replace(
+        "__M7_TARGET__", task["target"]
+    )
+
+
+def check_func_task(task: Dict[str, Any]) -> CheckResult:
+    """Проверить задачу вида ``func`` (функция или класс)."""
+    script = _build_func_script(task)
+    tests_json = json.dumps(task["tests"], ensure_ascii=False)
+    result = _run_python(script, stdin_text=tests_json)
+
+    if result.timed_out:
+        return CheckResult(
+            ok=False,
+            kind="func",
+            error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
+            "Похоже, в программе есть бесконечный цикл.",
+        )
+
+    marker_line = None
+    for line in result.stdout.splitlines():
+        if line.startswith(RESULT_MARKER):
+            marker_line = line[len(RESULT_MARKER):]
+            break
+
+    if marker_line is None:
+        if "NameError" in result.stderr:
+            error = ("Не найдено имя " + task["target"]
+                     + ". Проверьте название функции или класса.")
+        elif result.returncode != 0:
+            error = "Ошибка при запуске кода:\n" + _short_error(result.stderr)
+        else:
+            error = "Не удалось выполнить проверку."
+        return CheckResult(ok=False, kind="func", error=error)
+
+    cases: List[CaseResult] = []
+    try:
+        raw_cases = json.loads(marker_line)
+    except ValueError:
+        return CheckResult(ok=False, kind="func", error="Ошибка автотестов.")
+    for raw in raw_cases:
+        cases.append(
+            CaseResult(
+                name=raw["name"],
+                ok=bool(raw["ok"]),
+                got=raw["got"] if raw["got"] is not None else "",
+                expected=raw["expected"] if raw["expected"] is not None else "",
+                error=raw.get("error"),
+            )
+        )
+    ok = all(case.ok for case in cases) and bool(cases)
+    return CheckResult(ok=ok, cases=cases, kind="func")
+
+
+def check_io_task(task: Dict[str, Any]) -> CheckResult:
+    """Проверить задачу вида ``io`` (ввод/вывод, несколько тест-кейсов)."""
+    code = task.get("code") or task.get("starter") or ""
+    cases: List[CaseResult] = []
+    for index, case in enumerate(task["tests"], start=1):
+        stdin_text = case.get("stdin", "")
+        expected = case.get("stdout", "")
+        name = case.get("name") or "тест " + str(index)
+        run = _run_python(code, stdin_text=stdin_text)
+        if run.timed_out:
+            cases.append(CaseResult(
+                name=name, ok=False,
+                error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
+                "Похоже, программа зациклилась.",
+            ))
+            continue
+        if run.returncode != 0:
+            cases.append(CaseResult(
+                name=name, ok=False, error=_short_error(run.stderr),
+            ))
+            continue
+        ok = _same_output(run.stdout, expected)
+        got_lines = "\n".join(_normalize(run.stdout))
+        exp_lines = "\n".join(_normalize(expected))
+        cases.append(CaseResult(
+            name=name, ok=ok,
+            got=got_lines if not ok else exp_lines,
+            expected=exp_lines,
+        ))
+    ok = all(case.ok for case in cases) and bool(cases)
+    return CheckResult(ok=ok, cases=cases, kind="io")
+
+
+def check_task(task: Dict[str, Any]) -> CheckResult:
+    """Проверить задачу любым способом: по значению поля ``kind``."""
+    kind = task.get("kind", "io")
+    if kind == "func":
+        return check_func_task(task)
+    return check_io_task(task)
+
+
+def run_snippet(code: str, stdin_text: str = "") -> RunResult:
+    """Простой запуск кода без проверки (кнопка «Запустить»)."""
+    return _run_python(code, stdin_text=stdin_text)

@@ -1,0 +1,133 @@
+"""Headless-тест интерфейса: навигация, проверка задач, XP, разблокировка.
+
+Тренажёр запускается без реального терминала (textual run_test) и
+управляется программно через Pilot.
+"""
+
+import asyncio
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from maestro7it_trainer.app import CoachApp, MainMenuScreen
+from maestro7it_trainer.content import LESSONS
+from maestro7it_trainer.progress import ProgressStore
+from maestro7it_trainer.screens import LessonScreen, TaskScreen
+from textual.widgets import ListView, RichLog, Static, TextArea
+
+
+async def _scenario() -> dict:
+    tmpdir = tempfile.mkdtemp(prefix="m7t_test_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+    facts = {}
+
+    async with app.run_test(size=(150, 45)) as pilot:
+        await pilot.pause()
+        assert isinstance(app.screen, MainMenuScreen)
+        lesson_list = app.screen.query_one("#lesson_list", ListView)
+        facts["lessons_shown"] = len(lesson_list.children)
+
+        # Открываем первый урок
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(app.screen, LessonScreen)
+        task_list = app.screen.query_one("#task_list", ListView)
+        facts["tasks_shown"] = len(task_list.children)
+
+        # Открываем первую задачу
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(app.screen, TaskScreen)
+        editor = app.screen.query_one("#code", TextArea)
+
+        # Простая команда запуска
+        editor.text = 'print("привет")'
+        await pilot.press("ctrl+r")
+        for _ in range(40):
+            await pilot.pause(0.2)
+            if len(app.screen.query_one("#output", RichLog).lines) > 0:
+                break
+        facts["run_output_lines"] = len(app.screen.query_one("#output", RichLog).lines)
+
+        # Ошибочная попытка
+        editor.text = 'print("не то")'
+        await pilot.press("ctrl+s")
+        for _ in range(60):
+            await pilot.pause(0.2)
+            if store.load().attempts.get("l01t1"):
+                break
+        facts["attempts_after_wrong"] = store.load().attempts.get("l01t1")
+        facts["xp_after_wrong"] = store.load().xp
+
+        # Правильное решение
+        editor.text = LESSONS[0]["tasks"][0]["solution"]
+        await pilot.press("ctrl+s")
+        for _ in range(60):
+            await pilot.pause(0.2)
+            if store.load().xp > 0:
+                break
+        progress = store.load()
+        facts["xp_after_solve"] = progress.xp
+        facts["solved_t1"] = progress.is_solved("l01t1")
+
+        # Кнопка «Далее» открывает вторую задачу
+        await pilot.click("#btn_next")
+        await pilot.pause(0.1)
+        editor = app.screen.query_one("#code", TextArea)
+        facts["next_task_starter_loaded"] = (
+            editor.text == LESSONS[0]["tasks"][1]["starter"]
+        )
+
+        # Решаем вторую задачу через хранилище (проверка разблокировки)
+        store.record_attempt("l01t2")
+        store.solve("l01t2", LESSONS[0]["tasks"][1]["xp"])
+
+        # Возврат на экран урока: маркер решённости должен обновиться
+        await pilot.press("escape")
+        await pilot.pause()
+        assert isinstance(app.screen, LessonScreen)
+        facts["lesson_title_after_resume"] = str(
+            app.screen.query_one("#lesson_title", Static).render()
+        )
+
+        # Возврат в главное меню
+        await pilot.press("escape")
+        await pilot.pause()
+        assert isinstance(app.screen, MainMenuScreen)
+
+        # Урок 2 должен быть разблокирован (решено 2 из 3 в уроке 1)
+        lesson_list = app.screen.query_one("#lesson_list", ListView)
+        lesson_list.focus()
+        await pilot.pause()
+        await pilot.press("down")
+        await pilot.pause()
+        await pilot.press("enter")
+        await pilot.pause()
+        facts["lesson2_opened"] = isinstance(app.screen, LessonScreen)
+        if isinstance(app.screen, LessonScreen):
+            facts["lesson2_title"] = app.screen.lesson["title"]
+            await pilot.press("escape")
+            await pilot.pause()
+
+    return facts
+
+
+def test_app_flow():
+    facts = asyncio.run(_scenario())
+
+    assert facts["lessons_shown"] == 31
+    assert facts["tasks_shown"] == 3
+    assert facts["run_output_lines"] > 0
+    assert facts["attempts_after_wrong"] == 1
+    assert facts["xp_after_wrong"] == 0
+    # Первая попытка была ошибочной — только базовый XP без бонуса
+    assert facts["xp_after_solve"] == LESSONS[0]["tasks"][0]["xp"]
+    assert facts["solved_t1"] is True
+    assert facts["next_task_starter_loaded"] is True
+    assert "решено 2/3" in str(facts["lesson_title_after_resume"])
+    assert facts["lesson2_opened"] is True
+    assert facts["lesson2_title"] == LESSONS[1]["title"]

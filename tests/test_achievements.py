@@ -1,0 +1,89 @@
+"""Тесты достижений: условия, открытие, повторная оценка, сохранение."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from maestro7it_trainer.achievements import (
+    ACHIEVEMENTS,
+    ACHIEVEMENTS_TOTAL,
+    evaluate_achievements,
+    new_achievements,
+)
+from maestro7it_trainer.progress import ProgressStore
+
+SQL_IDS = ["l26t1", "l26t2", "l26t3", "l27t1", "l27t2", "l27t3",
+           "l28t1", "l28t2", "l28t3"]
+ALGO_IDS = ["l29t1", "l29t2", "l29t3", "l30t1", "l30t2", "l30t3",
+            "l31t1", "l31t2", "l31t3"]
+
+
+def _ids(achievements):
+    return {a["id"] for a in achievements}
+
+
+def test_achievements_registry():
+    assert ACHIEVEMENTS_TOTAL == 10
+    ids = {a["id"] for a in ACHIEVEMENTS}
+    assert len(ids) == ACHIEVEMENTS_TOTAL
+    for achievement in ACHIEVEMENTS:
+        assert achievement["icon"]
+        assert achievement["title"]
+        assert achievement["description"]
+        assert callable(achievement["check"])
+
+
+def test_first_task_unlocks():
+    unlocked = evaluate_achievements(["l01t1"], 20, 1)
+    assert "first_task" in _ids(unlocked)
+    assert "ten_tasks" not in _ids(unlocked)
+
+
+def test_first_lesson_requires_all_three():
+    two = evaluate_achievements(["l01t1", "l01t2"], 60, 1)
+    assert "first_lesson" not in _ids(two)
+    three = evaluate_achievements(["l01t1", "l01t2", "l01t3"], 70, 1)
+    assert "first_lesson" in _ids(three)
+
+
+def test_streak_and_engineer():
+    unlocked = evaluate_achievements([], 0, 3)
+    assert "streak_3" in _ids(unlocked)
+    assert "streak_7" not in _ids(unlocked)
+    unlocked = evaluate_achievements([], 700, 0)
+    assert "engineer" in _ids(unlocked)
+
+
+def test_module_achievements():
+    both = evaluate_achievements(SQL_IDS + ALGO_IDS, 0, 0)
+    ids = _ids(both)
+    assert "sql_master" in ids
+    assert "algo_master" in ids
+    only_sql = evaluate_achievements(SQL_IDS, 0, 0)
+    assert "sql_master" in _ids(only_sql)
+    assert "algo_master" not in _ids(only_sql)
+
+
+def test_store_unlocks_and_persists(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "p.json"))
+    outcome = store.solve("l01t1", 20)
+    ids = {a["id"] for a in outcome["new_achievements"]}
+    assert "first_task" in ids
+    assert store.load().achievements["first_task"]
+
+    # Повторное решение не открывает достижения заново
+    outcome = store.solve("l01t1", 20)
+    assert outcome["new_achievements"] == []
+
+    # Уже открытые не попадают в список снова
+    outcome = store.solve("l01t2", 20)
+    assert "first_task" not in {a["id"] for a in outcome["new_achievements"]}
+
+
+def test_new_achievements_skips_known(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "p.json"))
+    store.solve("l01t1", 20)
+    progress = store.load()
+    pending = new_achievements(progress)
+    assert "first_task" not in {a["id"] for a in pending}

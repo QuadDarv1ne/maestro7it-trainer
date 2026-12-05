@@ -1,0 +1,150 @@
+"""Тесты модуля проверки кода (checker)."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from maestro7it_trainer import checker
+from maestro7it_trainer.checker import (
+    _same_output,
+    check_func_task,
+    check_io_task,
+    run_snippet,
+)
+
+
+def test_same_output_tolerates_whitespace():
+    assert _same_output("привет\n", "привет\n\n")
+    assert _same_output("привет  \nмир", "привет\nмир\n")
+    assert not _same_output("привет\nмир\n", "приветмир\n")
+
+
+def test_same_output_tolerates_float_format():
+    assert _same_output("10.0\n", "10\n")
+    assert _same_output("4.50\n", "4.5\n")
+    assert not _same_output("10.0\n", "11\n")
+
+
+def test_io_task_right_and_wrong():
+    task = {
+        "kind": "io",
+        "code": "n = int(input())\nprint(n * 2)\n",
+        "tests": [
+            {"stdin": "2\n", "stdout": "4\n"},
+            {"stdin": "10\n", "stdout": "20\n"},
+        ],
+    }
+    assert check_io_task(task).ok
+
+    wrong = dict(task, code="n = int(input())\nprint(n)\n")
+    result = check_io_task(wrong)
+    assert not result.ok
+    assert len(result.cases) == 2
+
+
+def test_io_task_runtime_error():
+    task = {
+        "kind": "io",
+        "code": "1 / 0\n",
+        "tests": [{"stdout": "ok\n"}],
+    }
+    result = check_io_task(task)
+    assert not result.ok
+    assert "ZeroDivisionError" in result.cases[0].error
+
+
+def test_func_task_missing_target():
+    task = {
+        "kind": "func",
+        "code": "x = 1\n",
+        "target": "greet",
+        "tests": [{"args": ["Мир"], "expected": "Привет"}],
+    }
+    result = check_func_task(task)
+    assert not result.ok
+    assert "greet" in (result.error or "")
+
+
+def test_func_task_wrong_result_shows_got_expected():
+    task = {
+        "kind": "func",
+        "code": "def square(x):\n    return x + 1\n",
+        "target": "square",
+        "tests": [{"args": [3], "expected": 9}],
+    }
+    result = check_func_task(task)
+    assert not result.ok
+    assert result.cases[0].got == "4"
+    assert result.cases[0].expected == "9"
+
+
+def test_func_task_float_tolerance():
+    task = {
+        "kind": "func",
+        "code": "def avg(a, b):\n    return (a + b) / 2\n",
+        "target": "avg",
+        "tests": [{"args": [4, 7], "expected": 5.5}],
+    }
+    assert check_func_task(task).ok
+
+
+def test_func_task_timeout(monkeypatch):
+    monkeypatch.setattr(checker, "TIME_LIMIT", 1)
+    task = {
+        "kind": "func",
+        "code": "def f(x):\n    while True:\n        x = x\n",
+        "target": "f",
+        "tests": [{"args": [1], "expected": 1}],
+    }
+    result = check_func_task(task)
+    assert not result.ok
+    assert "лимит" in (result.error or "")
+
+
+def test_func_task_oop_construct_method():
+    task = {
+        "kind": "func",
+        "code": (
+            "class Rect:\n"
+            "    def __init__(self, w, h):\n"
+            "        self.w = w\n"
+            "        self.h = h\n"
+            "\n"
+            "    def area(self):\n"
+            "        return self.w * self.h\n"
+        ),
+        "target": "Rect",
+        "tests": [
+            {"construct": [3, 4], "method": "area", "args": [], "expected": 12},
+        ],
+    }
+    assert check_func_task(task).ok
+
+
+def test_func_task_stringify():
+    task = {
+        "kind": "func",
+        "code": (
+            "class Point:\n"
+            "    def __init__(self, x, y):\n"
+            "        self.x, self.y = x, y\n"
+            "\n"
+            "    def __str__(self):\n"
+            "        return f\"({self.x}, {self.y})\"\n"
+        ),
+        "target": "Point",
+        "tests": [{"construct": [1, 2], "stringify": True, "expected": "(1, 2)"}],
+    }
+    assert check_func_task(task).ok
+
+
+def test_run_snippet():
+    result = run_snippet("print(\"ок\")")
+    assert result.returncode == 0
+    assert result.stdout.strip() == "ок"
+
+    result = run_snippet("print('ждём'); import time; time.sleep(30)")
+    assert result.timed_out

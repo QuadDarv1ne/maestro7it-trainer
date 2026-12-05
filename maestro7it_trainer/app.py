@@ -1,0 +1,174 @@
+"""Главный экран приложения: статистика, список уроков, прогресс курса.
+
+Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
+"""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from textual.app import App, ComposeResult
+from textual.screen import Screen
+from textual.widgets import Footer, Header, ListView, ListItem, ProgressBar, Static
+
+from . import __author__, __email__, __school__, __site__, __title__, __version__
+from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
+from .progress import ProgressStore
+from .screens import LessonScreen
+
+BANNER = (
+    "[b cyan]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
+    "[dim]Тренажёр Python в вашем терминале[/]\n"
+    "[dim]Автор: " + __author__ + " · " + __school__ + "[/]\n"
+    "[dim]" + __site__ + " · " + __email__ + "[/]"
+)
+
+
+class MainMenuScreen(Screen):
+    """Экран выбора урока с панелью прогресса."""
+
+    BINDINGS = [
+        ("escape", "quit", "Выход"),
+    ]
+
+    def __init__(self, store: ProgressStore) -> None:
+        super().__init__()
+        self.store = store
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        yield Static(BANNER, id="banner")
+        yield Static(id="stats")
+        yield ListView(id="lesson_list")
+        yield ProgressBar(id="course_progress", show_percentage=True, show_eta=False)
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.sub_title = "Главное меню"
+        self.refresh_all()
+
+    def on_screen_resume(self) -> None:
+        self.refresh_all()
+
+    def refresh_all(self) -> None:
+        """Перестроить статистику и список уроков по текущему прогрессу."""
+        stats = self.store.stats()
+        solved_ids = list(self.store.load().solved.keys())
+
+        self._refresh_stats(stats)
+        self._refresh_lessons(solved_ids)
+
+        progress_bar = self.query_one("#course_progress", ProgressBar)
+        progress_bar.total = TOTAL_TASKS
+        progress_bar.progress = int(stats["solved"])
+
+    def _refresh_stats(self, stats: dict) -> None:
+        nxt = stats["next_level"]
+        if nxt is None:
+            level_line = "Достигнут максимальный уровень!"
+        else:
+            level_line = f"До уровня «{nxt[0]}»: {nxt[2]} XP"
+
+        lines = [
+            f"[b]Уровень {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
+            f"XP: {stats['xp']}",
+            level_line,
+            f"Серия занятий: {stats['streak']} дн.",
+            f"Решено задач: {stats['solved']} из {stats['total_tasks']}",
+            f"Достижения: {stats['achievements']} из {stats['achievements_total']}",
+        ]
+        stats_widget = self.query_one("#stats", Static)
+        stats_widget.update("\n".join(lines))
+
+    def _refresh_lessons(self, solved_ids: list) -> None:
+        lesson_list = self.query_one("#lesson_list", ListView)
+        lesson_list.clear()
+        for index, lesson in enumerate(LESSONS):
+            solved = lesson_solved_count(lesson, solved_ids)
+            total = len(lesson["tasks"])
+            unlocked = lesson_unlocked(lesson, index, solved_ids)
+
+            if solved == total:
+                marker = "[green]✓[/]"
+            elif unlocked:
+                marker = "[cyan]•[/]"
+            else:
+                marker = "[dim]×[/]"
+
+            label = f"{marker} {index + 1}. {lesson['title']}  [dim]{solved}/{total}[/]"
+            if not unlocked:
+                label += "  [dim](заблокирован)[/]"
+
+            item = ListItem(Static(label, markup=True))
+            item.lesson_index = index
+            item.unlocked = unlocked
+            lesson_list.append(item)
+
+        # Курсор на первый элемент — иначе Enter не сработает,
+        # пока пользователь не нажмёт стрелку
+        if lesson_list.index is None and lesson_list.children:
+            lesson_list.index = 0
+
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        item = event.item
+        index = getattr(item, "lesson_index", None)
+        unlocked = getattr(item, "unlocked", False)
+        if index is None:
+            return
+        if not unlocked:
+            self.app.notify(
+                "Урок заблокирован. Решите хотя бы половину задач предыдущего урока.",
+                title="Урок закрыт",
+                severity="warning",
+            )
+            return
+        self.app.push_screen(LessonScreen(self.store, index))
+
+
+class CoachApp(App):
+    """Тренажёр Python «Maestro7IT Code Coach»."""
+
+    TITLE = __title__
+    SUB_TITLE = __author__ + " · " + __school__
+
+    CSS = """
+    Screen {
+        layout: vertical;
+    }
+    #banner {
+        height: auto;
+        padding: 0 1;
+        background: $surface;
+    }
+    #stats {
+        height: 8;
+        border: round $accent;
+        padding: 0 1;
+        background: $surface;
+    }
+    #lesson_list {
+        height: 1fr;
+        border: round $primary;
+        background: $surface;
+    }
+    #course_progress {
+        height: 1;
+        margin: 0 1;
+    }
+    """
+
+    BINDINGS = [
+        ("ctrl+q", "quit", "Выход"),
+    ]
+
+    def __init__(self, store: Optional[ProgressStore] = None) -> None:
+        super().__init__()
+        self.store = store or ProgressStore()
+
+    def on_mount(self) -> None:
+        self.push_screen(MainMenuScreen(self.store))
+
+
+def run_app(store: Optional[ProgressStore] = None) -> None:
+    """Запустить тренажёр в интерактивном режиме."""
+    CoachApp(store=store).run()
