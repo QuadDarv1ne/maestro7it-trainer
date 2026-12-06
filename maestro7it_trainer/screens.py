@@ -32,7 +32,15 @@ from textual.widgets import (
 from .achievements import achievement_description, achievement_title
 from .checker import TIME_LIMIT, check_task, run_snippet
 from .content import LESSONS, lesson_solved_count
-from .content.hints import hint_for
+from .content.localized import (
+    hint_text,
+    lesson_intro,
+    lesson_title,
+    task_starter,
+    task_statement,
+    task_tests,
+    task_title,
+)
 from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_binding_translations, t
@@ -124,12 +132,12 @@ class LessonScreen(Screen):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         yield Static(id="lesson_title")
-        yield Markdown(self.lesson["intro"], id="lesson_intro")
+        yield Markdown(lesson_intro(self.lesson), id="lesson_intro")
         yield ListView(id="task_list")
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = self.lesson["title"]
+        self.sub_title = lesson_title(self.lesson)
         apply_binding_translations(self)
         self.refresh_tasks()
 
@@ -145,7 +153,7 @@ class LessonScreen(Screen):
         solved = lesson_solved_count(self.lesson, solved_ids)
         total = len(self.lesson["tasks"])
         title.update(
-            f"[b]{t('lesson_number', n=self.lesson_index + 1, title=self.lesson['title'])}[/]"
+            f"[b]{t('lesson_number', n=self.lesson_index + 1, title=lesson_title(self.lesson))}[/]"
             f"   [dim]{t('lesson_done_in', solved=solved, total=total)}[/]"
         )
 
@@ -156,7 +164,7 @@ class LessonScreen(Screen):
             else:
                 marker = "[cyan]•[/]"
             label = (
-                f"{marker} {t('task_n', n=task_index + 1)}. {task['title']}"
+                f"{marker} {t('task_n', n=task_index + 1)}. {task_title(task)}"
                 f"  [dim]{task['xp']} XP[/]"
             )
             item = ListItem(Static(label, markup=True))
@@ -270,7 +278,7 @@ class TaskScreen(Screen):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = self.current_task["title"]
+        self.sub_title = task_title(self.current_task)
         apply_binding_translations(self)
         self._load_task()
 
@@ -282,11 +290,11 @@ class TaskScreen(Screen):
         self.sub_title = t("task_n_of_m", n=self.task_index + 1, m=len(self.lesson["tasks"]))
 
         statement = self.query_one("#statement", Markdown)
-        statement.update(self.current_task["statement"])
+        statement.update(task_statement(self.current_task))
         self._update_attempts_indicator()
 
         editor = self.query_one("#code", TextArea)
-        editor.text = self.current_task.get("starter", "")
+        editor.text = task_starter(self.current_task)
         _enable_syntax(editor)
 
         stdin_area = self.query_one("#stdin_area", TextArea)
@@ -359,7 +367,7 @@ class TaskScreen(Screen):
     def action_hint(self) -> None:
         """Показать подсказку к задаче (не влияет на XP и попытки)."""
         output = self.query_one("#output", RichLog)
-        text = hint_for(self.current_task["id"])
+        text = hint_text(self.current_task["id"])
         if text:
             output.write(f"[magenta]{t('hint_prefix')}[/]")
             output.write(text)
@@ -410,8 +418,11 @@ class TaskScreen(Screen):
         output.clear()
         output.write(f"[yellow]{t('checking_task', limit=TIME_LIMIT)}[/]")
         self._set_busy(True)
-        # Передаём снимок задачи — пользователь может нажать "Далее" во время проверки
-        self._check_worker(editor.text, dict(self.current_task))
+        # Передаём снимок задачи — пользователь может нажать "Далее" во время
+        # проверки. Тесты берём локализованные (ожидаемый вывод совпадает
+        # с тем, что напечатает переведённое решение).
+        snapshot = dict(self.current_task, tests=task_tests(self.current_task))
+        self._check_worker(editor.text, snapshot)
 
     def _on_paste(self, event: events.Paste) -> None:
         """Перетаскивание файла в редактор: терминал вставляет путь файла.

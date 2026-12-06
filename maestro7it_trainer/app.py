@@ -17,6 +17,7 @@ from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Sta
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
+from .content.localized import lesson_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_binding_translations, set_language, t
 from .progress import ProgressStore
@@ -182,7 +183,7 @@ class MainMenuScreen(Screen):
             else:
                 marker = "[dim]✕[/]"
 
-            label = f"{marker} {index + 1:2}. {lesson['title']}  [dim]{solved}/{total}[/]"
+            label = f"{marker} {index + 1:2}. {lesson_title(lesson)}  [dim]{solved}/{total}[/]"
             if not unlocked:
                 label += f"  [dim]({t('locked')})[/]"
 
