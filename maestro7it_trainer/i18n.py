@@ -139,6 +139,20 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "achievements_progress": "Открыто {unlocked} из {total}",
         "achievement_locked": "не выполнено",
         "achievements_hint": "Esc — вернуться в меню",
+        # Экран поддержки автора
+        "support_title": "Поддержать автора",
+        "support_intro": (
+            "Тренажёр развивается бесплатно. Если проект был полезен — можно поддержать разработку:"
+        ),
+        "support_sbp_phone": "СБП: +7 915 048-02-49 (наведите камеру банка на QR-код)",
+        "support_details_header": "Реквизиты",
+        "support_recipient": "Получатель",
+        "support_bank": "Банк",
+        "support_account": "Счёт",
+        "support_invoice_note": "Назначение платежа: Перевод средств по договору №5225664399 Дуплей Максим Игоревич НДС не облагается",
+        "support_hint_line": "Esc — вернуться в меню",
+        "menu_support_item": "♥ Поддержать автора",
+        "binding_support": "Поддержать автора",
         # Экран справки
         "help_title": "Справка",
         "help_keys_header": "Клавиши",
@@ -497,6 +511,21 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "achievements_progress": "Unlocked {unlocked} of {total}",
         "achievement_locked": "not earned yet",
         "achievements_hint": "Esc — back to menu",
+        # Support screen
+        "support_title": "Support the author",
+        "support_intro": (
+            "The trainer is developed free of charge. If you find it useful, "
+            "you can support the development:"
+        ),
+        "support_sbp_phone": "SBP: +7 915 048-02-49 (point your bank's camera at the QR code)",
+        "support_details_header": "Bank details",
+        "support_recipient": "Recipient",
+        "support_bank": "Bank",
+        "support_account": "Account",
+        "support_invoice_note": "Payment purpose: Transfer under contract No. 5225664399 Dupley Maxim, VAT not applicable",
+        "support_hint_line": "Esc — back to menu",
+        "menu_support_item": "♥ Support the author",
+        "binding_support": "Support the author",
         "help_title": "Help",
         "help_keys_header": "Keys",
         "help_help": "Help (this screen)",
@@ -829,6 +858,18 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "achievements_progress": "已解锁 {unlocked}/{total}",
         "achievement_locked": "尚未完成",
         "achievements_hint": "Esc 返回菜单",
+        # 支持作者屏幕
+        "support_title": "支持作者",
+        "support_intro": "训练营免费开发。如果项目对您有帮助，欢迎支持开发：",
+        "support_sbp_phone": "SBP：+7 915 048-02-49（用银行应用扫描二维码）",
+        "support_details_header": "银行信息",
+        "support_recipient": "收款人",
+        "support_bank": "银行",
+        "support_account": "账户",
+        "support_invoice_note": "付款用途：合同 №5225664399 Dupley Maxim，免增值税",
+        "support_hint_line": "Esc 返回菜单",
+        "menu_support_item": "♥ 支持作者",
+        "binding_support": "支持作者",
         "help_title": "帮助",
         "help_keys_header": "快捷键",
         "help_help": "帮助（本页面）",
@@ -1136,6 +1177,7 @@ BINDING_KEYS = (
     "binding_help",
     "binding_language",
     "binding_cancel",
+    "binding_support",
 )
 
 

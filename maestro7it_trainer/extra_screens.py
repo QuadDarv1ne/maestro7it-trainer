@@ -9,7 +9,7 @@ from typing import ClassVar
 
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Vertical
+from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Header, ListItem, ListView, Static
 
@@ -28,6 +28,61 @@ from .i18n import (
     t,
 )
 from .progress import ProgressStore
+
+# -------------------------------------------------------------------
+# QR-код СБП (+79150480249): матрица захардкожена, чтобы не тянуть
+# зависимость qrcode и не читать PNG в терминале.
+# -------------------------------------------------------------------
+_QR_MATRIX = (
+    "0000000000000000000000000",
+    "0000000000000000000000000",
+    "0011111110001010111111100",
+    "0010000010100000100000100",
+    "0010111010111110101110100",
+    "0010111010111110101110100",
+    "0010111010000010101110100",
+    "0010000010001100100000100",
+    "0011111110101010111111100",
+    "0000000000100000000000000",
+    "0010000010100101100111000",
+    "0010111001111111111011000",
+    "0000100110101011110101100",
+    "0001010000001110101010000",
+    "0011010011100111011101100",
+    "0000000000101010000101100",
+    "0011111110001100010011000",
+    "0010000010011000101010000",
+    "0010111010010100010101000",
+    "0010111010000111101000000",
+    "0010111010000111000111100",
+    "0010000010000111110110100",
+    "0011111110111010000010000",
+    "0000000000000000000000000",
+    "0000000000000000000000000",
+)
+
+
+def _qr_rich() -> str:
+    """QR как Rich-разметка: полные блоки █, каждые 2 строки матрицы — 1 строка."""
+    lines = []
+    for top in range(0, len(_QR_MATRIX) - 1, 2):
+        row_top = _QR_MATRIX[top]
+        row_bot = _QR_MATRIX[top + 1]
+        line = []
+        for col in range(len(row_top)):
+            upper = row_top[col] == "1"
+            lower = row_bot[col] == "1"
+            if upper and lower:
+                line.append("█")
+            elif upper:
+                line.append("▀")
+            elif lower:
+                line.append("▄")
+            else:
+                line.append(" ")
+        lines.append("".join(line))
+    return "\n".join(lines)
+
 
 # -------------------------------------------------------------------
 # Экран выбора языка
@@ -263,6 +318,7 @@ class HelpScreen(Screen):
         t_back = t("binding_back_tasks")
         t_achievements = t("binding_achievements")
         t_language = t("binding_language")
+        t_support = t("binding_support")
         t_quit = t("binding_quit")
         t_help = t("help_help")
         keys.update(
@@ -273,6 +329,7 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+T[/]  {t_themes}\n"
             f"  [b]Ctrl+L[/]  {t_language}\n"
             f"  [b]Ctrl+A[/]  {t_achievements}\n"
+            f"  [b]Ctrl+D[/]  {t_support}\n"
             f"  [b]Ctrl+?[/]  {t_help}\n"
             f"  [b]Esc[/]     {t_back}\n"
             f"  [b]Ctrl+Q[/]   {t_quit}\n\n"
@@ -284,6 +341,89 @@ class HelpScreen(Screen):
         )
         hint = self.query_one("#help_hint", Static)
         hint.update(t("help_esc"))
+
+    def action_back(self) -> None:
+        self.app.pop_screen()
+
+
+# -------------------------------------------------------------------
+# Экран поддержки автора
+# -------------------------------------------------------------------
+
+
+class SupportScreen(Screen):
+    """Как поддержать автора: СБП по телефону, QR-код, реквизиты."""
+
+    BINDINGS: ClassVar[list] = [
+        Binding("escape", "back", "binding_esc", id="binding_esc"),
+    ]
+
+    DEFAULT_CSS = """
+    #support_body {
+        height: auto;
+        padding: 1 2;
+        margin: 1 2 0 2;
+        border: round $primary;
+        background: $panel;
+    }
+    #support_layout {
+        height: 1fr;
+    }
+    #support_qr {
+        width: 1fr;
+        padding: 1 2;
+        content-align: center middle;
+    }
+    #support_details {
+        width: 1fr;
+        padding: 1 2;
+        border-left: round $accent;
+    }
+    #support_hint {
+        height: auto;
+        padding: 0 2;
+        color: $text-muted;
+    }
+    """
+
+    def __init__(self, store: ProgressStore) -> None:
+        super().__init__()
+        self.store = store
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with Vertical():
+            yield Static(id="support_body", markup=True)
+            with Horizontal(id="support_layout"):
+                yield Static(_qr_rich(), id="support_qr", markup=True)
+                yield Static(id="support_details", markup=True)
+            yield Static(id="support_hint")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.sub_title = t("support_title")
+        apply_binding_translations(self)
+        self._refresh()
+
+    def on_screen_resume(self) -> None:
+        self._refresh()
+
+    def _refresh(self) -> None:
+        body = self.query_one("#support_body", Static)
+        body.update(
+            f"[b]{t('support_title')}[/]\n{t('support_intro')}\n[b]{t('support_sbp_phone')}[/]"
+        )
+        details = self.query_one("#support_details", Static)
+        details.update(
+            f"[b]{t('support_details_header')}[/]\n"
+            f"{t('support_recipient')}: Дуплей Максим Игоревич\n"
+            f'{t("support_bank")}: АО "ТБанк"\n'
+            f"{t('support_account')}: 40817810500019082167\n"
+            f"БИК: 044525974\n"
+            f"{t('support_invoice_note')}"
+        )
+        hint = self.query_one("#support_hint", Static)
+        hint.update(t("support_hint_line"))
 
     def action_back(self) -> None:
         self.app.pop_screen()

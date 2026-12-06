@@ -18,7 +18,7 @@ from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Sta
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
 from .content.localized import lesson_title
-from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
+from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_binding_translations, set_language, t
 from .progress import ProgressStore
 from .screens import LessonScreen
@@ -52,6 +52,7 @@ class MainMenuScreen(Screen):
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
+        Binding("ctrl+d", "support", "binding_support", id="binding_support"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
     ]
 
@@ -192,6 +193,11 @@ class MainMenuScreen(Screen):
             item.unlocked = unlocked  # type: ignore[attr-defined]
             lesson_list.append(item)
 
+        # Пункт "Поддержать автора" в конце списка уроков
+        support_item = ListItem(Static(t("menu_support_item"), markup=True))
+        support_item.is_support = True  # type: ignore[attr-defined]
+        lesson_list.append(support_item)
+
         # Курсор на первый элемент — иначе Enter не сработает,
         # пока пользователь не нажмёт стрелку
         if lesson_list.index is None and lesson_list.children:
@@ -199,6 +205,9 @@ class MainMenuScreen(Screen):
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         item = event.item
+        if getattr(item, "is_support", False):
+            self.app.push_screen(SupportScreen(self.store))
+            return
         index = getattr(item, "lesson_index", None)
         unlocked = getattr(item, "unlocked", False)
         if index is None:
@@ -223,6 +232,9 @@ class MainMenuScreen(Screen):
 
     def action_help(self) -> None:
         self.app.push_screen(HelpScreen())
+
+    def action_support(self) -> None:
+        self.app.push_screen(SupportScreen(self.store))
 
     def action_quit(self) -> None:
         self.app.exit()

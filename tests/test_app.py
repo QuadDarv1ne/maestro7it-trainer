@@ -118,7 +118,8 @@ async def _scenario() -> dict:
 def test_app_flow():
     facts = asyncio.run(_scenario())
 
-    assert facts["lessons_shown"] == 31
+    # 31 урок + пункт "Поддержать автора" в конце списка
+    assert facts["lessons_shown"] == 32
     assert facts["tasks_shown"] == 3
     assert facts["run_output_lines"] > 0
     assert facts["attempts_after_wrong"] == 1
