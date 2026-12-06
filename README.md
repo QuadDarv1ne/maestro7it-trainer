@@ -17,7 +17,7 @@
 **Школа программирования Maestro7IT**
 Сайт: [school-maestro7it.ru](https://school-maestro7it.ru/)
 Почта: maksimqwe42@mail.ru
-Версия: 1.6.0
+Версия: 1.7.0
 
 > 🇬🇧 English documentation: [README.en.md](README.en.md)
 

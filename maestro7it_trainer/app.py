@@ -16,6 +16,8 @@ from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Sta
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
+from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
+from .i18n import set_language, t
 from .progress import ProgressStore
 from .screens import LessonScreen
 from .theme_mode import (
@@ -31,7 +33,7 @@ from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
 
 BANNER = (
     "[b]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
-    "[dim]Тренажёр Python в вашем терминале[/]\n"
+    "[dim]" + t("app_subtitle") + "[/]\n"
     "[dim]" + __author__ + " · " + __school__ + "[/]\n"
     "[dim]" + __site__ + " · " + __email__ + "[/]"
 )
@@ -41,8 +43,11 @@ class MainMenuScreen(Screen):
     """Экран выбора урока с панелью прогресса."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "quit", "Выход"),
-        ("ctrl+t", "themes", "Тема"),
+        ("escape", "quit", "binding_quit"),
+        ("ctrl+t", "themes", "binding_themes"),
+        ("ctrl+l", "language", "binding_language"),
+        ("ctrl+a", "achievements", "binding_achievements"),
+        ("ctrl+?", "help", "binding_help"),
     ]
 
     DEFAULT_CSS = """
@@ -109,7 +114,7 @@ class MainMenuScreen(Screen):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = "Главное меню"
+        self.sub_title = t("main_menu")
         self.refresh_all()
 
     def on_screen_resume(self) -> None:
@@ -129,29 +134,30 @@ class MainMenuScreen(Screen):
 
         percent = int(stats["solved"] * 100 / TOTAL_TASKS) if TOTAL_TASKS else 0  # type: ignore[operator]
         self.query_one("#progress_label", Static).update(
-            f"[b]{stats['solved']}[/]/{TOTAL_TASKS} задач · [b]{percent}%[/]"
+            t("progress_label", solved=stats["solved"], total=TOTAL_TASKS, percent=percent)
         )
 
     def _refresh_stats(self, stats: dict) -> None:
         nxt = stats["next_level"]
         if nxt is None:
-            level_line = "[green]Максимальный уровень достигнут[/]"
+            level_line = f"[green]{t('max_level_reached')}[/]"
         else:
-            level_line = f'До "{nxt[0]}": [b]{nxt[2]}[/] XP'
+            level_line = t("until_level", name=nxt[0], xp=nxt[2])
 
         left = [
-            f"[b]Уровень {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
-            f"XP: [b]{stats['xp']}[/]",
+            f"[b]{t('level')} {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
+            f"{t('xp')}: [b]{stats['xp']}[/]",
             level_line,
-            f"Серия занятий: [b]{stats['streak']}[/] дн.",
+            f"{t('streak')}: [b]{stats['streak']}[/] {t('days')}",
         ]
         self.query_one("#stats", Static).update("\n".join(left))
 
         right = [
-            f"[b]Решено задач[/]  {stats['solved']} из {stats['total_tasks']}",
-            f"[b]Достижения[/]   {stats['achievements']} из {stats['achievements_total']}",
-            f"[b]Тема[/]         {theme_title(self.app.theme)}",
-            "[dim]Ctrl+T — сменить оформление[/]",
+            f"[b]{t('solved_tasks_of')}[/]  {stats['solved']} {t('of')} {stats['total_tasks']}",
+            f"[b]{t('achievements_word')}[/]   {stats['achievements']} {t('of')} {stats['achievements_total']}",
+            f"[b]{t('theme')}[/]         {theme_title(self.app.theme)}",
+            f"[dim]{t('change_theme_hint')}[/]",
+            f"[dim]{t('change_language_hint')}[/]",
         ]
         self.query_one("#stats_right", Static).update("\n".join(right))
 
@@ -172,7 +178,7 @@ class MainMenuScreen(Screen):
 
             label = f"{marker} {index + 1:2}. {lesson['title']}  [dim]{solved}/{total}[/]"
             if not unlocked:
-                label += "  [dim](заблокирован)[/]"
+                label += f"  [dim]({t('locked')})[/]"
 
             item = ListItem(Static(label, markup=True))
             item.lesson_index = index  # type: ignore[attr-defined]
@@ -192,8 +198,8 @@ class MainMenuScreen(Screen):
             return
         if not unlocked:
             self.app.notify(
-                "Урок заблокирован. Решите хотя бы половину задач предыдущего урока.",
-                title="Урок закрыт",
+                t("lesson_locked_notify"),
+                title=t("lesson_locked_title"),
                 severity="warning",
             )
             return
@@ -201,6 +207,15 @@ class MainMenuScreen(Screen):
 
     def action_themes(self) -> None:
         self.app.push_screen(ThemeScreen(self.store))
+
+    def action_language(self) -> None:
+        self.app.push_screen(LanguageScreen(self.store))
+
+    def action_achievements(self) -> None:
+        self.app.push_screen(AchievementsScreen(self.store))
+
+    def action_help(self) -> None:
+        self.app.push_screen(HelpScreen())
 
     def action_quit(self) -> None:
         self.app.exit()
@@ -219,8 +234,8 @@ class CoachApp(App):
     """
 
     BINDINGS: ClassVar[list] = [
-        ("ctrl+q", "quit", "Выход"),
-        ("ctrl+t", "themes", "Тема"),
+        ("ctrl+q", "quit", "binding_quit"),
+        ("ctrl+t", "themes", "binding_themes"),
     ]
 
     def __init__(
@@ -230,6 +245,7 @@ class CoachApp(App):
         theme_mode: Optional[str] = None,
         theme_schedule: Optional[str] = None,
         no_color: bool = False,
+        language: Optional[str] = None,
     ) -> None:
         # NO_COLOR управляет монохромом Textual. Тренажёр — цветное
         # приложение, поэтому по умолчанию переменную убираем из окружения
@@ -242,16 +258,17 @@ class CoachApp(App):
         super().__init__()
         self.store = store or ProgressStore()
         self._requested_theme = theme
-        # Переопределения режима из CLI (--theme-mode, --theme-schedule)
         self._requested_mode = theme_mode
         self._requested_schedule = theme_schedule
+        self._requested_language = language
 
     def on_mount(self) -> None:
         register_themes(self)
+        # Применяем язык интерфейса
+        stored = self.store.load_language()
+        set_language(self._requested_language or stored)
         self.theme = self._initial_theme()
         self.push_screen(MainMenuScreen(self.store))
-        # Автопереключение темы: раз в THEME_CHECK_INTERVAL секунд
-        # проверяем системную тему и расписание (не в manual-режиме).
         self.set_interval(THEME_CHECK_INTERVAL, self._apply_theme_mode)
 
     def _resolved_mode(self) -> str:
@@ -292,7 +309,6 @@ class CoachApp(App):
 
     def _initial_theme(self) -> str:
         """Тема из флага --theme, автотемы, сохранённая, иначе тёмная."""
-        # Явный --theme имеет наивысший приоритет (разовый запуск)
         if self._requested_theme:
             resolved = resolve_theme(self._requested_theme)
             if resolved:
@@ -316,6 +332,7 @@ def run_app(
     theme_mode: Optional[str] = None,
     theme_schedule: Optional[str] = None,
     no_color: bool = False,
+    language: Optional[str] = None,
 ) -> None:
     """Запустить тренажёр в интерактивном режиме."""
     CoachApp(
@@ -324,4 +341,5 @@ def run_app(
         theme_mode=theme_mode,
         theme_schedule=theme_schedule,
         no_color=no_color,
+        language=language,
     ).run()

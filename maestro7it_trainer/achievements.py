@@ -1,9 +1,10 @@
 """Достижения ученика: дополнительные цели поверх XP.
 
-Достижение — это словарь с идентификатором, значком, названием,
-описанием и функцией-условием ``check``. Условие получает сводку
-прогресса (число решённых задач, XP, серия занятий и завершённые
-блоки курса) и возвращает True, если достижение открыто.
+Достижение — это словарь с идентификатором, значком, ключами названия
+и описания (переводятся через ``i18n.t`` функцией ``achievement_title``/
+``achievement_description``) и функцией-условием ``check``. Условие
+получает сводку прогресса (число решённых задач, XP, серия занятий
+и завершённые блоки курса) и возвращает True, если достижение открыто.
 
 Оценка достижений выполняется после каждого решения задачи: новые
 достижения записываются в ``Progress.achievements`` (JSON) и
@@ -59,71 +60,71 @@ ACHIEVEMENTS: List[Dict[str, Any]] = [
     {
         "id": "first_task",
         "icon": "★",
-        "title": "Первый шаг",
-        "description": "Решить первую задачу курса",
+        "title_key": "ach_first_task",
+        "description_key": "ach_first_task_desc",
         "check": lambda s: s["solved"] >= 1,
     },
     {
         "id": "first_lesson",
         "icon": "✦",
-        "title": "Разогрев",
-        "description": "Полностью пройти первый урок",
+        "title_key": "ach_first_lesson",
+        "description_key": "ach_first_lesson_desc",
         "check": lambda s: s["first_lesson_done"],
     },
     {
         "id": "ten_tasks",
         "icon": "●",
-        "title": "Десятка",
-        "description": "Решить 10 задач",
+        "title_key": "ach_ten_tasks",
+        "description_key": "ach_ten_tasks_desc",
         "check": lambda s: s["solved"] >= 10,
     },
     {
         "id": "streak_3",
         "icon": "⚑",
-        "title": "Три дня подряд",
-        "description": "Заниматься 3 дня подряд",
+        "title_key": "ach_streak_3",
+        "description_key": "ach_streak_3_desc",
         "check": lambda s: s["streak"] >= 3,
     },
     {
         "id": "streak_7",
         "icon": "☀",
-        "title": "Неделя дисциплины",
-        "description": "Заниматься 7 дней подряд",
+        "title_key": "ach_streak_7",
+        "description_key": "ach_streak_7_desc",
         "check": lambda s: s["streak"] >= 7,
     },
     {
         "id": "engineer",
         "icon": "⚙",
-        "title": "Инженер",
-        "description": 'Набрать 700 XP и достичь уровня "Инженер"',
+        "title_key": "ach_engineer",
+        "description_key": "ach_engineer_desc",
         "check": lambda s: s["xp"] >= ENGINEER_XP,
     },
     {
         "id": "sql_master",
         "icon": "▤",
-        "title": "Хранитель данных",
-        "description": 'Решить все задачи модуля "SQL"',
+        "title_key": "ach_sql_master",
+        "description_key": "ach_sql_master_desc",
         "check": lambda s: s["sql_done"],
     },
     {
         "id": "algo_master",
         "icon": "λ",
-        "title": "Алгоритмист",
-        "description": 'Решить все задачи модуля "Алгоритмы"',
+        "title_key": "ach_algo_master",
+        "description_key": "ach_algo_master_desc",
         "check": lambda s: s["algo_done"],
     },
     {
         "id": "half_course",
         "icon": "◆",
-        "title": "Экватор",
-        "description": "Решить половину задач курса",
+        "title_key": "ach_half_course",
+        "description_key": "ach_half_course_desc",
         "check": lambda s: s["half_course"],
     },
     {
         "id": "course_done",
         "icon": "♛",
-        "title": "Маэстро кода",
-        "description": f"Решить все {TOTAL_TASKS} задачи курса",
+        "title_key": "ach_course_done",
+        "description_key": "ach_course_done_desc",
         "check": lambda s: s["course_done"],
     },
 ]
@@ -134,6 +135,20 @@ ACHIEVEMENTS_BY_ID: Dict[str, Dict[str, Any]] = {
 
 #: Общее количество достижений.
 ACHIEVEMENTS_TOTAL = len(ACHIEVEMENTS)
+
+
+def achievement_title(achievement: Dict[str, Any]) -> str:
+    """Локализованное название достижения."""
+    from .i18n import t
+
+    return t(achievement.get("title_key", achievement["id"]))
+
+
+def achievement_description(achievement: Dict[str, Any]) -> str:
+    """Локализованное описание достижения."""
+    from .i18n import t
+
+    return t(achievement.get("description_key", achievement["id"]))
 
 
 def evaluate_achievements(solved_ids: List[str], xp: int, streak_days: int) -> List[Dict[str, Any]]:
@@ -156,6 +171,8 @@ __all__ = [
     "ACHIEVEMENTS",
     "ACHIEVEMENTS_BY_ID",
     "ACHIEVEMENTS_TOTAL",
+    "achievement_description",
+    "achievement_title",
     "evaluate_achievements",
     "new_achievements",
 ]

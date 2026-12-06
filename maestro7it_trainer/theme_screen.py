@@ -20,6 +20,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, ListItem, ListView, Static
 
+from .i18n import t
 from .progress import ProgressStore
 from .theme_mode import (
     MODE_MANUAL,
@@ -46,24 +47,29 @@ def _swatches(theme_id: str) -> str:
     return "".join(f"[{color}]██[/]" for color in colors if color)
 
 
-#: Подписи и подсказки режимов темы для кнопок.
-MODE_LABELS = {
-    MODE_MANUAL: "Ручная",
-    MODE_SYSTEM: "Системная",
-    MODE_SCHEDULE: "По времени",
-}
-MODE_HINTS = {
-    MODE_MANUAL: "тема выбирается из списка ниже",
-    MODE_SYSTEM: "следует за оформлением ОС",
-    MODE_SCHEDULE: "тёмная ночью, светлая днём",
-}
+def _mode_labels() -> dict:
+    """Подписи режимов темы для кнопок (перевод в момент вызова)."""
+    return {
+        MODE_MANUAL: t("theme_mode_manual"),
+        MODE_SYSTEM: t("theme_mode_system"),
+        MODE_SCHEDULE: t("theme_mode_schedule"),
+    }
+
+
+def _mode_hints() -> dict:
+    """Подсказки режимов темы (перевод в момент вызова)."""
+    return {
+        MODE_MANUAL: t("theme_mode_manual_hint"),
+        MODE_SYSTEM: t("theme_mode_system_hint"),
+        MODE_SCHEDULE: t("theme_mode_schedule_hint"),
+    }
 
 
 class ThemeScreen(Screen):
     """Список тем: стрелки — предпросмотр, Enter — применить, Esc — отмена."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "cancel", "Отмена"),
+        ("escape", "cancel", "binding_cancel"),
     ]
 
     # Автофокус на список тем — кнопки режимов не должны перехватывать
@@ -109,18 +115,15 @@ class ThemeScreen(Screen):
         with Vertical():
             yield Static(id="theme_header")
             with Horizontal(id="mode_row"):
-                yield Button("Ручная", id="mode_manual", variant="default")
-                yield Button("Системная", id="mode_system", variant="default")
-                yield Button("По времени", id="mode_schedule", variant="default")
+                yield Button(t("theme_mode_manual"), id="mode_manual", variant="default")
+                yield Button(t("theme_mode_system"), id="mode_system", variant="default")
+                yield Button(t("theme_mode_schedule"), id="mode_schedule", variant="default")
             yield ListView(id="theme_list")
-            yield Static(
-                "Стрелки — предпросмотр · Enter — применить и сохранить · Esc — отмена",
-                id="theme_hint",
-            )
+            yield Static(t("theme_preview_hint"), id="theme_hint")
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = "Тема оформления"
+        self.sub_title = t("theme_screen_title")
         self.original_theme = self.app.theme
 
         self._refresh_header()
@@ -164,15 +167,23 @@ class ThemeScreen(Screen):
         if mode == MODE_SCHEDULE and progress is not None:
             dark_from, dark_to = progress.theme_schedule_times
             schedule = (
-                f"\n[dim]Тёмная тема: {dark_from.strftime('%H:%M')}-"
-                f"{dark_to.strftime('%H:%M')} "
-                f"(меняется: --theme-schedule ЧЧ:ММ-ЧЧ:ММ)[/]"
+                "\n[dim]"
+                + t(
+                    "theme_schedule_line",
+                    **{"from": dark_from.strftime("%H:%M"), "to": dark_to.strftime("%H:%M")},
+                )
+                + "[/]"
             )
         header.update(
-            "[b]Тема оформления[/]  ·  режим: [b]" + MODE_LABELS[mode] + "[/]  "
-            "[dim](" + MODE_HINTS[mode] + ")[/]" + schedule + "\n"
-            "[dim]Выберите палитру — она применится сразу ко всем экранам "
-            "и запомнится для следующих запусков.[/]"
+            "[b]"
+            + t("theme_screen_title")
+            + "[/]  ·  "
+            + t("theme_mode_label")
+            + " [b]"
+            + _mode_labels()[mode]
+            + "[/]  "
+            "[dim](" + _mode_hints()[mode] + ")[/]" + schedule + "\n"
+            "[dim]" + t("theme_header_note") + "[/]"
         )
         for theme_mode in THEME_MODES:
             button = self.query_one(f"#mode_{theme_mode}", Button)
@@ -210,8 +221,8 @@ class ThemeScreen(Screen):
 
         self._refresh_header()
         self.app.notify(
-            f"Режим темы: {MODE_LABELS[mode]}",
-            title="Оформление",
+            t("theme_mode_set", mode=_mode_labels()[mode]),
+            title=t("theme_saved_title"),
             severity="information",
         )
 
@@ -230,8 +241,8 @@ class ThemeScreen(Screen):
         except OSError:
             pass
         self.app.notify(
-            f'Тема "{theme_title(theme_id)}" сохранена',
-            title="Оформление",
+            t("theme_saved", name=theme_title(theme_id)),
+            title=t("theme_saved_title"),
             severity="information",
         )
         self.app.pop_screen()

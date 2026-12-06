@@ -13,21 +13,22 @@ from typing import Dict, List, Optional, Tuple
 
 from .achievements import ACHIEVEMENTS_TOTAL, new_achievements
 from .content import TOTAL_TASKS
+from .i18n import DEFAULT_LANGUAGE, LANGUAGES, t
 from .theme_mode import DEFAULT_DARK_FROM, DEFAULT_DARK_TO, MODE_MANUAL, parse_schedule
 
-#: Таблица уровней: (порог XP, название уровня).
+#: Таблица уровней: (порог XP, ключ названия уровня в i18n).
 #: В курсе 2740 XP базовых и до 3670 XP с бонусами за первую попытку:
 #: полное прохождение курса (2740 XP) достигает уровня "Маэстро".
 LEVELS: List[Tuple[int, str]] = [
-    (0, "Новичок"),
-    (100, "Ученик"),
-    (250, "Практик"),
-    (450, "Кодер"),
-    (700, "Инженер"),
-    (1000, "Мастер"),
-    (1400, "Эксперт"),
-    (1900, "Гуру"),
-    (2500, "Маэстро"),
+    (0, "level_novice"),
+    (100, "level_student"),
+    (250, "level_practitioner"),
+    (450, "level_coder"),
+    (700, "level_engineer"),
+    (1000, "level_master"),
+    (1400, "level_expert"),
+    (1900, "level_guru"),
+    (2500, "level_maestro"),
 ]
 
 #: Бонус XP за задачу, решённую с первой попытки.
@@ -35,23 +36,32 @@ FIRST_TRY_BONUS = 10
 
 
 def level_for_xp(xp: int) -> Tuple[int, str]:
-    """Вернуть (номер уровня, название уровня) для количества XP."""
+    """Вернуть (номер уровня, локализованное название уровня) для XP."""
     level = 1
-    name = LEVELS[0][1]
-    for i, (threshold, level_name) in enumerate(LEVELS, start=1):
+    key = LEVELS[0][1]
+    for i, (threshold, level_key) in enumerate(LEVELS, start=1):
         if xp >= threshold:
-            level, name = i, level_name
-    return level, name
+            level, key = i, level_key
+    return level, t(key)
+
+
+def level_key_for_xp(xp: int) -> str:
+    """Ключ названия уровня (для сравнения при повышении уровня)."""
+    key = LEVELS[0][1]
+    for threshold, level_key in LEVELS:
+        if xp >= threshold:
+            key = level_key
+    return key
 
 
 def next_level_progress(xp: int) -> Optional[Tuple[str, int, int]]:
-    """Вернуть (название следующего уровня, его порог, сколько XP не хватает).
+    """Вернуть (локализованное название следующего уровня, порог, сколько XP не хватает).
 
     Если все уровни пройдены, вернуть ``None``.
     """
-    for threshold, name in LEVELS:
+    for threshold, key in LEVELS:
         if xp < threshold:
-            return name, threshold, threshold - xp
+            return t(key), threshold, threshold - xp
     return None
 
 
@@ -90,6 +100,8 @@ class Progress:
     theme_schedule: Optional[str] = None
     #: Имя ученика для сертификата (заполняется флагом --name)
     student_name: Optional[str] = None
+    #: Язык интерфейса: ru / en / zh (см. i18n.py)
+    language: str = DEFAULT_LANGUAGE
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -138,6 +150,7 @@ class ProgressStore:
                 theme_mode=raw.get("theme_mode") or MODE_MANUAL,
                 theme_schedule=raw.get("theme_schedule"),
                 student_name=raw.get("student_name"),
+                language=raw.get("language") or DEFAULT_LANGUAGE,
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -159,6 +172,7 @@ class ProgressStore:
             "theme_mode": progress.theme_mode,
             "theme_schedule": progress.theme_schedule,
             "student_name": progress.student_name,
+            "language": progress.language,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -199,6 +213,7 @@ class ProgressStore:
                 "theme_mode": progress.theme_mode,
                 "theme_schedule": progress.theme_schedule,
                 "student_name": progress.student_name,
+                "language": progress.language,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -233,6 +248,7 @@ class ProgressStore:
             theme_mode=data.get("theme_mode") or MODE_MANUAL,
             theme_schedule=data.get("theme_schedule"),
             student_name=data.get("student_name"),
+            language=data.get("language") or DEFAULT_LANGUAGE,
         )
         if merge:
             current = self.load()
@@ -245,6 +261,9 @@ class ProgressStore:
             # Имя ученика: приоритет у явно указанного в текущем прогрессе
             if imported.student_name and not current.student_name:
                 current.student_name = imported.student_name
+            # Язык интерфейса: переносим, если текущий не задан явно
+            if imported.language in LANGUAGES and current.language == DEFAULT_LANGUAGE:
+                current.language = imported.language
             current.xp = max(current.xp, imported.xp)
             current.streak_days = max(current.streak_days, imported.streak_days)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
@@ -277,6 +296,17 @@ class ProgressStore:
     def load_theme_mode(self) -> str:
         """Текущий режим темы: manual / system / schedule."""
         return self.load().theme_mode
+
+    def save_language(self, language: str) -> None:
+        """Запомнить язык интерфейса."""
+        progress = self.load()
+        progress.language = language
+        self.save(progress)
+
+    def load_language(self) -> str:
+        """Сохранённый язык интерфейса (по умолчанию ru)."""
+        language = self.load().language
+        return language if language in LANGUAGES else DEFAULT_LANGUAGE
 
     def save_theme_mode(
         self,

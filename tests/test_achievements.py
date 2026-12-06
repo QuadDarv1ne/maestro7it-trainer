@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from maestro7it_trainer.achievements import (
     ACHIEVEMENTS,
     ACHIEVEMENTS_TOTAL,
+    achievement_description,
+    achievement_title,
     evaluate_achievements,
     new_achievements,
 )
@@ -54,8 +56,10 @@ def test_achievements_registry():
     assert len(ids) == ACHIEVEMENTS_TOTAL
     for achievement in ACHIEVEMENTS:
         assert achievement["icon"]
-        assert achievement["title"]
-        assert achievement["description"]
+        assert achievement["title_key"]
+        assert achievement["description_key"]
+        assert achievement_title(achievement)
+        assert achievement_description(achievement)
         assert callable(achievement["check"])
 
 

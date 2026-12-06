@@ -17,10 +17,8 @@ from typing import Optional
 
 from . import __author__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
+from .i18n import get_language, t
 from .progress import Progress, ProgressStore
-
-#: Заголовок сертификата.
-CERTIFICATE_TITLE = "СЕРТИФИКАТ о прохождении курса"
 
 #: Строка подписи школы.
 SIGNATURE = f"{__school__} · {__site__}"
@@ -38,17 +36,17 @@ class CertificateResult:
     saved_path: Optional[str] = None
 
 
-def course_completed(progress: Progress) -> bool:
-    """True, если решены все задачи курса."""
-    return len(progress.solved) >= TOTAL_TASKS
-
-
 def _student_name(store: ProgressStore, name: Optional[str]) -> str:
     """Имя ученика: явное, из прогресса или нейтральное обращение."""
     if name:
         return name.strip()
     progress = store.load()
-    return progress.student_name or "Ученик Maestro7IT"
+    return progress.student_name or t("certificate_student_default")
+
+
+def course_completed(progress: Progress) -> bool:
+    """True, если решены все задачи курса."""
+    return len(progress.solved) >= TOTAL_TASKS
 
 
 def certificate_text(
@@ -68,27 +66,33 @@ def certificate_text(
     streak = stats["streak"]
     attempts_total = sum(progress.attempts.values())
 
-    center = lambda text: text.center(width).rstrip()  # noqa: E731 — локальная утилита
+    center = lambda text: text.center(width).rstrip()  # noqa: E731
 
     rows = [
         line,
-        center(CERTIFICATE_TITLE),
+        center(t("certificate")),
         center(f'"{__title__}" · курс "Python с нуля"'),
         thin,
-        center("вручается ученику"),
+        center(t("certificate_awarded_to")),
         "",
         center(f"**{student}**"),
         "",
-        center(f"за успешное прохождение курса: {TOTAL_TASKS} задач в {len(LESSONS)} уроках"),
-        center(f"решено: {len(progress.solved)} из {TOTAL_TASKS} · XP: {stats['xp']}"),
+        center(t("certificate_for_course", tasks=TOTAL_TASKS, lessons=len(LESSONS))),
         center(
-            f"уровень: {stats['level_name']} · серия занятий: {streak} дн. · "
-            f"попыток проверки: {attempts_total}"
+            t("certificate_solved", solved=len(progress.solved), total=TOTAL_TASKS, xp=stats["xp"])
+        ),
+        center(
+            t(
+                "certificate_level_streak",
+                level=stats["level_name"],
+                streak=streak,
+                attempts=attempts_total,
+            )
         ),
         "",
-        center(f"занятия начаты: {started} · сертификат выдан: {today}"),
+        center(t("certificate_dates", started=started, today=today)),
         thin,
-        center(SIGNATURE),
+        center(f"{__school__} · {__site__}"),
         center(f"{__title__} {__version__} · автор {__author__}"),
         line,
     ]
@@ -110,10 +114,10 @@ def certificate_html(
     esc = html.escape
 
     return f"""<!DOCTYPE html>
-<html lang="ru">
+<html lang="{get_language()}">
 <head>
 <meta charset="utf-8">
-<title>{esc(CERTIFICATE_TITLE)} — {esc(student)}</title>
+<title>{esc(t("certificate"))} — {esc(student)}</title>
 <style>
   body {{
     font-family: Georgia, "Times New Roman", serif;
@@ -173,16 +177,15 @@ def certificate_html(
 </head>
 <body>
   <div class="certificate">
-    <h1>СЕРТИФИКАТ</h1>
-    <div class="subtitle">о прохождении курса "{esc(__title__)}" · "Python с нуля"</div>
-    <div class="grant">вручается ученику</div>
+    <h1>{esc(t("certificate"))}</h1>
+    <div class="subtitle">"{esc(__title__)}" · "Python с нуля"</div>
+    <div class="grant">{esc(t("certificate_awarded_to"))}</div>
     <div class="student">{esc(student)}</div>
     <div class="facts">
-      Курс пройден полностью: {TOTAL_TASKS} задач в {len(LESSONS)} уроках.<br>
-      Решено задач: {len(progress.solved)} из {TOTAL_TASKS} · XP: {stats["xp"]} ·
-      уровень: {esc(str(stats["level_name"]))}.<br>
-      Серия занятий: {stats["streak"]} дн. · попыток проверки: {attempts_total}.<br>
-      Занятия начаты: {esc(started)} · сертификат выдан: {today}.
+      {esc(t("certificate_for_course", tasks=TOTAL_TASKS, lessons=len(LESSONS)))}<br>
+      {esc(t("certificate_solved", solved=len(progress.solved), total=TOTAL_TASKS, xp=stats["xp"]))}<br>
+      {esc(t("certificate_level_streak", level=stats["level_name"], streak=stats["streak"], attempts=attempts_total))}<br>
+      {esc(t("certificate_dates", started=started, today=today))}
     </div>
     <div class="footer">
       {esc(SIGNATURE)}<br>

@@ -28,10 +28,13 @@ from textual.widgets import (
     TextArea,
 )
 
+from .achievements import achievement_description, achievement_title
 from .checker import TIME_LIMIT, check_task, run_snippet
 from .content import LESSONS, lesson_solved_count
 from .content.hints import hint_for
 from .editor import CompletionEditor
+from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
+from .i18n import t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
 
@@ -81,8 +84,11 @@ class LessonScreen(Screen):
     """Экран урока: краткая теория и список задач."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "back", "К списку уроков"),
-        ("ctrl+t", "themes", "Тема"),
+        ("escape", "back", "binding_back_lessons"),
+        ("ctrl+t", "themes", "binding_themes"),
+        ("ctrl+l", "language", "binding_language"),
+        ("ctrl+a", "achievements", "binding_achievements"),
+        ("ctrl+?", "help", "binding_help"),
     ]
 
     DEFAULT_CSS = """
@@ -136,8 +142,8 @@ class LessonScreen(Screen):
         solved = lesson_solved_count(self.lesson, solved_ids)
         total = len(self.lesson["tasks"])
         title.update(
-            f"[b]Урок {self.lesson_index + 1}: {self.lesson['title']}[/]"
-            f"   [dim]решено {solved}/{total}[/]"
+            f"[b]{t('lesson_number', n=self.lesson_index + 1, title=self.lesson['title'])}[/]"
+            f"   [dim]{t('lesson_done_in', solved=solved, total=total)}[/]"
         )
 
         task_list.clear()
@@ -146,7 +152,10 @@ class LessonScreen(Screen):
                 marker = "[green]✓[/]"
             else:
                 marker = "[cyan]•[/]"
-            label = f"{marker} Задача {task_index + 1}. {task['title']}  [dim]{task['xp']} XP[/]"
+            label = (
+                f"{marker} {t('task_n', n=task_index + 1)}. {task['title']}"
+                f"  [dim]{task['xp']} XP[/]"
+            )
             item = ListItem(Static(label, markup=True))
             item.task_index = task_index  # type: ignore[attr-defined]
             task_list.append(item)
@@ -173,11 +182,14 @@ class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
 
     BINDINGS: ClassVar[list] = [
-        ("ctrl+r", "run", "Запустить"),
-        ("ctrl+s", "check", "Проверить"),
-        ("ctrl+h", "hint", "Подсказка"),
-        ("ctrl+t", "themes", "Тема"),
-        ("escape", "back", "К задачам урока"),
+        ("ctrl+r", "run", "binding_run"),
+        ("ctrl+s", "check", "binding_check"),
+        ("ctrl+h", "hint", "binding_hint"),
+        ("ctrl+t", "themes", "binding_themes"),
+        ("ctrl+l", "language", "binding_language"),
+        ("ctrl+a", "achievements", "binding_achievements"),
+        ("ctrl+?", "help", "binding_help"),
+        ("escape", "back", "binding_back_tasks"),
     ]
 
     DEFAULT_CSS = """
@@ -246,10 +258,10 @@ class TaskScreen(Screen):
                 yield CompletionEditor(id="code")
                 yield TextArea(id="stdin_area")
                 with Horizontal(id="buttons"):
-                    yield Button("Запустить", id="btn_run", variant="default")
-                    yield Button("Проверить", id="btn_check", variant="success")
-                    yield Button("Подсказка", id="btn_hint", variant="warning")
-                    yield Button("Далее", id="btn_next", variant="primary", disabled=True)
+                    yield Button(t("run"), id="btn_run", variant="default")
+                    yield Button(t("check"), id="btn_check", variant="success")
+                    yield Button(t("hint"), id="btn_hint", variant="warning")
+                    yield Button(t("next"), id="btn_next", variant="primary", disabled=True)
                 yield Static("", id="attempts_info")
                 yield RichLog(id="output", markup=True, highlight=False)
         yield Footer()
@@ -263,7 +275,7 @@ class TaskScreen(Screen):
         self.current_task = self.lesson["tasks"][self.task_index]
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
 
-        self.sub_title = f"Задача {self.task_index + 1} из {len(self.lesson['tasks'])}"
+        self.sub_title = t("task_n_of_m", n=self.task_index + 1, m=len(self.lesson["tasks"]))
 
         statement = self.query_one("#statement", Markdown)
         statement.update(self.current_task["statement"])
@@ -281,10 +293,7 @@ class TaskScreen(Screen):
         output.clear()
 
         if self.solved_before_open:
-            output.write(
-                "[green]Эта задача уже решена.[/] Можно потренироваться ещё раз — "
-                "новые XP за повторное решение не начисляются."
-            )
+            output.write("[green]" + t("already_solved_note"))
 
         self._update_buttons()
 
@@ -296,15 +305,15 @@ class TaskScreen(Screen):
         attempts = progress.attempts.get(task_id, 0)
         if self.solved_before_open:
             first = progress.solved.get(task_id, "")
-            note = f"[green]✓ решена[/] {first}"
+            note = f"[green]{t('attempts_solved', date=first)}[/]"
             if attempts <= 1:
-                note += " · с первой попытки"
+                note += f" {t('attempts_first_try')}"
             else:
-                note += f" · попыток: {attempts}"
+                note += f" {t('attempts_count', n=attempts)}"
         elif attempts:
-            note = f"[yellow]◐ попыток проверок: {attempts}[/]"
+            note = f"[yellow]{t('attempts_checks', n=attempts)}[/]"
         else:
-            note = "[dim]попыток ещё не было — вперёд![/]"
+            note = f"[dim]{t('attempts_none')}[/]"
         indicator.update(note)
 
     def _update_buttons(self) -> None:
@@ -329,6 +338,15 @@ class TaskScreen(Screen):
     def action_themes(self) -> None:
         self.app.push_screen(ThemeScreen(self.store))
 
+    def action_language(self) -> None:
+        self.app.push_screen(LanguageScreen(self.store))
+
+    def action_achievements(self) -> None:
+        self.app.push_screen(AchievementsScreen(self.store))
+
+    def action_help(self) -> None:
+        self.app.push_screen(HelpScreen())
+
     def action_next_task(self) -> None:
         if self.task_index + 1 < len(self.lesson["tasks"]):
             self.task_index += 1
@@ -339,12 +357,10 @@ class TaskScreen(Screen):
         output = self.query_one("#output", RichLog)
         text = hint_for(self.current_task["id"])
         if text:
-            output.write("[magenta]Подсказка:[/]")
+            output.write(f"[magenta]{t('hint_prefix')}[/]")
             output.write(text)
         else:
-            output.write(
-                "[dim]К этой задаче подсказки пока нет — перечитайте условие и примеры.[/]"
-            )
+            output.write(f"[dim]{t('no_hint')}[/]")
 
     @work(thread=True, exclusive=True, group="run")
     def _run_worker(self, code: str, stdin_text: str) -> None:
@@ -380,7 +396,7 @@ class TaskScreen(Screen):
             pass
         output = self.query_one("#output", RichLog)
         output.clear()
-        output.write("[yellow]Запускаю код...[/]")
+        output.write(f"[yellow]{t('running_code')}[/]")
         self._set_busy(True)
         self._run_worker(editor.text, stdin_text)
 
@@ -388,7 +404,7 @@ class TaskScreen(Screen):
         editor = self.query_one("#code", TextArea)
         output = self.query_one("#output", RichLog)
         output.clear()
-        output.write(f"[yellow]Проверяю задачу... (лимит времени: {TIME_LIMIT} с)[/]")
+        output.write(f"[yellow]{t('checking_task', limit=TIME_LIMIT)}[/]")
         self._set_busy(True)
         # Передаём снимок задачи — пользователь может нажать "Далее" во время проверки
         self._check_worker(editor.text, dict(self.current_task))
@@ -409,31 +425,28 @@ class TaskScreen(Screen):
         editor = self.query_one("#code", TextArea)
         editor.text = code
         output = self.query_one("#output", RichLog)
-        output.write("[green]Код загружен из файла[/]")
+        output.write(f"[green]{t('code_from_file')}[/]")
 
     # -------------------------------------------------------------- вывод
     def _show_worker_error(self, message: str) -> None:
         output = self.query_one("#output", RichLog)
         self._set_busy(False)
-        output.write(f"[red]Внутренняя ошибка тренажёра:[/] {message}")
+        output.write(f"[red]{t('internal_error')}[/] {message}")
 
     def _show_run_result(self, result: Any) -> None:
         output = self.query_one("#output", RichLog)
         output.clear()
         self._set_busy(False)
         if result.timed_out:
-            output.write(
-                f"[red]Превышен лимит времени ({TIME_LIMIT} с). "
-                "Возможно, программа ждёт ввод или зациклилась.[/]"
-            )
+            output.write(f"[red]{t('timeout_error', limit=TIME_LIMIT)}[/]")
             return
         if result.stdout:
-            output.write("[b]Вывод программы:[/]")
+            output.write(f"[b]{t('program_output')}[/]")
             output.write(result.stdout.rstrip("\n"))
         else:
-            output.write("[dim]Программа ничего не вывела.[/]")
+            output.write(f"[dim]{t('program_no_output')}[/]")
         if result.returncode != 0:
-            output.write("[red]Программа завершилась с ошибкой:[/]")
+            output.write(f"[red]{t('program_error')}[/]")
             output.write(result.stderr.rstrip("\n"))
 
     def _show_check_result(self, result: Any, task: Dict[str, Any]) -> None:
@@ -442,7 +455,7 @@ class TaskScreen(Screen):
         self._set_busy(False)
 
         if result.error:
-            output.write("[red]Не удалось проверить задачу[/]")
+            output.write(f"[red]{t('check_failed')}[/]")
             output.write(result.error)
             self._update_attempts_indicator()
             return
@@ -454,7 +467,7 @@ class TaskScreen(Screen):
                 if case.error:
                     line += f" — [red]{case.error}[/]"
                 else:
-                    line += f" — получено: {case.got!r}, ожидалось: {case.expected!r}"
+                    line += " — " + t("got_expected", got=case.got, expected=case.expected)
             output.write(line)
 
         if result.ok:
@@ -462,38 +475,43 @@ class TaskScreen(Screen):
             gained = outcome["gained"]
             if gained:
                 lines = [
-                    f"[green bold]Задача решена! +{gained} XP[/]",
-                    f"Серия занятий: {outcome['streak']} дн.",
+                    f"[green bold]{t('task_solved', xp=gained)}[/]",
+                    f"{t('streak')}: {outcome['streak']} {t('days')}",
                 ]
                 if outcome["first_try"] and task["xp"] != gained:
-                    lines.append("Бонус +10 XP за решение с первой попытки.")
+                    lines.append(t("first_try_bonus"))
                 if outcome["level_up"]:
-                    lines.append(f"[cyan]Новый уровень: {outcome['level_up']}[/]")
+                    lines.append(f"[cyan]{t('new_level', level=outcome['level_up'])}[/]")
                 for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     lines.append(
-                        f"[magenta]Достижение: {achievement['icon']} {achievement['title']}[/]"
+                        f"[magenta]{t('achievement_word')}: {achievement['icon']} "
+                        f"{achievement_title(achievement)}[/]"
                     )
                 solved_ids = list(self.store.load().solved.keys())
                 lesson_total = len(self.lesson["tasks"])
                 solved_in_lesson = lesson_solved_count(self.lesson, solved_ids)
                 if solved_in_lesson == lesson_total:
-                    lines.append(f'[green]Урок "{self.lesson["title"]}" полностью пройден![/]')
+                    lines.append(f"[green]{t('lesson_completed', title=self.lesson['title'])}[/]")
                 for line in lines:
                     output.write(line)
                 self.app.notify(
-                    f"+{gained} XP · уровень: {self.store.load().level_name}",
-                    title="Задача решена",
+                    t(
+                        "task_solved_notify",
+                        xp=gained,
+                        level=self.store.load().level_name,
+                    ),
+                    title=t("task_solved_title"),
                     severity="information",
                 )
                 for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     self.app.notify(
-                        f"{achievement['icon']} {achievement['description']}",
-                        title=f"Достижение: {achievement['title']}",
+                        f"{achievement['icon']} {achievement_description(achievement)}",
+                        title=f"{t('achievement_word')}: {achievement_title(achievement)}",
                         severity="information",
                         timeout=6,
                     )
             else:
-                output.write("[green]Верно![/] Задача уже была решена ранее, XP не начисляются.")
+                output.write(f"[green]{t('already_solved')}[/]")
         else:
-            output.write("[red]Задача пока не решена — попробуй ещё раз![/]")
+            output.write(f"[red]{t('task_not_solved')}[/]")
         self._update_attempts_indicator()
