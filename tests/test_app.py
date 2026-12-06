@@ -130,3 +130,32 @@ def test_app_flow():
     assert "решено 2/3" in str(facts["lesson_title_after_resume"])
     assert facts["lesson2_opened"] is True
     assert facts["lesson2_title"] == LESSONS[1]["title"]
+
+
+def test_no_color_controls_monochrome():
+    """NO_COLOR: по умолчанию игнорируется, с --no-color включается монохром."""
+    import os
+
+    saved = os.environ.get("NO_COLOR")
+    try:
+        # NO_COLOR из окружения не должен включать монохром
+        os.environ["NO_COLOR"] = "1"
+        from maestro7it_trainer.app import CoachApp
+        from maestro7it_trainer.progress import ProgressStore
+
+        tmpdir = tempfile.mkdtemp(prefix="m7t_nocolor_")
+        store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+
+        app = CoachApp(store=store)
+        assert "NO_COLOR" not in os.environ
+        assert app.no_color is False
+
+        # Явный флаг включает монохром
+        app_mono = CoachApp(store=store, no_color=True)
+        assert os.environ.get("NO_COLOR") == "1"
+        assert app_mono.no_color is True
+    finally:
+        if saved is None:
+            os.environ.pop("NO_COLOR", None)
+        else:
+            os.environ["NO_COLOR"] = saved

@@ -94,6 +94,7 @@ maestro7it-trainer --import backup.json       # загрузить прогре�
 maestro7it-trainer --import backup.json --merge   # объединить с текущим
 maestro7it-trainer --certificate   # сертификат о прохождении курса
 maestro7it-trainer --certificate cert.html --name "Имя"   # HTML-сертификат
+maestro7it-trainer --no-color   # монохромный режим (NO_COLOR игнорируется по умолчанию)
 maestro7it-trainer --version   # версия
 ```
 

@@ -253,6 +253,11 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="ЧЧ:ММ-ЧЧ:ММ",
         help="интервал тёмной темы для режима schedule (по умолчанию 19:00-07:00)",
     )
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="запустить интерфейс без цветов (монохром); иначе NO_COLOR игнорируется",
+    )
     return parser
 
 
@@ -356,6 +361,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 theme=theme,
                 theme_mode=args.theme_mode,
                 theme_schedule=args.theme_schedule,
+                no_color=args.no_color,
             )
         except KeyboardInterrupt:
             print("\nЗанятие завершено. Успехов в решении задач!")

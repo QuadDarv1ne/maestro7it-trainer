@@ -94,6 +94,7 @@ maestro7it-trainer --import backup.json       # load progress from a file
 maestro7it-trainer --import backup.json --merge   # merge with current
 maestro7it-trainer --certificate   # course completion certificate
 maestro7it-trainer --certificate cert.html --name "Name"   # printable HTML certificate
+maestro7it-trainer --no-color   # monochrome mode (NO_COLOR is ignored by default)
 maestro7it-trainer --version   # version
 ```
 

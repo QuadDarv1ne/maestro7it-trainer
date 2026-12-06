@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import datetime
 from typing import ClassVar, Optional
 
@@ -228,7 +229,16 @@ class CoachApp(App):
         theme: Optional[str] = None,
         theme_mode: Optional[str] = None,
         theme_schedule: Optional[str] = None,
+        no_color: bool = False,
     ) -> None:
+        # NO_COLOR управляет монохромом Textual. Тренажёр — цветное
+        # приложение, поэтому по умолчанию переменную убираем из окружения
+        # (она часто наследуется от оболочки или агента); флаг --no-color,
+        # наоборот, включает монохром явно.
+        if no_color:
+            os.environ["NO_COLOR"] = "1"
+        else:
+            os.environ.pop("NO_COLOR", None)
         super().__init__()
         self.store = store or ProgressStore()
         self._requested_theme = theme
@@ -305,6 +315,7 @@ def run_app(
     theme: Optional[str] = None,
     theme_mode: Optional[str] = None,
     theme_schedule: Optional[str] = None,
+    no_color: bool = False,
 ) -> None:
     """Запустить тренажёр в интерактивном режиме."""
     CoachApp(
@@ -312,4 +323,5 @@ def run_app(
         theme=theme,
         theme_mode=theme_mode,
         theme_schedule=theme_schedule,
+        no_color=no_color,
     ).run()
