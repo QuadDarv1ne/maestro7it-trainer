@@ -44,7 +44,8 @@ Version: 1.5.0
   daily streak, attempt statistics.
 - **Run without checking** — the "Run" button executes your code with
   any input; experiment as much as you like.
-- **7 color themes** — dark, light, ocean, lime, blue, orange, violet.
+- **8 color themes** — lavender (default), dark, light, ocean, lime, blue,
+  orange, violet.
   Switch on the fly (`Ctrl+T`) with live preview; your choice is
   remembered between launches.
 - **Auto theme by system and time** — "System" mode follows the OS
@@ -135,7 +136,8 @@ The `--theme` flag sets a one-shot theme and takes priority over auto switching.
 
 | Theme | Flag | Mood |
 | --- | --- | --- |
-| Dark | `--theme dark` | graphite with teal accents (default) |
+| Lavender | `--theme lavender` | light lavender-violet (default) |
+| Dark | `--theme dark` | graphite with teal accents |
 | Light | `--theme light` | daylight mode for bright terminals |
 | Ocean | `--theme ocean` | deep blue-teal |
 | Lime | `--theme lime` | juicy lime and green |
@@ -260,7 +262,7 @@ maestro7it-trainer/
 │   ├── checker.py              # student code runner and checker
 │   ├── progress.py             # XP, levels, daily streak
 │   ├── achievements.py         # student achievements
-│   ├── themes.py               # 7 color themes and their aliases
+│   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
 │   └── content/                # course: 31 lessons, 100 tasks

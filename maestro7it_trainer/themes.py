@@ -15,11 +15,31 @@ from typing import Any, Dict, List, Optional
 from textual.app import App
 from textual.theme import Theme
 
-#: Тема по умолчанию — тёмная.
-DEFAULT_THEME = "m7t-dark"
+#: Тема по умолчанию — светлая лавандовая.
+DEFAULT_THEME = "m7t-lavender"
 
 #: Все темы курса в порядке показа в меню.
 THEMES: List[Dict[str, Any]] = [
+    {
+        "id": "m7t-lavender",
+        "title": "Лаванда",
+        "description": "светлая лавандово-фиолетовая (по умолчанию)",
+        "aliases": ["lavender", "лаванда", "светло-фиолетовая", "lilac", "сирень"],
+        "theme": Theme(
+            name="m7t-lavender",
+            primary="#7c5cd6",
+            secondary="#9a7be0",
+            accent="#a855f7",
+            warning="#b45309",
+            error="#c62828",
+            success="#2e7d32",
+            foreground="#2a2237",
+            background="#faf8ff",
+            surface="#ffffff",
+            panel="#efe9fb",
+            dark=False,
+        ),
+    },
     {
         "id": "m7t-dark",
         "title": "Тёмная",
