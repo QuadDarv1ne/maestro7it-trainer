@@ -113,26 +113,33 @@ HINTS: Dict[str, str] = {
     "l26t1": 'sqlite3.connect(":memory:"), CREATE TABLE, INSERT через executemany с ?, commit, затем SELECT COUNT(*).',
     "l26t2": "SELECT grade ... WHERE name = ?; fetchone() вернёт кортеж или None.",
     "l26t3": 'WHERE name LIKE ? с шаблоном letter + "%" и ORDER BY name; имена — первый столбец каждой строки.',
+    "l26t4": "SELECT grade FROM students GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC LIMIT 1 — частота в ORDER BY, а меньшая оценка при равенстве даст ASC.",
     # ----------------------------------------------------- урок 27 (SQL)
     "l27t1": "SELECT name FROM students ORDER BY grade DESC LIMIT ? — и соберите первые столбцы строк.",
     "l27t2": "AVG(grade) по пустой таблице даёт NULL (None в Python) — этот случай верните как 0.",
     "l27t3": "SELECT COUNT(*) FROM students WHERE grade >= ?.",
+    "l27t4": "Один запрос вернёт оба значения сразу: SELECT MIN(grade), MAX(grade) FROM students — они придут кортежем.",
     # ----------------------------------------------------- урок 28 (SQL)
     "l28t1": "UPDATE students SET grade = grade + ? WHERE name = ?, потом SELECT grade ORDER BY id.",
     "l28t2": "DELETE FROM students WHERE grade < ?, затем SELECT name ORDER BY id.",
     "l28t3": "UPDATE ... SET grade = ? WHERE name = ?, а список пар даст SELECT name, grade ORDER BY id.",
+    "l28t4": "UPDATE без WHERE меняет все строки: SET grade = MIN(grade + ?, 5) — SQL-функция MIN вернёт меньшее из двух значений.",
     # ----------------------------------------------- урок 29 (алгоритмы)
     "l29t1": "Переберите enumerate(items) и сразу возвращайте индекс при совпадении; после цикла — -1.",
     "l29t2": "Держите low и high, mid = (low + high) // 2: равенство — return mid, середина меньше — low = mid + 1, иначе high = mid - 1.",
     "l29t3": "while low < high: если items[mid] < target, то low = mid + 1, иначе high = mid; в конце верните low.",
+    "l29t4": "При items[mid] == target запомните answer = mid и продолжите вправо (low = mid + 1): правее могут быть ещё копии.",
     # ----------------------------------------------- урок 30 (алгоритмы)
     "l30t1": "result = list(nums); двойной цикл по соседям: если левый больше — обменяйте местами.",
     "l30t2": "На каждом шаге ищите индекс минимального элемента в остатке и обменяйте его с result[i].",
     "l30t3": "Два курсора i и j: добавляйте меньший из a[i], b[j] и сдвигайте его курсор; хвосты добавьте extend-ом.",
+    "l30t4": "Для каждого result[i] храните current, сдвигайте большие элементы вправо (while j > 0 and result[j - 1] > current) и вставляйте current на место j.",
     # ----------------------------------------------- урок 31 (алгоритмы)
     "l31t1": "Базовый случай: if n <= 1: return 1; шаг: return n * factorial(n - 1).",
     "l31t2": "Базовый случай: if n < 2: return n; шаг: сумма fibonacci(n - 1) и fibonacci(n - 2).",
     "l31t3": "if exp == 0: return 1; half = quick_pow(base, exp // 2); чётная степень — half * half, нечётная — half * half * base.",
+    "l31t4": "База: if n < 10: return n; шаг: digit_sum(n // 10) + n % 10 — остальное число плюс последняя цифра.",
+    "l31t5": "База: len(text) <= 1 — True; крайние символы не равны — False, иначе рекурсия на text[1:-1].",
 }
 
 

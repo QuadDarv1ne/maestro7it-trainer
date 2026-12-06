@@ -17,7 +17,7 @@ a daily learning streak.
 **Maestro7IT Programming School**
 Website: [school-maestro7it.ru](https://school-maestro7it.ru/)
 Email: maksimqwe42@mail.ru
-Version: 1.3.1
+Version: 1.5.0
 
 > 🇷🇺 Русская документация: [README.md](README.md)
 
@@ -25,7 +25,7 @@ Version: 1.3.1
 
 ## Features
 
-- **93 tasks in 31 lessons** — a complete "Python from scratch" course:
+- **100 tasks in 31 lessons** — a complete "Python from scratch" course:
   from the first `print()` call to classes, inheritance and a final
   project. After the core course — two extra modules: **SQL**
   (SQLite databases) and **Algorithms** (search, sorting, recursion).
@@ -91,6 +91,8 @@ maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
 maestro7it-trainer --export backup.json       # save progress to a file
 maestro7it-trainer --import backup.json       # load progress from a file
 maestro7it-trainer --import backup.json --merge   # merge with current
+maestro7it-trainer --certificate   # course completion certificate
+maestro7it-trainer --certificate cert.html --name "Name"   # printable HTML certificate
 maestro7it-trainer --version   # version
 ```
 
@@ -237,7 +239,7 @@ Achievements unlock automatically after solving tasks:
 | ▤ | Data keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 93 course tasks |
+| ♛ | Code Maestro | all 100 course tasks |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -261,7 +263,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 7 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └── content/                # course: 31 lessons, 93 tasks
+│   └── content/                # course: 31 lessons, 100 tasks
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21

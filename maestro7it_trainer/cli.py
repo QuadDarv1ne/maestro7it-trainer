@@ -14,7 +14,9 @@
   — тёмная тема ночью по своему расписанию;
 * ``maestro7it-trainer --export progress.json``  — сохранить прогресс в файл;
 * ``maestro7it-trainer --import progress.json``  — загрузить прогресс из файла;
-* ``maestro7it-trainer --import p.json --merge`` — объединить с текущим.
+* ``maestro7it-trainer --import p.json --merge`` — объединить с текущим;
+* ``maestro7it-trainer --certificate``            — сертификат о прохождении курса;
+* ``maestro7it-trainer --certificate cert.html --name "Имя"`` — сохранить HTML-сертификат.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -127,6 +129,43 @@ def _print_report(store: ProgressStore) -> None:
         print()
 
 
+def _handle_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
+    """Сертификат о прохождении: показать или сохранить в файл."""
+    return _issue_certificate(store, args)
+
+
+def _issue_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
+    """Общая логика сертификата: проверка курса, вывод, сохранение."""
+    from .certificate import course_completed, issue_certificate
+
+    progress = store.load()
+    if not course_completed(progress):
+        solved = len(progress.solved)
+        remaining = TOTAL_TASKS - solved
+        print("Сертификат выдаётся за полное прохождение курса.", file=sys.stderr)
+        print(
+            f"Решено {solved} из {TOTAL_TASKS} задач — осталось {remaining}. Удачи!",
+            file=sys.stderr,
+        )
+        return 1
+    # Имя запоминаем в прогрессе — сертификаты и отчёты будут с ним
+    if args.name:
+        progress.student_name = args.name.strip()
+        try:
+            store.save(progress)
+        except OSError:
+            pass
+    result = issue_certificate(store, name=args.name, save_as=args.certificate)
+    if args.certificate == "-":
+        print(result.text)
+    elif result.saved_path and result.html:
+        print(f"HTML-сертификат сохранён: {result.saved_path}")
+        print("Откройте файл в браузере и распечатайте (Ctrl+P).")
+    elif result.saved_path:
+        print(f"Текстовый сертификат сохранён: {result.saved_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="maestro7it-trainer",
@@ -161,6 +200,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--merge",
         action="store_true",
         help="с --import: объединить импортируемый прогресс с текущим",
+    )
+    parser.add_argument(
+        "--certificate",
+        nargs="?",
+        const="-",
+        metavar="ФАЙЛ",
+        help=(
+            "сертификат о прохождении курса: без значения — показать в терминале, "
+            "с ФАЙЛ — сохранить (.html — для печати, иначе текст)"
+        ),
+    )
+    parser.add_argument(
+        "--name",
+        metavar="ИМЯ",
+        help="имя ученика для сертификата (по умолчанию берётся из прогресса)",
     )
     parser.add_argument(
         "--lessons",
@@ -247,6 +301,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.themes:
             _print_themes(store)
             return 0
+
+        if args.certificate is not None:
+            return _handle_certificate(store, args)
 
         if args.report:
             _print_report(store)

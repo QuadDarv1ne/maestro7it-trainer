@@ -17,7 +17,7 @@
 **Школа программирования Maestro7IT**
 Сайт: [school-maestro7it.ru](https://school-maestro7it.ru/)
 Почта: maksimqwe42@mail.ru
-Версия: 1.3.1
+Версия: 1.5.0
 
 > 🇬🇧 English documentation: [README.en.md](README.en.md)
 
@@ -25,7 +25,7 @@
 
 ## Возможности
 
-- **93 задачи в 31 уроке** — полный курс "Python с нуля": от первой
+- **100 задач в 31 уроке** — полный курс "Python с нуля": от первой
   команды `print()` до классов, наследования и итогового проекта.
   После основного курса — два дополнительных модуля:
   **SQL** (базы данных SQLite) и **Алгоритмы** (поиск, сортировки,
@@ -92,6 +92,8 @@ maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
 maestro7it-trainer --export backup.json       # сохранить прогресс в файл
 maestro7it-trainer --import backup.json       # загрузить прогресс из файла
 maestro7it-trainer --import backup.json --merge   # объединить с текущим
+maestro7it-trainer --certificate   # сертификат о прохождении курса
+maestro7it-trainer --certificate cert.html --name "Имя"   # HTML-сертификат
 maestro7it-trainer --version   # версия
 ```
 
@@ -240,7 +242,7 @@ maestro7it-trainer --version   # версия
 | ▤ | Хранитель данных | все задачи модуля "SQL" |
 | λ | Алгоритмист | все задачи модуля "Алгоритмы" |
 | ◆ | Экватор | половина задач курса |
-| ♛ | Маэстро кода | все 93 задачи курса |
+| ♛ | Маэстро кода | все 100 задач курса |
 
 Открытые достижения видны в панели главного меню и в
 `maestro7it-trainer --stats`; момент открытия сопровождается
@@ -265,7 +267,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 7 тем оформления и их псевдонимы
 │   ├── theme_mode.py           # режимы темы: системная, по времени
 │   ├── theme_screen.py         # экран выбора темы с предпросмотром
-│   └── content/                # курс: 31 урок, 93 задачи
+│   └── content/                # курс: 31 урок, 100 задач
 │       ├── basics.py           # уроки 1-7
 │       ├── loops_collections.py# уроки 8-15
 │       ├── functions.py        # уроки 16-21

@@ -193,6 +193,67 @@ LESSONS_26_28 = [
                     "    return [row[0] for row in cur.fetchall()]\n"
                 ),
             },
+            {
+                "id": "l26t4",
+                "title": "Самая частая буква оценок",
+                "statement": (
+                    "Реализуйте функцию `most_common_grade(rows)`: создайте\n"
+                    "таблицу `students (name TEXT, grade INTEGER)`, вставьте\n"
+                    "записи и верните оценку, которая встречается чаще всего.\n"
+                    "При равенстве частот верните меньшую оценку.\n\n"
+                    "```python\n"
+                    'most_common_grade([("Аня", 5), ("Борис", 4), ("Вера", 5)])  # 5\n'
+                    'most_common_grade([("Аня", 3), ("Борис", 4)])                # 3\n'
+                    "```\n\n"
+                    "Сгруппируйте строки по оценке: `GROUP BY grade`, посчитайте\n"
+                    "каждую группу через `COUNT(*)`, отсортируйте по частоте\n"
+                    "по убыванию и по самой оценке по возрастанию, затем\n"
+                    "возьмите первую строку (`LIMIT 1`)."
+                ),
+                "kind": "func",
+                "target": "most_common_grade",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def most_common_grade(rows):\n"
+                    "    # сгруппируйте по grade, посчитайте COUNT(*),\n"
+                    "    # отсортируйте и возьмите первую строку\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 5], ["Борис", 4], ["Вера", 5]]],
+                        "expected": 5,
+                    },
+                    {"args": [[["Аня", 3], ["Борис", 4]]], "expected": 3},
+                    {
+                        "args": [[["Аня", 4], ["Борис", 3], ["Вера", 4], ["Гриша", 3]]],
+                        "expected": 3,
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def most_common_grade(rows):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    "    cur.execute(\n"
+                    '        "SELECT grade FROM students "\n'
+                    '        "GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC LIMIT 1"\n'
+                    "    )\n"
+                    "    return cur.fetchone()[0]\n"
+                ),
+            },
         ],
     },
     {
@@ -377,6 +438,64 @@ LESSONS_26_28 = [
                     "        (min_grade,),\n"
                     "    )\n"
                     "    return cur.fetchone()[0]\n"
+                ),
+            },
+            {
+                "id": "l27t4",
+                "title": "Лучший и худший результат",
+                "statement": (
+                    "Реализуйте функцию `grade_range(rows)`: создайте таблицу\n"
+                    "`students (name TEXT, grade INTEGER)`, вставьте записи и\n"
+                    "верните кортеж `(минимальная оценка, максимальная оценка)`.\n\n"
+                    "```python\n"
+                    'grade_range([("Аня", 4), ("Борис", 5), ("Вера", 3)])  # (3, 5)\n'
+                    'grade_range([("Аня", 4)])                              # (4, 4)\n'
+                    "```\n\n"
+                    "Оба значения можно получить одним запросом:\n"
+                    "`SELECT MIN(grade), MAX(grade) FROM students` вернёт строку\n"
+                    "из двух чисел сразу."
+                ),
+                "kind": "func",
+                "target": "grade_range",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def grade_range(rows):\n"
+                    "    # одним запросом получите MIN(grade) и MAX(grade)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 4], ["Борис", 5], ["Вера", 3]]],
+                        "expected": (3, 5),
+                    },
+                    {"args": [[["Аня", 4]]], "expected": (4, 4)},
+                    {
+                        "args": [[["Аня", 2], ["Борис", 2]]],
+                        "expected": (2, 2),
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def grade_range(rows):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    "    cur.execute(\n"
+                    '        "SELECT MIN(grade), MAX(grade) FROM students"\n'
+                    "    )\n"
+                    "    row = cur.fetchone()\n"
+                    "    return (row[0], row[1])\n"
                 ),
             },
         ],
@@ -585,6 +704,71 @@ LESSONS_26_28 = [
                     '        "SELECT name, grade FROM students ORDER BY id"\n'
                     "    )\n"
                     "    return cur.fetchall()\n"
+                ),
+            },
+            {
+                "id": "l28t4",
+                "title": "Все на пересдачу",
+                "statement": (
+                    "Реализуйте функцию `curve_grades(rows, add)`: создайте\n"
+                    "таблицу `students (id INTEGER PRIMARY KEY, name TEXT,\n"
+                    "grade INTEGER)`, вставьте записи и прибавьте `add` ко всем\n"
+                    "оценкам сразу (один `UPDATE` без `WHERE`), но не выше 5:\n"
+                    "оценка 5 должна остаться 5. Верните список оценок в порядке\n"
+                    "вставки.\n\n"
+                    "```python\n"
+                    'curve_grades([("Аня", 4), ("Борис", 5)], 1)  # [5, 5]\n'
+                    'curve_grades([("Аня", 3)], 2)                 # [5]\n'
+                    "```\n\n"
+                    "Ограничение сверху даёт SQL-функция `MIN`: запись\n"
+                    "`SET grade = MIN(grade + ?, 5)` вернёт меньшее из двух\n"
+                    "значений. `UPDATE` без `WHERE` меняет все строки таблицы."
+                ),
+                "kind": "func",
+                "target": "curve_grades",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def curve_grades(rows, add):\n"
+                    "    # один UPDATE без WHERE с MIN(grade + ?, 5),\n"
+                    "    # затем верните оценки по ORDER BY id\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 4], ["Борис", 5]], 1],
+                        "expected": [5, 5],
+                    },
+                    {"args": [[["Аня", 3]], 2], "expected": [5]},
+                    {
+                        "args": [[["Аня", 2], ["Борис", 3], ["Вера", 4]], 1],
+                        "expected": [3, 4, 5],
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def curve_grades(rows, add):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+                    '        "name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+                    "        rows,\n"
+                    "    )\n"
+                    "    cur.execute(\n"
+                    '        "UPDATE students SET grade = MIN(grade + ?, 5)",\n'
+                    "        (add,),\n"
+                    "    )\n"
+                    "    conn.commit()\n"
+                    '    cur.execute("SELECT grade FROM students ORDER BY id")\n'
+                    "    return [row[0] for row in cur.fetchall()]\n"
                 ),
             },
         ],

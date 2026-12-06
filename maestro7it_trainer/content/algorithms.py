@@ -162,6 +162,55 @@ LESSONS_29_31 = [
                     "    return low\n"
                 ),
             },
+            {
+                "id": "l29t4",
+                "title": "Последнее вхождение",
+                "statement": (
+                    "Реализуйте функцию `last_index(items, target)`: список\n"
+                    "`items` отсортирован по возрастанию (значения могут\n"
+                    "повторяться). Верните индекс **последнего** вхождения\n"
+                    "`target` или `-1`, если значения нет.\n\n"
+                    "```python\n"
+                    "last_index([1, 2, 2, 2, 3], 2)  # 3\n"
+                    "last_index([1, 2, 3], 2)        # 1\n"
+                    "last_index([1, 2, 3], 5)        # -1\n"
+                    "```\n\n"
+                    "Это вариация бинарного поиска: при совпадении запоминаем\n"
+                    "индекс и продолжаем искать правее (`low = mid + 1`) —\n"
+                    "так же устроен `bisect_right`."
+                ),
+                "kind": "func",
+                "target": "last_index",
+                "xp": 40,
+                "starter": (
+                    "def last_index(items, target):\n"
+                    "    # бинарный поиск: при совпадении запомните mid\n"
+                    "    # и продолжите поиск в правой половине\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [[1, 2, 2, 2, 3], 2], "expected": 3},
+                    {"args": [[1, 2, 3], 2], "expected": 1},
+                    {"args": [[1, 2, 3], 5], "expected": -1},
+                    {"args": [[2, 2], 2], "expected": 1},
+                    {"args": [[], 1], "expected": -1},
+                ],
+                "solution": (
+                    "def last_index(items, target):\n"
+                    "    low, high = 0, len(items) - 1\n"
+                    "    answer = -1\n"
+                    "    while low <= high:\n"
+                    "        mid = (low + high) // 2\n"
+                    "        if items[mid] == target:\n"
+                    "            answer = mid\n"
+                    "            low = mid + 1\n"
+                    "        elif items[mid] < target:\n"
+                    "            low = mid + 1\n"
+                    "        else:\n"
+                    "            high = mid - 1\n"
+                    "    return answer\n"
+                ),
+            },
         ],
     },
     {
@@ -324,6 +373,52 @@ LESSONS_29_31 = [
                     "    return result\n"
                 ),
             },
+            {
+                "id": "l30t4",
+                "title": "Сортировка вставками",
+                "statement": (
+                    "Реализуйте функцию `insertion_sort(nums)`, которая возвращает\n"
+                    "**новый список** из чисел `nums`, отсортированный по\n"
+                    "возрастанию, алгоритмом сортировки вставками.\n\n"
+                    "```python\n"
+                    "insertion_sort([3, 1, 2])       # [1, 2, 3]\n"
+                    "insertion_sort([5, 4, 3, 2, 1]) # [1, 2, 3, 4, 5]\n"
+                    "```\n\n"
+                    "Идея: берём элементы по одному и вставляем каждый на своё\n"
+                    "место в уже отсортированную часть — как карты в руке при\n"
+                    "раздаче. Удобно идти от второго элемента и сдвигать\n"
+                    "большие значения вправо, пока не найдётся место для\n"
+                    "текущего (`while j > 0 and result[j - 1] > current`)."
+                ),
+                "kind": "func",
+                "target": "insertion_sort",
+                "xp": 40,
+                "starter": (
+                    "def insertion_sort(nums):\n"
+                    "    result = list(nums)\n"
+                    "    # вставляйте result[i] на место среди первых i элементов\n"
+                    "    return result\n"
+                ),
+                "tests": [
+                    {"args": [[3, 1, 2]], "expected": [1, 2, 3]},
+                    {"args": [[5, 4, 3, 2, 1]], "expected": [1, 2, 3, 4, 5]},
+                    {"args": [[]], "expected": []},
+                    {"args": [[1]], "expected": [1]},
+                    {"args": [[2, 2, 1, 1]], "expected": [1, 1, 2, 2]},
+                ],
+                "solution": (
+                    "def insertion_sort(nums):\n"
+                    "    result = list(nums)\n"
+                    "    for i in range(1, len(result)):\n"
+                    "        current = result[i]\n"
+                    "        j = i\n"
+                    "        while j > 0 and result[j - 1] > current:\n"
+                    "            result[j] = result[j - 1]\n"
+                    "            j -= 1\n"
+                    "        result[j] = current\n"
+                    "    return result\n"
+                ),
+            },
         ],
     },
     {
@@ -460,6 +555,89 @@ LESSONS_29_31 = [
                     "    if exp % 2 == 0:\n"
                     "        return half * half\n"
                     "    return half * half * base\n"
+                ),
+            },
+            {
+                "id": "l31t4",
+                "title": "Сумма цифр рекурсией",
+                "statement": (
+                    "Реализуйте функцию `digit_sum(n)` рекурсивно (без циклов и\n"
+                    "без `str`): возвращает сумму цифр неотрицательного числа\n"
+                    "`n`.\n\n"
+                    "```python\n"
+                    "digit_sum(1234)  # 10  (1+2+3+4)\n"
+                    "digit_sum(7)     # 7\n"
+                    "digit_sum(0)     # 0\n"
+                    "```\n\n"
+                    "Базовый случай — одна цифра (`n < 10`) — возвращаем саму.\n"
+                    "Шаг: последняя цифра это `n % 10`, остальное число —\n"
+                    "`n // 10`, значит ответ `digit_sum(n // 10) + n % 10`."
+                ),
+                "kind": "func",
+                "target": "digit_sum",
+                "xp": 30,
+                "starter": (
+                    "def digit_sum(n):\n"
+                    "    # база: n < 10 -> n\n"
+                    "    # шаг: digit_sum(n // 10) + n % 10\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [1234], "expected": 10},
+                    {"args": [7], "expected": 7},
+                    {"args": [0], "expected": 0},
+                    {"args": [999], "expected": 27},
+                    {"args": [10], "expected": 1},
+                ],
+                "solution": (
+                    "def digit_sum(n):\n"
+                    "    if n < 10:\n"
+                    "        return n\n"
+                    "    return digit_sum(n // 10) + n % 10\n"
+                ),
+            },
+            {
+                "id": "l31t5",
+                "title": "Палиндром рекурсией",
+                "statement": (
+                    "Реализуйте функцию `is_palindrome(text)`, которая проверяет\n"
+                    "рекурсивно (без срезов с шагом `[::-1]` и без `reversed`),\n"
+                    "является ли строка `text` палиндромом — читается одинаково\n"
+                    "в обе стороны. Возвращает `True` или `False`.\n\n"
+                    "```python\n"
+                    'is_palindrome("шалаш")   # True\n'
+                    'is_palindrome("привет")  # False\n'
+                    'is_palindrome("")        # True (пустая строка — палиндром)\n'
+                    'is_palindrome("а")       # True\n'
+                    "```\n\n"
+                    "База: строки длиной 0 или 1 — всегда палиндром. Шаг: если\n"
+                    "первый и последний символ равны, проверяем рекурсивно\n"
+                    "среднюю часть `text[1:-1]`."
+                ),
+                "kind": "func",
+                "target": "is_palindrome",
+                "xp": 40,
+                "starter": (
+                    "def is_palindrome(text):\n"
+                    "    # база: len(text) <= 1 -> True\n"
+                    "    # шаг: сравните крайние символы и проверьте text[1:-1]\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": ["шалаш"], "expected": True},
+                    {"args": ["привет"], "expected": False},
+                    {"args": [""], "expected": True},
+                    {"args": ["а"], "expected": True},
+                    {"args": ["абба"], "expected": True},
+                    {"args": ["абаб"], "expected": False},
+                ],
+                "solution": (
+                    "def is_palindrome(text):\n"
+                    "    if len(text) <= 1:\n"
+                    "        return True\n"
+                    "    if text[0] != text[-1]:\n"
+                    "        return False\n"
+                    "    return is_palindrome(text[1:-1])\n"
                 ),
             },
         ],

@@ -214,6 +214,11 @@ class TaskScreen(Screen):
     #buttons Button {
         margin: 0 1 0 0;
     }
+    #attempts_info {
+        height: auto;
+        padding: 0 2;
+        margin: 0 1;
+    }
     #output {
         height: 1fr;
         border: round $success;
@@ -244,6 +249,7 @@ class TaskScreen(Screen):
                     yield Button("Проверить", id="btn_check", variant="success")
                     yield Button("Подсказка", id="btn_hint", variant="warning")
                     yield Button("Далее", id="btn_next", variant="primary", disabled=True)
+                yield Static("", id="attempts_info")
                 yield RichLog(id="output", markup=True, highlight=False)
         yield Footer()
 
@@ -260,6 +266,7 @@ class TaskScreen(Screen):
 
         statement = self.query_one("#statement", Markdown)
         statement.update(self.current_task["statement"])
+        self._update_attempts_indicator()
 
         editor = self.query_one("#code", TextArea)
         editor.text = self.current_task.get("starter", "")
@@ -279,6 +286,25 @@ class TaskScreen(Screen):
             )
 
         self._update_buttons()
+
+    def _update_attempts_indicator(self) -> None:
+        """Мини-индикатор попыток в шапке блока условия задачи."""
+        indicator = self.query_one("#attempts_info", Static)
+        task_id = self.current_task["id"]
+        progress = self.store.load()
+        attempts = progress.attempts.get(task_id, 0)
+        if self.solved_before_open:
+            first = progress.solved.get(task_id, "")
+            note = f"[green]✓ решена[/] {first}"
+            if attempts <= 1:
+                note += " · с первой попытки"
+            else:
+                note += f" · попыток: {attempts}"
+        elif attempts:
+            note = f"[yellow]◐ попыток проверок: {attempts}[/]"
+        else:
+            note = "[dim]попыток ещё не было — вперёд![/]"
+        indicator.update(note)
 
     def _update_buttons(self) -> None:
         """Обновить доступность кнопки "Далее"."""
@@ -417,6 +443,7 @@ class TaskScreen(Screen):
         if result.error:
             output.write("[red]Не удалось проверить задачу[/]")
             output.write(result.error)
+            self._update_attempts_indicator()
             return
 
         for case in result.cases:
@@ -467,4 +494,5 @@ class TaskScreen(Screen):
             else:
                 output.write("[green]Верно![/] Задача уже была решена ранее, XP не начисляются.")
         else:
-            output.write("[red]Пока не проходит.[/] Смотрите разбор тестов выше.")
+            output.write("[red]Задача пока не решена — попробуй ещё раз![/]")
+        self._update_attempts_indicator()

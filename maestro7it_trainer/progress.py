@@ -88,6 +88,8 @@ class Progress:
     theme_mode: str = MODE_MANUAL
     #: Интервал тёмной темы для режима schedule: "ЧЧ:ММ-ЧЧ:ММ"
     theme_schedule: Optional[str] = None
+    #: Имя ученика для сертификата (заполняется флагом --name)
+    student_name: Optional[str] = None
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -135,6 +137,7 @@ class ProgressStore:
                 theme=raw.get("theme"),
                 theme_mode=raw.get("theme_mode") or MODE_MANUAL,
                 theme_schedule=raw.get("theme_schedule"),
+                student_name=raw.get("student_name"),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -155,6 +158,7 @@ class ProgressStore:
             "theme": progress.theme,
             "theme_mode": progress.theme_mode,
             "theme_schedule": progress.theme_schedule,
+            "student_name": progress.student_name,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -194,6 +198,7 @@ class ProgressStore:
                 "theme": progress.theme,
                 "theme_mode": progress.theme_mode,
                 "theme_schedule": progress.theme_schedule,
+                "student_name": progress.student_name,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -227,6 +232,7 @@ class ProgressStore:
             theme=data.get("theme"),
             theme_mode=data.get("theme_mode") or MODE_MANUAL,
             theme_schedule=data.get("theme_schedule"),
+            student_name=data.get("student_name"),
         )
         if merge:
             current = self.load()
@@ -236,6 +242,9 @@ class ProgressStore:
                 current.attempts[task_id] = max(current.attempts.get(task_id, 0), count)
             for achievement_id, opened in imported.achievements.items():
                 current.achievements.setdefault(achievement_id, opened)
+            # Имя ученика: приоритет у явно указанного в текущем прогрессе
+            if imported.student_name and not current.student_name:
+                current.student_name = imported.student_name
             current.xp = max(current.xp, imported.xp)
             current.streak_days = max(current.streak_days, imported.streak_days)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
