@@ -112,8 +112,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [{"stdout": "My name is Max, I am 17 years old\n"}],
         "solution": (
-            'name = "Max"\nage = 17\n'
-            'print("My name is", name + ", I am", age, "years old")\n'
+            'name = "Max"\nage = 17\nprint("My name is", name + ", I am", age, "years old")\n'
         ),
     },
     "hint.l02t2": 'Build an f-string: f"My name is {name}, I am {age} years old".',
@@ -195,10 +194,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"stdin": "7\n12\n", "stdout": "Each: 0\nLeft: 7\n"},
         ],
         "solution": (
-            "n = int(input())\n"
-            "k = int(input())\n"
-            'print("Each:", n // k)\n'
-            'print("Left:", n % k)\n'
+            'n = int(input())\nk = int(input())\nprint("Each:", n // k)\nprint("Left:", n % k)\n'
         ),
     },
     "hint.l03t2": "Each child gets n // k candies, and the remainder is n % k.",
@@ -378,11 +374,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"stdin": "0\n", "stdout": "Even\n"},
         ],
         "solution": (
-            "n = int(input())\n"
-            "if n % 2 == 0:\n"
-            '    print("Even")\n'
-            "else:\n"
-            '    print("Odd")\n'
+            'n = int(input())\nif n % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")\n'
         ),
     },
     "hint.l06t1": "Evenness is checked with the remainder: n % 2 == 0.",
@@ -558,13 +550,10 @@ TRANSLATIONS: Dict[str, Any] = {
             {"stdin": "3\n", "stdout": "3\n2\n1\nGo!\n"},
             {"stdin": "1\n", "stdout": "1\nGo!\n"},
         ],
-        "solution": (
-            'n = int(input())\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Go!")\n'
-        ),
+        "solution": ('n = int(input())\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Go!")\n'),
     },
     "hint.l08t1": (
-        'while n > 0: print n and decrement the counter (n -= 1); after the '
-        'loop print "Go!".'
+        'while n > 0: print n and decrement the counter (n -= 1); after the loop print "Go!".'
     ),
     "task.l08t2": {
         "title": "Sum of numbers until zero",
@@ -587,9 +576,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "print(total)\n"
         ),
     },
-    "hint.l08t2": (
-        "Keep a sum variable; read numbers in a while loop until input gives 0."
-    ),
+    "hint.l08t2": ("Keep a sum variable; read numbers in a while loop until input gives 0."),
     "task.l08t3": {
         "title": "Powers of two",
         "statement": (
@@ -610,9 +597,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": "n = int(input())\np = 1\nwhile p <= n:\n    print(p)\n    p *= 2\n",
     },
-    "hint.l08t3": (
-        "Multiplier: power = 1, in the loop print and multiply by 2 while power <= n."
-    ),
+    "hint.l08t3": ("Multiplier: power = 1, in the loop print and multiply by 2 while power <= n."),
     # ---------------------------------------------------------------- lesson 9
     "lesson.l09": {
         "title": "The for loop and range()",
@@ -641,16 +626,10 @@ TRANSLATIONS: Dict[str, Any] = {
             {"stdin": "100\n", "stdout": "5050\n"},
         ],
         "solution": (
-            "n = int(input())\n"
-            "total = 0\n"
-            "for i in range(1, n + 1):\n"
-            "    total += i\n"
-            "print(total)\n"
+            "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n"
         ),
     },
-    "hint.l09t1": (
-        "The sum accumulates in a loop over range(1, n + 1) or via sum(range(...))."
-    ),
+    "hint.l09t1": ("The sum accumulates in a loop over range(1, n + 1) or via sum(range(...))."),
     "task.l09t2": {
         "title": "Multiplication table",
         "statement": (
@@ -735,9 +714,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "Hint: index `-1` is the last element."
         ),
         "tests": [{"stdout": "4\n42\n"}],
-        "solution": (
-            "numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[0])\nprint(numbers[-1])\n"
-        ),
+        "solution": ("numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[0])\nprint(numbers[-1])\n"),
     },
     "hint.l10t1": "The first element is numbers[0], the last is numbers[-1].",
     "task.l10t2": {
@@ -832,14 +809,10 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [{"stdout": "[3, 7, 19, 25, 42]\n[42, 25, 19, 7, 3]\n"}],
         "solution": (
-            "nums = [42, 7, 19, 3, 25]\n"
-            "print(sorted(nums))\n"
-            "print(sorted(nums, reverse=True))\n"
+            "nums = [42, 7, 19, 3, 25]\nprint(sorted(nums))\nprint(sorted(nums, reverse=True))\n"
         ),
     },
-    "hint.l11t2": (
-        "sorted(nums) - ascending, sorted(nums, reverse=True) - descending."
-    ),
+    "hint.l11t2": ("sorted(nums) - ascending, sorted(nums, reverse=True) - descending."),
     "task.l11t3": {
         "title": "Editing a list",
         "statement": (
@@ -852,13 +825,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "```"
         ),
         "tests": [{"stdout": "[1, 2, 4, 5, 99]\n"}],
-        "solution": (
-            "nums = [1, 2, 3, 4, 5]\nnums.remove(3)\nnums.append(99)\nprint(nums)\n"
-        ),
+        "solution": ("nums = [1, 2, 3, 4, 5]\nnums.remove(3)\nnums.append(99)\nprint(nums)\n"),
     },
-    "hint.l11t3": (
-        "nums.remove(3) removes the number, nums.append(99) adds it to the end."
-    ),
+    "hint.l11t3": ("nums.remove(3) removes the number, nums.append(99) adds it to the end."),
     # --------------------------------------------------------------- lesson 12
     "lesson.l12": {
         "title": "Slices",
@@ -914,9 +883,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": "word = input()\nprint(word[::-1])\n",
     },
-    "hint.l12t3": (
-        "A string can be reversed with a negative-step slice: word[::-1]."
-    ),
+    "hint.l12t3": ("A string can be reversed with a negative-step slice: word[::-1]."),
     # --------------------------------------------------------------- lesson 13
     "lesson.l13": {
         "title": "Tuples and unpacking",
@@ -942,9 +909,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "```"
         ),
         "tests": [{"stdout": "x = 3\ny = 5\n"}],
-        "solution": (
-            'point = (3, 5)\nx, y = point\nprint("x =", x)\nprint("y =", y)\n'
-        ),
+        "solution": ('point = (3, 5)\nx, y = point\nprint("x =", x)\nprint("y =", y)\n'),
     },
     "hint.l13t1": "Tuple unpacking: x, y = point.",
     "task.l13t2": {
@@ -974,9 +939,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [{"stdout": "Min: 5\nMax: 28\n"}],
         "solution": (
-            "temps = (12, 21, 5, 28, 17)\n"
-            'print("Min:", min(temps))\n'
-            'print("Max:", max(temps))\n'
+            'temps = (12, 21, 5, 28, 17)\nprint("Min:", min(temps))\nprint("Max:", max(temps))\n'
         ),
     },
     "hint.l13t3": "min(temps) and max(temps) return the minimum and the maximum.",
@@ -1016,9 +979,7 @@ TRANSLATIONS: Dict[str, Any] = {
             '    print("No contact")\n'
         ),
     },
-    "hint.l14t1": (
-        'Check if name in phones: and get phones[name]; otherwise - "No contact".'
-    ),
+    "hint.l14t1": ('Check if name in phones: and get phones[name]; otherwise - "No contact".'),
     "task.l14t2": {
         "title": "A new contact",
         "statement": (
@@ -1031,9 +992,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [{"stdout": "{'Maxim': '101', 'Anna': '202', 'Ilya': '303'}\n"}],
         "solution": (
-            'phones = {"Maxim": "101", "Anna": "202"}\n'
-            'phones["Ilya"] = "303"\n'
-            "print(phones)\n"
+            'phones = {"Maxim": "101", "Anna": "202"}\nphones["Ilya"] = "303"\nprint(phones)\n'
         ),
     },
     "hint.l14t2": 'A new contact is an assignment: phones["Ilya"] = "303".',
@@ -1107,9 +1066,7 @@ TRANSLATIONS: Dict[str, Any] = {
             'print("Common:", len(common))\n'
         ),
     },
-    "hint.l15t2": (
-        "The intersection of sets is first & second; sort it with sorted(...)."
-    ),
+    "hint.l15t2": ("The intersection of sets is first & second; sort it with sorted(...)."),
     "task.l15t3": {
         "title": "Only the first course",
         "statement": (
@@ -1161,9 +1118,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": 'def greet(name):\n    return f"Hi, {name}!"\n',
     },
-    "hint.l16t1": (
-        'Inside the function return f"Hi, {name}!" - exactly return, not print.'
-    ),
+    "hint.l16t1": ('Inside the function return f"Hi, {name}!" - exactly return, not print.'),
     "task.l16t2": {
         "title": "Rectangle area",
         "statement": (
@@ -1199,9 +1154,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": "def is_even(n):\n    return n % 2 == 0\n",
     },
-    "hint.l16t3": (
-        "The expression n % 2 == 0 is already True or False - just return it."
-    ),
+    "hint.l16t3": ("The expression n % 2 == 0 is already True or False - just return it."),
     # --------------------------------------------------------------- lesson 17
     "lesson.l17": {
         "title": "Arguments and return",
@@ -1237,8 +1190,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "solution": "def power(n, p=2):\n    return n ** p\n",
     },
     "hint.l17t1": (
-        "The default value is written right in the parameter: def power(n, p=2), "
-        "then n ** p."
+        "The default value is written right in the parameter: def power(n, p=2), then n ** p."
     ),
     "task.l17t2": {
         "title": "Average grade",
@@ -1263,9 +1215,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return sum(grades) / len(grades)\n"
         ),
     },
-    "hint.l17t2": (
-        "First check the empty list (return 0), then return sum(grades) / len(grades)."
-    ),
+    "hint.l17t2": ("First check the empty list (return 0), then return sum(grades) / len(grades)."),
     "task.l17t3": {
         "title": "Biggest without max",
         "statement": (
@@ -1294,8 +1244,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l17t3": (
-        "Keep the current maximum in a variable and compare each element; "
-        "an empty list gives None."
+        "Keep the current maximum in a variable and compare each element; an empty list gives None."
     ),
     # --------------------------------------------------------------- lesson 18
     "lesson.l18": {
@@ -1334,9 +1283,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": "def sort_by_len(words):\n    return sorted(words, key=len)\n",
     },
-    "hint.l18t1": (
-        "sorted(words, key=len) sorts by length and keeps the order of equal ones."
-    ),
+    "hint.l18t1": ("sorted(words, key=len) sorts by length and keeps the order of equal ones."),
     "task.l18t2": {
         "title": "Squares of numbers",
         "statement": (
@@ -1374,9 +1321,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"args": [["a"], 0], "expected": ["a"]},
             {"args": [[], 1], "expected": []},
         ],
-        "solution": (
-            "def long_words(words, n):\n    return [w for w in words if len(w) > n]\n"
-        ),
+        "solution": ("def long_words(words, n):\n    return [w for w in words if len(w) > n]\n"),
     },
     "hint.l18t3": "A comprehension with a condition: [w for w in words if len(w) > n].",
     # --------------------------------------------------------------- lesson 19
@@ -1411,11 +1356,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"args": [1, 1], "expected": 1.4142135623730951},
         ],
         "solution": (
-            "import math\n"
-            "\n"
-            "\n"
-            "def hypotenuse(a, b):\n"
-            "    return math.sqrt(a ** 2 + b ** 2)\n"
+            "import math\n\n\ndef hypotenuse(a, b):\n    return math.sqrt(a ** 2 + b ** 2)\n"
         ),
     },
     "hint.l19t1": "Import math and return math.sqrt(a ** 2 + b ** 2).",
@@ -1433,13 +1374,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"args": [2], "expected": 12.566370614359172},
             {"args": [0], "expected": 0.0},
         ],
-        "solution": (
-            "import math\n"
-            "\n"
-            "\n"
-            "def circle_area(r):\n"
-            "    return math.pi * r ** 2\n"
-        ),
+        "solution": ("import math\n\n\ndef circle_area(r):\n    return math.pi * r ** 2\n"),
     },
     "hint.l19t2": "The formula is math.pi * r ** 2.",
     "task.l19t3": {
@@ -1466,9 +1401,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return random.randint(1, 6)\n"
         ),
     },
-    "hint.l19t3": (
-        "First random.seed(seed), then random.randint(1, 6) - the order matters."
-    ),
+    "hint.l19t3": ("First random.seed(seed), then random.randint(1, 6) - the order matters."),
     # --------------------------------------------------------------- lesson 20
     "lesson.l20": {
         "title": "Error handling: try / except",
@@ -1508,9 +1441,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "        return None\n"
         ),
     },
-    "hint.l20t1": (
-        "Wrap the division in try, and in except ZeroDivisionError return None."
-    ),
+    "hint.l20t1": ("Wrap the division in try, and in except ZeroDivisionError return None."),
     "task.l20t2": {
         "title": "String to number",
         "statement": (
@@ -1575,7 +1506,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    content = f.read()\n"
             "```\n\n"
             'Modes: `"w"` - write (from scratch), `"r"` - read, `"a"` -\n'
-            "append to the end. Always specify `encoding=\"utf-8\"` - then the\n"
+            'append to the end. Always specify `encoding="utf-8"` - then the\n'
             "text will be correct on any computer."
         ),
     },
@@ -1680,8 +1611,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l21t3": (
-        "Split the content into lines and count those where line.strip() is "
-        "non-empty; no file - 0."
+        "Split the content into lines and count those where line.strip() is non-empty; no file - 0."
     ),
     # --------------------------------------------------------------- lesson 22
     "lesson.l22": {
@@ -1742,8 +1672,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l22t1": (
-        'In __init__ store self.name = name; in bark return f"Woof! My name is '
-        '{self.name}".'
+        'In __init__ store self.name = name; in bark return f"Woof! My name is {self.name}".'
     ),
     "task.l22t2": {
         "title": "A counter",
@@ -1989,9 +1918,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return counts\n"
         ),
     },
-    "hint.l24t1": (
-        "text.lower().split(), then counts.get(word, 0) + 1 for every word."
-    ),
+    "hint.l24t1": ("text.lower().split(), then counts.get(word, 0) + 1 for every word."),
     "task.l24t2": {
         "title": "Unique in order",
         "statement": (
@@ -2017,9 +1944,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return seen\n"
         ),
     },
-    "hint.l24t2": (
-        "Collect into a new list and add only if item not in seen."
-    ),
+    "hint.l24t2": ("Collect into a new list and add only if item not in seen."),
     "task.l24t3": {
         "title": "FizzBuzz",
         "statement": (
@@ -2069,9 +1994,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return result\n"
         ),
     },
-    "hint.l24t3": (
-        "First check divisibility by 15, then by 3, then by 5 - the order matters."
-    ),
+    "hint.l24t3": ("First check divisibility by 15, then by 3, then by 5 - the order matters."),
     # --------------------------------------------------------------- lesson 25
     "lesson.l25": {
         "title": "Final project: a class gradebook",
@@ -2106,8 +2029,7 @@ TRANSLATIONS: Dict[str, Any] = {
             {"args": [[5]], "expected": 5.0},
         ],
         "solution": (
-            "def average_grade(grades):\n"
-            "    return round(sum(grades) / len(grades), 1)\n"
+            "def average_grade(grades):\n    return round(sum(grades) / len(grades), 1)\n"
         ),
     },
     "hint.l25t1": "round(sum(grades) / len(grades), 1).",
@@ -2144,9 +2066,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return best_name\n"
         ),
     },
-    "hint.l25t2": (
-        "Iterate over journal.items() and keep the best name and average in variables."
-    ),
+    "hint.l25t2": ("Iterate over journal.items() and keep the best name and average in variables."),
     "task.l25t3": {
         "title": "A report for the teacher",
         "statement": (
@@ -2175,9 +2095,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return result\n"
         ),
     },
-    "hint.l25t3": (
-        "Go over sorted(journal) and add f\"{name}: {avg}\" rounded to 1 decimal place."
-    ),
+    "hint.l25t3": ('Go over sorted(journal) and add f"{name}: {avg}" rounded to 1 decimal place.'),
     # ---------------------------------------------------------------- lesson 26
     "lesson.l26": {
         "title": "Database: first tables",
@@ -2285,9 +2203,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return row[0] if row else None\n"
         ),
     },
-    "hint.l26t2": (
-        "SELECT grade ... WHERE name = ?; fetchone() returns a tuple or None."
-    ),
+    "hint.l26t2": ("SELECT grade ... WHERE name = ?; fetchone() returns a tuple or None."),
     "task.l26t3": {
         "title": "Names starting with a letter",
         "statement": (
@@ -2333,7 +2249,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l26t3": (
-        "WHERE name LIKE ? with the pattern letter + \"%\" and ORDER BY name; the "
+        'WHERE name LIKE ? with the pattern letter + "%" and ORDER BY name; the '
         "names are the first column of each row."
     ),
     "task.l26t4": {
@@ -2496,8 +2412,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l27t2": (
-        "AVG(grade) over an empty table gives NULL (None in Python) - return that "
-        "case as 0."
+        "AVG(grade) over an empty table gives NULL (None in Python) - return that case as 0."
     ),
     "task.l27t3": {
         "title": "Counting top students",
@@ -2665,8 +2580,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l28t1": (
-        "UPDATE students SET grade = grade + ? WHERE name = ?, then SELECT grade "
-        "ORDER BY id."
+        "UPDATE students SET grade = grade + ? WHERE name = ?, then SELECT grade ORDER BY id."
     ),
     "task.l28t2": {
         "title": "Expelling the failing students",
@@ -2712,9 +2626,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return [row[0] for row in cur.fetchall()]\n"
         ),
     },
-    "hint.l28t2": (
-        "DELETE FROM students WHERE grade < ?, then SELECT name ORDER BY id."
-    ),
+    "hint.l28t2": ("DELETE FROM students WHERE grade < ?, then SELECT name ORDER BY id."),
     "task.l28t3": {
         "title": "Fixing a grade",
         "statement": (
@@ -2876,8 +2788,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l29t1": (
-        "Go over enumerate(items) and return the index right away on a match; after "
-        "the loop - -1."
+        "Go over enumerate(items) and return the index right away on a match; after the loop - -1."
     ),
     "task.l29t2": {
         "title": "Binary search",
@@ -3010,7 +2921,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "of an algorithm. Today we write two classics by hand and see how\n"
             "sorting works from inside.\n\n"
             "- Bubble sort: walk the list and swap neighboring elements if\n"
-            "  they are mixed up; large values \"bubble up\" to the end.\n"
+            '  they are mixed up; large values "bubble up" to the end.\n'
             "- Selection sort: at each step find the minimum in the remainder\n"
             "  and put it in the current place.\n\n"
             "```python\n"
@@ -3019,7 +2930,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "```\n\n"
             "Both algorithms are simple but slow (O(n^2)) - on large data\n"
             "Python uses the fast Timsort. We will also cover merging two\n"
-            "sorted lists - the core of the \"fast\" sorts."
+            'sorted lists - the core of the "fast" sorts.'
         ),
     },
     "task.l30t1": {
@@ -3057,8 +2968,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l30t1": (
-        "result = list(nums); a double loop over neighbors: if the left one is "
-        "bigger - swap them."
+        "result = list(nums); a double loop over neighbors: if the left one is bigger - swap them."
     ),
     "task.l30t2": {
         "title": "Selection sort",
@@ -3215,15 +3125,10 @@ TRANSLATIONS: Dict[str, Any] = {
             {"args": [7], "expected": 5040},
         ],
         "solution": (
-            "def factorial(n):\n"
-            "    if n <= 1:\n"
-            "        return 1\n"
-            "    return n * factorial(n - 1)\n"
+            "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n"
         ),
     },
-    "hint.l31t1": (
-        "Base case: if n <= 1: return 1; step: return n * factorial(n - 1)."
-    ),
+    "hint.l31t1": ("Base case: if n <= 1: return 1; step: return n * factorial(n - 1)."),
     "task.l31t2": {
         "title": "Fibonacci numbers",
         "statement": (
@@ -3255,8 +3160,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l31t2": (
-        "Base case: if n < 2: return n; step: the sum of fibonacci(n - 1) and "
-        "fibonacci(n - 2)."
+        "Base case: if n < 2: return n; step: the sum of fibonacci(n - 1) and fibonacci(n - 2)."
     ),
     "task.l31t3": {
         "title": "Fast exponentiation",

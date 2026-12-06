@@ -976,20 +976,17 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_import": "从导出文件加载进度（替换当前进度）并退出",
         "cli_help_merge": "与 --import 一起使用：将导入的进度与当前进度合并",
         "cli_help_certificate": (
-            "课程结业证书：不带值——在终端显示；"
-            "带文件——保存（.html 用于打印，否则为文本）"
+            "课程结业证书：不带值——在终端显示；带文件——保存（.html 用于打印，否则为文本）"
         ),
         "cli_help_name": "证书上的学员姓名（默认取自进度）",
         "cli_help_lessons": "显示课程大纲并退出",
         "cli_help_reset": "重置进度（需确认）",
         "cli_help_themes": "显示可用主题并退出",
         "cli_help_theme": (
-            "启动时的主题：dark、light、ocean、lime、"
-            "blue、orange、violet（或俄语名称）"
+            "启动时的主题：dark、light、ocean、lime、blue、orange、violet（或俄语名称）"
         ),
         "cli_help_theme_mode": (
-            "主题模式：manual（手动选择）、"
-            "system（跟随操作系统）、schedule（夜间深色，日间浅色）"
+            "主题模式：manual（手动选择）、system（跟随操作系统）、schedule（夜间深色，日间浅色）"
         ),
         "cli_help_theme_schedule": "schedule 模式的深色主题时间区间（默认 19:00-07:00）",
         "cli_help_language": "界面语言：ru（俄语）、en（英语）、zh（中文）",

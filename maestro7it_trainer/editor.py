@@ -169,14 +169,10 @@ def _candidates(prefix: str) -> List[Completion]:
         if known_module:
             for name, hint_key in _MODULE_MEMBERS[base_lower]:
                 if name.lower().startswith(member_lower):
-                    results.append(
-                        Completion(insert=f"{base}.{name}", hint=t(hint_key))
-                    )
+                    results.append(Completion(insert=f"{base}.{name}", hint=t(hint_key)))
         for method, hint_key in _METHOD_HINTS.items():
             if member_lower and method.lower().startswith(member_lower):
-                results.append(
-                    Completion(insert=f"{base}.{method}", hint=t(hint_key))
-                )
+                results.append(Completion(insert=f"{base}.{method}", hint=t(hint_key)))
     else:
         # Без точки: ключевые слова, встроенные функции, методы
         prefix_lower = prefix.lower()

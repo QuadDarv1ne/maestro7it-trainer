@@ -203,8 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="maestro7it-trainer",
         description=(
-            f"{__title__} — {t('cli_help_desc')}.\n"
-            f"{t('cli_author')}: {__author__} · {__school__}"
+            f"{__title__} — {t('cli_help_desc')}.\n{t('cli_author')}: {__author__} · {__school__}"
         ),
     )
     parser.add_argument("--version", action="version", version=f"{__title__} {__version__}")
