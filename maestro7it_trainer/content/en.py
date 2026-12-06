@@ -1,13 +1,3369 @@
-"""Английские переводы контента курса (уроки, задачи, подсказки).
+"""English translations of the course content (lessons, tasks, hints).
 
-Формат записей описан в ``content.localized``. Заполняется частями:
-отсутствующие уроки/задачи показываются на русском оригинале.
+The entry format is described in ``content.localized``. Filled in parts:
+missing lessons/tasks are shown with the Russian original.
 
-Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
+Author: Dupley Maxim Igorevich, Maestro7IT Programming School.
 """
 
 from __future__ import annotations
 
 from typing import Any, Dict
 
-TRANSLATIONS: Dict[str, Any] = {}
+TRANSLATIONS: Dict[str, Any] = {
+    # ---------------------------------------------------------------- lesson 1
+    "lesson.l01": {
+        "title": "First steps: print()",
+        "intro": (
+            "A program is a set of instructions for the computer. The very first\n"
+            "instruction in Python is the `print()` command: it outputs text to\n"
+            "the screen. Text that a program outputs is called a **string** and\n"
+            "is always written in quotes.\n\n"
+            "```python\n"
+            'print("Hello, world!")\n'
+            "```\n\n"
+            "Run your code with the **Run** button and check it with the\n"
+            "**Check** button - tests will tell whether the task is solved\n"
+            "correctly."
+        ),
+    },
+    "task.l01t1": {
+        "title": "Hello, Maestro!",
+        "statement": (
+            "Print the line:\n\n"
+            "```\n"
+            "Hello, Maestro!\n"
+            "```\n\n"
+            "Do not forget the quotes inside the `print` command."
+        ),
+        "tests": [{"stdout": "Hello, Maestro!\n"}],
+        "solution": 'print("Hello, Maestro!")',
+    },
+    "hint.l01t1": 'One print command with text in quotes: print("Hello, Maestro!").',
+    "task.l01t2": {
+        "title": "Three lines",
+        "statement": (
+            "Print three lines, each with its own `print` command:\n\n"
+            "```\n"
+            "Programming\n"
+            "is\n"
+            "an art\n"
+            "```"
+        ),
+        "tests": [{"stdout": "Programming\nis\nan art\n"}],
+        "solution": 'print("Programming")\nprint("is")\nprint("an art")',
+    },
+    "hint.l01t2": "Three separate print calls - each one prints its own line.",
+    "task.l01t3": {
+        "title": "A rectangle of stars",
+        "statement": (
+            "Print a rectangle of stars - three lines of five stars each:\n\n"
+            "```\n"
+            "*****\n"
+            "*****\n"
+            "*****\n"
+            "```"
+        ),
+        "tests": [{"stdout": "*****\n*****\n*****\n"}],
+        "solution": 'print("*****\\n*****\\n*****")',
+    },
+    "hint.l01t3": 'A string can be multiplied: print("*" * 5). Repeat three times.',
+    # ---------------------------------------------------------------- lesson 2
+    "lesson.l02": {
+        "title": "Variables",
+        "intro": (
+            "A variable is a name bound to a value. The `=` sign assigns a\n"
+            "value: the name goes on the left, the value on the right.\n\n"
+            "```python\n"
+            'name = "Max"\n'
+            "age = 17\n"
+            "print(name)\n"
+            "```\n\n"
+            "Inside `print` you can list several values separated by commas -\n"
+            "a space is inserted between them automatically."
+        ),
+    },
+    "task.l02t1": {
+        "title": "Swapping values",
+        "statement": (
+            "Two variables are already created in the code. Swap their values:\n"
+            "`a` must become 7 and `b` must become 5. Then print the values of\n"
+            "the variables (the output is already written).\n\n"
+            "Hint: unpacking swaps values in one line - `a, b = b, a`.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "7\n"
+            "5\n"
+            "```"
+        ),
+        "tests": [{"stdout": "7\n5\n"}],
+        "solution": "a = 5\nb = 7\na, b = b, a\nprint(a)\nprint(b)\n",
+    },
+    "hint.l02t1": "Swap values in one line: a, b = b, a.",
+    "task.l02t2": {
+        "title": "A line from variables",
+        "statement": (
+            "The variables `name` and `age` are already created. Print a line\n"
+            "of the form:\n\n"
+            "```\n"
+            "My name is Max, I am 17 years old\n"
+            "```\n\n"
+            "Use the variables in the output instead of typing the name and age."
+        ),
+        "tests": [{"stdout": "My name is Max, I am 17 years old\n"}],
+        "solution": (
+            'name = "Max"\nage = 17\n'
+            'print("My name is", name + ", I am", age, "years old")\n'
+        ),
+    },
+    "hint.l02t2": 'Build an f-string: f"My name is {name}, I am {age} years old".',
+    "task.l02t3": {
+        "title": "Perimeter and area",
+        "statement": (
+            "The dimensions of a rectangle are given: `width = 8`, `height = 3`.\n"
+            "Compute the perimeter and the area and print two lines:\n\n"
+            "```\n"
+            "Perimeter: 22\n"
+            "Area: 24\n"
+            "```\n\n"
+            "Perimeter: `2 * (width + height)`, area: `width * height`."
+        ),
+        "tests": [{"stdout": "Perimeter: 22\nArea: 24\n"}],
+        "solution": (
+            "width = 8\n"
+            "height = 3\n"
+            "perimeter = 2 * (width + height)\n"
+            "area = width * height\n"
+            'print("Perimeter:", perimeter)\n'
+            'print("Area:", area)\n'
+        ),
+    },
+    "hint.l02t3": "The perimeter is 2 * (width + height), the area is width * height.",
+    # ---------------------------------------------------------------- lesson 3
+    "lesson.l03": {
+        "title": "Numbers and arithmetic",
+        "intro": (
+            "Python can calculate: `+`, `-`, `*`, `/` - ordinary arithmetic.\n"
+            "Special operators:\n\n"
+            "- `//` - integer division (the fractional part is dropped);\n"
+            "- `%` - remainder of division;\n"
+            "- `**` - exponentiation.\n\n"
+            "```python\n"
+            "print(17 // 5)  # 3\n"
+            "print(17 % 5)   # 2\n"
+            "print(2 ** 10)  # 1024\n"
+            "```\n\n"
+            "To turn text from `input()` into an integer, use `int(...)`.\n"
+            "Division `/` always produces a float, so in these tasks we use\n"
+            "`//` and `%`."
+        ),
+    },
+    "task.l03t1": {
+        "title": "Minutes and seconds",
+        "statement": (
+            "A number of seconds (one integer) is entered. Print how many\n"
+            "minutes and seconds that is, in the format:\n\n"
+            "```\n"
+            "2 min 10 s\n"
+            "```\n\n"
+            "Example: input `130` - output `2 min 10 s`."
+        ),
+        "tests": [
+            {"stdin": "130\n", "stdout": "2 min 10 s\n"},
+            {"stdin": "59\n", "stdout": "0 min 59 s\n"},
+            {"stdin": "3600\n", "stdout": "60 min 0 s\n"},
+        ],
+        "solution": 'n = int(input())\nprint(n // 60, "min", n % 60, "s")\n',
+    },
+    "hint.l03t1": "Integer division: seconds // 60 - minutes, seconds % 60 - seconds.",
+    "task.l03t2": {
+        "title": "Candies for children",
+        "statement": (
+            "Two numbers are entered on separate lines: `n` - the total number\n"
+            "of candies, `k` - the number of children. Divide the candies\n"
+            "equally. Print two lines - how many candies each child gets and\n"
+            "how many are left:\n\n"
+            "```\n"
+            "Each: 4\n"
+            "Left: 2\n"
+            "```\n\n"
+            "Example: `14` candies and `3` children."
+        ),
+        "tests": [
+            {"stdin": "14\n3\n", "stdout": "Each: 4\nLeft: 2\n"},
+            {"stdin": "10\n5\n", "stdout": "Each: 2\nLeft: 0\n"},
+            {"stdin": "7\n12\n", "stdout": "Each: 0\nLeft: 7\n"},
+        ],
+        "solution": (
+            "n = int(input())\n"
+            "k = int(input())\n"
+            'print("Each:", n // k)\n'
+            'print("Left:", n % k)\n'
+        ),
+    },
+    "hint.l03t2": "Each child gets n // k candies, and the remainder is n % k.",
+    "task.l03t3": {
+        "title": "Powers of a number",
+        "statement": (
+            "An integer `n` is entered. Print its square and cube - each on\n"
+            "a separate line.\n\n"
+            "Example: input `3` - output:\n\n"
+            "```\n"
+            "9\n"
+            "27\n"
+            "```"
+        ),
+        "tests": [
+            {"stdin": "3\n", "stdout": "9\n27\n"},
+            {"stdin": "5\n", "stdout": "25\n125\n"},
+            {"stdin": "12\n", "stdout": "144\n1728\n"},
+        ],
+        "solution": "n = int(input())\nprint(n ** 2)\nprint(n ** 3)\n",
+    },
+    "hint.l03t3": "Square - n ** 2, cube - n ** 3; each print outputs its own line.",
+    # ---------------------------------------------------------------- lesson 4
+    "lesson.l04": {
+        "title": "Strings",
+        "intro": (
+            "A string is a sequence of characters. Useful operations:\n\n"
+            "- `len(s)` - the length of the string (number of characters);\n"
+            "- `s.upper()` - all letters uppercase, `s.lower()` - lowercase;\n"
+            "- `s * 3` - repeat the string three times.\n\n"
+            "```python\n"
+            'word = "Python"\n'
+            "print(len(word))     # 6\n"
+            "print(word.upper())  # PYTHON\n"
+            "```"
+        ),
+    },
+    "task.l04t1": {
+        "title": "Length of a phrase",
+        "statement": (
+            "A string is entered. Print its length in the format:\n\n"
+            "```\n"
+            "Length: 7\n"
+            "```\n\n"
+            "Example: input `Maestro` - output `Length: 7`.\n"
+            "Spaces and punctuation also count."
+        ),
+        "tests": [
+            {"stdin": "Maestro\n", "stdout": "Length: 7\n"},
+            {"stdin": "Hello, world!\n", "stdout": "Length: 13\n"},
+            {"stdin": "\n", "stdout": "Length: 0\n"},
+        ],
+        "solution": 's = input()\nprint("Length:", len(s))\n',
+    },
+    "hint.l04t1": "The length of a string is len(text).",
+    "task.l04t2": {
+        "title": "In capital letters",
+        "statement": (
+            "A string is entered. Print it in capital letters.\n\n"
+            "Example: input `python` - output `PYTHON`."
+        ),
+        "tests": [
+            {"stdin": "python\n", "stdout": "PYTHON\n"},
+            {"stdin": "Hello\n", "stdout": "HELLO\n"},
+        ],
+        "solution": "s = input()\nprint(s.upper())\n",
+    },
+    "hint.l04t2": "The upper() method converts a string to uppercase.",
+    "task.l04t3": {
+        "title": "Repeating a word",
+        "statement": (
+            "A word is entered. Print it three times in a row without spaces.\n\n"
+            "Example: input `ha` - output `hahaha`.\n\n"
+            "Hint: multiplication also works with strings."
+        ),
+        "tests": [
+            {"stdin": "ha\n", "stdout": "hahaha\n"},
+            {"stdin": "boom\n", "stdout": "boomboomboom\n"},
+        ],
+        "solution": "s = input()\nprint(s * 3)\n",
+    },
+    "hint.l04t3": "Multiplication works with strings too: word * 3.",
+    # ---------------------------------------------------------------- lesson 5
+    "lesson.l05": {
+        "title": "Input: input()",
+        "intro": (
+            "The `input()` command reads one line from the keyboard. If you need\n"
+            "two numbers - call `input()` twice and wrap the result in `int()`:\n\n"
+            "```python\n"
+            "a = int(input())\n"
+            "b = int(input())\n"
+            "print(a + b)\n"
+            "```\n\n"
+            'In the trainer\'s "Input for input()" field each line is the answer\n'
+            "to the next `input()` call."
+        ),
+    },
+    "task.l05t1": {
+        "title": "Sum of two numbers",
+        "statement": (
+            "Two integers are entered (each on its own line).\n"
+            "Print their sum.\n\n"
+            "Example: input `3` and `4` - output `7`."
+        ),
+        "tests": [
+            {"stdin": "3\n4\n", "stdout": "7\n"},
+            {"stdin": "10\n25\n", "stdout": "35\n"},
+            {"stdin": "-5\n5\n", "stdout": "0\n"},
+        ],
+        "solution": "a = int(input())\nb = int(input())\nprint(a + b)\n",
+    },
+    "hint.l05t1": "Wrap each input() in int() and add them up.",
+    "task.l05t2": {
+        "title": "Arithmetic mean",
+        "statement": (
+            "Two integers are entered. Print their arithmetic mean:\n"
+            "`(a + b) / 2`.\n\n"
+            "Example: input `4` and `7` - output `5.5`."
+        ),
+        "tests": [
+            {"stdin": "4\n7\n", "stdout": "5.5\n"},
+            {"stdin": "6\n9\n", "stdout": "7.5\n"},
+            {"stdin": "8\n12\n", "stdout": "10.0\n"},
+        ],
+        "solution": "a = int(input())\nb = int(input())\nprint((a + b) / 2)\n",
+    },
+    "hint.l05t2": "The mean is (a + b) / 2 - regular division is needed here, not integer division.",
+    "task.l05t3": {
+        "title": "In a year",
+        "statement": (
+            "A name (a string) and an age (a number) are entered. Print the\n"
+            "phrase:\n\n"
+            "```\n"
+            "Hi, Max! In a year you will be 18.\n"
+            "```\n\n"
+            "Pay attention to the exclamation mark and the period at the end."
+        ),
+        "tests": [
+            {"stdin": "Max\n17\n", "stdout": "Hi, Max! In a year you will be 18.\n"},
+            {"stdin": "Anna\n14\n", "stdout": "Hi, Anna! In a year you will be 15.\n"},
+        ],
+        "solution": (
+            "name = input()\n"
+            "age = int(input())\n"
+            'print(f"Hi, {name}! In a year you will be {age + 1}.")\n'
+        ),
+    },
+    "hint.l05t3": "Turn the age into a number with int(); the output is an f-string with the name and age + 1.",
+    # ---------------------------------------------------------------- lesson 6
+    "lesson.l06": {
+        "title": "Conditions: if / else",
+        "intro": (
+            "A condition lets the program choose an action. After `if` you write\n"
+            "a boolean expression, and the body of the block is indented by\n"
+            "4 spaces:\n\n"
+            "```python\n"
+            "if age >= 18:\n"
+            '    print("Adult")\n'
+            "else:\n"
+            '    print("Child")\n'
+            "```\n\n"
+            "Comparisons use `==` (equal), `!=` (not equal), `<`, `>`, `<=`,\n"
+            "`>=`. The remainder `%` helps to check divisibility: `n % 2 == 0`\n"
+            "means the number is even."
+        ),
+    },
+    "task.l06t1": {
+        "title": "Even or odd",
+        "statement": (
+            "An integer is entered. Print `Even` if it is divisible by 2\n"
+            "without a remainder, otherwise print `Odd`.\n\n"
+            "Example: input `4` - output `Even`, input `7` - output `Odd`."
+        ),
+        "tests": [
+            {"stdin": "4\n", "stdout": "Even\n"},
+            {"stdin": "7\n", "stdout": "Odd\n"},
+            {"stdin": "0\n", "stdout": "Even\n"},
+        ],
+        "solution": (
+            "n = int(input())\n"
+            "if n % 2 == 0:\n"
+            '    print("Even")\n'
+            "else:\n"
+            '    print("Odd")\n'
+        ),
+    },
+    "hint.l06t1": "Evenness is checked with the remainder: n % 2 == 0.",
+    "task.l06t2": {
+        "title": "Access code",
+        "statement": (
+            "A numeric code is entered. If it equals `777`, print `Welcome`,\n"
+            "otherwise print `Denied`."
+        ),
+        "tests": [
+            {"stdin": "777\n", "stdout": "Welcome\n"},
+            {"stdin": "123\n", "stdout": "Denied\n"},
+            {"stdin": "787\n", "stdout": "Denied\n"},
+        ],
+        "solution": (
+            "code = int(input())\n"
+            "if code == 777:\n"
+            '    print("Welcome")\n'
+            "else:\n"
+            '    print("Denied")\n'
+        ),
+    },
+    "hint.l06t2": "Equality comparison: if code == 777: ... else: ...",
+    "task.l06t3": {
+        "title": "Maximum of three",
+        "statement": (
+            "Three integers are entered (each on its own line).\n"
+            "Print the largest of them.\n\n"
+            "Example: `3`, `9`, `5` - output `9`."
+        ),
+        "tests": [
+            {"stdin": "3\n9\n5\n", "stdout": "9\n"},
+            {"stdin": "-1\n-7\n-3\n", "stdout": "-1\n"},
+            {"stdin": "4\n4\n4\n", "stdout": "4\n"},
+        ],
+        "solution": (
+            "a = int(input())\n"
+            "b = int(input())\n"
+            "c = int(input())\n"
+            "if a >= b and a >= c:\n"
+            "    print(a)\n"
+            "elif b >= c:\n"
+            "    print(b)\n"
+            "else:\n"
+            "    print(c)\n"
+        ),
+    },
+    "hint.l06t3": "The simplest way is max(a, b, c); the classic one is a chain of if/elif comparisons.",
+    # ---------------------------------------------------------------- lesson 7
+    "lesson.l07": {
+        "title": "elif and logical operators",
+        "intro": (
+            'When there are more than two options, use `elif` - "else if".\n'
+            "Checks run from top to bottom, until the first match:\n\n"
+            "```python\n"
+            "if score >= 85:\n"
+            '    print("excellent")\n'
+            "elif score >= 70:\n"
+            '    print("good")\n'
+            "else:\n"
+            '    print("keep learning")\n'
+            "```\n\n"
+            'Conditions can be combined: `and` - "and", `or` - "or", `not` - "not".'
+        ),
+    },
+    "task.l07t1": {
+        "title": "Test score",
+        "statement": (
+            "A score from 0 to 100 is entered. Print the grade as a word:\n\n"
+            "- `85` and above - `excellent`;\n"
+            "- from `70` to `84` - `good`;\n"
+            "- from `50` to `69` - `satisfactory`;\n"
+            "- below `50` - `unsatisfactory`."
+        ),
+        "tests": [
+            {"stdin": "92\n", "stdout": "excellent\n"},
+            {"stdin": "85\n", "stdout": "excellent\n"},
+            {"stdin": "70\n", "stdout": "good\n"},
+            {"stdin": "50\n", "stdout": "satisfactory\n"},
+            {"stdin": "3\n", "stdout": "unsatisfactory\n"},
+        ],
+        "solution": (
+            "score = int(input())\n"
+            "if score >= 85:\n"
+            '    print("excellent")\n'
+            "elif score >= 70:\n"
+            '    print("good")\n'
+            "elif score >= 50:\n"
+            '    print("satisfactory")\n'
+            "else:\n"
+            '    print("unsatisfactory")\n'
+        ),
+    },
+    "hint.l07t1": "Go top to bottom: if score >= 85, then elif score >= 70 and so on.",
+    "task.l07t2": {
+        "title": "Leap year",
+        "statement": (
+            "A year is given. Print `Yes` if the year is a leap year,\n"
+            "otherwise print `No`.\n\n"
+            "A year is a leap year if it is divisible by 4 and not divisible\n"
+            "by 100, or if it is divisible by 400.\n\n"
+            "Examples: `2024` - `Yes`, `1900` - `No`, `2000` - `Yes`."
+        ),
+        "tests": [
+            {"stdin": "2024\n", "stdout": "Yes\n"},
+            {"stdin": "1900\n", "stdout": "No\n"},
+            {"stdin": "2000\n", "stdout": "Yes\n"},
+            {"stdin": "2023\n", "stdout": "No\n"},
+        ],
+        "solution": (
+            "year = int(input())\n"
+            "if (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:\n"
+            '    print("Yes")\n'
+            "else:\n"
+            '    print("No")\n'
+        ),
+    },
+    "hint.l07t2": "Leap year condition: (y % 4 == 0 and y % 100 != 0) or y % 400 == 0.",
+    "task.l07t3": {
+        "title": "Park ticket",
+        "statement": (
+            "The age of a park visitor is given. Print the ticket price:\n"
+            "`Free` if the age is less than `6` or greater than or equal to\n"
+            "`70`, otherwise `Paid`.\n\n"
+            "Examples: `5` - `Free`, `6` - `Paid`, `70` - `Free`."
+        ),
+        "tests": [
+            {"stdin": "5\n", "stdout": "Free\n"},
+            {"stdin": "6\n", "stdout": "Paid\n"},
+            {"stdin": "70\n", "stdout": "Free\n"},
+            {"stdin": "30\n", "stdout": "Paid\n"},
+        ],
+        "solution": (
+            "age = int(input())\n"
+            "if age < 6 or age >= 70:\n"
+            '    print("Free")\n'
+            "else:\n"
+            '    print("Paid")\n'
+        ),
+    },
+    "hint.l07t3": "Free entry: age < 6 or age >= 70 - do not forget the or.",
+    # ---------------------------------------------------------------- lesson 8
+    "lesson.l08": {
+        "title": "The while loop",
+        "intro": (
+            "The `while` loop repeats a block of code while its condition is\n"
+            "true. It is important to change the condition's variable inside\n"
+            "the loop, otherwise the loop runs forever:\n\n"
+            "```python\n"
+            "n = 3\n"
+            "while n > 0:\n"
+            "    print(n)\n"
+            "    n -= 1\n"
+            "```\n\n"
+            "The `+=` operator increases a value: `total += x` is the same as\n"
+            "`total = total + x`."
+        ),
+    },
+    "task.l08t1": {
+        "title": "Countdown",
+        "statement": (
+            "An integer `n` is given. Print the numbers from `n` to `1`, each\n"
+            "on its own line, and then the line `Go!`.\n\n"
+            "Example: input `3` - output:\n\n"
+            "```\n"
+            "3\n"
+            "2\n"
+            "1\n"
+            "Go!\n"
+            "```"
+        ),
+        "tests": [
+            {"stdin": "3\n", "stdout": "3\n2\n1\nGo!\n"},
+            {"stdin": "1\n", "stdout": "1\nGo!\n"},
+        ],
+        "solution": (
+            'n = int(input())\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Go!")\n'
+        ),
+    },
+    "hint.l08t1": (
+        'while n > 0: print n and decrement the counter (n -= 1); after the '
+        'loop print "Go!".'
+    ),
+    "task.l08t2": {
+        "title": "Sum of numbers until zero",
+        "statement": (
+            "Numbers are given one per line. Zero marks the end of input (it\n"
+            "is not counted in the sum). Print the sum of all given numbers.\n\n"
+            "Example: input `3`, `4`, `5`, `0` - output `12`."
+        ),
+        "tests": [
+            {"stdin": "3\n4\n5\n0\n", "stdout": "12\n"},
+            {"stdin": "0\n", "stdout": "0\n"},
+            {"stdin": "-2\n2\n0\n", "stdout": "0\n"},
+        ],
+        "solution": (
+            "total = 0\n"
+            "n = int(input())\n"
+            "while n != 0:\n"
+            "    total += n\n"
+            "    n = int(input())\n"
+            "print(total)\n"
+        ),
+    },
+    "hint.l08t2": (
+        "Keep a sum variable; read numbers in a while loop until input gives 0."
+    ),
+    "task.l08t3": {
+        "title": "Powers of two",
+        "statement": (
+            "A number `n` is given. Print all powers of two (starting with 1)\n"
+            "that do not exceed `n` - each number on its own line.\n\n"
+            "Example: input `10` - output:\n\n"
+            "```\n"
+            "1\n"
+            "2\n"
+            "4\n"
+            "8\n"
+            "```"
+        ),
+        "tests": [
+            {"stdin": "10\n", "stdout": "1\n2\n4\n8\n"},
+            {"stdin": "1\n", "stdout": "1\n"},
+            {"stdin": "64\n", "stdout": "1\n2\n4\n8\n16\n32\n64\n"},
+        ],
+        "solution": "n = int(input())\np = 1\nwhile p <= n:\n    print(p)\n    p *= 2\n",
+    },
+    "hint.l08t3": (
+        "Multiplier: power = 1, in the loop print and multiply by 2 while power <= n."
+    ),
+    # ---------------------------------------------------------------- lesson 9
+    "lesson.l09": {
+        "title": "The for loop and range()",
+        "intro": (
+            "The `for` loop iterates over the elements of a sequence. The\n"
+            "`range(n)` function gives numbers from 0 to n-1, `range(1, n + 1)`\n"
+            "- from 1 to n:\n\n"
+            "```python\n"
+            "for i in range(1, 4):\n"
+            "    print(i)  # 1, 2, 3\n"
+            "```\n\n"
+            'You can iterate over strings too: `for ch in "abc":` yields\n'
+            "`a`, `b`, `c`."
+        ),
+    },
+    "task.l09t1": {
+        "title": "Sum from 1 to N",
+        "statement": (
+            "A number `n` is given. Print the sum of all numbers from `1` to\n"
+            "`n`.\n\n"
+            "Example: input `5` - output `15` (1+2+3+4+5)."
+        ),
+        "tests": [
+            {"stdin": "5\n", "stdout": "15\n"},
+            {"stdin": "1\n", "stdout": "1\n"},
+            {"stdin": "100\n", "stdout": "5050\n"},
+        ],
+        "solution": (
+            "n = int(input())\n"
+            "total = 0\n"
+            "for i in range(1, n + 1):\n"
+            "    total += i\n"
+            "print(total)\n"
+        ),
+    },
+    "hint.l09t1": (
+        "The sum accumulates in a loop over range(1, n + 1) or via sum(range(...))."
+    ),
+    "task.l09t2": {
+        "title": "Multiplication table",
+        "statement": (
+            "A number `n` is given. Print ten lines of the multiplication\n"
+            "table exactly in this format:\n\n"
+            "```\n"
+            "3 x 1 = 3\n"
+            "3 x 2 = 6\n"
+            "...\n"
+            "3 x 10 = 30\n"
+            "```\n\n"
+            'Hint: use the f-string `f"{n} x {i} = {n * i}"`.'
+        ),
+        "tests": [
+            {
+                "stdin": "3\n",
+                "stdout": (
+                    "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n"
+                    "3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n"
+                    "3 x 9 = 27\n3 x 10 = 30\n"
+                ),
+            },
+            {
+                "stdin": "7\n",
+                "stdout": (
+                    "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n"
+                    "7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n"
+                    "7 x 9 = 63\n7 x 10 = 70\n"
+                ),
+            },
+        ],
+        "solution": (
+            'n = int(input())\nfor i in range(1, 11):\n    print(f"{n} x {i} = {n * i}")\n'
+        ),
+    },
+    "hint.l09t2": 'for i in range(1, 11) plus an f-string: f"{n} x {i} = {n * i}".',
+    "task.l09t3": {
+        "title": "Staircase",
+        "statement": (
+            "A number `n` is given. Print `n` lines: the first with one `#`\n"
+            "character, the second with two, the third with three, and so on.\n\n"
+            "Example: input `4` - output:\n\n"
+            "```\n"
+            "#\n"
+            "##\n"
+            "###\n"
+            "####\n"
+            "```"
+        ),
+        "tests": [
+            {"stdin": "4\n", "stdout": "#\n##\n###\n####\n"},
+            {"stdin": "1\n", "stdout": "#\n"},
+        ],
+        "solution": 'n = int(input())\nfor i in range(1, n + 1):\n    print("#" * i)\n',
+    },
+    "hint.l09t3": 'In line i the # character repeats i times: "#" * i.',
+    # --------------------------------------------------------------- lesson 10
+    "lesson.l10": {
+        "title": "Lists",
+        "intro": (
+            "A list is an ordered collection of values. Elements are numbered\n"
+            "from zero, and negative indices count from the end:\n\n"
+            "```python\n"
+            "numbers = [4, 8, 15]\n"
+            "print(numbers[0])    # 4\n"
+            "print(numbers[-1])   # 15\n"
+            "print(len(numbers))  # 3\n"
+            "```\n\n"
+            "The `in` operator checks whether an element is in the list."
+        ),
+    },
+    "task.l10t1": {
+        "title": "First and last",
+        "statement": (
+            "The list `numbers` is already created. Print its first and last\n"
+            "elements, each on its own line.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "4\n"
+            "42\n"
+            "```\n\n"
+            "Hint: index `-1` is the last element."
+        ),
+        "tests": [{"stdout": "4\n42\n"}],
+        "solution": (
+            "numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[0])\nprint(numbers[-1])\n"
+        ),
+    },
+    "hint.l10t1": "The first element is numbers[0], the last is numbers[-1].",
+    "task.l10t2": {
+        "title": "Length and sum",
+        "statement": (
+            "The list `numbers` is already created. Print two lines - the\n"
+            "number of elements and their sum:\n\n"
+            "```\n"
+            "Items: 6\n"
+            "Sum: 108\n"
+            "```"
+        ),
+        "tests": [{"stdout": "Items: 6\nSum: 108\n"}],
+        "solution": (
+            "numbers = [4, 8, 15, 16, 23, 42]\n"
+            'print("Items:", len(numbers))\n'
+            'print("Sum:", sum(numbers))\n'
+        ),
+    },
+    "hint.l10t2": "The count is len(numbers), the sum is sum(numbers).",
+    "task.l10t3": {
+        "title": "Is it in the list",
+        "statement": (
+            "The list `names` is already created. A name is given on input.\n"
+            "If it is in the list, print `School student`, otherwise print\n"
+            "`New student`.\n\n"
+            "Example: input `Anna` - output `School student`."
+        ),
+        "tests": [
+            {"stdin": "Anna\n", "stdout": "School student\n"},
+            {"stdin": "Peter\n", "stdout": "New student\n"},
+        ],
+        "solution": (
+            'names = ["Maxim", "Anna", "Ilya"]\n'
+            "name = input()\n"
+            "if name in names:\n"
+            '    print("School student")\n'
+            "else:\n"
+            '    print("New student")\n'
+        ),
+    },
+    "hint.l10t3": "Membership check: if name in names:.",
+    # --------------------------------------------------------------- lesson 11
+    "lesson.l11": {
+        "title": "List methods",
+        "intro": (
+            "Lists have methods that modify them:\n\n"
+            "- `append(x)` - add an element to the end;\n"
+            "- `insert(i, x)` - insert at a position;\n"
+            "- `remove(x)` - remove the first occurrence of a value;\n"
+            "- `sort()` - sort in place (`sorted(lst)` also has a\n"
+            "  `reverse=True` mode without changing the list).\n\n"
+            "```python\n"
+            "items = [3, 1]\n"
+            "items.append(2)   # [3, 1, 2]\n"
+            "items.sort()      # [1, 2, 3]\n"
+            "```"
+        ),
+    },
+    "task.l11t1": {
+        "title": "Collecting skills",
+        "statement": (
+            'The list `skills` is empty. Add the strings `"print"`,\n'
+            '`"input"`, `"if"` one by one (with the `append` method) and\n'
+            "print the list.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "['print', 'input', 'if']\n"
+            "```"
+        ),
+        "tests": [{"stdout": "['print', 'input', 'if']\n"}],
+        "solution": (
+            "skills = []\n"
+            'skills.append("print")\n'
+            'skills.append("input")\n'
+            'skills.append("if")\n'
+            "print(skills)\n"
+        ),
+    },
+    "hint.l11t1": 'Three calls of skills.append("...") one after another.',
+    "task.l11t2": {
+        "title": "Sorting a list",
+        "statement": (
+            "The list `nums` is already created. Print two sorted lists:\n"
+            "first ascending, then descending - each on its own line.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "[3, 7, 19, 25, 42]\n"
+            "[42, 25, 19, 7, 3]\n"
+            "```\n\n"
+            "Hint: `sorted(nums)` and `sorted(nums, reverse=True)`."
+        ),
+        "tests": [{"stdout": "[3, 7, 19, 25, 42]\n[42, 25, 19, 7, 3]\n"}],
+        "solution": (
+            "nums = [42, 7, 19, 3, 25]\n"
+            "print(sorted(nums))\n"
+            "print(sorted(nums, reverse=True))\n"
+        ),
+    },
+    "hint.l11t2": (
+        "sorted(nums) - ascending, sorted(nums, reverse=True) - descending."
+    ),
+    "task.l11t3": {
+        "title": "Editing a list",
+        "statement": (
+            "The list `nums = [1, 2, 3, 4, 5]` is already created. Remove the\n"
+            "number `3` from it (the `remove` method), append the number `99`\n"
+            "to the end (the `append` method) and print the list.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "[1, 2, 4, 5, 99]\n"
+            "```"
+        ),
+        "tests": [{"stdout": "[1, 2, 4, 5, 99]\n"}],
+        "solution": (
+            "nums = [1, 2, 3, 4, 5]\nnums.remove(3)\nnums.append(99)\nprint(nums)\n"
+        ),
+    },
+    "hint.l11t3": (
+        "nums.remove(3) removes the number, nums.append(99) adds it to the end."
+    ),
+    # --------------------------------------------------------------- lesson 12
+    "lesson.l12": {
+        "title": "Slices",
+        "intro": (
+            "Slices take part of a sequence: `lst[start:stop:step]`. The\n"
+            "`stop` bound is not included. Omitting part of a slice is common:\n\n"
+            "```python\n"
+            "lst = [1, 2, 3, 4, 5]\n"
+            "print(lst[0:3])   # [1, 2, 3]\n"
+            "print(lst[::2])   # [1, 3, 5]\n"
+            "print(lst[::-1])  # [5, 4, 3, 2, 1]\n"
+            "```\n\n"
+            "Slices work with strings too."
+        ),
+    },
+    "task.l12t1": {
+        "title": "The first three elements",
+        "statement": (
+            "The list `numbers` is already created. Print the slice of the\n"
+            "first three elements.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "[4, 8, 15]\n"
+            "```"
+        ),
+        "tests": [{"stdout": "[4, 8, 15]\n"}],
+        "solution": "numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[:3])\n",
+    },
+    "hint.l12t1": "A slice from the start: numbers[:3].",
+    "task.l12t2": {
+        "title": "Every second one",
+        "statement": (
+            "The list `numbers` is already created. Print every second\n"
+            "element starting with the first (a slice with step 2).\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "[4, 15, 23]\n"
+            "```"
+        ),
+        "tests": [{"stdout": "[4, 15, 23]\n"}],
+        "solution": "numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[::2])\n",
+    },
+    "hint.l12t2": "A slice with a step: numbers[::2].",
+    "task.l12t3": {
+        "title": "The reversed word",
+        "statement": (
+            "A word is given on input. Print its characters in reverse order.\n\n"
+            "Example: input `Python` - output `nohtyP`."
+        ),
+        "tests": [
+            {"stdin": "Python\n", "stdout": "nohtyP\n"},
+            {"stdin": "Maestro\n", "stdout": "ortseaM\n"},
+        ],
+        "solution": "word = input()\nprint(word[::-1])\n",
+    },
+    "hint.l12t3": (
+        "A string can be reversed with a negative-step slice: word[::-1]."
+    ),
+    # --------------------------------------------------------------- lesson 13
+    "lesson.l13": {
+        "title": "Tuples and unpacking",
+        "intro": (
+            "A tuple is like a list, but it cannot be changed after creation.\n"
+            "It is written in parentheses:\n\n"
+            "```python\n"
+            "point = (3, 5)\n"
+            "x, y = point       # unpacking\n"
+            "a, b = b, a        # swapping values\n"
+            "```\n\n"
+            "The functions `min()`, `max()`, `sum()` work with tuples too."
+        ),
+    },
+    "task.l13t1": {
+        "title": "Point coordinates",
+        "statement": (
+            "The tuple `point = (3, 5)` is already created. Unpack it into\n"
+            "variables `x` and `y`, then print two lines:\n\n"
+            "```\n"
+            "x = 3\n"
+            "y = 5\n"
+            "```"
+        ),
+        "tests": [{"stdout": "x = 3\ny = 5\n"}],
+        "solution": (
+            'point = (3, 5)\nx, y = point\nprint("x =", x)\nprint("y =", y)\n'
+        ),
+    },
+    "hint.l13t1": "Tuple unpacking: x, y = point.",
+    "task.l13t2": {
+        "title": "Swap without a third variable",
+        "statement": (
+            "The variables `a = 1` and `b = 2` are already created. Swap their\n"
+            "values via unpacking (`a, b = b, a`) and print `a`, then `b`.\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "2\n"
+            "1\n"
+            "```"
+        ),
+        "tests": [{"stdout": "2\n1\n"}],
+        "solution": "a = 1\nb = 2\na, b = b, a\nprint(a)\nprint(b)\n",
+    },
+    "hint.l13t2": "Swap via unpacking: a, b = b, a.",
+    "task.l13t3": {
+        "title": "Minimum and maximum",
+        "statement": (
+            "A tuple of temperatures is already created. Print two lines -\n"
+            "the minimum and the maximum value:\n\n"
+            "```\n"
+            "Min: 5\n"
+            "Max: 28\n"
+            "```"
+        ),
+        "tests": [{"stdout": "Min: 5\nMax: 28\n"}],
+        "solution": (
+            "temps = (12, 21, 5, 28, 17)\n"
+            'print("Min:", min(temps))\n'
+            'print("Max:", max(temps))\n'
+        ),
+    },
+    "hint.l13t3": "min(temps) and max(temps) return the minimum and the maximum.",
+    # --------------------------------------------------------------- lesson 14
+    "lesson.l14": {
+        "title": "Dictionaries",
+        "intro": (
+            'A dict stores "key - value" pairs. A value is retrieved by key,\n'
+            "and the `in` operator checks whether a key exists:\n\n"
+            "```python\n"
+            'student = {"name": "Anna", "age": 15}\n'
+            'print(student["name"])       # Anna\n'
+            'student["city"] = "Moscow"   # added a pair\n'
+            "```"
+        ),
+    },
+    "task.l14t1": {
+        "title": "Phone book",
+        "statement": (
+            "The dict `phones` is already created. A name is given on input.\n"
+            "If the name is in the dict, print its number, otherwise print\n"
+            "`No contact`.\n\n"
+            "Example: input `Maxim` - output `101`, input `Olga` - output\n"
+            "`No contact`."
+        ),
+        "tests": [
+            {"stdin": "Maxim\n", "stdout": "101\n"},
+            {"stdin": "Anna\n", "stdout": "202\n"},
+            {"stdin": "Olga\n", "stdout": "No contact\n"},
+        ],
+        "solution": (
+            'phones = {"Maxim": "101", "Anna": "202"}\n'
+            "name = input()\n"
+            "if name in phones:\n"
+            "    print(phones[name])\n"
+            "else:\n"
+            '    print("No contact")\n'
+        ),
+    },
+    "hint.l14t1": (
+        'Check if name in phones: and get phones[name]; otherwise - "No contact".'
+    ),
+    "task.l14t2": {
+        "title": "A new contact",
+        "statement": (
+            'The dict `phones` is already created. Add the contact `"Ilya"`\n'
+            'with the number `"303"` and print the whole dict.\n\n'
+            "Expected output:\n\n"
+            "```\n"
+            "{'Maxim': '101', 'Anna': '202', 'Ilya': '303'}\n"
+            "```"
+        ),
+        "tests": [{"stdout": "{'Maxim': '101', 'Anna': '202', 'Ilya': '303'}\n"}],
+        "solution": (
+            'phones = {"Maxim": "101", "Anna": "202"}\n'
+            'phones["Ilya"] = "303"\n'
+            "print(phones)\n"
+        ),
+    },
+    "hint.l14t2": 'A new contact is an assignment: phones["Ilya"] = "303".',
+    "task.l14t3": {
+        "title": "Student grades",
+        "statement": (
+            "The dict `grades` is already created. Print two lines - the\n"
+            "number of subjects and the best score:\n\n"
+            "```\n"
+            "Subjects: 3\n"
+            "Best score: 5\n"
+            "```\n\n"
+            "Hint: a dict has the `values()` method."
+        ),
+        "tests": [{"stdout": "Subjects: 3\nBest score: 5\n"}],
+        "solution": (
+            'grades = {"math": 5, "python": 5, "history": 4}\n'
+            'print("Subjects:", len(grades))\n'
+            'print("Best score:", max(grades.values()))\n'
+        ),
+    },
+    "hint.l14t3": "The count is len(grades), the best score is max(grades.values()).",
+    # --------------------------------------------------------------- lesson 15
+    "lesson.l15": {
+        "title": "Sets",
+        "intro": (
+            "A set stores only unique elements. Sets have operations:\n"
+            "`&` - intersection (common elements), `-` - difference:\n\n"
+            "```python\n"
+            "a = {1, 2, 3}\n"
+            "b = {2, 3, 4}\n"
+            "print(a & b)  # {2, 3}\n"
+            "print(a - b)  # {1}\n"
+            "```\n\n"
+            "To get a sorted list from a set, use `sorted(...)`."
+        ),
+    },
+    "task.l15t1": {
+        "title": "Unique languages",
+        "statement": (
+            "A list `langs` with duplicates is already created. Build a set\n"
+            "from it and print the number of unique elements:\n\n"
+            "```\n"
+            "Unique: 3\n"
+            "```"
+        ),
+        "tests": [{"stdout": "Unique: 3\n"}],
+        "solution": (
+            'langs = ["python", "js", "python", "c++", "js", "python"]\n'
+            'print("Unique:", len(set(langs)))\n'
+        ),
+    },
+    "hint.l15t1": "set(langs) removes duplicates, and len() counts the unique ones.",
+    "task.l15t2": {
+        "title": "Common students",
+        "statement": (
+            "Two sets are already created. Print two pieces of information:\n"
+            "first the sorted list of common students (the intersection), then\n"
+            "their count:\n\n"
+            "```\n"
+            "['Anna', 'Maxim']\n"
+            "Common: 2\n"
+            "```"
+        ),
+        "tests": [{"stdout": "['Anna', 'Maxim']\nCommon: 2\n"}],
+        "solution": (
+            'group_a = {"Anna", "Maxim", "Ilya"}\n'
+            'group_b = {"Olga", "Maxim", "Anna"}\n'
+            "common = group_a & group_b\n"
+            "print(sorted(common))\n"
+            'print("Common:", len(common))\n'
+        ),
+    },
+    "hint.l15t2": (
+        "The intersection of sets is first & second; sort it with sorted(...)."
+    ),
+    "task.l15t3": {
+        "title": "Only the first course",
+        "statement": (
+            "Two sets of topics are already created. Print the sorted list of\n"
+            "topics that are only in `first` and missing from `second` (the\n"
+            "set difference).\n\n"
+            "Expected output:\n\n"
+            "```\n"
+            "['git']\n"
+            "```"
+        ),
+        "tests": [{"stdout": "['git']\n"}],
+        "solution": (
+            'first = {"python", "git", "sql"}\n'
+            'second = {"python", "sql", "docker"}\n'
+            "print(sorted(first - second))\n"
+        ),
+    },
+    "hint.l15t3": "The set difference is first - second; sort the result.",
+    # --------------------------------------------------------------- lesson 16
+    "lesson.l16": {
+        "title": "Functions",
+        "intro": (
+            "A function is a named block of code that can be called many\n"
+            "times. The `return` statement gives back a result:\n\n"
+            "```python\n"
+            "def double(x):\n"
+            "    return x * 2\n"
+            "\n"
+            "print(double(5))  # 10\n"
+            "```\n\n"
+            "In this lesson's tasks the tests call your function themselves -\n"
+            "no `print` command is needed inside."
+        ),
+    },
+    "task.l16t1": {
+        "title": "Greeting function",
+        "statement": (
+            "Implement a function `greet(name)` that returns a greeting\n"
+            "string:\n\n"
+            "```python\n"
+            'greet("Max")  # "Hi, Max!"\n'
+            'greet("Ann")  # "Hi, Ann!"\n'
+            "```"
+        ),
+        "tests": [
+            {"args": ["Max"], "expected": "Hi, Max!"},
+            {"args": ["Ann"], "expected": "Hi, Ann!"},
+        ],
+        "solution": 'def greet(name):\n    return f"Hi, {name}!"\n',
+    },
+    "hint.l16t1": (
+        'Inside the function return f"Hi, {name}!" - exactly return, not print.'
+    ),
+    "task.l16t2": {
+        "title": "Rectangle area",
+        "statement": (
+            "Implement a function `area(width, height)` that returns the area\n"
+            "of a rectangle.\n\n"
+            "```python\n"
+            "area(3, 4)   # 12\n"
+            "area(5, 5)   # 25\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [3, 4], "expected": 12},
+            {"args": [5, 5], "expected": 25},
+            {"args": [2, 10], "expected": 20},
+        ],
+        "solution": "def area(width, height):\n    return width * height\n",
+    },
+    "hint.l16t2": "One line: return width * height.",
+    "task.l16t3": {
+        "title": "Even number?",
+        "statement": (
+            "Implement a function `is_even(n)` that returns `True` if the\n"
+            "number is even and `False` otherwise.\n\n"
+            "```python\n"
+            "is_even(4)  # True\n"
+            "is_even(7)  # False\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [4], "expected": True},
+            {"args": [7], "expected": False},
+            {"args": [0], "expected": True},
+        ],
+        "solution": "def is_even(n):\n    return n % 2 == 0\n",
+    },
+    "hint.l16t3": (
+        "The expression n % 2 == 0 is already True or False - just return it."
+    ),
+    # --------------------------------------------------------------- lesson 17
+    "lesson.l17": {
+        "title": "Arguments and return",
+        "intro": (
+            "An argument can have a default value - then it can be omitted\n"
+            "when calling:\n\n"
+            "```python\n"
+            "def power(n, p=2):\n"
+            "    return n ** p\n"
+            "\n"
+            "power(3)      # 9\n"
+            "power(3, 3)   # 27\n"
+            "```\n\n"
+            "A function without `return` gives back `None`. A good function\n"
+            "solves one problem and returns the result via `return`."
+        ),
+    },
+    "task.l17t1": {
+        "title": "Default power",
+        "statement": (
+            "Implement a function `power(n, p=2)` that returns `n` raised to\n"
+            "the power `p`. If the power is not passed - we square it.\n\n"
+            "```python\n"
+            "power(3)      # 9\n"
+            "power(3, 3)   # 27\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [3], "expected": 9},
+            {"args": [3, 3], "expected": 27},
+            {"args": [5], "expected": 25},
+        ],
+        "solution": "def power(n, p=2):\n    return n ** p\n",
+    },
+    "hint.l17t1": (
+        "The default value is written right in the parameter: def power(n, p=2), "
+        "then n ** p."
+    ),
+    "task.l17t2": {
+        "title": "Average grade",
+        "statement": (
+            "Implement a function `average(grades)` that returns the\n"
+            "arithmetic mean of the list's numbers. For an empty list return\n"
+            "`0`.\n\n"
+            "```python\n"
+            "average([5, 4, 5])  # 4.666...\n"
+            "average([])         # 0\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[5, 4, 5]], "expected": 4.666666666666667},
+            {"args": [[4]], "expected": 4.0},
+            {"args": [[]], "expected": 0},
+        ],
+        "solution": (
+            "def average(grades):\n"
+            "    if not grades:\n"
+            "        return 0\n"
+            "    return sum(grades) / len(grades)\n"
+        ),
+    },
+    "hint.l17t2": (
+        "First check the empty list (return 0), then return sum(grades) / len(grades)."
+    ),
+    "task.l17t3": {
+        "title": "Biggest without max",
+        "statement": (
+            "Implement a function `biggest(nums)` that returns the largest\n"
+            "number of the list **without using** the built-in `max` function.\n"
+            "For an empty list return `None`.\n\n"
+            "```python\n"
+            "biggest([3, 9, 5])  # 9\n"
+            "biggest([])         # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[3, 9, 5]], "expected": 9},
+            {"args": [[-1, -7]], "expected": -1},
+            {"args": [[]], "expected": None},
+        ],
+        "solution": (
+            "def biggest(nums):\n"
+            "    if not nums:\n"
+            "        return None\n"
+            "    best = nums[0]\n"
+            "    for x in nums:\n"
+            "        if x > best:\n"
+            "            best = x\n"
+            "    return best\n"
+        ),
+    },
+    "hint.l17t3": (
+        "Keep the current maximum in a variable and compare each element; "
+        "an empty list gives None."
+    ),
+    # --------------------------------------------------------------- lesson 18
+    "lesson.l18": {
+        "title": "Lambdas and list comprehensions",
+        "intro": (
+            "A lambda is a short one-line function. It is often passed to\n"
+            "`sorted` as the `key` parameter:\n\n"
+            "```python\n"
+            'words = ["bb", "a", "ccc"]\n'
+            "print(sorted(words, key=len))  # ['a', 'bb', 'ccc']\n"
+            "```\n\n"
+            "A list comprehension builds a new list from another one's\n"
+            "elements:\n\n"
+            "```python\n"
+            "squares = [x ** 2 for x in range(3)]  # [0, 1, 4]\n"
+            "```"
+        ),
+    },
+    "task.l18t1": {
+        "title": "Sort by length",
+        "statement": (
+            "Implement a function `sort_by_len(words)` that returns a new list\n"
+            "of words from shortest to longest. Words of equal length keep\n"
+            "their original order.\n\n"
+            "```python\n"
+            'sort_by_len(["js", "python", "c", "go"])\n'
+            "# ['c', 'js', 'go', 'python']\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [["js", "python", "c", "go"]],
+                "expected": ["c", "js", "go", "python"],
+            },
+            {"args": [["abc", "de"]], "expected": ["de", "abc"]},
+        ],
+        "solution": "def sort_by_len(words):\n    return sorted(words, key=len)\n",
+    },
+    "hint.l18t1": (
+        "sorted(words, key=len) sorts by length and keeps the order of equal ones."
+    ),
+    "task.l18t2": {
+        "title": "Squares of numbers",
+        "statement": (
+            "Implement a function `squares(nums)` that returns the list of\n"
+            "squares of the original list's numbers.\n\n"
+            "```python\n"
+            "squares([1, 2, 3])  # [1, 4, 9]\n"
+            "squares([])         # []\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3]], "expected": [1, 4, 9]},
+            {"args": [[]], "expected": []},
+            {"args": [[-2, 5]], "expected": [4, 25]},
+        ],
+        "solution": "def squares(nums):\n    return [x ** 2 for x in nums]\n",
+    },
+    "hint.l18t2": "A list comprehension: [x ** 2 for x in nums].",
+    "task.l18t3": {
+        "title": "Long words",
+        "statement": (
+            "Implement a function `long_words(words, n)` that returns the list\n"
+            "of words whose length is **strictly greater** than `n`. The order\n"
+            "is preserved.\n\n"
+            "```python\n"
+            'long_words(["py", "code", "maestro"], 3)\n'
+            "# ['code', 'maestro']\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [["py", "code", "maestro"], 3],
+                "expected": ["code", "maestro"],
+            },
+            {"args": [["a"], 0], "expected": ["a"]},
+            {"args": [[], 1], "expected": []},
+        ],
+        "solution": (
+            "def long_words(words, n):\n    return [w for w in words if len(w) > n]\n"
+        ),
+    },
+    "hint.l18t3": "A comprehension with a condition: [w for w in words if len(w) > n].",
+    # --------------------------------------------------------------- lesson 19
+    "lesson.l19": {
+        "title": "Modules and import",
+        "intro": (
+            "A module is a library of ready-made functions. It is connected\n"
+            "with the `import` command:\n\n"
+            "```python\n"
+            "import math\n"
+            "print(math.sqrt(9))  # 3.0\n"
+            "print(math.pi)       # 3.14159...\n"
+            "```\n\n"
+            "The `random` module can generate random numbers. The function\n"
+            '`random.seed(n)` turns on "predictable randomness": after it,\n'
+            "`random.randint(a, b)` always gives the same number for the same\n"
+            "`n` - handy for tests."
+        ),
+    },
+    "task.l19t1": {
+        "title": "Hypotenuse",
+        "statement": (
+            "Implement a function `hypotenuse(a, b)` that returns the length\n"
+            "of the hypotenuse by the Pythagorean theorem. Use `math.sqrt`.\n\n"
+            "```python\n"
+            "hypotenuse(3, 4)  # 5.0\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [3, 4], "expected": 5.0},
+            {"args": [6, 8], "expected": 10.0},
+            {"args": [1, 1], "expected": 1.4142135623730951},
+        ],
+        "solution": (
+            "import math\n"
+            "\n"
+            "\n"
+            "def hypotenuse(a, b):\n"
+            "    return math.sqrt(a ** 2 + b ** 2)\n"
+        ),
+    },
+    "hint.l19t1": "Import math and return math.sqrt(a ** 2 + b ** 2).",
+    "task.l19t2": {
+        "title": "Circle area",
+        "statement": (
+            "Implement a function `circle_area(r)` that returns the area of a\n"
+            "circle of radius `r` by the formula `pi * r ** 2`. Use `math.pi`.\n\n"
+            "```python\n"
+            "circle_area(1)  # 3.14159...\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [1], "expected": 3.141592653589793},
+            {"args": [2], "expected": 12.566370614359172},
+            {"args": [0], "expected": 0.0},
+        ],
+        "solution": (
+            "import math\n"
+            "\n"
+            "\n"
+            "def circle_area(r):\n"
+            "    return math.pi * r ** 2\n"
+        ),
+    },
+    "hint.l19t2": "The formula is math.pi * r ** 2.",
+    "task.l19t3": {
+        "title": "A predictable die",
+        "statement": (
+            'Implement a function `roll(seed)` that "rolls a die": first it\n'
+            "sets the seed via `random.seed(seed)`, then returns\n"
+            "`random.randint(1, 6)`.\n\n"
+            "```python\n"
+            "roll(1)  # 2 - always the same\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [1], "expected": 2},
+            {"args": [42], "expected": 6},
+            {"args": [7], "expected": 3},
+        ],
+        "solution": (
+            "import random\n"
+            "\n"
+            "\n"
+            "def roll(seed):\n"
+            "    random.seed(seed)\n"
+            "    return random.randint(1, 6)\n"
+        ),
+    },
+    "hint.l19t3": (
+        "First random.seed(seed), then random.randint(1, 6) - the order matters."
+    ),
+    # --------------------------------------------------------------- lesson 20
+    "lesson.l20": {
+        "title": "Error handling: try / except",
+        "intro": (
+            "Runtime errors can be caught so the program does not crash:\n\n"
+            "```python\n"
+            "try:\n"
+            "    x = 10 / 0\n"
+            "except ZeroDivisionError:\n"
+            '    print("You cannot divide by zero")\n'
+            "```\n\n"
+            "Typical errors: `ZeroDivisionError` - division by zero,\n"
+            "`ValueError` - a bad value, `IndexError` - index outside the\n"
+            "list, `FileNotFoundError` - file not found."
+        ),
+    },
+    "task.l20t1": {
+        "title": "Safe division",
+        "statement": (
+            "Implement a function `safe_divide(a, b)` that returns `a / b`,\n"
+            "and on division by zero returns `None` (without crashing).\n\n"
+            "```python\n"
+            "safe_divide(10, 2)  # 5.0\n"
+            "safe_divide(1, 0)   # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [10, 2], "expected": 5.0},
+            {"args": [1, 0], "expected": None},
+            {"args": [-9, 3], "expected": -3.0},
+        ],
+        "solution": (
+            "def safe_divide(a, b):\n"
+            "    try:\n"
+            "        return a / b\n"
+            "    except ZeroDivisionError:\n"
+            "        return None\n"
+        ),
+    },
+    "hint.l20t1": (
+        "Wrap the division in try, and in except ZeroDivisionError return None."
+    ),
+    "task.l20t2": {
+        "title": "String to number",
+        "statement": (
+            "Implement a function `to_int(text)` that returns the number from\n"
+            "a string, and for text that cannot become an integer returns\n"
+            "`None`.\n\n"
+            "```python\n"
+            'to_int("42")    # 42\n'
+            'to_int("abc")   # None\n'
+            'to_int("3.14")  # None\n'
+            "```"
+        ),
+        "tests": [
+            {"args": ["42"], "expected": 42},
+            {"args": ["abc"], "expected": None},
+            {"args": ["3.14"], "expected": None},
+        ],
+        "solution": (
+            "def to_int(text):\n"
+            "    try:\n"
+            "        return int(text)\n"
+            "    except ValueError:\n"
+            "        return None\n"
+        ),
+    },
+    "hint.l20t2": "try: return int(text) - except ValueError: return None.",
+    "task.l20t3": {
+        "title": "Getting an item by index",
+        "statement": (
+            "Implement a function `get_item(items, index)` that returns the\n"
+            "list element at the index, and for a bad index returns `None`.\n\n"
+            "```python\n"
+            "get_item([1, 2, 3], 1)   # 2\n"
+            "get_item([1, 2, 3], 10)  # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3], 1], "expected": 2},
+            {"args": [[1, 2, 3], 10], "expected": None},
+            {"args": [[], 0], "expected": None},
+        ],
+        "solution": (
+            "def get_item(items, index):\n"
+            "    try:\n"
+            "        return items[index]\n"
+            "    except IndexError:\n"
+            "        return None\n"
+        ),
+    },
+    "hint.l20t3": "Catch IndexError when accessing items[index].",
+    # --------------------------------------------------------------- lesson 21
+    "lesson.l21": {
+        "title": "Files",
+        "intro": (
+            "Working with a file is built around the `open` command. The\n"
+            "`with` construct closes the file automatically:\n\n"
+            "```python\n"
+            'with open("notes.txt", "w", encoding="utf-8") as f:\n'
+            '    f.write("first line\\n")\n'
+            "\n"
+            'with open("notes.txt", "r", encoding="utf-8") as f:\n'
+            "    content = f.read()\n"
+            "```\n\n"
+            'Modes: `"w"` - write (from scratch), `"r"` - read, `"a"` -\n'
+            "append to the end. Always specify `encoding=\"utf-8\"` - then the\n"
+            "text will be correct on any computer."
+        ),
+    },
+    "task.l21t1": {
+        "title": "A notebook",
+        "statement": (
+            "Implement a function `save_notes(path, lines)` that writes a list\n"
+            "of lines to a file (each on its own line, that is with a `\\n` at\n"
+            "the end), then returns the file content as a string.\n\n"
+            "```python\n"
+            'save_notes("notes.txt", ["first", "second"])\n'
+            "# 'first\\nsecond\\n'\n"
+            'save_notes("empty.txt", [])\n'
+            "# ''\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": ["notes.txt", ["first", "second"]],
+                "expected": "first\nsecond\n",
+            },
+            {"args": ["empty.txt", []], "expected": ""},
+        ],
+        "solution": (
+            "def save_notes(path, lines):\n"
+            '    with open(path, "w", encoding="utf-8") as f:\n'
+            "        for line in lines:\n"
+            '            f.write(line + "\\n")\n'
+            '    with open(path, "r", encoding="utf-8") as f:\n'
+            "        return f.read()\n"
+        ),
+    },
+    "hint.l21t1": (
+        'Open the file in "w" mode, write each line with "\\n", then read the '
+        "file again and return its content."
+    ),
+    "task.l21t2": {
+        "title": "Reading a file",
+        "statement": (
+            "Implement a function `read_all(path)` that returns the file\n"
+            "content as a string, and if the file does not exist - `None`\n"
+            "(catch `FileNotFoundError`).\n\n"
+            "```python\n"
+            "read_all(\"note.txt\")     # 'Hi\\n'\n"
+            'read_all("no-such.txt")  # None\n'
+            "```\n\n"
+            "The tests themselves create the file `note.txt` before checking."
+        ),
+        "tests": [
+            {
+                "setup_write": ["note.txt", "Hi\n"],
+                "args": ["note.txt"],
+                "expected": "Hi\n",
+            },
+            {"args": ["no-such.txt"], "expected": None},
+        ],
+        "solution": (
+            "def read_all(path):\n"
+            "    try:\n"
+            '        with open(path, "r", encoding="utf-8") as f:\n'
+            "            return f.read()\n"
+            "    except FileNotFoundError:\n"
+            "        return None\n"
+        ),
+    },
+    "hint.l21t2": "try: open and read - except FileNotFoundError: return None.",
+    "task.l21t3": {
+        "title": "Line counter",
+        "statement": (
+            "Implement a function `count_lines(path)` that returns the number\n"
+            "of **non-empty** lines in a file (a line is non-empty if it has\n"
+            "characters other than spaces). If the file is missing - return\n"
+            "`0`.\n\n"
+            "```python\n"
+            'count_lines("data.txt")    # 3\n'
+            'count_lines("empty.txt")   # 0\n'
+            'count_lines("no-such.txt") # 0\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "setup_write": ["data.txt", "a\nb\nc\n"],
+                "args": ["data.txt"],
+                "expected": 3,
+            },
+            {
+                "setup_write": ["empty.txt", "\n \n\n"],
+                "args": ["empty.txt"],
+                "expected": 0,
+            },
+            {"args": ["no-such.txt"], "expected": 0},
+        ],
+        "solution": (
+            "def count_lines(path):\n"
+            "    try:\n"
+            '        with open(path, "r", encoding="utf-8") as f:\n'
+            "            return len(\n"
+            "                [l for l in f.read().splitlines() if l.strip()]\n"
+            "            )\n"
+            "    except FileNotFoundError:\n"
+            "        return 0\n"
+        ),
+    },
+    "hint.l21t3": (
+        "Split the content into lines and count those where line.strip() is "
+        "non-empty; no file - 0."
+    ),
+    # --------------------------------------------------------------- lesson 22
+    "lesson.l22": {
+        "title": "Classes and objects",
+        "intro": (
+            "A class is a template from which objects are created. Inside a\n"
+            "class you describe the `__init__` method (what happens when an\n"
+            "object is created) and ordinary methods. The first parameter of\n"
+            "every method is `self` - the object itself:\n\n"
+            "```python\n"
+            "class Counter:\n"
+            "    def __init__(self, start):\n"
+            "        self.value = start\n"
+            "\n"
+            "    def increment(self):\n"
+            "        self.value += 1\n"
+            "        return self.value\n"
+            "\n"
+            "c = Counter(5)\n"
+            "print(c.increment())  # 6\n"
+            "```\n\n"
+            "The tests create objects and call methods themselves."
+        ),
+    },
+    "task.l22t1": {
+        "title": "The Dog class",
+        "statement": (
+            "Create a class `Dog`:\n\n"
+            "- `__init__` takes a name and stores it in the attribute `name`;\n"
+            "- the method `bark()` returns a string like\n"
+            "  `Woof! My name is Rex`.\n\n"
+            "```python\n"
+            'dog = Dog("Rex")\n'
+            "dog.bark()  # 'Woof! My name is Rex'\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "construct": ["Rex"],
+                "method": "bark",
+                "args": [],
+                "expected": "Woof! My name is Rex",
+            },
+            {
+                "construct": ["Jack"],
+                "method": "bark",
+                "args": [],
+                "expected": "Woof! My name is Jack",
+            },
+        ],
+        "solution": (
+            "class Dog:\n"
+            "    def __init__(self, name):\n"
+            "        self.name = name\n"
+            "\n"
+            "    def bark(self):\n"
+            '        return f"Woof! My name is {self.name}"\n'
+        ),
+    },
+    "hint.l22t1": (
+        'In __init__ store self.name = name; in bark return f"Woof! My name is '
+        '{self.name}".'
+    ),
+    "task.l22t2": {
+        "title": "A counter",
+        "statement": (
+            "Create a class `Counter`:\n\n"
+            "- `__init__` takes a start value and stores it in the attribute\n"
+            "  `value`;\n"
+            "- the method `increment()` increases `value` by 1 and returns the\n"
+            "  new value.\n\n"
+            "```python\n"
+            "c = Counter(5)\n"
+            "c.increment()  # 6\n"
+            "```"
+        ),
+        "tests": [
+            {"construct": [5], "method": "increment", "args": [], "expected": 6},
+            {"construct": [0], "method": "increment", "args": [], "expected": 1},
+        ],
+        "solution": (
+            "class Counter:\n"
+            "    def __init__(self, start):\n"
+            "        self.value = start\n"
+            "\n"
+            "    def increment(self):\n"
+            "        self.value += 1\n"
+            "        return self.value\n"
+        ),
+    },
+    "hint.l22t2": "In increment increase self.value by 1 and return it.",
+    "task.l22t3": {
+        "title": "A rectangle",
+        "statement": (
+            "Create a class `Rect` (rectangle):\n\n"
+            "- `__init__` takes the sides `width` and `height`;\n"
+            "- the method `area()` returns the area;\n"
+            "- the method `perimeter()` returns the perimeter.\n\n"
+            "```python\n"
+            "r = Rect(3, 4)\n"
+            "r.area()       # 12\n"
+            "r.perimeter()  # 14\n"
+            "```"
+        ),
+        "tests": [
+            {"construct": [3, 4], "method": "area", "args": [], "expected": 12},
+            {
+                "construct": [3, 4],
+                "method": "perimeter",
+                "args": [],
+                "expected": 14,
+            },
+            {"construct": [5, 5], "method": "area", "args": [], "expected": 25},
+        ],
+        "solution": (
+            "class Rect:\n"
+            "    def __init__(self, width, height):\n"
+            "        self.width = width\n"
+            "        self.height = height\n"
+            "\n"
+            "    def area(self):\n"
+            "        return self.width * self.height\n"
+            "\n"
+            "    def perimeter(self):\n"
+            "        return 2 * (self.width + self.height)\n"
+        ),
+    },
+    "hint.l22t3": "area is width * height, perimeter is 2 * (width + height).",
+    # --------------------------------------------------------------- lesson 23
+    "lesson.l23": {
+        "title": "Inheritance and __str__",
+        "intro": (
+            "Inheritance lets you create a class from another one: the child\n"
+            "class gets all the parent's methods and can override them:\n\n"
+            "```python\n"
+            "class Animal:\n"
+            "    def speak(self):\n"
+            '        return "..."\n'
+            "\n"
+            "class Dog(Animal):\n"
+            "    def speak(self):  # overriding the method\n"
+            '        return "Woof"\n'
+            "```\n\n"
+            "The `__str__` method defines how an object turns into a string:\n"
+            "`print(obj)` calls exactly it."
+        ),
+    },
+    "task.l23t1": {
+        "title": "Animals",
+        "statement": (
+            "Create two classes:\n\n"
+            '- `Animal` with a method `speak()` returning the string `"..."`\n'
+            "  and a method `info()` returning the string `I am an animal`;\n"
+            "- `Dog`, inheriting from `Animal`, whose `speak()` returns `Woof`\n"
+            "  (and `info()` comes by inheritance).\n\n"
+            "```python\n"
+            "Dog().speak()  # 'Woof'\n"
+            "Dog().info()   # 'I am an animal'\n"
+            "```"
+        ),
+        "tests": [
+            {"construct": [], "method": "speak", "args": [], "expected": "Woof"},
+            {
+                "construct": [],
+                "method": "info",
+                "args": [],
+                "expected": "I am an animal",
+            },
+        ],
+        "solution": (
+            "class Animal:\n"
+            "    def speak(self):\n"
+            '        return "..."\n'
+            "\n"
+            "    def info(self):\n"
+            '        return "I am an animal"\n'
+            "\n"
+            "\n"
+            "class Dog(Animal):\n"
+            "    def speak(self):\n"
+            '        return "Woof"\n'
+        ),
+    },
+    "hint.l23t1": "class Dog(Animal) inherits info(); override only speak.",
+    "task.l23t2": {
+        "title": "A bank account",
+        "statement": (
+            "Create a class `Account`:\n\n"
+            "- `__init__` takes a starting `balance`;\n"
+            "- the method `deposit(amount)` adds to the balance and returns\n"
+            "  the new balance;\n"
+            "- the method `withdraw(amount)` withdraws money if there is\n"
+            "  enough (returns `True`), otherwise changes nothing and returns\n"
+            "  `False`.\n\n"
+            "```python\n"
+            "acc = Account(100)\n"
+            "acc.deposit(50)    # 150\n"
+            "acc.withdraw(150)  # False\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "construct": [100],
+                "method": "deposit",
+                "args": [50],
+                "expected": 150,
+            },
+            {
+                "construct": [100],
+                "method": "withdraw",
+                "args": [150],
+                "expected": False,
+            },
+            {
+                "construct": [100],
+                "method": "withdraw",
+                "args": [80],
+                "expected": True,
+            },
+            {
+                "construct": [0],
+                "method": "withdraw",
+                "args": [10],
+                "expected": False,
+            },
+        ],
+        "solution": (
+            "class Account:\n"
+            "    def __init__(self, balance):\n"
+            "        self.balance = balance\n"
+            "\n"
+            "    def deposit(self, amount):\n"
+            "        self.balance += amount\n"
+            "        return self.balance\n"
+            "\n"
+            "    def withdraw(self, amount):\n"
+            "        if amount <= self.balance:\n"
+            "            self.balance -= amount\n"
+            "            return True\n"
+            "        return False\n"
+        ),
+    },
+    "hint.l23t2": (
+        "In withdraw compare amount <= self.balance: withdraw the money and "
+        "return True, otherwise False."
+    ),
+    "task.l23t3": {
+        "title": "A point with __str__",
+        "statement": (
+            "Create a class `Point`:\n\n"
+            "- `__init__` takes the coordinates `x` and `y`;\n"
+            "- the method `__str__` returns a string like `(3, 5)`.\n\n"
+            "```python\n"
+            "p = Point(3, 5)\n"
+            "str(p)  # '(3, 5)'\n"
+            "```"
+        ),
+        "tests": [
+            {"construct": [3, 5], "stringify": True, "expected": "(3, 5)"},
+            {"construct": [0, 0], "stringify": True, "expected": "(0, 0)"},
+        ],
+        "solution": (
+            "class Point:\n"
+            "    def __init__(self, x, y):\n"
+            "        self.x = x\n"
+            "        self.y = y\n"
+            "\n"
+            "    def __str__(self):\n"
+            '        return f"({self.x}, {self.y})"\n'
+        ),
+    },
+    "hint.l23t3": 'The method __str__ returns f"({self.x}, {self.y})".',
+    # --------------------------------------------------------------- lesson 24
+    "lesson.l24": {
+        "title": "Combining what we know",
+        "intro": (
+            "Let's take three classic tasks where everything we have learned\n"
+            "works together: dicts, loops, conditions and lists. In real\n"
+            "programs such techniques appear constantly - from counting\n"
+            "statistics to data processing. Do not rush to read the\n"
+            "statements - try them yourself first."
+        ),
+    },
+    "task.l24t1": {
+        "title": "Word frequency dict",
+        "statement": (
+            "Implement a function `word_counts(text)` that returns a dict:\n"
+            "word - number of occurrences. The separator is spaces, case does\n"
+            "not matter (bring the words to lowercase).\n\n"
+            "```python\n"
+            "word_counts(\"cat dog cat\")  # {'cat': 2, 'dog': 1}\n"
+            'word_counts("")             # {}\n'
+            "```"
+        ),
+        "tests": [
+            {"args": ["cat dog cat"], "expected": {"cat": 2, "dog": 1}},
+            {"args": [""], "expected": {}},
+            {"args": ["Py Python py"], "expected": {"py": 2, "python": 1}},
+        ],
+        "solution": (
+            "def word_counts(text):\n"
+            "    counts = {}\n"
+            "    for word in text.lower().split():\n"
+            "        counts[word] = counts.get(word, 0) + 1\n"
+            "    return counts\n"
+        ),
+    },
+    "hint.l24t1": (
+        "text.lower().split(), then counts.get(word, 0) + 1 for every word."
+    ),
+    "task.l24t2": {
+        "title": "Unique in order",
+        "statement": (
+            "Implement a function `unique_in_order(items)` that returns the\n"
+            "list of unique elements in the order of their first appearance.\n\n"
+            "```python\n"
+            "unique_in_order([1, 2, 2, 3, 1])   # [1, 2, 3]\n"
+            'unique_in_order(["a", "a", "b"])  # [\'a\', \'b\']\n'
+            "unique_in_order([])                # []\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[1, 2, 2, 3, 1]], "expected": [1, 2, 3]},
+            {"args": [["a", "a", "b"]], "expected": ["a", "b"]},
+            {"args": [[]], "expected": []},
+        ],
+        "solution": (
+            "def unique_in_order(items):\n"
+            "    seen = []\n"
+            "    for item in items:\n"
+            "        if item not in seen:\n"
+            "            seen.append(item)\n"
+            "    return seen\n"
+        ),
+    },
+    "hint.l24t2": (
+        "Collect into a new list and add only if item not in seen."
+    ),
+    "task.l24t3": {
+        "title": "FizzBuzz",
+        "statement": (
+            "Implement a function `fizzbuzz(n)` that returns a list of strings\n"
+            'for numbers from `1` to `n`: multiples of three are `"Fizz"`,\n'
+            'multiples of five are `"Buzz"`, multiples of both three and five\n'
+            'are `"FizzBuzz"`, the rest - the number as a string.\n\n'
+            "```python\n"
+            "fizzbuzz(5)  # ['1', '2', 'Fizz', '4', 'Buzz']\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [5], "expected": ["1", "2", "Fizz", "4", "Buzz"]},
+            {
+                "args": [15],
+                "expected": [
+                    "1",
+                    "2",
+                    "Fizz",
+                    "4",
+                    "Buzz",
+                    "Fizz",
+                    "7",
+                    "8",
+                    "Fizz",
+                    "Buzz",
+                    "11",
+                    "Fizz",
+                    "13",
+                    "14",
+                    "FizzBuzz",
+                ],
+            },
+        ],
+        "solution": (
+            "def fizzbuzz(n):\n"
+            "    result = []\n"
+            "    for i in range(1, n + 1):\n"
+            "        if i % 15 == 0:\n"
+            '            result.append("FizzBuzz")\n'
+            "        elif i % 3 == 0:\n"
+            '            result.append("Fizz")\n'
+            "        elif i % 5 == 0:\n"
+            '            result.append("Buzz")\n'
+            "        else:\n"
+            "            result.append(str(i))\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l24t3": (
+        "First check divisibility by 15, then by 3, then by 5 - the order matters."
+    ),
+    # --------------------------------------------------------------- lesson 25
+    "lesson.l25": {
+        "title": "Final project: a class gradebook",
+        "intro": (
+            'The final lesson is the mini-project "a class gradebook". It has\n'
+            "everything in it: dicts, lists, functions, averages and sorting.\n\n"
+            "A gradebook is a dict like:\n\n"
+            "```python\n"
+            "journal = {\n"
+            '    "Ann": [5, 4, 5],\n'
+            '    "Boris": [3, 4, 3],\n'
+            "}\n"
+            "```\n\n"
+            "The key is the student's name, the value is the list of their\n"
+            "grades."
+        ),
+    },
+    "task.l25t1": {
+        "title": "Average grade",
+        "statement": (
+            "Implement a function `average_grade(grades)` that returns the\n"
+            "arithmetic mean of a list of grades, **rounded to one decimal\n"
+            "place** (`round(x, 1)`).\n\n"
+            "```python\n"
+            "average_grade([5, 4, 5])  # 4.7\n"
+            "average_grade([3, 4])     # 3.5\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[5, 4, 5]], "expected": 4.7},
+            {"args": [[3, 4]], "expected": 3.5},
+            {"args": [[5]], "expected": 5.0},
+        ],
+        "solution": (
+            "def average_grade(grades):\n"
+            "    return round(sum(grades) / len(grades), 1)\n"
+        ),
+    },
+    "hint.l25t1": "round(sum(grades) / len(grades), 1).",
+    "task.l25t2": {
+        "title": "The best student",
+        "statement": (
+            "Implement a function `best_student(journal)` that returns the\n"
+            "name of the student with the highest average grade. With equal\n"
+            "averages return the student who appears in the gradebook earlier.\n\n"
+            "```python\n"
+            'best_student({"Ann": [5, 5, 4], "Boris": [3, 3, 4]})  # \'Ann\'\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [{"Ann": [5, 5, 4], "Boris": [3, 3, 4]}],
+                "expected": "Ann",
+            },
+            {
+                "args": [{"Ann": [4], "Boris": [4], "Vera": [3]}],
+                "expected": "Ann",
+            },
+            {"args": [{"Olga": [5], "Nick": [4]}], "expected": "Olga"},
+        ],
+        "solution": (
+            "def best_student(journal):\n"
+            "    best_name = None\n"
+            "    best_avg = -1\n"
+            "    for name, grades in journal.items():\n"
+            "        avg = sum(grades) / len(grades)\n"
+            "        if avg > best_avg:\n"
+            "            best_avg = avg\n"
+            "            best_name = name\n"
+            "    return best_name\n"
+        ),
+    },
+    "hint.l25t2": (
+        "Iterate over journal.items() and keep the best name and average in variables."
+    ),
+    "task.l25t3": {
+        "title": "A report for the teacher",
+        "statement": (
+            "Implement a function `report(journal)` that returns a list of\n"
+            "strings like `Ann: 4.5` - one line per student, sorted by name\n"
+            "(alphabetical order). Round the average grade to one decimal\n"
+            "place.\n\n"
+            "```python\n"
+            'report({"Ann": [5, 4], "Boris": [3, 4]})\n'
+            "# ['Ann: 4.5', 'Boris: 3.5']\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [{"Ann": [5, 4], "Boris": [3, 4]}],
+                "expected": ["Ann: 4.5", "Boris: 3.5"],
+            },
+            {"args": [{"Vera": [5, 5]}], "expected": ["Vera: 5.0"]},
+        ],
+        "solution": (
+            "def report(journal):\n"
+            "    result = []\n"
+            "    for name in sorted(journal):\n"
+            "        avg = round(sum(journal[name]) / len(journal[name]), 1)\n"
+            '        result.append(f"{name}: {avg}")\n'
+            "    return result\n"
+        ),
+    },
+    "hint.l25t3": (
+        "Go over sorted(journal) and add f\"{name}: {avg}\" rounded to 1 decimal place."
+    ),
+    # ---------------------------------------------------------------- lesson 26
+    "lesson.l26": {
+        "title": "Database: first tables",
+        "intro": (
+            "SQL is the language of talking to databases. A database stores\n"
+            "records in tables, similar to Excel sheets: a row is a record,\n"
+            "a column is a field (for example, a name or a grade).\n\n"
+            "Python has the `sqlite3` module - a whole database inside the\n"
+            "program, with no servers to install:\n\n"
+            "```python\n"
+            "import sqlite3\n"
+            "\n"
+            'conn = sqlite3.connect(":memory:")  # a database right in memory\n'
+            'cur = conn.cursor()                 # the "hands" for SQL commands\n'
+            'cur.execute("CREATE TABLE students (name TEXT, grade INTEGER)")\n'
+            'cur.execute("INSERT INTO students VALUES (?, ?)", ("Ann", 5))\n'
+            "conn.commit()                       # save the changes\n"
+            "```\n\n"
+            "The `?` signs are value placeholders: the database substitutes\n"
+            "the data itself, safely, without gluing strings together. The\n"
+            "`:memory:` database lives until the end of the function's work,\n"
+            "so every call starts with a clean table."
+        ),
+    },
+    "task.l26t1": {
+        "title": "Creating a table",
+        "statement": (
+            "Implement a function `create_table(rows)` that:\n\n"
+            "- creates an in-memory database and a table\n"
+            "  `students (name TEXT, grade INTEGER)`;\n"
+            "- inserts all records from the list `rows` (pairs of\n"
+            '  "name, grade");\n'
+            "- returns the number of records in the table.\n\n"
+            "```python\n"
+            'create_table([["Ann", 5], ["Boris", 4]])  # 2\n'
+            "create_table([])                           # 0\n"
+            "```\n\n"
+            "The number of records is easy to get with the query\n"
+            "`SELECT COUNT(*) FROM students`."
+        ),
+        "tests": [
+            {"args": [[["Ann", 5], ["Boris", 4]]], "expected": 2},
+            {"args": [[]], "expected": 0},
+            {"args": [[["Vera", 5], ["Grisha", 3], ["Dasha", 4]]], "expected": 3},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def create_table(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT COUNT(*) FROM students")\n'
+            "    return cur.fetchone()[0]\n"
+        ),
+    },
+    "hint.l26t1": (
+        'sqlite3.connect(":memory:"), CREATE TABLE, INSERT via executemany with ?, '
+        "commit, then SELECT COUNT(*)."
+    ),
+    "task.l26t2": {
+        "title": "Finding a grade with WHERE",
+        "statement": (
+            "Implement a function `find_grade(rows, name)`: create a table\n"
+            "`students (name TEXT, grade INTEGER)`, insert the records from\n"
+            "`rows` and return the grade of the student named `name`. If that\n"
+            "name is not in the table - return `None`.\n\n"
+            "```python\n"
+            'find_grade([["Ann", 5], ["Boris", 4]], "Boris")  # 4\n'
+            'find_grade([["Ann", 5]], "Olga")                  # None\n'
+            "```\n\n"
+            "You will need `WHERE name = ?` and the `fetchone()` method, which\n"
+            "returns the first found row or `None`."
+        ),
+        "tests": [
+            {"args": [[["Ann", 5], ["Boris", 4]], "Boris"], "expected": 4},
+            {"args": [[["Ann", 5]], "Olga"], "expected": None},
+            {"args": [[["Dasha", 3]], "Dasha"], "expected": 3},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def find_grade(rows, name):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT grade FROM students WHERE name = ?", (name,)\n'
+            "    )\n"
+            "    row = cur.fetchone()\n"
+            "    return row[0] if row else None\n"
+        ),
+    },
+    "hint.l26t2": (
+        "SELECT grade ... WHERE name = ?; fetchone() returns a tuple or None."
+    ),
+    "task.l26t3": {
+        "title": "Names starting with a letter",
+        "statement": (
+            "Implement a function `names_starting(rows, letter)`: create a\n"
+            "table `students (name TEXT, grade INTEGER)`, insert the records\n"
+            "and return the list of names starting with the letter `letter`,\n"
+            "sorted alphabetically.\n\n"
+            "```python\n"
+            'names_starting([["Ann", 5], ["Boris", 4], ["Adam", 3]], "A")\n'
+            "# ['Adam', 'Ann']\n"
+            "```\n\n"
+            "Build the pattern for `LIKE` from the letter and a percent sign:\n"
+            '`letter + "%"` means "starts with this letter". The order is set\n'
+            "by `ORDER BY name`."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 5], ["Boris", 4], ["Adam", 3]], "A"],
+                "expected": ["Adam", "Ann"],
+            },
+            {"args": [[["Ann", 5], ["Boris", 4]], "B"], "expected": ["Boris"]},
+            {"args": [[["Ann", 5]], "C"], "expected": []},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def names_starting(rows, letter):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT name FROM students WHERE name LIKE ? ORDER BY name",\n'
+            '        (letter + "%",),\n'
+            "    )\n"
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l26t3": (
+        "WHERE name LIKE ? with the pattern letter + \"%\" and ORDER BY name; the "
+        "names are the first column of each row."
+    ),
+    "task.l26t4": {
+        "title": "The most frequent grade",
+        "statement": (
+            "Implement a function `most_common_grade(rows)`: create a table\n"
+            "`students (name TEXT, grade INTEGER)`, insert the records and\n"
+            "return the grade that occurs most often. If frequencies are\n"
+            "equal, return the smaller grade.\n\n"
+            "```python\n"
+            'most_common_grade([["Ann", 5], ["Boris", 4], ["Vera", 5]])  # 5\n'
+            'most_common_grade([["Ann", 3], ["Boris", 4]])                # 3\n'
+            "```\n\n"
+            "Group the rows by grade: `GROUP BY grade`, count each group with\n"
+            "`COUNT(*)`, sort by frequency descending and by the grade itself\n"
+            "ascending, then take the first row (`LIMIT 1`)."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 5]]],
+                "expected": 5,
+            },
+            {"args": [[["Ann", 3], ["Boris", 4]]], "expected": 3},
+            {
+                "args": [[["Ann", 4], ["Boris", 3], ["Vera", 4], ["Grisha", 3]]],
+                "expected": 3,
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def most_common_grade(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT grade FROM students "\n'
+            '        "GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC LIMIT 1"\n'
+            "    )\n"
+            "    return cur.fetchone()[0]\n"
+        ),
+    },
+    "hint.l26t4": (
+        "SELECT grade FROM students GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC "
+        "LIMIT 1 - the frequency goes in ORDER BY, and ASC gives the smaller grade "
+        "on ties."
+    ),
+    # ---------------------------------------------------------------- lesson 27
+    "lesson.l27": {
+        "title": "Queries: sorting and aggregates",
+        "intro": (
+            'Data from a table can be fetched not only "as it lies" but also\n'
+            "processed right in the query:\n\n"
+            "- `ORDER BY grade DESC` - sort descending (`ASC` - ascending);\n"
+            "- `LIMIT 5` - take only the first 5 rows of the result;\n"
+            "- `COUNT(*)` - count rows;\n"
+            "- `AVG(grade)` - the average of a column.\n\n"
+            "```python\n"
+            "cur.execute(\n"
+            '    "SELECT name FROM students ORDER BY grade DESC LIMIT 3"\n'
+            ")\n"
+            "top3 = cur.fetchall()  # the three best students\n"
+            "```\n\n"
+            "Such calculations are done by the database itself - it is faster\n"
+            "and shorter than computing in Python."
+        ),
+    },
+    "task.l27t1": {
+        "title": "The best students",
+        "statement": (
+            "Implement a function `top_names(rows, n)`: create a table\n"
+            "`students (name TEXT, grade INTEGER)`, insert the records and\n"
+            "return the list of names of the `n` best students - from the\n"
+            "highest score to the lowest. If there are fewer than `n`\n"
+            "students, return them all.\n\n"
+            "```python\n"
+            'top_names([["Ann", 4], ["Boris", 5], ["Vera", 3]], 2)\n'
+            "# ['Boris', 'Ann']\n"
+            "```\n\n"
+            "You need `ORDER BY grade DESC` and `LIMIT ?`."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 4], ["Boris", 5], ["Vera", 3]], 2],
+                "expected": ["Boris", "Ann"],
+            },
+            {"args": [[["Ann", 5]], 3], "expected": ["Ann"]},
+            {"args": [[["Ann", 4], ["Boris", 5]], 0], "expected": []},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def top_names(rows, n):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT name FROM students ORDER BY grade DESC LIMIT ?",\n'
+            "        (n,),\n"
+            "    )\n"
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l27t1": (
+        "SELECT name FROM students ORDER BY grade DESC LIMIT ? - and collect the "
+        "first columns of the rows."
+    ),
+    "task.l27t2": {
+        "title": "Average score with AVG",
+        "statement": (
+            "Implement a function `average_grade(rows)`: create a table\n"
+            "`students (name TEXT, grade INTEGER)`, insert the records and\n"
+            "return the class average score, rounded to one decimal place\n"
+            "(`round(x, 1)`). If the table is empty - return `0`.\n\n"
+            "```python\n"
+            'average_grade([["Ann", 5], ["Boris", 4]])  # 4.5\n'
+            "average_grade([])                           # 0\n"
+            "```\n\n"
+            "Note: `AVG` over an empty table returns `NULL`, which becomes\n"
+            "`None` in Python - this case must be handled."
+        ),
+        "tests": [
+            {"args": [[["Ann", 5], ["Boris", 4]]], "expected": 4.5},
+            {"args": [[["Ann", 5], ["Boris", 4], ["Vera", 5]]], "expected": 4.7},
+            {"args": [[]], "expected": 0},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def average_grade(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT AVG(grade) FROM students")\n'
+            "    value = cur.fetchone()[0]\n"
+            "    if value is None:\n"
+            "        return 0\n"
+            "    return round(value, 1)\n"
+        ),
+    },
+    "hint.l27t2": (
+        "AVG(grade) over an empty table gives NULL (None in Python) - return that "
+        "case as 0."
+    ),
+    "task.l27t3": {
+        "title": "Counting top students",
+        "statement": (
+            "Implement a function `count_above(rows, min_grade)`: create a\n"
+            "table `students (name TEXT, grade INTEGER)`, insert the records\n"
+            "and return the number of students whose score is not less than\n"
+            "`min_grade`.\n\n"
+            "```python\n"
+            'count_above([["Ann", 5], ["Boris", 4], ["Vera", 3]], 4)  # 2\n'
+            'count_above([["Ann", 2]], 5)                              # 0\n'
+            "```\n\n"
+            'The condition "not less" is written in SQL as `>=`, and `COUNT(*)`\n'
+            "helps count the rows."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 3]], 4],
+                "expected": 2,
+            },
+            {"args": [[["Ann", 2]], 5], "expected": 0},
+            {"args": [[["Ann", 5], ["Boris", 5]], 5], "expected": 2},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def count_above(rows, min_grade):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT COUNT(*) FROM students WHERE grade >= ?",\n'
+            "        (min_grade,),\n"
+            "    )\n"
+            "    return cur.fetchone()[0]\n"
+        ),
+    },
+    "hint.l27t3": "SELECT COUNT(*) FROM students WHERE grade >= ?.",
+    "task.l27t4": {
+        "title": "The best and worst result",
+        "statement": (
+            "Implement a function `grade_range(rows)`: create a table\n"
+            "`students (name TEXT, grade INTEGER)`, insert the records and\n"
+            "return the tuple `(minimum grade, maximum grade)`.\n\n"
+            "```python\n"
+            'grade_range([["Ann", 4], ["Boris", 5], ["Vera", 3]])  # (3, 5)\n'
+            'grade_range([["Ann", 4]])                              # (4, 4)\n'
+            "```\n\n"
+            "Both values can be fetched with one query:\n"
+            "`SELECT MIN(grade), MAX(grade) FROM students` returns a row with\n"
+            "two numbers at once."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 4], ["Boris", 5], ["Vera", 3]]],
+                "expected": (3, 5),
+            },
+            {"args": [[["Ann", 4]]], "expected": (4, 4)},
+            {
+                "args": [[["Ann", 2], ["Boris", 2]]],
+                "expected": (2, 2),
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def grade_range(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT MIN(grade), MAX(grade) FROM students"\n'
+            "    )\n"
+            "    row = cur.fetchone()\n"
+            "    return (row[0], row[1])\n"
+        ),
+    },
+    "hint.l27t4": (
+        "One query returns both values at once: SELECT MIN(grade), MAX(grade) FROM "
+        "students - they come as a tuple."
+    ),
+    # ---------------------------------------------------------------- lesson 28
+    "lesson.l28": {
+        "title": "Changing data: UPDATE and DELETE",
+        "intro": (
+            "Data in a database is not only added but also changed:\n\n"
+            '- `UPDATE students SET grade = 5 WHERE name = "Ann"` -\n'
+            "  change fields of the rows matching the condition;\n"
+            "- `DELETE FROM students WHERE grade < 3` - remove rows.\n\n"
+            "```python\n"
+            "cur.execute(\n"
+            '    "UPDATE students SET grade = grade + ? WHERE name = ?",\n'
+            '    (1, "Ann"),\n'
+            ")\n"
+            "conn.commit()  # changes are committed only after commit\n"
+            "```\n\n"
+            "In this lesson the table gets a third column -\n"
+            "`id INTEGER PRIMARY KEY`. It is filled automatically and stores\n"
+            "the record number, so `ORDER BY id` returns the rows in insertion\n"
+            "order."
+        ),
+    },
+    "task.l28t1": {
+        "title": "Raising a grade",
+        "statement": (
+            "Implement a function `give_bonus(rows, name, bonus)`: create a\n"
+            "table `students (id INTEGER PRIMARY KEY, name TEXT,\n"
+            "grade INTEGER)`, insert the records, add `bonus` to the grade of\n"
+            "the student named `name` (write it via `UPDATE`) and return the\n"
+            "list of grades in insertion order (`ORDER BY id`).\n\n"
+            "```python\n"
+            'give_bonus([["Ann", 4], ["Boris", 5]], "Ann", 1)\n'
+            "# [5, 5]\n"
+            "```\n\n"
+            "If the name is not in the table, `UPDATE` changes no rows - this\n"
+            "does not raise an error."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 4], ["Boris", 5]], "Ann", 1],
+                "expected": [5, 5],
+            },
+            {
+                "args": [[["Ann", 4], ["Boris", 4]], "Sonia", 2],
+                "expected": [4, 4],
+            },
+            {"args": [[["Ann", 3]], "Ann", 2], "expected": [5]},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def give_bonus(rows, name, bonus):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            "    cur.execute(\n"
+            '        "UPDATE students SET grade = grade + ? WHERE name = ?",\n'
+            "        (bonus, name),\n"
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT grade FROM students ORDER BY id")\n'
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l28t1": (
+        "UPDATE students SET grade = grade + ? WHERE name = ?, then SELECT grade "
+        "ORDER BY id."
+    ),
+    "task.l28t2": {
+        "title": "Expelling the failing students",
+        "statement": (
+            "Implement a function `remove_weak(rows, min_grade)`: create a\n"
+            "table `students (id INTEGER PRIMARY KEY, name TEXT,\n"
+            "grade INTEGER)`, insert the records, delete the students with a\n"
+            "score lower than `min_grade` (write it via `DELETE`) and return\n"
+            "the list of the remaining names in insertion order.\n\n"
+            "```python\n"
+            'remove_weak([["Ann", 5], ["Boris", 3], ["Vera", 4]], 4)\n'
+            "# ['Ann', 'Vera']\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 5], ["Boris", 3], ["Vera", 4]], 4],
+                "expected": ["Ann", "Vera"],
+            },
+            {"args": [[["Ann", 2], ["Boris", 1]], 5], "expected": []},
+            {"args": [[["Ann", 5]], 1], "expected": ["Ann"]},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def remove_weak(rows, min_grade):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            "    cur.execute(\n"
+            '        "DELETE FROM students WHERE grade < ?", (min_grade,)\n'
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT name FROM students ORDER BY id")\n'
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l28t2": (
+        "DELETE FROM students WHERE grade < ?, then SELECT name ORDER BY id."
+    ),
+    "task.l28t3": {
+        "title": "Fixing a grade",
+        "statement": (
+            "Implement a function `fix_grade(rows, name, new_grade)`:\n"
+            "create a table `students (id INTEGER PRIMARY KEY,\n"
+            "name TEXT, grade INTEGER)`, insert the records, set the grade\n"
+            "`new_grade` for the student `name` and return the full list of\n"
+            '"name, grade" pairs in insertion order.\n\n'
+            "```python\n"
+            'fix_grade([["Ann", 4], ["Boris", 5]], "Ann", 5)\n'
+            "# [('Ann', 5), ('Boris', 5)]\n"
+            "```\n\n"
+            "To get two columns at once, list them in\n"
+            "`SELECT name, grade FROM ...`."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 4], ["Boris", 5]], "Ann", 5],
+                "expected": [("Ann", 5), ("Boris", 5)],
+            },
+            {"args": [[["Ann", 4]], "Olga", 3], "expected": [("Ann", 4)]},
+            {
+                "args": [[["Ann", 3], ["Boris", 2]], "Boris", 4],
+                "expected": [("Ann", 3), ("Boris", 4)],
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def fix_grade(rows, name, new_grade):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            "    cur.execute(\n"
+            '        "UPDATE students SET grade = ? WHERE name = ?",\n'
+            "        (new_grade, name),\n"
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT name, grade FROM students ORDER BY id"\n'
+            "    )\n"
+            "    return cur.fetchall()\n"
+        ),
+    },
+    "hint.l28t3": (
+        "UPDATE ... SET grade = ? WHERE name = ?, and the list of pairs comes from "
+        "SELECT name, grade ORDER BY id."
+    ),
+    "task.l28t4": {
+        "title": "Everyone to the retake",
+        "statement": (
+            "Implement a function `curve_grades(rows, add)`: create a table\n"
+            "`students (id INTEGER PRIMARY KEY, name TEXT,\n"
+            "grade INTEGER)`, insert the records and add `add` to all grades\n"
+            "at once (one `UPDATE` without `WHERE`), but not above 5: a grade\n"
+            "of 5 must stay 5. Return the list of grades in insertion order.\n\n"
+            "```python\n"
+            'curve_grades([["Ann", 4], ["Boris", 5]], 1)  # [5, 5]\n'
+            'curve_grades([["Ann", 3]], 2)                 # [5]\n'
+            "```\n\n"
+            "The upper limit is provided by the SQL function `MIN`: the entry\n"
+            "`SET grade = MIN(grade + ?, 5)` returns the smaller of the two\n"
+            "values. An `UPDATE` without `WHERE` changes all rows of the\n"
+            "table."
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", 4], ["Boris", 5]], 1],
+                "expected": [5, 5],
+            },
+            {"args": [[["Ann", 3]], 2], "expected": [5]},
+            {
+                "args": [[["Ann", 2], ["Boris", 3], ["Vera", 4]], 1],
+                "expected": [3, 4, 5],
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def curve_grades(rows, add):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            "    cur.execute(\n"
+            '        "UPDATE students SET grade = MIN(grade + ?, 5)",\n'
+            "        (add,),\n"
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT grade FROM students ORDER BY id")\n'
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l28t4": (
+        "UPDATE without WHERE changes all rows: SET grade = MIN(grade + ?, 5) - the "
+        "SQL function MIN returns the smaller of the two values."
+    ),
+    # ---------------------------------------------------------------- lesson 29
+    "lesson.l29": {
+        "title": "Search: linear and binary",
+        "intro": (
+            "Search is one of a programmer's main jobs: find the needed value\n"
+            "among thousands. The simplest way is linear search: go through\n"
+            "everything one by one. It always works, but it is slow on large\n"
+            "data.\n\n"
+            "If the list is sorted, binary search works: look at the middle,\n"
+            "compare and throw away half the list at once. A million elements\n"
+            "are found in ~20 steps instead of a million:\n\n"
+            "```python\n"
+            "low, high = 0, len(items) - 1\n"
+            "while low <= high:\n"
+            "    mid = (low + high) // 2\n"
+            "    ...  # compared items[mid] with the target and narrowed the range\n"
+            "```\n\n"
+            "Search speed is called complexity: linear - O(n), binary -\n"
+            "O(log n)."
+        ),
+    },
+    "task.l29t1": {
+        "title": "Linear search",
+        "statement": (
+            "Implement a function `linear_search(items, target)` that returns\n"
+            "the index of the first occurrence of `target` in the list\n"
+            "`items`, or `-1` if the value is absent.\n\n"
+            "```python\n"
+            "linear_search([5, 3, 8, 1], 8)  # 2\n"
+            "linear_search([5, 3, 8, 1], 9)  # -1\n"
+            "```\n\n"
+            "Go over the list with `enumerate` and compare the elements one\n"
+            "by one."
+        ),
+        "tests": [
+            {"args": [[5, 3, 8, 1], 8], "expected": 2},
+            {"args": [[5, 3, 8, 1], 9], "expected": -1},
+            {"args": [[7], 7], "expected": 0},
+            {"args": [[4, 2, 4], 4], "expected": 0},
+        ],
+        "solution": (
+            "def linear_search(items, target):\n"
+            "    for index, item in enumerate(items):\n"
+            "        if item == target:\n"
+            "            return index\n"
+            "    return -1\n"
+        ),
+    },
+    "hint.l29t1": (
+        "Go over enumerate(items) and return the index right away on a match; after "
+        "the loop - -1."
+    ),
+    "task.l29t2": {
+        "title": "Binary search",
+        "statement": (
+            "Implement a function `binary_search(items, target)`: the list\n"
+            "`items` is sorted ascending. Return the index of `target` or\n"
+            "`-1` if the value is absent.\n\n"
+            "```python\n"
+            "binary_search([1, 3, 5, 7, 9, 11], 7)  # 3\n"
+            "binary_search([1, 3, 5, 7], 4)         # -1\n"
+            "```\n\n"
+            "Keep two bounds `low` and `high`, look at the middle\n"
+            "`mid = (low + high) // 2` and move a bound: if the middle is\n"
+            "less than the target - the target is to the right, otherwise to\n"
+            "the left."
+        ),
+        "tests": [
+            {"args": [[1, 3, 5, 7, 9, 11], 7], "expected": 3},
+            {"args": [[1, 3, 5, 7], 4], "expected": -1},
+            {"args": [[2], 2], "expected": 0},
+            {"args": [[1, 2, 3, 4, 5, 6, 7, 8], 1], "expected": 0},
+            {"args": [[1, 2, 3, 4, 5, 6, 7, 8], 8], "expected": 7},
+        ],
+        "solution": (
+            "def binary_search(items, target):\n"
+            "    low, high = 0, len(items) - 1\n"
+            "    while low <= high:\n"
+            "        mid = (low + high) // 2\n"
+            "        if items[mid] == target:\n"
+            "            return mid\n"
+            "        elif items[mid] < target:\n"
+            "            low = mid + 1\n"
+            "        else:\n"
+            "            high = mid - 1\n"
+            "    return -1\n"
+        ),
+    },
+    "hint.l29t2": (
+        "Keep low and high, mid = (low + high) // 2: equality - return mid, middle "
+        "less - low = mid + 1, otherwise high = mid - 1."
+    ),
+    "task.l29t3": {
+        "title": "Insertion point",
+        "statement": (
+            "Implement a function `insert_point(items, target)`: the list\n"
+            "`items` is sorted ascending. Return the index at which `target`\n"
+            "can be inserted so the list stays sorted (if the value is already\n"
+            "there - return the index of its first occurrence).\n\n"
+            "```python\n"
+            "insert_point([1, 3, 5], 4)  # 2\n"
+            "insert_point([1, 3, 5], 0)  # 0\n"
+            "insert_point([1, 3, 5], 3)  # 1\n"
+            "insert_point([], 7)         # 0\n"
+            "```\n\n"
+            "This is binary search that does not stop on a match but narrows\n"
+            "the range to the end. This is how the standard library's `bisect`\n"
+            "module works."
+        ),
+        "tests": [
+            {"args": [[1, 3, 5], 4], "expected": 2},
+            {"args": [[1, 3, 5], 0], "expected": 0},
+            {"args": [[1, 3, 5], 6], "expected": 3},
+            {"args": [[1, 3, 5], 3], "expected": 1},
+            {"args": [[], 7], "expected": 0},
+        ],
+        "solution": (
+            "def insert_point(items, target):\n"
+            "    low, high = 0, len(items)\n"
+            "    while low < high:\n"
+            "        mid = (low + high) // 2\n"
+            "        if items[mid] < target:\n"
+            "            low = mid + 1\n"
+            "        else:\n"
+            "            high = mid\n"
+            "    return low\n"
+        ),
+    },
+    "hint.l29t3": (
+        "while low < high: if items[mid] < target, then low = mid + 1, otherwise "
+        "high = mid; at the end return low."
+    ),
+    "task.l29t4": {
+        "title": "The last occurrence",
+        "statement": (
+            "Implement a function `last_index(items, target)`: the list\n"
+            "`items` is sorted ascending (values may repeat). Return the index\n"
+            "of the **last** occurrence of `target` or `-1` if the value is\n"
+            "absent.\n\n"
+            "```python\n"
+            "last_index([1, 2, 2, 2, 3], 2)  # 3\n"
+            "last_index([1, 2, 3], 2)        # 1\n"
+            "last_index([1, 2, 3], 5)        # -1\n"
+            "```\n\n"
+            "This is a variation of binary search: on a match, remember the\n"
+            "index and keep searching to the right (`low = mid + 1`) -\n"
+            "`bisect_right` works the same way."
+        ),
+        "tests": [
+            {"args": [[1, 2, 2, 2, 3], 2], "expected": 3},
+            {"args": [[1, 2, 3], 2], "expected": 1},
+            {"args": [[1, 2, 3], 5], "expected": -1},
+            {"args": [[2, 2], 2], "expected": 1},
+            {"args": [[], 1], "expected": -1},
+        ],
+        "solution": (
+            "def last_index(items, target):\n"
+            "    low, high = 0, len(items) - 1\n"
+            "    answer = -1\n"
+            "    while low <= high:\n"
+            "        mid = (low + high) // 2\n"
+            "        if items[mid] == target:\n"
+            "            answer = mid\n"
+            "            low = mid + 1\n"
+            "        elif items[mid] < target:\n"
+            "            low = mid + 1\n"
+            "        else:\n"
+            "            high = mid - 1\n"
+            "    return answer\n"
+        ),
+    },
+    "hint.l29t4": (
+        "When items[mid] == target, remember answer = mid and keep going right "
+        "(low = mid + 1): there may be more copies to the right."
+    ),
+    # ---------------------------------------------------------------- lesson 30
+    "lesson.l30": {
+        "title": "Sorting algorithms",
+        "intro": (
+            "The ready-made `sorted()` function is somebody's implementation\n"
+            "of an algorithm. Today we write two classics by hand and see how\n"
+            "sorting works from inside.\n\n"
+            "- Bubble sort: walk the list and swap neighboring elements if\n"
+            "  they are mixed up; large values \"bubble up\" to the end.\n"
+            "- Selection sort: at each step find the minimum in the remainder\n"
+            "  and put it in the current place.\n\n"
+            "```python\n"
+            "if result[j] > result[j + 1]:\n"
+            "    result[j], result[j + 1] = result[j + 1], result[j]\n"
+            "```\n\n"
+            "Both algorithms are simple but slow (O(n^2)) - on large data\n"
+            "Python uses the fast Timsort. We will also cover merging two\n"
+            "sorted lists - the core of the \"fast\" sorts."
+        ),
+    },
+    "task.l30t1": {
+        "title": "Bubble sort",
+        "statement": (
+            "Implement a function `bubble_sort(nums)` that returns a **new\n"
+            "list** of the numbers `nums` sorted ascending. The original list\n"
+            "must not change.\n\n"
+            "```python\n"
+            "bubble_sort([3, 1, 2])      # [1, 2, 3]\n"
+            "bubble_sort([5, 4, 3, 2, 1])  # [1, 2, 3, 4, 5]\n"
+            "```\n\n"
+            "Copy the list (`list(nums)`), then walk over neighboring pairs\n"
+            "with two loops and swap the mixed-up ones. The second loop can be\n"
+            "shorter by `i` - the end of the list is already ordered."
+        ),
+        "tests": [
+            {"args": [[3, 1, 2]], "expected": [1, 2, 3]},
+            {"args": [[5, 4, 3, 2, 1]], "expected": [1, 2, 3, 4, 5]},
+            {"args": [[2, 2, 1]], "expected": [1, 2, 2]},
+            {"args": [[]], "expected": []},
+            {"args": [[1]], "expected": [1]},
+        ],
+        "solution": (
+            "def bubble_sort(nums):\n"
+            "    result = list(nums)\n"
+            "    n = len(result)\n"
+            "    for i in range(n - 1):\n"
+            "        for j in range(n - 1 - i):\n"
+            "            if result[j] > result[j + 1]:\n"
+            "                result[j], result[j + 1] = (\n"
+            "                    result[j + 1], result[j],\n"
+            "                )\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l30t1": (
+        "result = list(nums); a double loop over neighbors: if the left one is "
+        "bigger - swap them."
+    ),
+    "task.l30t2": {
+        "title": "Selection sort",
+        "statement": (
+            "Implement a function `selection_sort(nums)` that returns a **new\n"
+            "list** of the numbers `nums` sorted ascending.\n\n"
+            "```python\n"
+            "selection_sort([3, 1, 2])  # [1, 2, 3]\n"
+            "selection_sort([9, 7, 8])  # [7, 8, 9]\n"
+            "```\n\n"
+            "At each step find the minimum element in the remainder of the\n"
+            "list and swap it with the element at the current position `i`."
+        ),
+        "tests": [
+            {"args": [[3, 1, 2]], "expected": [1, 2, 3]},
+            {"args": [[9, 7, 8]], "expected": [7, 8, 9]},
+            {"args": [[5, 5, 5]], "expected": [5, 5, 5]},
+            {"args": [[]], "expected": []},
+        ],
+        "solution": (
+            "def selection_sort(nums):\n"
+            "    result = list(nums)\n"
+            "    for i in range(len(result)):\n"
+            "        smallest = i\n"
+            "        for j in range(i + 1, len(result)):\n"
+            "            if result[j] < result[smallest]:\n"
+            "                smallest = j\n"
+            "        result[i], result[smallest] = (\n"
+            "            result[smallest], result[i],\n"
+            "        )\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l30t2": (
+        "At each step find the index of the minimum element in the remainder and "
+        "swap it with result[i]."
+    ),
+    "task.l30t3": {
+        "title": "Merging sorted lists",
+        "statement": (
+            "Implement a function `merge_sorted(a, b)` that merges two\n"
+            "**already sorted** lists `a` and `b` into one sorted list\n"
+            "without using `sorted()`.\n\n"
+            "```python\n"
+            "merge_sorted([1, 3, 5], [2, 4])   # [1, 2, 3, 4, 5]\n"
+            "merge_sorted([], [7, 8])          # [7, 8]\n"
+            "merge_sorted([1, 1, 2], [1, 3])   # [1, 1, 1, 2, 3]\n"
+            "```\n\n"
+            "Keep two cursors `i` and `j`: compare the current elements\n"
+            "`a[i]` and `b[j]`, add the smaller one to the result and advance\n"
+            "its cursor. When one list runs out, append the tail of the other."
+        ),
+        "tests": [
+            {"args": [[1, 3, 5], [2, 4]], "expected": [1, 2, 3, 4, 5]},
+            {"args": [[], [7, 8]], "expected": [7, 8]},
+            {"args": [[1, 2], [3]], "expected": [1, 2, 3]},
+            {"args": [[1, 1, 2], [1, 3]], "expected": [1, 1, 1, 2, 3]},
+        ],
+        "solution": (
+            "def merge_sorted(a, b):\n"
+            "    result = []\n"
+            "    i = j = 0\n"
+            "    while i < len(a) and j < len(b):\n"
+            "        if a[i] <= b[j]:\n"
+            "            result.append(a[i])\n"
+            "            i += 1\n"
+            "        else:\n"
+            "            result.append(b[j])\n"
+            "            j += 1\n"
+            "    result.extend(a[i:])\n"
+            "    result.extend(b[j:])\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l30t3": (
+        "Two cursors i and j: add the smaller of a[i], b[j] and advance its cursor; "
+        "append the tails with extend."
+    ),
+    "task.l30t4": {
+        "title": "Insertion sort",
+        "statement": (
+            "Implement a function `insertion_sort(nums)` that returns a **new\n"
+            "list** of the numbers `nums` sorted ascending, using the\n"
+            "insertion sort algorithm.\n\n"
+            "```python\n"
+            "insertion_sort([3, 1, 2])       # [1, 2, 3]\n"
+            "insertion_sort([5, 4, 3, 2, 1]) # [1, 2, 3, 4, 5]\n"
+            "```\n\n"
+            "The idea: take the elements one by one and insert each into its\n"
+            "place in the already sorted part - like cards in your hand while\n"
+            "dealing. It is convenient to start from the second element and\n"
+            "shift bigger values right until a place for the current one is\n"
+            "found (`while j > 0 and result[j - 1] > current`)."
+        ),
+        "tests": [
+            {"args": [[3, 1, 2]], "expected": [1, 2, 3]},
+            {"args": [[5, 4, 3, 2, 1]], "expected": [1, 2, 3, 4, 5]},
+            {"args": [[]], "expected": []},
+            {"args": [[1]], "expected": [1]},
+            {"args": [[2, 2, 1, 1]], "expected": [1, 1, 2, 2]},
+        ],
+        "solution": (
+            "def insertion_sort(nums):\n"
+            "    result = list(nums)\n"
+            "    for i in range(1, len(result)):\n"
+            "        current = result[i]\n"
+            "        j = i\n"
+            "        while j > 0 and result[j - 1] > current:\n"
+            "            result[j] = result[j - 1]\n"
+            "            j -= 1\n"
+            "        result[j] = current\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l30t4": (
+        "For each result[i] keep current, shift bigger elements right (while j > 0 "
+        "and result[j - 1] > current) and insert current at place j."
+    ),
+    # ---------------------------------------------------------------- lesson 31
+    "lesson.l31": {
+        "title": "Recursion",
+        "intro": (
+            "Recursion is a function that calls itself. For everything to\n"
+            "work, two things are needed:\n\n"
+            "- a base case - the condition at which the recursion stops;\n"
+            "- a step - reducing the task to the same smaller task.\n\n"
+            "```python\n"
+            "def factorial(n):\n"
+            "    if n <= 1:               # the base case\n"
+            "        return 1\n"
+            "    return n * factorial(n - 1)  # the step: n! = n * (n-1)!\n"
+            "```\n\n"
+            "A recursive solution is often shorter and closer to the\n"
+            "mathematical definition. The recursion depth in Python is limited\n"
+            "(~1000 calls), so tasks must have a reasonable size."
+        ),
+    },
+    "task.l31t1": {
+        "title": "Factorial",
+        "statement": (
+            "Implement the function `factorial(n)` **recursively** (no loops\n"
+            "and no `math.factorial`): the factorial of `n` is the product of\n"
+            "all numbers from 1 to `n`, and `0! = 1! = 1`.\n\n"
+            "```python\n"
+            "factorial(0)  # 1\n"
+            "factorial(5)  # 120\n"
+            "```\n\n"
+            "Base case: `n <= 1`. Step: `n * factorial(n - 1)`."
+        ),
+        "tests": [
+            {"args": [0], "expected": 1},
+            {"args": [1], "expected": 1},
+            {"args": [5], "expected": 120},
+            {"args": [7], "expected": 5040},
+        ],
+        "solution": (
+            "def factorial(n):\n"
+            "    if n <= 1:\n"
+            "        return 1\n"
+            "    return n * factorial(n - 1)\n"
+        ),
+    },
+    "hint.l31t1": (
+        "Base case: if n <= 1: return 1; step: return n * factorial(n - 1)."
+    ),
+    "task.l31t2": {
+        "title": "Fibonacci numbers",
+        "statement": (
+            "Implement `fibonacci(n)` recursively: it returns the `n`-th\n"
+            "Fibonacci number, where `F(0) = 0`, `F(1) = 1`, and every next\n"
+            "one is the sum of the two previous ones.\n\n"
+            "```python\n"
+            "fibonacci(0)   # 0\n"
+            "fibonacci(6)   # 8\n"
+            "fibonacci(10)  # 55\n"
+            "```\n\n"
+            "The sequence starts: 0, 1, 1, 2, 3, 5, 8, 13, 21... Recursion is\n"
+            "tested here on small `n` (up to 20) - naive recursion recomputes\n"
+            "the same numbers many times; how to speed it up you will learn in\n"
+            'the topic "Dynamic programming".'
+        ),
+        "tests": [
+            {"args": [0], "expected": 0},
+            {"args": [1], "expected": 1},
+            {"args": [6], "expected": 8},
+            {"args": [10], "expected": 55},
+            {"args": [20], "expected": 6765},
+        ],
+        "solution": (
+            "def fibonacci(n):\n"
+            "    if n < 2:\n"
+            "        return n\n"
+            "    return fibonacci(n - 1) + fibonacci(n - 2)\n"
+        ),
+    },
+    "hint.l31t2": (
+        "Base case: if n < 2: return n; step: the sum of fibonacci(n - 1) and "
+        "fibonacci(n - 2)."
+    ),
+    "task.l31t3": {
+        "title": "Fast exponentiation",
+        "statement": (
+            "Implement `quick_pow(base, exp)` recursively (without `**` and\n"
+            "`pow`): it raises the number `base` to a non-negative integer\n"
+            "power `exp`, using squaring.\n\n"
+            "```python\n"
+            "quick_pow(2, 10)  # 1024\n"
+            "quick_pow(5, 0)   # 1\n"
+            "quick_pow(3, 4)   # 81\n"
+            "```\n\n"
+            "The idea: `x^8 = (x^4)2`, and so on down the chain to\n"
+            "`exp == 0`. Compute `half = quick_pow(base, exp // 2)` - then\n"
+            "for an even power the answer is `half * half`, for an odd one -\n"
+            "`half * half * base`. Only O(log exp) calls instead of `exp`\n"
+            "multiplications."
+        ),
+        "tests": [
+            {"args": [2, 10], "expected": 1024},
+            {"args": [5, 0], "expected": 1},
+            {"args": [3, 4], "expected": 81},
+            {"args": [7, 1], "expected": 7},
+            {"args": [2, 0], "expected": 1},
+        ],
+        "solution": (
+            "def quick_pow(base, exp):\n"
+            "    if exp == 0:\n"
+            "        return 1\n"
+            "    half = quick_pow(base, exp // 2)\n"
+            "    if exp % 2 == 0:\n"
+            "        return half * half\n"
+            "    return half * half * base\n"
+        ),
+    },
+    "hint.l31t3": (
+        "if exp == 0: return 1; half = quick_pow(base, exp // 2); an even power - "
+        "half * half, an odd one - half * half * base."
+    ),
+    "task.l31t4": {
+        "title": "Digit sum by recursion",
+        "statement": (
+            "Implement `digit_sum(n)` recursively (no loops and no `str`): it\n"
+            "returns the sum of the digits of a non-negative number `n`.\n\n"
+            "```python\n"
+            "digit_sum(1234)  # 10  (1+2+3+4)\n"
+            "digit_sum(7)     # 7\n"
+            "digit_sum(0)     # 0\n"
+            "```\n\n"
+            "The base case is a single digit (`n < 10`) - return it itself.\n"
+            "The step: the last digit is `n % 10`, the rest of the number is\n"
+            "`n // 10`, so the answer is `digit_sum(n // 10) + n % 10`."
+        ),
+        "tests": [
+            {"args": [1234], "expected": 10},
+            {"args": [7], "expected": 7},
+            {"args": [0], "expected": 0},
+            {"args": [999], "expected": 27},
+            {"args": [10], "expected": 1},
+        ],
+        "solution": (
+            "def digit_sum(n):\n"
+            "    if n < 10:\n"
+            "        return n\n"
+            "    return digit_sum(n // 10) + n % 10\n"
+        ),
+    },
+    "hint.l31t4": (
+        "Base: if n < 10: return n; step: digit_sum(n // 10) + n % 10 - the rest of "
+        "the number plus the last digit."
+    ),
+    "task.l31t5": {
+        "title": "Palindrome by recursion",
+        "statement": (
+            "Implement the function `is_palindrome(text)`, which checks\n"
+            "recursively (no step-`[::-1]` slices and no `reversed`) whether\n"
+            "the string `text` is a palindrome - reads the same both ways.\n"
+            "Returns `True` or `False`.\n\n"
+            "```python\n"
+            'is_palindrome("level")  # True\n'
+            'is_palindrome("hello")  # False\n'
+            'is_palindrome("")       # True (an empty string is a palindrome)\n'
+            'is_palindrome("a")      # True\n'
+            "```\n\n"
+            "Base: strings of length 0 or 1 are always palindromes. Step: if\n"
+            "the first and last characters are equal, check the middle part\n"
+            "`text[1:-1]` recursively."
+        ),
+        "tests": [
+            {"args": ["level"], "expected": True},
+            {"args": ["hello"], "expected": False},
+            {"args": [""], "expected": True},
+            {"args": ["a"], "expected": True},
+            {"args": ["abba"], "expected": True},
+            {"args": ["abab"], "expected": False},
+        ],
+        "solution": (
+            "def is_palindrome(text):\n"
+            "    if len(text) <= 1:\n"
+            "        return True\n"
+            "    if text[0] != text[-1]:\n"
+            "        return False\n"
+            "    return is_palindrome(text[1:-1])\n"
+        ),
+    },
+    "hint.l31t5": (
+        "Base: len(text) <= 1 - True; the outer characters differ - False, otherwise "
+        "recurse on text[1:-1]."
+    ),
+}

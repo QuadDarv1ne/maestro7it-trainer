@@ -112,7 +112,7 @@ def task_tests(task: Dict[str, Any]) -> List[Dict[str, Any]]:
     translated = tr.get("tests")
     if isinstance(translated, list) and translated:
         return translated
-    return task["tests"]  # type: ignore[no-any-return]
+    return list(task["tests"])
 
 
 def task_solution(task: Dict[str, Any]) -> str:
