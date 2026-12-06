@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Header, ListItem, ListView, Static
@@ -18,7 +19,14 @@ from .achievements import (
     achievement_description,
     achievement_title,
 )
-from .i18n import LANGUAGES, get_language, set_language, t
+from .i18n import (
+    LANGUAGES,
+    apply_binding_translations,
+    get_language,
+    language_name,
+    set_language,
+    t,
+)
 from .progress import ProgressStore
 
 # -------------------------------------------------------------------
@@ -30,7 +38,7 @@ class LanguageScreen(Screen):
     """Список языков интерфейса: стрелки — выбор, Enter — применить."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "cancel", "binding_cancel"),
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
     ]
 
     DEFAULT_CSS = """
@@ -68,6 +76,7 @@ class LanguageScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = t("language_title")
+        apply_binding_translations(self)
         self._refresh_header()
         lang_list = self.query_one("#lang_list", ListView)
         current = get_language()
@@ -90,7 +99,7 @@ class LanguageScreen(Screen):
         current = get_language()
         header.update(
             f"[b]{t('language_title')}[/]  [dim]{t('language_content_note')}[/]\n"
-            f"[dim]Текущий: {LANGUAGES.get(current, current)}[/]"
+            f"[dim]{t('language_current')}: {language_name(current)}[/]"
         )
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
@@ -122,7 +131,7 @@ class AchievementsScreen(Screen):
     """Список всех достижений с иконками и статусами."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "back", "binding_esc"),
+        Binding("escape", "back", "binding_esc", id="binding_esc"),
     ]
 
     DEFAULT_CSS = """
@@ -154,6 +163,7 @@ class AchievementsScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = t("achievements_title")
+        apply_binding_translations(self)
         self._refresh()
 
     def on_screen_resume(self) -> None:
@@ -217,7 +227,7 @@ class HelpScreen(Screen):
     """
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "back", "binding_esc"),
+        Binding("escape", "back", "binding_esc", id="binding_esc"),
     ]
 
     def __init__(self) -> None:
@@ -233,6 +243,7 @@ class HelpScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = t("help_title")
+        apply_binding_translations(self)
         self._refresh()
 
     def _refresh(self) -> None:
@@ -267,9 +278,9 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+Q[/]   {t_quit}\n\n"
             f"[b]{t('help_about_header')}[/]\n"
             f"  {__title__} v{__version__}\n"
-            f"  Автор: {__author__} · {__school__}\n"
+            f"  {t('help_author')}: {__author__} · {__school__}\n"
             f"  {__site__} · {__email__}\n"
-            f"  Лимит выполнения задачи: {TIME_LIMIT} с"
+            f"  {t('help_time_limit', limit=TIME_LIMIT)}"
         )
         hint = self.query_one("#help_hint", Static)
         hint.update(t("help_esc"))

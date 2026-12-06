@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import ClassVar, Optional
 
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Static
@@ -17,7 +18,7 @@ from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Sta
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
-from .i18n import set_language, t
+from .i18n import apply_binding_translations, set_language, t
 from .progress import ProgressStore
 from .screens import LessonScreen
 from .theme_mode import (
@@ -31,23 +32,26 @@ from .theme_mode import (
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
 
-BANNER = (
-    "[b]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
-    "[dim]" + t("app_subtitle") + "[/]\n"
-    "[dim]" + __author__ + " · " + __school__ + "[/]\n"
-    "[dim]" + __site__ + " · " + __email__ + "[/]"
-)
+
+def _banner() -> str:
+    """Баннер главного экрана; строится при показе, чтобы учесть язык."""
+    return (
+        "[b]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
+        "[dim]" + t("app_subtitle") + "[/]\n"
+        "[dim]" + __author__ + " · " + __school__ + "[/]\n"
+        "[dim]" + __site__ + " · " + __email__ + "[/]"
+    )
 
 
 class MainMenuScreen(Screen):
     """Экран выбора урока с панелью прогресса."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "quit", "binding_quit"),
-        ("ctrl+t", "themes", "binding_themes"),
-        ("ctrl+l", "language", "binding_language"),
-        ("ctrl+a", "achievements", "binding_achievements"),
-        ("ctrl+?", "help", "binding_help"),
+        Binding("escape", "quit", "binding_quit", id="binding_quit"),
+        Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
+        Binding("ctrl+l", "language", "binding_language", id="binding_language"),
+        Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
+        Binding("ctrl+?", "help", "binding_help", id="binding_help"),
     ]
 
     DEFAULT_CSS = """
@@ -103,7 +107,7 @@ class MainMenuScreen(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
-        yield Static(BANNER, id="banner")
+        yield Static(_banner(), id="banner")
         with Horizontal(id="stats_row"):
             yield Static(id="stats")
             yield Static(id="stats_right")
@@ -115,9 +119,11 @@ class MainMenuScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = t("main_menu")
+        apply_binding_translations(self)
         self.refresh_all()
 
     def on_screen_resume(self) -> None:
+        apply_binding_translations(self)
         self.refresh_all()
 
     def refresh_all(self) -> None:
@@ -234,8 +240,8 @@ class CoachApp(App):
     """
 
     BINDINGS: ClassVar[list] = [
-        ("ctrl+q", "quit", "binding_quit"),
-        ("ctrl+t", "themes", "binding_themes"),
+        Binding("ctrl+q", "quit", "binding_quit", id="binding_quit"),
+        Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
     ]
 
     def __init__(

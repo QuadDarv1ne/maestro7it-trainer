@@ -16,11 +16,12 @@ from datetime import datetime
 from typing import ClassVar, Optional
 
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, ListItem, ListView, Static
 
-from .i18n import t
+from .i18n import apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_mode import (
     MODE_MANUAL,
@@ -30,7 +31,7 @@ from .theme_mode import (
     detect_system_theme,
     theme_for_time,
 )
-from .themes import THEMES, THEMES_BY_ID, theme_title
+from .themes import THEMES, THEMES_BY_ID, theme_description, theme_title
 
 
 def _swatches(theme_id: str) -> str:
@@ -69,7 +70,7 @@ class ThemeScreen(Screen):
     """Список тем: стрелки — предпросмотр, Enter — применить, Esc — отмена."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "cancel", "binding_cancel"),
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
     ]
 
     # Автофокус на список тем — кнопки режимов не должны перехватывать
@@ -124,6 +125,7 @@ class ThemeScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = t("theme_screen_title")
+        apply_binding_translations(self)
         self.original_theme = self.app.theme
 
         self._refresh_header()
@@ -134,8 +136,8 @@ class ThemeScreen(Screen):
             theme_id = theme["id"]
             mark = "[green]●[/]" if theme_id == current else "[dim]○[/]"
             label = (
-                f"{mark} [b]{theme['title']}[/]  {_swatches(theme_id)}\n"
-                f"   [dim]{theme['description']}[/]"
+                f"{mark} [b]{theme_title(theme_id)}[/]  {_swatches(theme_id)}\n"
+                f"   [dim]{theme_description(theme_id)}[/]"
             )
             item = ListItem(Static(label, markup=True))
             item.theme_id = theme_id  # type: ignore[attr-defined]

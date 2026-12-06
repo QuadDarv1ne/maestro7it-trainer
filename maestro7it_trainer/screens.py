@@ -14,6 +14,7 @@ from typing import Any, ClassVar, Dict, Optional
 
 from textual import events, work
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import (
@@ -34,7 +35,7 @@ from .content import LESSONS, lesson_solved_count
 from .content.hints import hint_for
 from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
-from .i18n import t
+from .i18n import apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
 
@@ -84,11 +85,11 @@ class LessonScreen(Screen):
     """Экран урока: краткая теория и список задач."""
 
     BINDINGS: ClassVar[list] = [
-        ("escape", "back", "binding_back_lessons"),
-        ("ctrl+t", "themes", "binding_themes"),
-        ("ctrl+l", "language", "binding_language"),
-        ("ctrl+a", "achievements", "binding_achievements"),
-        ("ctrl+?", "help", "binding_help"),
+        Binding("escape", "back", "binding_back_lessons", id="binding_back_lessons"),
+        Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
+        Binding("ctrl+l", "language", "binding_language", id="binding_language"),
+        Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
+        Binding("ctrl+?", "help", "binding_help", id="binding_help"),
     ]
 
     DEFAULT_CSS = """
@@ -129,9 +130,11 @@ class LessonScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = self.lesson["title"]
+        apply_binding_translations(self)
         self.refresh_tasks()
 
     def on_screen_resume(self) -> None:
+        apply_binding_translations(self)
         self.refresh_tasks()
 
     def refresh_tasks(self) -> None:
@@ -182,14 +185,14 @@ class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
 
     BINDINGS: ClassVar[list] = [
-        ("ctrl+r", "run", "binding_run"),
-        ("ctrl+s", "check", "binding_check"),
-        ("ctrl+h", "hint", "binding_hint"),
-        ("ctrl+t", "themes", "binding_themes"),
-        ("ctrl+l", "language", "binding_language"),
-        ("ctrl+a", "achievements", "binding_achievements"),
-        ("ctrl+?", "help", "binding_help"),
-        ("escape", "back", "binding_back_tasks"),
+        Binding("ctrl+r", "run", "binding_run", id="binding_run"),
+        Binding("ctrl+s", "check", "binding_check", id="binding_check"),
+        Binding("ctrl+h", "hint", "binding_hint", id="binding_hint"),
+        Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
+        Binding("ctrl+l", "language", "binding_language", id="binding_language"),
+        Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
+        Binding("ctrl+?", "help", "binding_help", id="binding_help"),
+        Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
     ]
 
     DEFAULT_CSS = """
@@ -268,6 +271,7 @@ class TaskScreen(Screen):
 
     def on_mount(self) -> None:
         self.sub_title = self.current_task["title"]
+        apply_binding_translations(self)
         self._load_task()
 
     def _load_task(self) -> None:

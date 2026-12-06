@@ -22,6 +22,8 @@ import tempfile
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from .i18n import t
+
 #: Лимит времени на один запуск кода ученика, секунд.
 TIME_LIMIT = 6
 
@@ -160,7 +162,7 @@ def _m7_run():
         raise NameError("__M7_TARGET__")
     out = []
     for t in tests:
-        name = t.get("name") or "тест " + str(len(out) + 1)
+        name = t.get("name") or "#" + str(len(out) + 1)
         entry = {"name": name, "ok": False, "got": None, "expected": None,
                  "error": None}
         out.append(entry)
@@ -217,8 +219,7 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
         return CheckResult(
             ok=False,
             kind="func",
-            error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
-            "Похоже, в программе есть бесконечный цикл.",
+            error=t("checker_timeout_loop", limit=TIME_LIMIT),
         )
 
     marker_line = None
@@ -229,18 +230,18 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
 
     if marker_line is None:
         if "NameError" in result.stderr:
-            error = "Не найдено имя " + task["target"] + ". Проверьте название функции или класса."
+            error = t("checker_name_not_found", name=task["target"])
         elif result.returncode != 0:
-            error = "Ошибка при запуске кода:\n" + _short_error(result.stderr)
+            error = t("checker_run_error", error=_short_error(result.stderr))
         else:
-            error = "Не удалось выполнить проверку."
+            error = t("checker_check_failed")
         return CheckResult(ok=False, kind="func", error=error)
 
     cases: List[CaseResult] = []
     try:
         raw_cases = json.loads(marker_line)
     except ValueError:
-        return CheckResult(ok=False, kind="func", error="Ошибка автотестов.")
+        return CheckResult(ok=False, kind="func", error=t("checker_tests_failed"))
     for raw in raw_cases:
         cases.append(
             CaseResult(
@@ -262,15 +263,14 @@ def check_io_task(task: Dict[str, Any]) -> CheckResult:
     for index, case in enumerate(task["tests"], start=1):
         stdin_text = case.get("stdin", "")
         expected = case.get("stdout", "")
-        name = case.get("name") or "тест " + str(index)
+        name = case.get("name") or t("test_default_name", n=index)
         run = _run_python(code, stdin_text=stdin_text)
         if run.timed_out:
             cases.append(
                 CaseResult(
                     name=name,
                     ok=False,
-                    error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
-                    "Похоже, программа зациклилась.",
+                    error=t("checker_timeout_stuck", limit=TIME_LIMIT),
                 )
             )
             continue

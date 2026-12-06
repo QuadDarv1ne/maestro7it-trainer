@@ -12,6 +12,7 @@ from textual.app import App
 from textual.widgets import ListView
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
+from maestro7it_trainer.i18n import set_language
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.theme_screen import ThemeScreen
 from maestro7it_trainer.themes import (
@@ -20,6 +21,7 @@ from maestro7it_trainer.themes import (
     next_theme,
     register_themes,
     resolve_theme,
+    theme_description,
     theme_ids,
     theme_title,
 )
@@ -72,6 +74,16 @@ def test_next_theme_cycles():
 def test_theme_title():
     assert theme_title("m7t-ocean") == "Океан"
     assert theme_title(None) == "Лаванда"
+
+
+def test_theme_title_localized():
+    set_language("en")
+    try:
+        assert theme_title("m7t-ocean") == "Ocean"
+        assert theme_title(None) == "Lavender"
+        assert theme_description("m7t-light") == "daylight mode for light terminals"
+    finally:
+        set_language("ru")
 
 
 def test_register_themes_in_app():

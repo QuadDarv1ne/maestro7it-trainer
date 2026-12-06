@@ -209,11 +209,36 @@ def resolve_theme(name: Optional[str]) -> Optional[str]:
 
 
 def theme_title(theme_id: Optional[str]) -> str:
-    """Человекочитаемое название темы (или id, если тема неизвестна)."""
+    """Локализованное название темы (или id, если тема неизвестна)."""
+    from .i18n import t
+
     theme = THEMES_BY_ID.get(theme_id or DEFAULT_THEME)
     if theme:
-        return theme["title"]
+        return (
+            t("theme_name_" + theme["id"])
+            if _has_translation("theme_name_" + theme["id"])
+            else theme["title"]
+        )
     return theme_id or THEMES_BY_ID[DEFAULT_THEME]["title"]
+
+
+def theme_description(theme_id: Optional[str]) -> str:
+    """Локализованное описание темы (или исходное, если перевода нет)."""
+    from .i18n import t
+
+    theme = THEMES_BY_ID.get(theme_id or DEFAULT_THEME)
+    if theme:
+        key = "theme_desc_" + str(theme["id"])
+        return t(key) if _has_translation(key) else str(theme["description"])
+    return ""
+
+
+def _has_translation(key: str) -> bool:
+    """Есть ли ключ в таблице активного языка (без fallback на русский)."""
+    from . import i18n
+
+    table = i18n._STRINGS.get(i18n._current_language) or {}
+    return key in table
 
 
 def theme_ids() -> List[str]:
