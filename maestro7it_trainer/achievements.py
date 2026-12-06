@@ -145,10 +145,14 @@ def achievement_title(achievement: Dict[str, Any]) -> str:
 
 
 def achievement_description(achievement: Dict[str, Any]) -> str:
-    """Локализованное описание достижения."""
+    """Локализованное описание достижения.
+
+    Плейсхолдер ``{total}`` подставляется автоматически — общее число
+    задач курса (используется в описании достижения "course_done").
+    """
     from .i18n import t
 
-    return t(achievement.get("description_key", achievement["id"]))
+    return t(achievement.get("description_key", achievement["id"]), total=TOTAL_TASKS)
 
 
 def evaluate_achievements(solved_ids: List[str], xp: int, streak_days: int) -> List[Dict[str, Any]]:
