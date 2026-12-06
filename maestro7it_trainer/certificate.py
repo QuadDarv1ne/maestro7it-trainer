@@ -71,7 +71,7 @@ def certificate_text(
     rows = [
         line,
         center(t("certificate")),
-        center(f'"{__title__}" · курс "Python с нуля"'),
+        center(f'"{__title__}" · "{t("course_name")}"'),
         thin,
         center(t("certificate_awarded_to")),
         "",
@@ -93,7 +93,7 @@ def certificate_text(
         center(t("certificate_dates", started=started, today=today)),
         thin,
         center(f"{__school__} · {__site__}"),
-        center(f"{__title__} {__version__} · автор {__author__}"),
+        center(f"{__title__} {__version__} · {t('certificate_author', author=__author__)}"),
         line,
     ]
     text = "\n".join(rows)
@@ -178,7 +178,7 @@ def certificate_html(
 <body>
   <div class="certificate">
     <h1>{esc(t("certificate"))}</h1>
-    <div class="subtitle">"{esc(__title__)}" · "Python с нуля"</div>
+    <div class="subtitle">"{esc(__title__)}" · "{esc(t("course_name"))}"</div>
     <div class="grant">{esc(t("certificate_awarded_to"))}</div>
     <div class="student">{esc(student)}</div>
     <div class="facts">
@@ -189,7 +189,7 @@ def certificate_html(
     </div>
     <div class="footer">
       {esc(SIGNATURE)}<br>
-      {esc(__title__)} {__version__} · автор {esc(__author__)}
+      {esc(__title__)} {__version__} · {esc(t("certificate_author", author=__author__))}
     </div>
   </div>
 </body>

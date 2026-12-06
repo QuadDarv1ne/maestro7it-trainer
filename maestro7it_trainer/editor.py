@@ -33,81 +33,83 @@ _MIN_WORD_LENGTH = 2
 #: Регулярное выражение для слова перед курсором (идентификатор или путь через точку).
 _WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*$")
 
-#: Общие методы популярных типов: имя метода -> краткое описание.
+#: Общие методы популярных типов: имя метода -> ключ i18n с описанием.
+#: Перевод берётся в момент показа списка (t()), поэтому смена языка
+#: сразу влияет на подсказки без пересоздания словарей.
 _METHOD_HINTS: Dict[str, str] = {
-    "append": "list.append(x) — добавить в конец",
-    "extend": "list.extend(iterable) — добавить элементы",
-    "insert": "list.insert(i, x) — вставить по индексу",
-    "remove": "list.remove(x) — удалить первое вхождение",
-    "pop": "list.pop() — извлечь элемент",
-    "index": "seq.index(x) — индекс элемента",
-    "count": "seq.count(x) — число вхождений",
-    "sort": "list.sort() — отсортировать на месте",
-    "reverse": "list.reverse() — развернуть на месте",
-    "copy": "seq.copy() — поверхностная копия",
-    "clear": "dict/list.clear() — очистить",
-    "keys": "dict.keys() — ключи словаря",
-    "values": "dict.values() — значения словаря",
-    "items": "dict.items() — пары (ключ, значение)",
-    "get": "dict.get(key, default) — значение по ключу",
-    "split": "str.split(sep) — разделить строку",
-    "rsplit": "str.rsplit(sep) — разделить справа",
-    "join": "sep.join(iterable) — склеить строку",
-    "strip": "str.strip() — убрать пробелы по краям",
-    "lstrip": "str.lstrip() — убрать слева",
-    "rstrip": "str.rstrip() — убрать справа",
-    "lower": "str.lower() — нижний регистр",
-    "upper": "str.upper() — верхний регистр",
-    "title": "str.title() — каждое слово с заглавной",
-    "capitalize": "str.capitalize() — первая заглавная",
-    "replace": "str.replace(old, new) — заменить подстроку",
-    "startswith": "str.startswith(prefix) — начинается ли с",
-    "endswith": "str.endswith(suffix) — кончается ли на",
-    "find": "str.find(sub) — индекс подстроки или -1",
-    "format": "str.format(...) — подстановка значений",
-    "isdigit": "str.isdigit() — все цифры?",
-    "isalpha": "str.isalpha() — все буквы?",
-    "isalnum": "str.isalnum() — буквы и цифры?",
-    "add": "set.add(x) — добавить в множество",
-    "union": "set.union(other) — объединение",
-    "intersection": "set.intersection(other) — пересечение",
-    "difference": "set.difference(other) — разность",
-    "discard": "set.discard(x) — удалить без ошибки",
-    "partition": "str.partition(sep) — разделить на 3 части",
-    "zfill": "str.zfill(width) — нули слева",
-    "ljust": "str.ljust(width) — выравнивание влево",
-    "rjust": "str.rjust(width) — выравнивание вправо",
+    "append": "editor_hint_append",
+    "extend": "editor_hint_extend",
+    "insert": "editor_hint_insert",
+    "remove": "editor_hint_remove",
+    "pop": "editor_hint_pop",
+    "index": "editor_hint_index",
+    "count": "editor_hint_count",
+    "sort": "editor_hint_sort",
+    "reverse": "editor_hint_reverse",
+    "copy": "editor_hint_copy",
+    "clear": "editor_hint_clear",
+    "keys": "editor_hint_keys",
+    "values": "editor_hint_values",
+    "items": "editor_hint_items",
+    "get": "editor_hint_get",
+    "split": "editor_hint_split",
+    "rsplit": "editor_hint_rsplit",
+    "join": "editor_hint_join",
+    "strip": "editor_hint_strip",
+    "lstrip": "editor_hint_lstrip",
+    "rstrip": "editor_hint_rstrip",
+    "lower": "editor_hint_lower",
+    "upper": "editor_hint_upper",
+    "title": "editor_hint_title",
+    "capitalize": "editor_hint_capitalize",
+    "replace": "editor_hint_replace",
+    "startswith": "editor_hint_startswith",
+    "endswith": "editor_hint_endswith",
+    "find": "editor_hint_find",
+    "format": "editor_hint_format",
+    "isdigit": "editor_hint_isdigit",
+    "isalpha": "editor_hint_isalpha",
+    "isalnum": "editor_hint_isalnum",
+    "add": "editor_hint_add",
+    "union": "editor_hint_union",
+    "intersection": "editor_hint_intersection",
+    "difference": "editor_hint_difference",
+    "discard": "editor_hint_discard",
+    "partition": "editor_hint_partition",
+    "zfill": "editor_hint_zfill",
+    "ljust": "editor_hint_ljust",
+    "rjust": "editor_hint_rjust",
 }
 
-#: Члены популярных модулей: имя модуля -> [(имя члена, краткое описание)].
+#: Члены популярных модулей: имя модуля -> [(имя члена, ключ i18n с описанием)].
 _MODULE_MEMBERS: Dict[str, List[Tuple[str, str]]] = {
     "math": [
-        ("sqrt", "math.sqrt(x) — квадратный корень"),
-        ("floor", "math.floor(x) — округление вниз"),
-        ("ceil", "math.ceil(x) — округление вверх"),
-        ("fabs", "math.fabs(x) — модуль числа"),
-        ("pow", "math.pow(x, y) — возведение в степень"),
-        ("pi", "math.pi — число пи"),
-        ("e", "math.e — число e"),
+        ("sqrt", "editor_hint_sqrt"),
+        ("floor", "editor_hint_floor"),
+        ("ceil", "editor_hint_ceil"),
+        ("fabs", "editor_hint_fabs"),
+        ("pow", "editor_hint_pow"),
+        ("pi", "editor_hint_pi"),
+        ("e", "editor_hint_e"),
     ],
     "random": [
-        ("randint", "random.randint(a, b) — случайное целое [a, b]"),
-        ("randrange", "random.randrange(stop) — случайное из диапазона"),
-        ("choice", "random.choice(seq) — случайный элемент"),
-        ("shuffle", "random.shuffle(seq) — перемешать на месте"),
-        ("sample", "random.sample(seq, k) — k случайных без повторов"),
-        ("random", "random.random() — дробь [0.0, 1.0)"),
-        ("seed", "random.seed(a) — инициализация генератора"),
+        ("randint", "editor_hint_randint"),
+        ("randrange", "editor_hint_randrange"),
+        ("choice", "editor_hint_choice"),
+        ("shuffle", "editor_hint_shuffle"),
+        ("sample", "editor_hint_sample"),
+        ("random", "editor_hint_random"),
+        ("seed", "editor_hint_seed"),
     ],
     "sqlite3": [
-        ("connect", "sqlite3.connect(path) — подключиться к базе"),
-        ("Error", "sqlite3.Error — базовый класс ошибок"),
+        ("connect", "editor_hint_connect"),
+        ("Error", "editor_hint_error_class"),
     ],
     "datetime": [
-        ("now", "datetime.now() — текущие дата и время"),
-        ("today", "datetime.today() — сегодняшние дата и время"),
-        ("date", "datetime.date(...) — объект даты"),
-        ("timedelta", "datetime.timedelta(...) — разница дат"),
+        ("now", "editor_hint_now"),
+        ("today", "editor_hint_today"),
+        ("date", "editor_hint_date"),
+        ("timedelta", "editor_hint_timedelta"),
     ],
 }
 
@@ -151,7 +153,12 @@ def _candidates(prefix: str) -> List[Completion]:
     ``"pri"`` -> ключевые слова/встроенные функции (print, ...);
     ``"text.up"`` -> методы и члены (``text.upper``);
     ``"math."`` -> все члены модуля math.
+
+    Описания переводятся в момент вызова (t() по ключам i18n), поэтому
+    список подсказок следует текущему языку интерфейса.
     """
+    from .i18n import t
+
     results: List[Completion] = []
     if "." in prefix:
         # Дополнение после точки: члены известного модуля + общие методы
@@ -160,24 +167,28 @@ def _candidates(prefix: str) -> List[Completion]:
         member_lower = member.lower()
         known_module = base_lower in _MODULE_MEMBERS
         if known_module:
-            for name, hint in _MODULE_MEMBERS[base_lower]:
+            for name, hint_key in _MODULE_MEMBERS[base_lower]:
                 if name.lower().startswith(member_lower):
-                    results.append(Completion(insert=f"{base}.{name}", hint=hint))
-        for method, hint in _METHOD_HINTS.items():
+                    results.append(
+                        Completion(insert=f"{base}.{name}", hint=t(hint_key))
+                    )
+        for method, hint_key in _METHOD_HINTS.items():
             if member_lower and method.lower().startswith(member_lower):
-                results.append(Completion(insert=f"{base}.{method}", hint=hint))
+                results.append(
+                    Completion(insert=f"{base}.{method}", hint=t(hint_key))
+                )
     else:
         # Без точки: ключевые слова, встроенные функции, методы
         prefix_lower = prefix.lower()
         for kw in keyword.kwlist:
             if kw.lower().startswith(prefix_lower):
-                results.append(Completion(insert=kw, hint="ключевое слово"))
+                results.append(Completion(insert=kw, hint=t("editor_keyword")))
         for name, hint in _BUILTIN_HINTS.items():
             if name.lower().startswith(prefix_lower):
                 results.append(Completion(insert=name, hint=hint))
-        for method, hint in _METHOD_HINTS.items():
+        for method, hint_key in _METHOD_HINTS.items():
             if method.lower().startswith(prefix_lower):
-                results.append(Completion(insert=method, hint=hint))
+                results.append(Completion(insert=method, hint=t(hint_key)))
 
     # Сначала совпадения с начала слова в исходном регистре, затем по алфавиту
     results.sort(key=lambda c: (not c.insert.startswith(prefix), c.insert.lower()))

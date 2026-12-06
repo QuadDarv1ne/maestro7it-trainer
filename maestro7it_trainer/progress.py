@@ -234,7 +234,7 @@ class ProgressStore:
             raw = json.load(fh)
         data = raw.get("data") if isinstance(raw, dict) else None
         if not isinstance(data, dict):
-            raise ValueError("Файл не является экспортом прогресса тренажёра")
+            raise ValueError(t("import_not_export"))
 
         imported = Progress(
             xp=int(data.get("xp", 0)),

@@ -31,6 +31,7 @@ from typing import List, Optional, Tuple, cast
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
+from .content.localized import lesson_title, task_title
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore
 from .theme_mode import THEME_MODES, parse_schedule
@@ -45,7 +46,7 @@ def _print_lessons() -> None:
     for index, lesson in enumerate(LESSONS, start=1):
         tasks = len(lesson["tasks"])
         xp = sum(task["xp"] for task in lesson["tasks"])
-        print(f"{index:2}. {lesson['title']} ({tasks} {t('cli_tasks_count')}, {xp} XP)")
+        print(f"{index:2}. {lesson_title(lesson)} ({tasks} {t('cli_tasks_count')}, {xp} XP)")
 
 
 def _print_stats(store: ProgressStore) -> None:
@@ -131,7 +132,7 @@ def _print_report(store: ProgressStore) -> None:
             t(
                 "cli_report_lesson",
                 n=f"{index + 1:2}",
-                title=lesson["title"],
+                title=lesson_title(lesson),
                 solved=solved,
                 total=total,
                 status=status,
@@ -154,7 +155,7 @@ def _print_report(store: ProgressStore) -> None:
                     else t("cli_report_not_started")
                 )
             print(
-                f"{mark} {t('cli_report_task', n=task_index + 1, title=task['title'], note=note)}"
+                f"{mark} {t('cli_report_task', n=task_index + 1, title=task_title(task), note=note)}"
             )
         print()
 
@@ -197,112 +198,132 @@ def _issue_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    # Help-строки берутся из i18n в момент вызова: main() применяет язык
+    # до создания парсера, поэтому --help уже локализован.
     parser = argparse.ArgumentParser(
         prog="maestro7it-trainer",
         description=(
-            f"{__title__} — интерактивный тренажёр Python в терминале.\n"
-            f"Автор: {__author__} · {__school__}"
+            f"{__title__} — {t('cli_help_desc')}.\n"
+            f"{t('cli_author')}: {__author__} · {__school__}"
         ),
     )
     parser.add_argument("--version", action="version", version=f"{__title__} {__version__}")
     parser.add_argument(
         "--stats",
         action="store_true",
-        help="показать прогресс и выйти (без запуска интерфейса)",
+        help=t("cli_help_stats"),
     )
     parser.add_argument(
         "--report",
         action="store_true",
-        help="подробный отчёт о прохождении по каждому уроку (для преподавателя)",
+        help=t("cli_help_report"),
     )
     parser.add_argument(
         "--export",
-        metavar="ФАЙЛ",
-        help="сохранить прогресс в JSON-файл (перенос между машинами) и выйти",
+        metavar=t("cli_help_metavar_file"),
+        help=t("cli_help_export"),
     )
     parser.add_argument(
         "--import",
-        metavar="ФАЙЛ",
+        metavar=t("cli_help_metavar_file"),
         dest="import_file",
-        help="загрузить прогресс из файла экспорта (заменяет текущий) и выйти",
+        help=t("cli_help_import"),
     )
     parser.add_argument(
         "--merge",
         action="store_true",
-        help="с --import: объединить импортируемый прогресс с текущим",
+        help=t("cli_help_merge"),
     )
     parser.add_argument(
         "--certificate",
         nargs="?",
         const="-",
-        metavar="ФАЙЛ",
-        help=(
-            "сертификат о прохождении курса: без значения — показать в терминале, "
-            "с ФАЙЛ — сохранить (.html — для печати, иначе текст)"
-        ),
+        metavar=t("cli_help_metavar_file"),
+        help=t("cli_help_certificate"),
     )
     parser.add_argument(
         "--name",
-        metavar="ИМЯ",
-        help="имя ученика для сертификата (по умолчанию берётся из прогресса)",
+        metavar=t("cli_help_metavar_name"),
+        help=t("cli_help_name"),
     )
     parser.add_argument(
         "--lessons",
         action="store_true",
-        help="показать программу курса и выйти",
+        help=t("cli_help_lessons"),
     )
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="сбросить прогресс (с подтверждением)",
+        help=t("cli_help_reset"),
     )
     parser.add_argument(
         "--themes",
         action="store_true",
-        help="показать доступные темы оформления и выйти",
+        help=t("cli_help_themes"),
     )
     parser.add_argument(
         "--theme",
-        metavar="ИМЯ",
-        help=(
-            "тема оформления для запуска: dark, light, ocean, lime, "
-            "blue, orange, violet (или русское название)"
-        ),
+        metavar=t("cli_help_metavar_name"),
+        help=t("cli_help_theme"),
     )
     parser.add_argument(
         "--theme-mode",
-        metavar="РЕЖИМ",
+        metavar=t("cli_help_metavar_mode"),
         choices=THEME_MODES,
-        help=(
-            "режим темы оформления: manual (выбирается вручную), "
-            "system (следует за ОС), schedule (тёмная ночью, светлая днём)"
-        ),
+        help=t("cli_help_theme_mode"),
     )
     parser.add_argument(
         "--theme-schedule",
-        metavar="ЧЧ:ММ-ЧЧ:ММ",
-        help="интервал тёмной темы для режима schedule (по умолчанию 19:00-07:00)",
+        metavar=t("cli_help_metavar_time"),
+        help=t("cli_help_theme_schedule"),
     )
     parser.add_argument(
         "--language",
-        metavar="КОД",
+        metavar=t("cli_help_metavar_code"),
         choices=list(LANGUAGES.keys()),
-        help="язык интерфейса: ru (русский), en (English), zh (中文)",
+        help=t("cli_help_language"),
     )
     parser.add_argument(
         "--no-color",
         action="store_true",
-        help="запустить интерфейс без цветов (монохром); иначе NO_COLOR игнорируется",
+        help=t("cli_help_no_color"),
     )
     return parser
 
 
+def _prescan_language(argv: Optional[List[str]]) -> Optional[str]:
+    """Язык из argv до argparse: ``--language en`` может стоять после --help.
+
+    argparse обрабатывает аргументы по порядку и печатает help сразу при
+    ``--help``, не доходя до ``--language``. Поэтому язык определяется
+    заранее — простым сканированием argv (без валидации: её делает argparse).
+    """
+    if not argv:
+        return None
+    for index, argument in enumerate(argv):
+        if argument == "--language" and index + 1 < len(argv):
+            return argv[index + 1]
+        if argument.startswith("--language="):
+            return argument.split("=", 1)[1]
+    return None
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    store = ProgressStore()
+    saved_language: Optional[str] = None
+    try:
+        saved_language = store.load_language()
+    except OSError:
+        saved_language = None
+    # Язык применяем до создания парсера: help-строки argparse локализуются
+    # в build_parser(). Приоритет: флаг --language, затем сохранённый выбор.
+    set_language(_prescan_language(argv) or saved_language)
     parser = build_parser()
     args = parser.parse_args(argv)
-    store = ProgressStore()
-    # Язык применяем до любого вывода: флаг --language или сохранённый выбор
-    set_language(args.language or store.load_language())
+    if args.language:
+        set_language(args.language)
 
     try:
         if args.lessons:
