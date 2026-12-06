@@ -233,7 +233,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"stdin": "python\n", "stdout": "PYTHON\n"},
-            {"stdin": "привет\n", "stdout": "ПРИВЕТ\n"},
+            {"stdin": "你好\n", "stdout": "你好".upper() + "\n"},
         ],
         "solution": "s = input()\nprint(s.upper())\n",
     },
@@ -242,12 +242,12 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "重复单词",
         "statement": (
             "输入一个单词。把它连续输出三次，中间不加空格。\n\n"
-            "示例：输入 `ха` — 输出 `хахаха`。\n\n"
+            "示例：输入 `哈` — 输出 `哈哈哈`。\n\n"
             "提示：乘法对字符串同样有效。"
         ),
         "tests": [
-            {"stdin": "ха\n", "stdout": "хахаха\n"},
-            {"stdin": "бум\n", "stdout": "бумбумбум\n"},
+            {"stdin": "哈\n", "stdout": "哈哈哈\n"},
+            {"stdin": "轰\n", "stdout": "轰轰轰\n"},
         ],
         "solution": "s = input()\nprint(s * 3)\n",
     },
@@ -827,7 +827,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"stdin": "Python\n", "stdout": "nohtyP\n"},
-            {"stdin": "Маэстро\n", "stdout": "ортсэаМ\n"},
+            {"stdin": "大师\n", "stdout": "师大\n"},
         ],
         "solution": "word = input()\nprint(word[::-1])\n",
     },

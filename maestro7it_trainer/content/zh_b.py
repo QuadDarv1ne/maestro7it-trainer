@@ -222,14 +222,14 @@ TRANSLATIONS: Dict[str, Any] = {
             "实现函数 `long_words(words, n)`，它返回长度**严格大于** `n`\n"
             "的单词列表。顺序保持不变。\n\n"
             "```python\n"
-            'long_words(["py", "code", "маэстро"], 3)\n'
-            "# ['code', 'маэстро']\n"
+            'long_words(["py", "code", "大师"], 3)\n'
+            "# ['code', '大师']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [["py", "code", "маэстро"], 3],
-                "expected": ["code", "маэстро"],
+                "args": [["py", "code", "大师"], 3],
+                "expected": ["code", "大师"],
             },
             {"args": [["a"], 0], "expected": ["a"]},
             {"args": [[], 1], "expected": []},
@@ -424,16 +424,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "实现函数 `save_notes(path, lines)`，它把字符串列表写入文件\n"
             "（每行末尾带 `\\n`），然后以字符串形式返回文件内容。\n\n"
             "```python\n"
-            'save_notes("notes.txt", ["первая", "вторая"])\n'
-            "# 'первая\\nвторая\\n'\n"
+            'save_notes("notes.txt", ["第一行", "第二行"])\n'
+            "# '第一行\\n第二行\\n'\n"
             'save_notes("empty.txt", [])\n'
             "# ''\n"
             "```"
         ),
         "tests": [
             {
-                "args": ["notes.txt", ["первая", "вторая"]],
-                "expected": "первая\nвторая\n",
+                "args": ["notes.txt", ["第一行", "第二行"]],
+                "expected": "第一行\n第二行\n",
             },
             {"args": ["empty.txt", []], "expected": ""},
         ],
@@ -453,16 +453,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "实现函数 `read_all(path)`，它以字符串形式返回文件内容；\n"
             "如果文件不存在，返回 `None`（捕获 `FileNotFoundError`）。\n\n"
             "```python\n"
-            "read_all(\"note.txt\")      # 'Привет\\n'\n"
+            "read_all(\"note.txt\")      # '你好\\n'\n"
             'read_all("no-such.txt")   # None\n'
             "```\n\n"
             "测试会在检查前自己创建文件 `note.txt`。"
         ),
         "tests": [
             {
-                "setup_write": ["note.txt", "Привет\n"],
+                "setup_write": ["note.txt", "你好\n"],
                 "args": ["note.txt"],
-                "expected": "Привет\n",
+                "expected": "你好\n",
             },
             {"args": ["no-such.txt"], "expected": None},
         ],
@@ -1058,7 +1058,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回以字母 `letter` 开头的名字列表，按字母顺序排序。\n\n"
             "```python\n"
-            'names_starting([["安娜", 5], ["鲍里斯", 4], ["安德烈", 3]], "А")\n'
+            'names_starting([["安娜", 5], ["鲍里斯", 4], ["安德烈", 3]], "安")\n'
             "# ['安娜', '安德烈']\n"
             "```\n\n"
             "`LIKE` 的模式由字母和百分号组成：\n"
@@ -2006,21 +2006,22 @@ TRANSLATIONS: Dict[str, Any] = {
             "是否为回文——正着读和反着读一样。返回 `True` 或 `False`。\n\n"
             "```python\n"
             'is_palindrome(" kayak ")   # True\n'
-            'is_palindrome("привет")  # False\n'
+            'is_palindrome("shalash")  # True\n'
+            'is_palindrome("hello")  # False\n'
             'is_palindrome("")        # True (空字符串是回文)\n'
-            'is_palindrome("а")       # True\n'
+            'is_palindrome("a")       # True\n'
             "```\n\n"
             "基本情形：长度为 0 或 1 的字符串总是回文。步骤：如果\n"
             "第一个和最后一个字符相等，就递归检查中间部分\n"
             "`text[1:-1]`。"
         ),
         "tests": [
-            {"args": ["шалаш"], "expected": True},
-            {"args": ["привет"], "expected": False},
+            {"args": ["shalash"], "expected": True},
+            {"args": ["hello"], "expected": False},
             {"args": [""], "expected": True},
-            {"args": ["а"], "expected": True},
-            {"args": ["абба"], "expected": True},
-            {"args": ["абаб"], "expected": False},
+            {"args": ["a"], "expected": True},
+            {"args": ["abba"], "expected": True},
+            {"args": ["abab"], "expected": False},
         ],
         "solution": (
             "def is_palindrome(text):\n"
