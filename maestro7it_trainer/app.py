@@ -124,9 +124,9 @@ class MainMenuScreen(Screen):
 
         progress_bar = self.query_one("#course_progress", ProgressBar)
         progress_bar.total = TOTAL_TASKS
-        progress_bar.progress = int(stats["solved"])
+        progress_bar.progress = int(stats["solved"])  # type: ignore[call-overload]
 
-        percent = int(stats["solved"] * 100 / TOTAL_TASKS) if TOTAL_TASKS else 0
+        percent = int(stats["solved"] * 100 / TOTAL_TASKS) if TOTAL_TASKS else 0  # type: ignore[operator]
         self.query_one("#progress_label", Static).update(
             f"[b]{stats['solved']}[/]/{TOTAL_TASKS} задач · [b]{percent}%[/]"
         )
@@ -174,8 +174,8 @@ class MainMenuScreen(Screen):
                 label += "  [dim](заблокирован)[/]"
 
             item = ListItem(Static(label, markup=True))
-            item.lesson_index = index
-            item.unlocked = unlocked
+            item.lesson_index = index  # type: ignore[attr-defined]
+            item.unlocked = unlocked  # type: ignore[attr-defined]
             lesson_list.append(item)
 
         # Курсор на первый элемент — иначе Enter не сработает,

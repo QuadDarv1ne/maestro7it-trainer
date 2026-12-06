@@ -80,6 +80,7 @@ Other commands:
 
 ```bash
 maestro7it-trainer --stats     # student progress in the terminal
+maestro7it-trainer --report    # detailed per-lesson report (for instructors)
 maestro7it-trainer --lessons   # course syllabus
 maestro7it-trainer --reset     # reset progress
 maestro7it-trainer --themes    # list color themes
@@ -87,6 +88,9 @@ maestro7it-trainer --theme ocean   # start in the "Ocean" theme
 maestro7it-trainer --theme-mode system   # follow the OS theme
 maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
                                # dark theme at night on a custom schedule
+maestro7it-trainer --export backup.json       # save progress to a file
+maestro7it-trainer --import backup.json       # load progress from a file
+maestro7it-trainer --import backup.json --merge   # merge with current
 maestro7it-trainer --version   # version
 ```
 

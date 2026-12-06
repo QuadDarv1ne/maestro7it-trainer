@@ -4,13 +4,17 @@
 
 * ``maestro7it-trainer``            — запустить тренажёр;
 * ``maestro7it-trainer --stats``    — показать прогресс в терминале;
+* ``maestro7it-trainer --report``   — подробный отчёт по урокам (для преподавателя);
 * ``maestro7it-trainer --lessons``  — показать программу курса;
 * ``maestro7it-trainer --reset``    — сбросить прогресс;
 * ``maestro7it-trainer --themes``   — список тем оформления;
 * ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой;
 * ``maestro7it-trainer --theme-mode system`` — тема следует за ОС;
 * ``maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00``
-  — тёмная тема ночью по своему расписанию.
+  — тёмная тема ночью по своему расписанию;
+* ``maestro7it-trainer --export progress.json``  — сохранить прогресс в файл;
+* ``maestro7it-trainer --import progress.json``  — загрузить прогресс из файла;
+* ``maestro7it-trainer --import p.json --merge`` — объединить с текущим.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -20,7 +24,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from typing import List, Optional
+from typing import List, Optional, Tuple, cast
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
@@ -53,7 +57,8 @@ def _print_stats(store: ProgressStore) -> None:
     if nxt is None:
         print("Следующий:    максимальный уровень достигнут")
     else:
-        print(f'Следующий:    "{nxt[0]}" через {nxt[2]} XP')
+        nxt_tuple = cast(Tuple[str, int, int], nxt)
+        print(f'Следующий:    "{nxt_tuple[0]}" через {nxt_tuple[2]} XP')
     print(f"Решено:       {stats['solved']} из {stats['total_tasks']} задач")
     print(f"Серия:        {stats['streak']} дн.")
     if stats["last_solved_date"]:
@@ -79,6 +84,49 @@ def _print_themes(store: ProgressStore) -> None:
     print("Или в тренажёре: Ctrl+T")
 
 
+def _print_report(store: ProgressStore) -> None:
+    """Отчёт для преподавателя: детализация по каждому уроку и задаче."""
+    from .content import lesson_solved_count, lesson_unlocked
+
+    progress = store.load()
+    solved_ids = list(progress.solved.keys())
+
+    print(f"{__title__} — отчёт о прохождении курса")
+    print(f"Автор: {__author__} · {__school__}")
+    print(f"Сайт: {__site__} · Почта: {__email__}\n")
+
+    stats = store.stats()
+    print(f"Уровень:    {stats['level']} ({stats['level_name']}), {stats['xp']} XP")
+    print(f"Решено:     {stats['solved']} из {stats['total_tasks']} задач")
+    print(f"Серия:      {stats['streak']} дн.")
+    if progress.first_run_date:
+        print(f"Начало:     {progress.first_run_date}")
+    if progress.last_solved_date:
+        print(f"Активность: {progress.last_solved_date}")
+    print()
+
+    for index, lesson in enumerate(LESSONS):
+        total = len(lesson["tasks"])
+        solved = lesson_solved_count(lesson, solved_ids)
+        unlocked = lesson_unlocked(lesson, index, solved_ids)
+        status = "✔" if solved == total else ("открыт" if unlocked else "заблокирован")
+        print(f"Урок {index + 1:2}. {lesson['title']} — {solved}/{total} ({status})")
+
+        for task_index, task in enumerate(lesson["tasks"]):
+            attempts = progress.attempts.get(task["id"], 0)
+            if task["id"] in solved_ids:
+                mark = "  ✓"
+                first = progress.solved.get(task["id"], "")
+                note = f"решена {first}"
+                if attempts <= 1:
+                    note += ", с первой попытки"
+            else:
+                mark = "  ·"
+                note = f"попыток: {attempts}" if attempts else "не приступлена"
+            print(f"{mark} Задача {task_index + 1}. {task['title']} — {note}")
+        print()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="maestro7it-trainer",
@@ -92,6 +140,27 @@ def build_parser() -> argparse.ArgumentParser:
         "--stats",
         action="store_true",
         help="показать прогресс и выйти (без запуска интерфейса)",
+    )
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="подробный отчёт о прохождении по каждому уроку (для преподавателя)",
+    )
+    parser.add_argument(
+        "--export",
+        metavar="ФАЙЛ",
+        help="сохранить прогресс в JSON-файл (перенос между машинами) и выйти",
+    )
+    parser.add_argument(
+        "--import",
+        metavar="ФАЙЛ",
+        dest="import_file",
+        help="загрузить прогресс из файла экспорта (заменяет текущий) и выйти",
+    )
+    parser.add_argument(
+        "--merge",
+        action="store_true",
+        help="с --import: объединить импортируемый прогресс с текущим",
     )
     parser.add_argument(
         "--lessons",
@@ -152,8 +221,35 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("Сброс отменён.")
             return 0
 
+        if args.export:
+            path = store.export_progress(args.export)
+            stats = store.stats()
+            print(f"Прогресс сохранён: {path}")
+            print(
+                f"В файле: уровень {stats['level']}, {stats['xp']} XP, "
+                f"решено {stats['solved']} задач."
+            )
+            return 0
+
+        if args.import_file:
+            try:
+                result = store.import_progress(args.import_file, merge=args.merge)
+            except FileNotFoundError:
+                print(f"Файл не найден: {args.import_file}", file=sys.stderr)
+                return 2
+            except ValueError as exc:
+                print(f"Повреждённый файл экспорта: {exc}", file=sys.stderr)
+                return 2
+            mode = "объединён с текущим" if args.merge else "заменён"
+            print(f"Прогресс {mode}: решено {result['solved']} задач, {result['xp']} XP.")
+            return 0
+
         if args.themes:
             _print_themes(store)
+            return 0
+
+        if args.report:
+            _print_report(store)
             return 0
 
         if args.stats:

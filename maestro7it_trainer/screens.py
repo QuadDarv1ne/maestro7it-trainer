@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, ClassVar, Dict
+from typing import Any, ClassVar, Dict, Optional
 
 from textual import events, work
 from textual.app import ComposeResult
@@ -41,7 +41,7 @@ MAX_DROPPED_FILE_SIZE = 64 * 1024
 CODE_EXTENSIONS = (".py",)
 
 
-def _dropped_file_code(text: str) -> str:
+def _dropped_file_code(text: str) -> Optional[str]:
     """Распознать вставленный путь файла с кодом и вернуть его содержимое.
 
     При перетаскивании файла в терминал большинство оболочек вставляют
@@ -147,7 +147,7 @@ class LessonScreen(Screen):
                 marker = "[cyan]•[/]"
             label = f"{marker} Задача {task_index + 1}. {task['title']}  [dim]{task['xp']} XP[/]"
             item = ListItem(Static(label, markup=True))
-            item.task_index = task_index
+            item.task_index = task_index  # type: ignore[attr-defined]
             task_list.append(item)
 
         # Курсор на первый элемент — иначе Enter не сработает,
@@ -374,8 +374,8 @@ class TaskScreen(Screen):
         """
         code = _dropped_file_code(event.text)
         if code is None:
-            # Обычная вставка текста — передаём встроенной обработке
-            event.bubble = True
+            # Обычная вставка текста — ничего не делаем, событие
+            # само поднимется к встроенной обработке TextArea
             return
         event.stop()
         event.prevent_default()
@@ -441,7 +441,7 @@ class TaskScreen(Screen):
                     lines.append("Бонус +10 XP за решение с первой попытки.")
                 if outcome["level_up"]:
                     lines.append(f"[cyan]Новый уровень: {outcome['level_up']}[/]")
-                for achievement in outcome.get("new_achievements", []):
+                for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     lines.append(
                         f"[magenta]Достижение: {achievement['icon']} {achievement['title']}[/]"
                     )
@@ -457,7 +457,7 @@ class TaskScreen(Screen):
                     title="Задача решена",
                     severity="information",
                 )
-                for achievement in outcome.get("new_achievements", []):
+                for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     self.app.notify(
                         f"{achievement['icon']} {achievement['description']}",
                         title=f"Достижение: {achievement['title']}",

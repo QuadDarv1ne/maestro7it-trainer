@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maestro7it-trainer"
-version = "1.4.0"
+version = "1.4.1"
 description = "Maestro7IT Code Coach — интерактивный тренажёр Python в вашем терминале: 31 урок (основы, SQL, алгоритмы), 93 задачи с автопроверкой, XP, подсказки, достижения"
 readme = "README.md"
 license = "LicenseRef-Maestro7IT-Commercial-1.0"
@@ -89,7 +89,9 @@ ignore = ["UP006", "UP045", "UP035", "FA100", "RUF001", "RUF002", "RUF003"]
 "tests/*.py" = ["S101"]
 
 [tool.mypy]
-python_version = "3.9"
+# Textual поддерживает Python 3.9+, но сам mypy проверяет синтаксис
+# более новых версий; код пакета остаётся совместимым с 3.9.
+python_version = "3.10"
 # TUI-код активно использует динамику Textual; проверяем без строгих правил,
 # чтобы mypy ловил реальные ошибки, но не требовал аннотации каждого поля.
 ignore_missing_imports = true

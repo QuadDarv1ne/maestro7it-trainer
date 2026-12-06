@@ -81,6 +81,7 @@ maestro7it-trainer        # интерактивный тренажёр
 
 ```bash
 maestro7it-trainer --stats     # прогресс ученика в терминале
+maestro7it-trainer --report    # подробный отчёт по урокам (для преподавателя)
 maestro7it-trainer --lessons   # программа курса
 maestro7it-trainer --reset     # сбросить прогресс
 maestro7it-trainer --themes    # список тем оформления
@@ -88,6 +89,9 @@ maestro7it-trainer --theme ocean   # запуск в теме "Океан"
 maestro7it-trainer --theme-mode system   # тема следует за ОС
 maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
                                # тёмная тема ночью по своему расписанию
+maestro7it-trainer --export backup.json       # сохранить прогресс в файл
+maestro7it-trainer --import backup.json       # загрузить прогресс из файла
+maestro7it-trainer --import backup.json --merge   # объединить с текущим
 maestro7it-trainer --version   # версия
 ```
 

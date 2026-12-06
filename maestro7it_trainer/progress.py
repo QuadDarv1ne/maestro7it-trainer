@@ -44,7 +44,7 @@ def level_for_xp(xp: int) -> Tuple[int, str]:
     return level, name
 
 
-def next_level_progress(xp: int) -> Optional[Tuple[int, str, int]]:
+def next_level_progress(xp: int) -> Optional[Tuple[str, int, int]]:
     """Вернуть (название следующего уровня, его порог, сколько XP не хватает).
 
     Если все уровни пройдены, вернуть ``None``.
@@ -167,6 +167,92 @@ class ProgressStore:
             os.remove(self.path)
         except OSError:
             pass
+
+    # ---------------------------------------------------- экспорт/импорт
+    def export_progress(self, destination: str) -> str:
+        """Экспортировать прогресс в JSON-файл (перенос между машинами).
+
+        Возвращает путь к созданному файлу. Поднимает OSError при
+        невозможности записи.
+        """
+        progress = self.load()
+        directory = os.path.dirname(destination)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        payload = {
+            "format": "maestro7it-trainer-progress",
+            "version": 1,
+            "exported": date.today().isoformat(),
+            "data": {
+                "xp": progress.xp,
+                "solved": progress.solved,
+                "attempts": progress.attempts,
+                "achievements": progress.achievements,
+                "streak_days": progress.streak_days,
+                "last_solved_date": progress.last_solved_date,
+                "first_run_date": progress.first_run_date,
+                "theme": progress.theme,
+                "theme_mode": progress.theme_mode,
+                "theme_schedule": progress.theme_schedule,
+            },
+        }
+        with open(destination, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+        return destination
+
+    def import_progress(self, source: str, merge: bool = False) -> Dict[str, int]:
+        """Импортировать прогресс из JSON-файла экспорта.
+
+        ``merge=True`` — объединить с текущим прогрессом (решённые задачи
+        и попытки объединяются, XP и серия берутся максимальные).
+        По умолчанию текущий прогресс заменяется импортированным.
+
+        Возвращает {"solved": ..., "xp": ...} после импорта.
+        Поднимает FileNotFoundError / ValueError при повреждённом файле.
+        """
+        with open(source, encoding="utf-8") as fh:
+            raw = json.load(fh)
+        data = raw.get("data") if isinstance(raw, dict) else None
+        if not isinstance(data, dict):
+            raise ValueError("Файл не является экспортом прогресса тренажёра")
+
+        imported = Progress(
+            xp=int(data.get("xp", 0)),
+            solved=dict(data.get("solved", {})),
+            attempts=dict(data.get("attempts", {})),
+            achievements=dict(data.get("achievements", {})),
+            streak_days=int(data.get("streak_days", 0)),
+            last_solved_date=data.get("last_solved_date"),
+            first_run_date=data.get("first_run_date"),
+            theme=data.get("theme"),
+            theme_mode=data.get("theme_mode") or MODE_MANUAL,
+            theme_schedule=data.get("theme_schedule"),
+        )
+        if merge:
+            current = self.load()
+            for task_id, solved_date in imported.solved.items():
+                current.solved.setdefault(task_id, solved_date)
+            for task_id, count in imported.attempts.items():
+                current.attempts[task_id] = max(current.attempts.get(task_id, 0), count)
+            for achievement_id, opened in imported.achievements.items():
+                current.achievements.setdefault(achievement_id, opened)
+            current.xp = max(current.xp, imported.xp)
+            current.streak_days = max(current.streak_days, imported.streak_days)
+            # Даты: берём самые ранние (начало занятий) и поздние (активность)
+            if current.first_run_date and imported.first_run_date:
+                current.first_run_date = min(current.first_run_date, imported.first_run_date)
+            elif imported.first_run_date:
+                current.first_run_date = imported.first_run_date
+            if current.last_solved_date and imported.last_solved_date:
+                current.last_solved_date = max(current.last_solved_date, imported.last_solved_date)
+            elif imported.last_solved_date:
+                current.last_solved_date = imported.last_solved_date
+            self.save(current)
+        else:
+            self.save(imported)
+
+        progress = self.load()
+        return {"solved": len(progress.solved), "xp": progress.xp}
 
     # --------------------------------------------------------------- тема
     def load_theme(self) -> Optional[str]:

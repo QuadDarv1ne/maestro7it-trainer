@@ -1,0 +1,14 @@
+# Автообновление GitHub Actions (еженедельно).
+# Python-зависимости фиксируются в pyproject.toml нижними границами
+# (>=) и не требуют пиннинга: пакет совместим с новыми версиями.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"

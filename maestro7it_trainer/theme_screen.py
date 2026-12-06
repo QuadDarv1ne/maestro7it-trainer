@@ -135,7 +135,7 @@ class ThemeScreen(Screen):
                 f"   [dim]{theme['description']}[/]"
             )
             item = ListItem(Static(label, markup=True))
-            item.theme_id = theme_id
+            item.theme_id = theme_id  # type: ignore[attr-defined]
             theme_list.append(item)
 
         for index, theme in enumerate(THEMES):
