@@ -11,7 +11,7 @@
 Solve tasks, run your code, get instant feedback, earn XP and keep
 a daily learning streak.
 
-![Main menu](docs/01_main_menu.png)
+![Main menu](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/01_main_menu.png)
 
 **Author:** Maksim Igorevich Dupley
 **Maestro7IT Programming School**
@@ -116,9 +116,9 @@ Running as a module also works: `python -m maestro7it_trainer`.
 Each line in the "Input for input()" field is an answer to the next
 `input()` call of your program.
 
-![Lesson screen: theory and task list](docs/02_lesson.png)
+![Lesson screen: theory and task list](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/02_lesson.png)
 
-![Task screen: statement, code editor and check results](docs/03_task_check.png)
+![Task screen: statement, code editor and check results](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/03_task_check.png)
 
 ## Color themes
 
@@ -146,11 +146,11 @@ The `--theme` flag sets a one-shot theme and takes priority over auto switching.
 | Orange | `--theme orange` | warm sunset amber |
 | Violet | `--theme violet` | lavender and deep indigo |
 
-![Theme picker](docs/04_themes.png)
+![Theme picker](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/04_themes.png)
 
 | Light | Ocean |
 | --- | --- |
-| ![Light theme](docs/05_theme_light.png) | ![Ocean theme](docs/06_theme_ocean.png) |
+| ![Light theme](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/05_theme_light.png) | ![Ocean theme](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/06_theme_ocean.png) |
 
 List themes in the terminal: `maestro7it-trainer --themes`.
 

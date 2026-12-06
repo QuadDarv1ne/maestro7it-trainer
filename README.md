@@ -25,7 +25,7 @@
 Решайте задачи, запускайте код, получайте немедленную обратную связь,
 зарабатывайте XP и держите серию занятий.
 
-![Главное меню тренажёра](docs/01_main_menu.png)
+![Главное меню тренажёра](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/01_main_menu.png)
 
 **Автор:** Дуплей Максим Игоревич
 **Школа программирования Maestro7IT**
@@ -130,9 +130,9 @@ maestro7it-trainer --version   # версия
 В поле "Ввод для input()" каждая строка — ответ на очередной `input()`
 вашей программы.
 
-![Экран урока: теория и список задач](docs/02_lesson.png)
+![Экран урока: теория и список задач](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/02_lesson.png)
 
-![Экран задачи: условие, редактор кода и результат проверки](docs/03_task_check.png)
+![Экран задачи: условие, редактор кода и результат проверки](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/03_task_check.png)
 
 ## Темы оформления
 
@@ -160,11 +160,11 @@ maestro7it-trainer --version   # версия
 | Оранжевая | `--theme orange` | тёплый закатный янтарь |
 | Фиолетовая | `--theme violet` | лаванда и глубокий индиго |
 
-![Экран выбора темы](docs/04_themes.png)
+![Экран выбора темы](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/04_themes.png)
 
 | Светлая | Океан |
 | --- | --- |
-| ![Светлая тема](docs/05_theme_light.png) | ![Тема "Океан"](docs/06_theme_ocean.png) |
+| ![Светлая тема](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/05_theme_light.png) | ![Тема "Океан"](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/06_theme_ocean.png) |
 
 Список тем в терминале: `maestro7it-trainer --themes`.
 
