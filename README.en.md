@@ -342,7 +342,7 @@ support the development:
   **+7 915 048-02-49** (Dupley Maxim, T-Bank);
 - or a card transfer to T-Bank by phone number in your banking app.
 
-![SBP QR code for a phone-number transfer](docs/support_sbp_qr.png)
+![SBP QR code for a phone-number transfer](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/support_sbp_qr.png)
 
 Thank you to everyone supporting the Maestro7IT programming school!
 

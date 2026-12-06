@@ -360,7 +360,7 @@ twine upload dist/*
 - переводом на карту Т-Банка по номеру телефона через приложение
   банка.
 
-![QR-код СБП для перевода по номеру телефона](docs/support_sbp_qr.png)
+![QR-код СБП для перевода по номеру телефона](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/support_sbp_qr.png)
 
 Спасибо каждому, кто помогает школе программирования Maestro7IT!
 
