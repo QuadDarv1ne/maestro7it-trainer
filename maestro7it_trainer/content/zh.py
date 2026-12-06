@@ -1,11 +1,7 @@
-"""Chinese translations of the course content (lessons, tasks, hints).
+"""Chinese translations of the course content (aggregator).
 
-The entry format is described in ``content.localized``. Filled in parts:
-missing lessons/tasks are shown with the Russian original.
-
-An earlier draft of lessons 1-7 was lost to an encoding corruption
-(mojibake) before it could be committed, so the table starts empty;
-entries can be added incrementally thanks to the fallback mechanism.
+The entry format is described in ``content.localized``. Parts live in
+``content.zh_a`` (lessons l01-l15) and ``content.zh_b`` (lessons l16-l31).
 
 Author: Dupley Maxim Igorevich, Maestro7IT Programming School.
 """
@@ -14,4 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-TRANSLATIONS: Dict[str, Any] = {}
+from .zh_a import TRANSLATIONS as _PART_A
+from .zh_b import TRANSLATIONS as _PART_B
+
+TRANSLATIONS: Dict[str, Any] = {**_PART_A, **_PART_B}
