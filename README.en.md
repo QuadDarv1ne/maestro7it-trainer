@@ -333,6 +333,17 @@ without API tokens.
 After uploading, the package is available at
 [pypi.org/project/maestro7it-trainer](https://pypi.org/project/maestro7it-trainer/).
 
+## Supporting the project
+
+The trainer is developed free of charge. If you find it useful, you can
+support the development:
+
+- via SBP (Russia's instant payment system) to the phone number:
+  **+7 915 048-02-49** (Dupley Maxim, T-Bank);
+- or a card transfer to T-Bank by phone number in your banking app.
+
+Thank you to everyone supporting the Maestro7IT programming school!
+
 ## Contacts
 
 - School website: [school-maestro7it.ru](https://school-maestro7it.ru/)
