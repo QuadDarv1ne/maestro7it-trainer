@@ -5,7 +5,8 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from datetime import datetime
+from typing import ClassVar, Optional
 
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal
@@ -16,8 +17,16 @@ from . import __author__, __email__, __school__, __site__, __title__, __version_
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
 from .progress import ProgressStore
 from .screens import LessonScreen
-from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
+from .theme_mode import (
+    MODE_MANUAL,
+    MODE_SCHEDULE,
+    MODE_SYSTEM,
+    THEME_CHECK_INTERVAL,
+    detect_system_theme,
+    theme_for_time,
+)
 from .theme_screen import ThemeScreen
+from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
 
 BANNER = (
     "[b]" + __title__ + "[/] [dim]v" + __version__ + "[/]\n"
@@ -30,7 +39,7 @@ BANNER = (
 class MainMenuScreen(Screen):
     """Экран выбора урока с панелью прогресса."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list] = [
         ("escape", "quit", "Выход"),
         ("ctrl+t", "themes", "Тема"),
     ]
@@ -127,7 +136,7 @@ class MainMenuScreen(Screen):
         if nxt is None:
             level_line = "[green]Максимальный уровень достигнут[/]"
         else:
-            level_line = f"До «{nxt[0]}»: [b]{nxt[2]}[/] XP"
+            level_line = f'До "{nxt[0]}": [b]{nxt[2]}[/] XP'
 
         left = [
             f"[b]Уровень {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
@@ -197,7 +206,7 @@ class MainMenuScreen(Screen):
 
 
 class CoachApp(App):
-    """Тренажёр Python «Maestro7IT Code Coach»."""
+    """Тренажёр Python "Maestro7IT Code Coach"."""
 
     TITLE = __title__
     SUB_TITLE = __author__ + " · " + __school__
@@ -208,7 +217,7 @@ class CoachApp(App):
     }
     """
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list] = [
         ("ctrl+q", "quit", "Выход"),
         ("ctrl+t", "themes", "Тема"),
     ]
@@ -217,22 +226,70 @@ class CoachApp(App):
         self,
         store: Optional[ProgressStore] = None,
         theme: Optional[str] = None,
+        theme_mode: Optional[str] = None,
+        theme_schedule: Optional[str] = None,
     ) -> None:
         super().__init__()
         self.store = store or ProgressStore()
         self._requested_theme = theme
+        # Переопределения режима из CLI (--theme-mode, --theme-schedule)
+        self._requested_mode = theme_mode
+        self._requested_schedule = theme_schedule
 
     def on_mount(self) -> None:
         register_themes(self)
         self.theme = self._initial_theme()
         self.push_screen(MainMenuScreen(self.store))
+        # Автопереключение темы: раз в THEME_CHECK_INTERVAL секунд
+        # проверяем системную тему и расписание (не в manual-режиме).
+        self.set_interval(THEME_CHECK_INTERVAL, self._apply_theme_mode)
+
+    def _resolved_mode(self) -> str:
+        """Режим темы: сначала CLI, затем сохранённый в прогрессе."""
+        if self._requested_mode:
+            return self._requested_mode
+        try:
+            return self.store.load_theme_mode()
+        except OSError:
+            return MODE_MANUAL
+
+    def _scheduled_theme(self) -> str:
+        """Тема по расписанию из прогресса или из CLI."""
+        progress = self.store.load()
+        dark_from, dark_to = progress.theme_schedule_times
+        if self._requested_schedule:
+            from .theme_mode import parse_schedule
+
+            parsed = parse_schedule(self._requested_schedule)
+            if parsed:
+                dark_from, dark_to = parsed
+        return theme_for_time(datetime.now(), dark_from, dark_to)
+
+    def _auto_theme(self) -> Optional[str]:
+        """Тема для автопринятия (system/schedule); None — ручной режим."""
+        mode = self._resolved_mode()
+        if mode == MODE_SYSTEM:
+            return detect_system_theme()
+        if mode == MODE_SCHEDULE:
+            return self._scheduled_theme()
+        return None
+
+    def _apply_theme_mode(self) -> None:
+        """Применить автотему, если режим не ручной и тема изменилась."""
+        target = self._auto_theme()
+        if target and self.theme != target:
+            self.theme = target
 
     def _initial_theme(self) -> str:
-        """Тема из флага --theme, иначе сохранённая, иначе тёмная по умолчанию."""
+        """Тема из флага --theme, автотемы, сохранённая, иначе тёмная."""
+        # Явный --theme имеет наивысший приоритет (разовый запуск)
         if self._requested_theme:
             resolved = resolve_theme(self._requested_theme)
             if resolved:
                 return resolved
+        auto = self._auto_theme()
+        if auto:
+            return auto
         try:
             saved = self.store.load_theme()
         except OSError:
@@ -243,6 +300,16 @@ class CoachApp(App):
         self.push_screen(ThemeScreen(self.store))
 
 
-def run_app(store: Optional[ProgressStore] = None, theme: Optional[str] = None) -> None:
+def run_app(
+    store: Optional[ProgressStore] = None,
+    theme: Optional[str] = None,
+    theme_mode: Optional[str] = None,
+    theme_schedule: Optional[str] = None,
+) -> None:
     """Запустить тренажёр в интерактивном режиме."""
-    CoachApp(store=store, theme=theme).run()
+    CoachApp(
+        store=store,
+        theme=theme,
+        theme_mode=theme_mode,
+        theme_schedule=theme_schedule,
+    ).run()

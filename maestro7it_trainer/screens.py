@@ -1,13 +1,18 @@
 """Экран урока и экран задачи: теория, редактор кода, запуск и проверка.
 
+Поддержка мыши: перетаскивание файла с кодом в редактор (терминал
+вставляет путь файла как текст — тренажёр распознаёт его и загружает
+содержимое файла в редактор).
+
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict
+import os
+from typing import Any, ClassVar, Dict
 
-from textual import work
+from textual import events, work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
@@ -15,8 +20,8 @@ from textual.widgets import (
     Button,
     Footer,
     Header,
-    ListView,
     ListItem,
+    ListView,
     Markdown,
     RichLog,
     Static,
@@ -28,6 +33,38 @@ from .content import LESSONS, lesson_solved_count
 from .content.hints import hint_for
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
+
+#: Максимальный размер файла с кодом, который можно перетащить в редактор.
+MAX_DROPPED_FILE_SIZE = 64 * 1024
+
+#: Расширения файлов, которые считаем кодом для загрузки в редактор.
+CODE_EXTENSIONS = (".py",)
+
+
+def _dropped_file_code(text: str) -> str:
+    """Распознать вставленный путь файла с кодом и вернуть его содержимое.
+
+    При перетаскивании файла в терминал большинство оболочек вставляют
+    путь как обычный текст. Если вставленный текст — путь к существующему
+    файлу с расширением .py, читаем и возвращаем его содержимое.
+    Иначе возвращаем None — это обычная вставка текста.
+    """
+    candidate = text.strip().strip("'\"")
+    if not candidate or "\n" in candidate or len(candidate) > 500:
+        return None
+    root, ext = os.path.splitext(candidate)
+    if ext.lower() not in CODE_EXTENSIONS or not root:
+        return None
+    if os.path.isdir(candidate) or not os.path.isfile(candidate):
+        return None
+    try:
+        with open(candidate, encoding="utf-8") as fh:
+            content = fh.read(MAX_DROPPED_FILE_SIZE + 1)
+    except (OSError, UnicodeDecodeError):
+        return None
+    if len(content) > MAX_DROPPED_FILE_SIZE:
+        return None
+    return content
 
 
 def _enable_syntax(editor: TextArea) -> None:
@@ -42,7 +79,7 @@ def _enable_syntax(editor: TextArea) -> None:
 class LessonScreen(Screen):
     """Экран урока: краткая теория и список задач."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list] = [
         ("escape", "back", "К списку уроков"),
         ("ctrl+t", "themes", "Тема"),
     ]
@@ -108,10 +145,7 @@ class LessonScreen(Screen):
                 marker = "[green]✓[/]"
             else:
                 marker = "[cyan]•[/]"
-            label = (
-                f"{marker} Задача {task_index + 1}. {task['title']}"
-                f"  [dim]{task['xp']} XP[/]"
-            )
+            label = f"{marker} Задача {task_index + 1}. {task['title']}  [dim]{task['xp']} XP[/]"
             item = ListItem(Static(label, markup=True))
             item.task_index = task_index
             task_list.append(item)
@@ -125,9 +159,7 @@ class LessonScreen(Screen):
         task_index = getattr(event.item, "task_index", None)
         if task_index is None:
             return
-        self.app.push_screen(
-            TaskScreen(self.store, self.lesson_index, task_index)
-        )
+        self.app.push_screen(TaskScreen(self.store, self.lesson_index, task_index))
 
     def action_back(self) -> None:
         self.app.pop_screen()
@@ -139,7 +171,7 @@ class LessonScreen(Screen):
 class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list] = [
         ("ctrl+r", "run", "Запустить"),
         ("ctrl+s", "check", "Проверить"),
         ("ctrl+h", "hint", "Подсказка"),
@@ -249,7 +281,7 @@ class TaskScreen(Screen):
         self._update_buttons()
 
     def _update_buttons(self) -> None:
-        """Обновить доступность кнопки «Далее»."""
+        """Обновить доступность кнопки "Далее"."""
         next_button = self.query_one("#btn_next", Button)
         next_button.disabled = self.task_index + 1 >= len(self.lesson["tasks"])
 
@@ -284,8 +316,7 @@ class TaskScreen(Screen):
             output.write(text)
         else:
             output.write(
-                "[dim]К этой задаче подсказки пока нет — перечитайте "
-                "условие и примеры.[/]"
+                "[dim]К этой задаче подсказки пока нет — перечитайте условие и примеры.[/]"
             )
 
     @work(thread=True, exclusive=True, group="run")
@@ -299,7 +330,7 @@ class TaskScreen(Screen):
     @work(thread=True, exclusive=True, group="check")
     def _check_worker(self, code: str, task: Dict[str, Any]) -> None:
         try:
-            # Учитываем попытку до проверки (для бонуса «с первой попытки»)
+            # Учитываем попытку до проверки (для бонуса "с первой попытки")
             try:
                 self.store.record_attempt(task["id"])
             except OSError:
@@ -330,12 +361,28 @@ class TaskScreen(Screen):
         editor = self.query_one("#code", TextArea)
         output = self.query_one("#output", RichLog)
         output.clear()
-        output.write(
-            f"[yellow]Проверяю задачу... (лимит времени: {TIME_LIMIT} с)[/]"
-        )
+        output.write(f"[yellow]Проверяю задачу... (лимит времени: {TIME_LIMIT} с)[/]")
         self._set_busy(True)
-        # Передаём снимок задачи — пользователь может нажать «Далее» во время проверки
+        # Передаём снимок задачи — пользователь может нажать "Далее" во время проверки
         self._check_worker(editor.text, dict(self.current_task))
+
+    def _on_paste(self, event: events.Paste) -> None:
+        """Перетаскивание файла в редактор: терминал вставляет путь файла.
+
+        Если вставленный текст — путь к .py-файлу, загружаем его
+        содержимое в редактор кода вместо строки-пути.
+        """
+        code = _dropped_file_code(event.text)
+        if code is None:
+            # Обычная вставка текста — передаём встроенной обработке
+            event.bubble = True
+            return
+        event.stop()
+        event.prevent_default()
+        editor = self.query_one("#code", TextArea)
+        editor.text = code
+        output = self.query_one("#output", RichLog)
+        output.write("[green]Код загружен из файла[/]")
 
     # -------------------------------------------------------------- вывод
     def _show_worker_error(self, message: str) -> None:
@@ -396,16 +443,13 @@ class TaskScreen(Screen):
                     lines.append(f"[cyan]Новый уровень: {outcome['level_up']}[/]")
                 for achievement in outcome.get("new_achievements", []):
                     lines.append(
-                        "[magenta]Достижение: "
-                        f"{achievement['icon']} {achievement['title']}[/]"
+                        f"[magenta]Достижение: {achievement['icon']} {achievement['title']}[/]"
                     )
                 solved_ids = list(self.store.load().solved.keys())
                 lesson_total = len(self.lesson["tasks"])
                 solved_in_lesson = lesson_solved_count(self.lesson, solved_ids)
                 if solved_in_lesson == lesson_total:
-                    lines.append(
-                        f"[green]Урок «{self.lesson['title']}» полностью пройден![/]"
-                    )
+                    lines.append(f'[green]Урок "{self.lesson["title"]}" полностью пройден![/]')
                 for line in lines:
                     output.write(line)
                 self.app.notify(
@@ -421,8 +465,6 @@ class TaskScreen(Screen):
                         timeout=6,
                     )
             else:
-                output.write(
-                    "[green]Верно![/] Задача уже была решена ранее, XP не начисляются."
-                )
+                output.write("[green]Верно![/] Задача уже была решена ранее, XP не начисляются.")
         else:
             output.write("[red]Пока не проходит.[/] Смотрите разбор тестов выше.")

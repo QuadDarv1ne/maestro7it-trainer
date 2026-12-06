@@ -8,15 +8,16 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from typing import Dict, List, Optional, Tuple
 
 from .achievements import ACHIEVEMENTS_TOTAL, new_achievements
 from .content import TOTAL_TASKS
+from .theme_mode import DEFAULT_DARK_FROM, DEFAULT_DARK_TO, MODE_MANUAL, parse_schedule
 
 #: Таблица уровней: (порог XP, название уровня).
 #: В курсе 2740 XP базовых и до 3670 XP с бонусами за первую попытку:
-#: полное прохождение курса (2740 XP) достигает уровня «Маэстро».
+#: полное прохождение курса (2740 XP) достигает уровня "Маэстро".
 LEVELS: List[Tuple[int, str]] = [
     (0, "Новичок"),
     (100, "Ученик"),
@@ -83,6 +84,19 @@ class Progress:
     first_run_date: Optional[str] = None
     #: Идентификатор выбранной темы оформления (см. themes.py)
     theme: Optional[str] = None
+    #: Режим темы: manual / system / schedule (см. theme_mode.py)
+    theme_mode: str = MODE_MANUAL
+    #: Интервал тёмной темы для режима schedule: "ЧЧ:ММ-ЧЧ:ММ"
+    theme_schedule: Optional[str] = None
+
+    @property
+    def theme_schedule_times(self) -> Tuple[time, time]:
+        """Интервал тёмной темы; по умолчанию 19:00-07:00."""
+        if self.theme_schedule:
+            parsed = parse_schedule(self.theme_schedule)
+            if parsed:
+                return parsed
+        return DEFAULT_DARK_FROM, DEFAULT_DARK_TO
 
     @property
     def level(self) -> int:
@@ -108,7 +122,7 @@ class ProgressStore:
     def load(self) -> Progress:
         """Прочитать прогресс с диска; при ошибке вернуть свежий."""
         try:
-            with open(self.path, "r", encoding="utf-8") as fh:
+            with open(self.path, encoding="utf-8") as fh:
                 raw = json.load(fh)
             return Progress(
                 xp=int(raw.get("xp", 0)),
@@ -119,6 +133,8 @@ class ProgressStore:
                 last_solved_date=raw.get("last_solved_date"),
                 first_run_date=raw.get("first_run_date"),
                 theme=raw.get("theme"),
+                theme_mode=raw.get("theme_mode") or MODE_MANUAL,
+                theme_schedule=raw.get("theme_schedule"),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -137,6 +153,8 @@ class ProgressStore:
             "last_solved_date": progress.last_solved_date,
             "first_run_date": progress.first_run_date,
             "theme": progress.theme,
+            "theme_mode": progress.theme_mode,
+            "theme_schedule": progress.theme_schedule,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -159,6 +177,22 @@ class ProgressStore:
         """Запомнить выбранную тему оформления."""
         progress = self.load()
         progress.theme = theme_id
+        self.save(progress)
+
+    def load_theme_mode(self) -> str:
+        """Текущий режим темы: manual / system / schedule."""
+        return self.load().theme_mode
+
+    def save_theme_mode(
+        self,
+        mode: str,
+        schedule: Optional[str] = None,
+    ) -> None:
+        """Запомнить режим темы; непустое расписание обновляет интервал."""
+        progress = self.load()
+        progress.theme_mode = mode
+        if schedule:
+            progress.theme_schedule = schedule
         self.save(progress)
 
     # ------------------------------------------------------------- проверки
@@ -200,8 +234,7 @@ class ProgressStore:
             pass
         elif (
             progress.last_solved_date
-            and progress.last_solved_date
-            == (date.today() - timedelta(days=1)).isoformat()
+            and progress.last_solved_date == (date.today() - timedelta(days=1)).isoformat()
         ):
             progress.streak_days += 1
         else:

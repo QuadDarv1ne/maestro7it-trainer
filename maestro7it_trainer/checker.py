@@ -7,7 +7,7 @@
   в отдельном процессе и сравнивают возвращаемое значение.
 
 Код ученика всегда запускается в отдельном процессе ``python -I`` с
-лимитом времени, поэтому «зависший» код не блокирует интерфейс.
+лимитом времени, поэтому "зависший" код не блокирует интерфейс.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -42,7 +42,7 @@ class CaseResult:
 
 @dataclass
 class RunResult:
-    """Результат простого запуска кода (кнопка «Запустить»)."""
+    """Результат простого запуска кода (кнопка "Запустить")."""
 
     stdout: str
     stderr: str
@@ -80,8 +80,16 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
         )
         return RunResult(proc.stdout, proc.stderr, proc.returncode, False)
     except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
-        stderr = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode("utf-8", "replace")
+        stdout = (
+            exc.stdout
+            if isinstance(exc.stdout, str)
+            else (exc.stdout or b"").decode("utf-8", "replace")
+        )
+        stderr = (
+            exc.stderr
+            if isinstance(exc.stderr, str)
+            else (exc.stderr or b"").decode("utf-8", "replace")
+        )
         return RunResult(stdout, stderr, -1, True)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
@@ -121,7 +129,7 @@ def _short_error(stderr: str, limit: int = 6) -> str:
 
 
 # --------------------------------------------------------------------- func
-HARNESS = '''
+HARNESS = """
 # ==== Maestro7IT Code Coach: автотесты ====
 import sys as _m7_sys
 import json as _m7_json
@@ -185,7 +193,7 @@ def _m7_run():
 
 
 _m7_run()
-'''
+"""
 
 
 def _build_func_script(task: Dict[str, Any]) -> str:
@@ -196,9 +204,7 @@ def _build_func_script(task: Dict[str, Any]) -> str:
     """
     starter = task.get("starter") or ""
     user_code = task.get("code") or starter
-    return user_code + "\n\n" + HARNESS.replace(
-        "__M7_TARGET__", task["target"]
-    )
+    return user_code + "\n\n" + HARNESS.replace("__M7_TARGET__", task["target"])
 
 
 def check_func_task(task: Dict[str, Any]) -> CheckResult:
@@ -218,13 +224,12 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
     marker_line = None
     for line in result.stdout.splitlines():
         if line.startswith(RESULT_MARKER):
-            marker_line = line[len(RESULT_MARKER):]
+            marker_line = line[len(RESULT_MARKER) :]
             break
 
     if marker_line is None:
         if "NameError" in result.stderr:
-            error = ("Не найдено имя " + task["target"]
-                     + ". Проверьте название функции или класса.")
+            error = "Не найдено имя " + task["target"] + ". Проверьте название функции или класса."
         elif result.returncode != 0:
             error = "Ошибка при запуске кода:\n" + _short_error(result.stderr)
         else:
@@ -260,25 +265,35 @@ def check_io_task(task: Dict[str, Any]) -> CheckResult:
         name = case.get("name") or "тест " + str(index)
         run = _run_python(code, stdin_text=stdin_text)
         if run.timed_out:
-            cases.append(CaseResult(
-                name=name, ok=False,
-                error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
-                "Похоже, программа зациклилась.",
-            ))
+            cases.append(
+                CaseResult(
+                    name=name,
+                    ok=False,
+                    error="Превышен лимит времени (" + str(TIME_LIMIT) + " с). "
+                    "Похоже, программа зациклилась.",
+                )
+            )
             continue
         if run.returncode != 0:
-            cases.append(CaseResult(
-                name=name, ok=False, error=_short_error(run.stderr),
-            ))
+            cases.append(
+                CaseResult(
+                    name=name,
+                    ok=False,
+                    error=_short_error(run.stderr),
+                )
+            )
             continue
         ok = _same_output(run.stdout, expected)
         got_lines = "\n".join(_normalize(run.stdout))
         exp_lines = "\n".join(_normalize(expected))
-        cases.append(CaseResult(
-            name=name, ok=ok,
-            got=got_lines if not ok else exp_lines,
-            expected=exp_lines,
-        ))
+        cases.append(
+            CaseResult(
+                name=name,
+                ok=ok,
+                got=got_lines if not ok else exp_lines,
+                expected=exp_lines,
+            )
+        )
     ok = all(case.ok for case in cases) and bool(cases)
     return CheckResult(ok=ok, cases=cases, kind="io")
 
@@ -292,5 +307,5 @@ def check_task(task: Dict[str, Any]) -> CheckResult:
 
 
 def run_snippet(code: str, stdin_text: str = "") -> RunResult:
-    """Простой запуск кода без проверки (кнопка «Запустить»)."""
+    """Простой запуск кода без проверки (кнопка "Запустить")."""
     return _run_python(code, stdin_text=stdin_text)

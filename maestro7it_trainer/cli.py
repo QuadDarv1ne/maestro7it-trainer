@@ -7,7 +7,10 @@
 * ``maestro7it-trainer --lessons``  — показать программу курса;
 * ``maestro7it-trainer --reset``    — сбросить прогресс;
 * ``maestro7it-trainer --themes``   — список тем оформления;
-* ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой.
+* ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой;
+* ``maestro7it-trainer --theme-mode system`` — тема следует за ОС;
+* ``maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00``
+  — тёмная тема ночью по своему расписанию.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -22,11 +25,12 @@ from typing import List, Optional
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
 from .progress import ProgressStore
+from .theme_mode import THEME_MODES, parse_schedule
 from .themes import DEFAULT_THEME, THEMES, resolve_theme
 
 
 def _print_lessons() -> None:
-    print(f"{__title__} — программа курса «Python с нуля»")
+    print(f'{__title__} — программа курса "Python с нуля"')
     print(f"Автор: {__author__} · {__school__}")
     print(f"Сайт: {__site__} · Почта: {__email__}")
     print(f"Уроков: {len(LESSONS)}, задач: {TOTAL_TASKS}\n")
@@ -49,7 +53,7 @@ def _print_stats(store: ProgressStore) -> None:
     if nxt is None:
         print("Следующий:    максимальный уровень достигнут")
     else:
-        print(f"Следующий:    «{nxt[0]}» через {nxt[2]} XP")
+        print(f'Следующий:    "{nxt[0]}" через {nxt[2]} XP')
     print(f"Решено:       {stats['solved']} из {stats['total_tasks']} задач")
     print(f"Серия:        {stats['streak']} дн.")
     if stats["last_solved_date"]:
@@ -83,9 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
             f"Автор: {__author__} · {__school__}"
         ),
     )
-    parser.add_argument(
-        "--version", action="version", version=f"{__title__} {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"{__title__} {__version__}")
     parser.add_argument(
         "--stats",
         action="store_true",
@@ -113,6 +115,20 @@ def build_parser() -> argparse.ArgumentParser:
             "тема оформления для запуска: dark, light, ocean, lime, "
             "blue, orange, violet (или русское название)"
         ),
+    )
+    parser.add_argument(
+        "--theme-mode",
+        metavar="РЕЖИМ",
+        choices=THEME_MODES,
+        help=(
+            "режим темы оформления: manual (выбирается вручную), "
+            "system (следует за ОС), schedule (тёмная ночью, светлая днём)"
+        ),
+    )
+    parser.add_argument(
+        "--theme-schedule",
+        metavar="ЧЧ:ММ-ЧЧ:ММ",
+        help="интервал тёмной темы для режима schedule (по умолчанию 19:00-07:00)",
     )
     return parser
 
@@ -159,10 +175,35 @@ def main(argv: Optional[List[str]] = None) -> int:
             except OSError:
                 pass
 
+        if args.theme_schedule:
+            if parse_schedule(args.theme_schedule) is None:
+                print(
+                    f"Неверный интервал: {args.theme_schedule}. "
+                    "Ожидается ЧЧ:ММ-ЧЧ:ММ, например 19:00-07:00.",
+                    file=sys.stderr,
+                )
+                return 2
+            # Явное расписание сохраняется и включает режим schedule
+            try:
+                store.save_theme_mode("schedule", args.theme_schedule)
+            except OSError:
+                pass
+        if args.theme_mode:
+            # Расписание уже сохранено выше (если было); режим сохраняем без него
+            try:
+                store.save_theme_mode(args.theme_mode)
+            except OSError:
+                pass
+
         try:
             from .app import run_app
 
-            run_app(store=store, theme=theme)
+            run_app(
+                store=store,
+                theme=theme,
+                theme_mode=args.theme_mode,
+                theme_schedule=args.theme_schedule,
+            )
         except KeyboardInterrupt:
             print("\nЗанятие завершено. Успехов в решении задач!")
             return 0

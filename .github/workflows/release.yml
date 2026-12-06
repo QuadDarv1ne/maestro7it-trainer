@@ -1,0 +1,79 @@
+# Публикация на PyPI по тегу версии (v*) через PyPI Trusted Publishing.
+#
+# Настройка (однократно, на pypi.org):
+#   1. Pending Publisher -> ввести owner/repo/workflow-имя этого файла;
+#   2. после первого релиза пакет закрепится за проектом.
+# Токены и API-ключи не нужны: OIDC-подпись выдаёт GitHub.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build
+        run: pip install build
+      - name: Build distributions
+        run: python -m build
+      - name: Check metadata
+        run: |
+          pip install twine
+          twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  test-built-package:
+    name: Smoke-test wheel (py${{ matrix.python-version }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install wheel and run version check
+        run: |
+          pip install dist/maestro7it_trainer-*.whl
+          maestro7it-trainer --version
+          maestro7it-trainer --lessons
+
+  publish:
+    name: Publish to PyPI
+    needs: [build, test-built-package]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/maestro7it-trainer/
+    permissions:
+      # Обязательно для Trusted Publishing (OIDC) и генерации attestations
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish with attestations
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: true

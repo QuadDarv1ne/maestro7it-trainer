@@ -37,21 +37,13 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Уменьшайте n, пока оно больше нуля\n"
-                ),
+                "starter": ("n = int(input())\n\n# Уменьшайте n, пока оно больше нуля\n"),
                 "tests": [
                     {"stdin": "3\n", "stdout": "3\n2\n1\nСтарт!\n"},
                     {"stdin": "1\n", "stdout": "1\nСтарт!\n"},
                 ],
                 "solution": (
-                    "n = int(input())\n"
-                    "while n > 0:\n"
-                    "    print(n)\n"
-                    "    n -= 1\n"
-                    "print(\"Старт!\")\n"
+                    'n = int(input())\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Старт!")\n'
                 ),
             },
             {
@@ -64,11 +56,7 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "total = 0\n"
-                    "\n"
-                    "# Читайте числа в цикле, пока не встретится 0\n"
-                ),
+                "starter": ("total = 0\n\n# Читайте числа в цикле, пока не встретится 0\n"),
                 "tests": [
                     {"stdin": "3\n4\n5\n0\n", "stdout": "12\n"},
                     {"stdin": "0\n", "stdout": "0\n"},
@@ -99,24 +87,13 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "n = int(input())\n"
-                    "p = 1\n"
-                    "\n"
-                    "# Умножайте p на 2, пока p <= n\n"
-                ),
+                "starter": ("n = int(input())\np = 1\n\n# Умножайте p на 2, пока p <= n\n"),
                 "tests": [
                     {"stdin": "10\n", "stdout": "1\n2\n4\n8\n"},
                     {"stdin": "1\n", "stdout": "1\n"},
                     {"stdin": "64\n", "stdout": "1\n2\n4\n8\n16\n32\n64\n"},
                 ],
-                "solution": (
-                    "n = int(input())\n"
-                    "p = 1\n"
-                    "while p <= n:\n"
-                    "    print(p)\n"
-                    "    p *= 2\n"
-                ),
+                "solution": ("n = int(input())\np = 1\nwhile p <= n:\n    print(p)\n    p *= 2\n"),
             },
         ],
     },
@@ -130,7 +107,7 @@ LESSONS_8_15 = [
             "for i in range(1, 4):\n"
             "    print(i)  # 1, 2, 3\n"
             "```\n\n"
-            "Можно перебирать и строки: `for ch in \"abc\":` даст `a`, `b`, `c`."
+            'Можно перебирать и строки: `for ch in "abc":` даст `a`, `b`, `c`.'
         ),
         "tasks": [
             {
@@ -142,11 +119,7 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Сложите числа от 1 до n в цикле\n"
-                ),
+                "starter": ("n = int(input())\n\n# Сложите числа от 1 до n в цикле\n"),
                 "tests": [
                     {"stdin": "5\n", "stdout": "15\n"},
                     {"stdin": "1\n", "stdout": "1\n"},
@@ -172,15 +145,11 @@ LESSONS_8_15 = [
                     "...\n"
                     "3 x 10 = 30\n"
                     "```\n\n"
-                    "Подсказка: используйте f-строку `f\"{n} x {i} = {n * i}\"`."
+                    'Подсказка: используйте f-строку `f"{n} x {i} = {n * i}"`.'
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Переберите i от 1 до 10\n"
-                ),
+                "starter": ("n = int(input())\n\n# Переберите i от 1 до 10\n"),
                 "tests": [
                     {
                         "stdin": "3\n",
@@ -200,9 +169,7 @@ LESSONS_8_15 = [
                     },
                 ],
                 "solution": (
-                    "n = int(input())\n"
-                    "for i in range(1, 11):\n"
-                    "    print(f\"{n} x {i} = {n * i}\")\n"
+                    'n = int(input())\nfor i in range(1, 11):\n    print(f"{n} x {i} = {n * i}")\n'
                 ),
             },
             {
@@ -221,20 +188,12 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Строку можно повторить: \"#\" * i\n"
-                ),
+                "starter": ('n = int(input())\n\n# Строку можно повторить: "#" * i\n'),
                 "tests": [
                     {"stdin": "4\n", "stdout": "#\n##\n###\n####\n"},
                     {"stdin": "1\n", "stdout": "#\n"},
                 ],
-                "solution": (
-                    "n = int(input())\n"
-                    "for i in range(1, n + 1):\n"
-                    "    print(\"#\" * i)\n"
-                ),
+                "solution": ('n = int(input())\nfor i in range(1, n + 1):\n    print("#" * i)\n'),
             },
         ],
     },
@@ -269,15 +228,11 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "\n"
-                    "# Выведите первый и последний элементы\n"
+                    "numbers = [4, 8, 15, 16, 23, 42]\n\n# Выведите первый и последний элементы\n"
                 ),
                 "tests": [{"stdout": "4\n42\n"}],
                 "solution": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "print(numbers[0])\n"
-                    "print(numbers[-1])\n"
+                    "numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[0])\nprint(numbers[-1])\n"
                 ),
             },
             {
@@ -293,16 +248,12 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "\n"
-                    "# Используйте len() и sum()\n"
-                ),
+                "starter": ("numbers = [4, 8, 15, 16, 23, 42]\n\n# Используйте len() и sum()\n"),
                 "tests": [{"stdout": "Элементов: 6\nСумма: 108\n"}],
                 "solution": (
                     "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "print(\"Элементов:\", len(numbers))\n"
-                    "print(\"Сумма:\", sum(numbers))\n"
+                    'print("Элементов:", len(numbers))\n'
+                    'print("Сумма:", sum(numbers))\n'
                 ),
             },
             {
@@ -316,7 +267,7 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "names = [\"Максим\", \"Анна\", \"Илья\"]\n"
+                    'names = ["Максим", "Анна", "Илья"]\n'
                     "\n"
                     "# Читайте имя и проверьте его оператором in\n"
                 ),
@@ -325,12 +276,12 @@ LESSONS_8_15 = [
                     {"stdin": "Пётр\n", "stdout": "Новый ученик\n"},
                 ],
                 "solution": (
-                    "names = [\"Максим\", \"Анна\", \"Илья\"]\n"
+                    'names = ["Максим", "Анна", "Илья"]\n'
                     "name = input()\n"
                     "if name in names:\n"
-                    "    print(\"Ученик школы\")\n"
+                    '    print("Ученик школы")\n'
                     "else:\n"
-                    "    print(\"Новый ученик\")\n"
+                    '    print("Новый ученик")\n'
                 ),
             },
         ],
@@ -357,7 +308,7 @@ LESSONS_8_15 = [
                 "title": "Собираем навыки",
                 "statement": (
                     "Список `skills` пуст. Добавьте в него по очереди строки\n"
-                    "`\"print\"`, `\"input\"`, `\"if\"` (методом `append`) и выведите список.\n\n"
+                    '`"print"`, `"input"`, `"if"` (методом `append`) и выведите список.\n\n'
                     "Ожидаемый вывод:\n\n"
                     "```\n"
                     "['print', 'input', 'if']\n"
@@ -365,17 +316,13 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "skills = []\n"
-                    "\n"
-                    "# Добавьте три навыка и выведите список\n"
-                ),
+                "starter": ("skills = []\n\n# Добавьте три навыка и выведите список\n"),
                 "tests": [{"stdout": "['print', 'input', 'if']\n"}],
                 "solution": (
                     "skills = []\n"
-                    "skills.append(\"print\")\n"
-                    "skills.append(\"input\")\n"
-                    "skills.append(\"if\")\n"
+                    'skills.append("print")\n'
+                    'skills.append("input")\n'
+                    'skills.append("if")\n'
                     "print(skills)\n"
                 ),
             },
@@ -394,11 +341,7 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "nums = [42, 7, 19, 3, 25]\n"
-                    "\n"
-                    "# Выведите две отсортированные копии\n"
-                ),
+                "starter": ("nums = [42, 7, 19, 3, 25]\n\n# Выведите две отсортированные копии\n"),
                 "tests": [{"stdout": "[3, 7, 19, 25, 42]\n[42, 25, 19, 7, 3]\n"}],
                 "solution": (
                     "nums = [42, 7, 19, 3, 25]\n"
@@ -421,16 +364,11 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "nums = [1, 2, 3, 4, 5]\n"
-                    "\n"
-                    "# Удалите 3, добавьте 99 и выведите список\n"
+                    "nums = [1, 2, 3, 4, 5]\n\n# Удалите 3, добавьте 99 и выведите список\n"
                 ),
                 "tests": [{"stdout": "[1, 2, 4, 5, 99]\n"}],
                 "solution": (
-                    "nums = [1, 2, 3, 4, 5]\n"
-                    "nums.remove(3)\n"
-                    "nums.append(99)\n"
-                    "print(nums)\n"
+                    "nums = [1, 2, 3, 4, 5]\nnums.remove(3)\nnums.append(99)\nprint(nums)\n"
                 ),
             },
         ],
@@ -464,15 +402,10 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "\n"
-                    "# Возьмите срез первых трёх элементов\n"
+                    "numbers = [4, 8, 15, 16, 23, 42]\n\n# Возьмите срез первых трёх элементов\n"
                 ),
                 "tests": [{"stdout": "[4, 8, 15]\n"}],
-                "solution": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "print(numbers[:3])\n"
-                ),
+                "solution": ("numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[:3])\n"),
             },
             {
                 "id": "l12t2",
@@ -487,16 +420,9 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "\n"
-                    "# Срез с шагом 2\n"
-                ),
+                "starter": ("numbers = [4, 8, 15, 16, 23, 42]\n\n# Срез с шагом 2\n"),
                 "tests": [{"stdout": "[4, 15, 23]\n"}],
-                "solution": (
-                    "numbers = [4, 8, 15, 16, 23, 42]\n"
-                    "print(numbers[::2])\n"
-                ),
+                "solution": ("numbers = [4, 8, 15, 16, 23, 42]\nprint(numbers[::2])\n"),
             },
             {
                 "id": "l12t3",
@@ -507,19 +433,12 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "word = input()\n"
-                    "\n"
-                    "# Переверните строку срезом\n"
-                ),
+                "starter": ("word = input()\n\n# Переверните строку срезом\n"),
                 "tests": [
                     {"stdin": "Python\n", "stdout": "nohtyP\n"},
                     {"stdin": "Маэстро\n", "stdout": "ортсэаМ\n"},
                 ],
-                "solution": (
-                    "word = input()\n"
-                    "print(word[::-1])\n"
-                ),
+                "solution": ("word = input()\nprint(word[::-1])\n"),
             },
         ],
     },
@@ -550,18 +469,9 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "point = (3, 5)\n"
-                    "\n"
-                    "# Распакуйте кортеж и выведите x и y\n"
-                ),
+                "starter": ("point = (3, 5)\n\n# Распакуйте кортеж и выведите x и y\n"),
                 "tests": [{"stdout": "x = 3\ny = 5\n"}],
-                "solution": (
-                    "point = (3, 5)\n"
-                    "x, y = point\n"
-                    "print(\"x =\", x)\n"
-                    "print(\"y =\", y)\n"
-                ),
+                "solution": ('point = (3, 5)\nx, y = point\nprint("x =", x)\nprint("y =", y)\n'),
             },
             {
                 "id": "l13t2",
@@ -577,20 +487,9 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "a = 1\n"
-                    "b = 2\n"
-                    "\n"
-                    "# Обменяйте значения и выведите их\n"
-                ),
+                "starter": ("a = 1\nb = 2\n\n# Обменяйте значения и выведите их\n"),
                 "tests": [{"stdout": "2\n1\n"}],
-                "solution": (
-                    "a = 1\n"
-                    "b = 2\n"
-                    "a, b = b, a\n"
-                    "print(a)\n"
-                    "print(b)\n"
-                ),
+                "solution": ("a = 1\nb = 2\na, b = b, a\nprint(a)\nprint(b)\n"),
             },
             {
                 "id": "l13t3",
@@ -605,16 +504,12 @@ LESSONS_8_15 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "temps = (12, 21, 5, 28, 17)\n"
-                    "\n"
-                    "# Используйте min() и max()\n"
-                ),
+                "starter": ("temps = (12, 21, 5, 28, 17)\n\n# Используйте min() и max()\n"),
                 "tests": [{"stdout": "Минимум: 5\nМаксимум: 28\n"}],
                 "solution": (
                     "temps = (12, 21, 5, 28, 17)\n"
-                    "print(\"Минимум:\", min(temps))\n"
-                    "print(\"Максимум:\", max(temps))\n"
+                    'print("Минимум:", min(temps))\n'
+                    'print("Максимум:", max(temps))\n'
                 ),
             },
         ],
@@ -623,12 +518,12 @@ LESSONS_8_15 = [
         "id": "l14",
         "title": "Словари",
         "intro": (
-            "Словарь (dict) хранит пары «ключ — значение». Значение достаётся\n"
+            'Словарь (dict) хранит пары "ключ — значение". Значение достаётся\n'
             "по ключу, оператор `in` проверяет наличие ключа:\n\n"
             "```python\n"
-            "student = {\"имя\": \"Анна\", \"возраст\": 15}\n"
-            "print(student[\"имя\"])       # Анна\n"
-            "student[\"город\"] = \"Москва\"  # добавили пару\n"
+            'student = {"имя": "Анна", "возраст": 15}\n'
+            'print(student["имя"])       # Анна\n'
+            'student["город"] = "Москва"  # добавили пару\n'
             "```"
         ),
         "tasks": [
@@ -644,7 +539,7 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "phones = {\"Максим\": \"101\", \"Анна\": \"202\"}\n"
+                    'phones = {"Максим": "101", "Анна": "202"}\n'
                     "\n"
                     "# Читайте имя и проверьте его в словаре\n"
                 ),
@@ -654,20 +549,20 @@ LESSONS_8_15 = [
                     {"stdin": "Ольга\n", "stdout": "Нет контакта\n"},
                 ],
                 "solution": (
-                    "phones = {\"Максим\": \"101\", \"Анна\": \"202\"}\n"
+                    'phones = {"Максим": "101", "Анна": "202"}\n'
                     "name = input()\n"
                     "if name in phones:\n"
                     "    print(phones[name])\n"
                     "else:\n"
-                    "    print(\"Нет контакта\")\n"
+                    '    print("Нет контакта")\n'
                 ),
             },
             {
                 "id": "l14t2",
                 "title": "Новый контакт",
                 "statement": (
-                    "Словарь `phones` уже создан. Добавьте контакт `\"Илья\"`\n"
-                    "с номером `\"303\"` и выведите весь словарь.\n\n"
+                    'Словарь `phones` уже создан. Добавьте контакт `"Илья"`\n'
+                    'с номером `"303"` и выведите весь словарь.\n\n'
                     "Ожидаемый вывод:\n\n"
                     "```\n"
                     "{'Максим': '101', 'Анна': '202', 'Илья': '303'}\n"
@@ -676,16 +571,14 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "phones = {\"Максим\": \"101\", \"Анна\": \"202\"}\n"
+                    'phones = {"Максим": "101", "Анна": "202"}\n'
                     "\n"
                     "# Добавьте контакт и выведите словарь\n"
                 ),
-                "tests": [
-                    {"stdout": "{'Максим': '101', 'Анна': '202', 'Илья': '303'}\n"}
-                ],
+                "tests": [{"stdout": "{'Максим': '101', 'Анна': '202', 'Илья': '303'}\n"}],
                 "solution": (
-                    "phones = {\"Максим\": \"101\", \"Анна\": \"202\"}\n"
-                    "phones[\"Илья\"] = \"303\"\n"
+                    'phones = {"Максим": "101", "Анна": "202"}\n'
+                    'phones["Илья"] = "303"\n'
                     "print(phones)\n"
                 ),
             },
@@ -704,15 +597,15 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "grades = {\"математика\": 5, \"python\": 5, \"история\": 4}\n"
+                    'grades = {"математика": 5, "python": 5, "история": 4}\n'
                     "\n"
                     "# Используйте len() и max()\n"
                 ),
                 "tests": [{"stdout": "Предметов: 3\nЛучший балл: 5\n"}],
                 "solution": (
-                    "grades = {\"математика\": 5, \"python\": 5, \"история\": 4}\n"
-                    "print(\"Предметов:\", len(grades))\n"
-                    "print(\"Лучший балл:\", max(grades.values()))\n"
+                    'grades = {"математика": 5, "python": 5, "история": 4}\n'
+                    'print("Предметов:", len(grades))\n'
+                    'print("Лучший балл:", max(grades.values()))\n'
                 ),
             },
         ],
@@ -746,14 +639,14 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "langs = [\"python\", \"js\", \"python\", \"c++\", \"js\", \"python\"]\n"
+                    'langs = ["python", "js", "python", "c++", "js", "python"]\n'
                     "\n"
                     "# Превратите список в множество\n"
                 ),
                 "tests": [{"stdout": "Уникальных: 3\n"}],
                 "solution": (
-                    "langs = [\"python\", \"js\", \"python\", \"c++\", \"js\", \"python\"]\n"
-                    "print(\"Уникальных:\", len(set(langs)))\n"
+                    'langs = ["python", "js", "python", "c++", "js", "python"]\n'
+                    'print("Уникальных:", len(set(langs)))\n'
                 ),
             },
             {
@@ -771,18 +664,18 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "group_a = {\"Анна\", \"Максим\", \"Илья\"}\n"
-                    "group_b = {\"Ольга\", \"Максим\", \"Анна\"}\n"
+                    'group_a = {"Анна", "Максим", "Илья"}\n'
+                    'group_b = {"Ольга", "Максим", "Анна"}\n'
                     "\n"
                     "# Найдите пересечение множеств\n"
                 ),
                 "tests": [{"stdout": "['Анна', 'Максим']\nОбщих: 2\n"}],
                 "solution": (
-                    "group_a = {\"Анна\", \"Максим\", \"Илья\"}\n"
-                    "group_b = {\"Ольга\", \"Максим\", \"Анна\"}\n"
+                    'group_a = {"Анна", "Максим", "Илья"}\n'
+                    'group_b = {"Ольга", "Максим", "Анна"}\n'
                     "common = group_a & group_b\n"
                     "print(sorted(common))\n"
-                    "print(\"Общих:\", len(common))\n"
+                    'print("Общих:", len(common))\n'
                 ),
             },
             {
@@ -800,15 +693,15 @@ LESSONS_8_15 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "first = {\"python\", \"git\", \"sql\"}\n"
-                    "second = {\"python\", \"sql\", \"docker\"}\n"
+                    'first = {"python", "git", "sql"}\n'
+                    'second = {"python", "sql", "docker"}\n'
                     "\n"
                     "# Найдите разницу first - second\n"
                 ),
                 "tests": [{"stdout": "['git']\n"}],
                 "solution": (
-                    "first = {\"python\", \"git\", \"sql\"}\n"
-                    "second = {\"python\", \"sql\", \"docker\"}\n"
+                    'first = {"python", "git", "sql"}\n'
+                    'second = {"python", "sql", "docker"}\n'
                     "print(sorted(first - second))\n"
                 ),
             },

@@ -28,10 +28,7 @@ def _lesson_task_ids(lesson_ids: Set[str]) -> Set[str]:
     from .content import LESSONS
 
     return {
-        task["id"]
-        for lesson in LESSONS
-        if lesson["id"] in lesson_ids
-        for task in lesson["tasks"]
+        task["id"] for lesson in LESSONS if lesson["id"] in lesson_ids for task in lesson["tasks"]
     }
 
 
@@ -55,7 +52,7 @@ def _build_stats(solved_ids: List[str], xp: int, streak_days: int) -> Dict[str, 
     }
 
 
-#: Порог XP уровня «Инженер» — см. таблицу уровней в progress.py.
+#: Порог XP уровня "Инженер" — см. таблицу уровней в progress.py.
 ENGINEER_XP = 700
 
 ACHIEVEMENTS: List[Dict[str, Any]] = [
@@ -98,21 +95,21 @@ ACHIEVEMENTS: List[Dict[str, Any]] = [
         "id": "engineer",
         "icon": "⚙",
         "title": "Инженер",
-        "description": "Набрать 700 XP и достичь уровня «Инженер»",
+        "description": 'Набрать 700 XP и достичь уровня "Инженер"',
         "check": lambda s: s["xp"] >= ENGINEER_XP,
     },
     {
         "id": "sql_master",
         "icon": "▤",
         "title": "Хранитель данных",
-        "description": "Решить все задачи модуля «SQL»",
+        "description": 'Решить все задачи модуля "SQL"',
         "check": lambda s: s["sql_done"],
     },
     {
         "id": "algo_master",
         "icon": "λ",
         "title": "Алгоритмист",
-        "description": "Решить все задачи модуля «Алгоритмы»",
+        "description": 'Решить все задачи модуля "Алгоритмы"',
         "check": lambda s: s["algo_done"],
     },
     {
@@ -139,9 +136,7 @@ ACHIEVEMENTS_BY_ID: Dict[str, Dict[str, Any]] = {
 ACHIEVEMENTS_TOTAL = len(ACHIEVEMENTS)
 
 
-def evaluate_achievements(
-    solved_ids: List[str], xp: int, streak_days: int
-) -> List[Dict[str, Any]]:
+def evaluate_achievements(solved_ids: List[str], xp: int, streak_days: int) -> List[Dict[str, Any]]:
     """Вернуть список всех достижений, чьи условия выполнены."""
     stats = _build_stats(solved_ids, xp, streak_days)
     return [achievement for achievement in ACHIEVEMENTS if achievement["check"](stats)]
@@ -153,16 +148,14 @@ def new_achievements(progress: Any) -> List[Dict[str, Any]]:
         list(progress.solved.keys()), progress.xp, progress.streak_days
     )
     return [
-        achievement
-        for achievement in unlocked
-        if achievement["id"] not in progress.achievements
+        achievement for achievement in unlocked if achievement["id"] not in progress.achievements
     ]
 
 
 __all__ = [
     "ACHIEVEMENTS",
-    "ACHIEVEMENTS_TOTAL",
     "ACHIEVEMENTS_BY_ID",
+    "ACHIEVEMENTS_TOTAL",
     "evaluate_achievements",
     "new_achievements",
 ]

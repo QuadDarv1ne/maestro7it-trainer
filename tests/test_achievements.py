@@ -13,10 +13,8 @@ from maestro7it_trainer.achievements import (
 )
 from maestro7it_trainer.progress import ProgressStore
 
-SQL_IDS = ["l26t1", "l26t2", "l26t3", "l27t1", "l27t2", "l27t3",
-           "l28t1", "l28t2", "l28t3"]
-ALGO_IDS = ["l29t1", "l29t2", "l29t3", "l30t1", "l30t2", "l30t3",
-            "l31t1", "l31t2", "l31t3"]
+SQL_IDS = ["l26t1", "l26t2", "l26t3", "l27t1", "l27t2", "l27t3", "l28t1", "l28t2", "l28t3"]
+ALGO_IDS = ["l29t1", "l29t2", "l29t3", "l30t1", "l30t2", "l30t3", "l31t1", "l31t2", "l31t3"]
 
 
 def _ids(achievements):

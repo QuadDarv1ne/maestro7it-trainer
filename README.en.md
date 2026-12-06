@@ -1,0 +1,349 @@
+# Maestro7IT Code Coach
+
+[![CI](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
+[![Python](https://img.shields.io/pypi/pyversions/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
+[![License](https://img.shields.io/badge/license-commercial-blue)](LICENSE)
+[![Документация RU](https://img.shields.io/badge/docs-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue)](README.md)
+
+**An interactive Python trainer in your terminal.**
+
+Solve tasks, run your code, get instant feedback, earn XP and keep
+a daily learning streak.
+
+![Main menu](docs/01_main_menu.png)
+
+**Author:** Maksim Igorevich Dupley
+**Maestro7IT Programming School**
+Website: [school-maestro7it.ru](https://school-maestro7it.ru/)
+Email: maksimqwe42@mail.ru
+Version: 1.3.1
+
+> 🇷🇺 Русская документация: [README.md](README.md)
+
+---
+
+## Features
+
+- **93 tasks in 31 lessons** — a complete "Python from scratch" course:
+  from the first `print()` call to classes, inheritance and a final
+  project. After the core course — two extra modules: **SQL**
+  (SQLite databases) and **Algorithms** (search, sorting, recursion).
+- **Automatic checking in a separate process.** Student code runs in an
+  isolated interpreter with a time limit: an infinite loop never freezes
+  the trainer, and errors show a readable traceback.
+- **Two task types:** stdin/stdout tasks and function/class writing
+  tasks (hidden unit tests call your code and compare results).
+- **XP, levels and daily streak.** +10 XP bonus for solving on the
+  first attempt. 9 levels — from "Novice" to "Maestro".
+- **10 achievements** — from "First step" to "Code Maestro": daily
+  streaks, half of the course, fully completed SQL and Algorithms modules.
+- **A hint for every task** (`Ctrl+H`) — points you in the right
+  direction without giving the answer; no effect on XP or attempts.
+- **Progress is saved between sessions** on disk: XP, solved tasks,
+  daily streak, attempt statistics.
+- **Run without checking** — the "Run" button executes your code with
+  any input; experiment as much as you like.
+- **7 color themes** — dark, light, ocean, lime, blue, orange, violet.
+  Switch on the fly (`Ctrl+T`) with live preview; your choice is
+  remembered between launches.
+- **Auto theme by system and time** — "System" mode follows the OS
+  dark/light preference, "Schedule" mode uses a dark theme at night
+  and a light theme during the day (customizable interval).
+- **Drag a code file into the editor** — the terminal pastes the file
+  path, and the trainer loads the file contents into the editor.
+- **Python syntax highlighting in the code editor** (optional, see below).
+- **Lessons open in order**: the next one unlocks when you solve at
+  least half of the previous lesson's tasks.
+- **Works offline** — internet is only needed for installation.
+- **Compatible with Python 3.9-3.13** on Windows, macOS and Linux.
+
+## Installation
+
+```bash
+pip install maestro7it-trainer
+```
+
+Optional: Python syntax highlighting in the code editor:
+
+```bash
+pip install "maestro7it-trainer[syntax]"
+```
+
+## Running
+
+```bash
+maestro7it-trainer        # interactive trainer
+```
+
+Other commands:
+
+```bash
+maestro7it-trainer --stats     # student progress in the terminal
+maestro7it-trainer --lessons   # course syllabus
+maestro7it-trainer --reset     # reset progress
+maestro7it-trainer --themes    # list color themes
+maestro7it-trainer --theme ocean   # start in the "Ocean" theme
+maestro7it-trainer --theme-mode system   # follow the OS theme
+maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
+                               # dark theme at night on a custom schedule
+maestro7it-trainer --version   # version
+```
+
+Running as a module also works: `python -m maestro7it_trainer`.
+
+## Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| `↑` / `↓` | select lesson or task |
+| `Enter` | open lesson / task |
+| `Ctrl+R` | run code ("Run" button) |
+| `Ctrl+S` | check task ("Check" button) |
+| `Ctrl+H` | task hint ("Hint" button) |
+| `Ctrl+T` | pick color theme |
+| `Esc` | go back |
+| `Ctrl+Q` | quit the trainer |
+
+Each line in the "Input for input()" field is an answer to the next
+`input()` call of your program.
+
+![Lesson screen: theory and task list](docs/02_lesson.png)
+
+![Task screen: statement, code editor and check results](docs/03_task_check.png)
+
+## Color themes
+
+Seven palettes to choose from — switch on the fly with `Ctrl+T` and a
+live preview. Your choice is saved and restored on the next launch.
+
+Three theme modes (buttons on the `Ctrl+T` screen or the `--theme-mode` flag):
+
+| Mode | Flag | Behavior |
+| --- | --- | --- |
+| Manual | `--theme-mode manual` | theme is picked from the list and remembered |
+| System | `--theme-mode system` | dark/light theme follows the OS appearance (Windows, macOS, Linux/GNOME/KDE), switching on the fly |
+| Schedule | `--theme-mode schedule` | dark theme at night, light during the day; interval set by `--theme-schedule HH:MM-HH:MM` (default 19:00-07:00) |
+
+The `--theme` flag sets a one-shot theme and takes priority over auto switching.
+
+| Theme | Flag | Mood |
+| --- | --- | --- |
+| Dark | `--theme dark` | graphite with teal accents (default) |
+| Light | `--theme light` | daylight mode for bright terminals |
+| Ocean | `--theme ocean` | deep blue-teal |
+| Lime | `--theme lime` | juicy lime and green |
+| Blue | `--theme blue` | calm night blue |
+| Orange | `--theme orange` | warm sunset amber |
+| Violet | `--theme violet` | lavender and deep indigo |
+
+![Theme picker](docs/04_themes.png)
+
+| Light | Ocean |
+| --- | --- |
+| ![Light theme](docs/05_theme_light.png) | ![Ocean theme](docs/06_theme_ocean.png) |
+
+List themes in the terminal: `maestro7it-trainer --themes`.
+
+## Course syllabus
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 1 | First steps: print() | text output |
+| 2 | Variables | assignment, printing variables |
+| 3 | Numbers and arithmetic | `//`, `%`, `**` |
+| 4 | Strings | `len()`, `upper()`, string repetition |
+| 5 | Reading input: input() | `int()`, multiple values |
+| 6 | Conditions: if / else | comparisons, even/odd |
+| 7 | elif and logical operators | `and`, `or`, leap year |
+| 8 | while loop | countdown, running sum |
+| 9 | for loop and range() | multiplication table, stairs |
+| 10 | Lists | indexes, `len()`, `sum()`, `in` |
+| 11 | List methods | `append`, `remove`, sorting |
+| 12 | Slices | slice step, string reversal |
+| 13 | Tuples and unpacking | swapping values, min/max |
+| 14 | Dictionaries | keys and values, `values()` |
+| 15 | Sets | `&`, `-`, unique elements |
+| 16 | Functions | `def`, `return` |
+| 17 | Arguments and return | default values |
+| 18 | Lambda and list comprehensions | `key=len`, comprehensions |
+| 19 | Modules and import | `math`, `random` |
+| 20 | Error handling | `try / except`, exception types |
+| 21 | Files | `open`, modes, `with` |
+| 22 | Classes and objects | `__init__`, `self`, methods |
+| 23 | Inheritance and __str__ | overriding methods |
+| 24 | Combining knowledge | frequency dictionary, FizzBuzz |
+| 25 | Final project | class gradebook: averages and a report |
+
+**Extra module "SQL"** — SQLite databases from the standard library:
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 26 | Database: first tables | `sqlite3`, CREATE TABLE, INSERT, WHERE, LIKE |
+| 27 | Queries: sorting and aggregates | ORDER BY, LIMIT, COUNT, AVG |
+| 28 | Modifying data | UPDATE, DELETE, PRIMARY KEY |
+
+**Extra module "Algorithms"**:
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 29 | Search: linear and binary | O(n) and O(log n), insertion point |
+| 30 | Sorting | bubble sort, selection sort, merging lists |
+| 31 | Recursion | factorial, Fibonacci, fast exponentiation |
+
+## XP and levels
+
+Each solved task earns 20-40 XP depending on difficulty, plus a
+**+10 XP bonus for the first attempt**. The course contains 2740 base XP
+(up to 3670 with bonuses): completing the whole course guarantees the
+top level.
+
+| Level | Name | XP threshold |
+| --- | --- | --- |
+| 1 | Novice | 0 |
+| 2 | Student | 100 |
+| 3 | Practitioner | 250 |
+| 4 | Coder | 450 |
+| 5 | Engineer | 700 |
+| 6 | Master | 1000 |
+| 7 | Expert | 1400 |
+| 8 | Guru | 1900 |
+| 9 | Maestro | 2500 |
+
+The daily streak grows when you solve at least one task every day and
+resets after a missed day. Progress is stored as JSON in the user data
+directory (override with the `M7T_HOME` environment variable).
+
+## Hints and achievements
+
+Every task comes with a hint: it names the function, method or technique
+you need, but never writes the code for you. Open it with the "Hint"
+button or `Ctrl+H`; it does not consume attempts and does not affect XP.
+
+Achievements unlock automatically after solving tasks:
+
+| Icon | Achievement | Condition |
+| --- | --- | --- |
+| ★ | First step | first task solved |
+| ✦ | Warm-up | first lesson fully completed |
+| ● | Ten | 10 tasks solved |
+| ⚑ | Three days in a row | 3-day streak |
+| ☀ | Week of discipline | 7-day streak |
+| ⚙ | Engineer | 700 XP ("Engineer" level) |
+| ▤ | Data keeper | all "SQL" module tasks |
+| λ | Algorithmist | all "Algorithms" module tasks |
+| ◆ | Equator | half of the course tasks |
+| ♛ | Code Maestro | all 93 course tasks |
+
+Unlocked achievements are visible in the main menu panel and in
+`maestro7it-trainer --stats`; each unlock shows an on-screen notification.
+
+## Project structure
+
+```
+maestro7it-trainer/
+├── pyproject.toml              # package metadata
+├── .pre-commit-config.yaml     # code quality hooks (ruff, mypy)
+├── .bumpversion.cfg            # automatic version bump (bump2version)
+├── .github/workflows/          # CI and automatic PyPI release on v* tags
+├── LICENSE                     # terms of use
+├── maestro7it_trainer/
+│   ├── cli.py                  # entry point, command line arguments
+│   ├── app.py                  # application and main menu
+│   ├── screens.py              # lesson screen and task screen
+│   ├── checker.py              # student code runner and checker
+│   ├── progress.py             # XP, levels, daily streak
+│   ├── achievements.py         # student achievements
+│   ├── themes.py               # 7 color themes and their aliases
+│   ├── theme_mode.py           # theme modes: system, schedule
+│   ├── theme_screen.py         # theme picker with live preview
+│   └── content/                # course: 31 lessons, 93 tasks
+│       ├── basics.py           # lessons 1-7
+│       ├── loops_collections.py# lessons 8-15
+│       ├── functions.py        # lessons 16-21
+│       ├── oop.py              # lessons 22-25
+│       ├── sql.py              # lessons 26-28 (SQL module)
+│       ├── algorithms.py       # lessons 29-31 (Algorithms module)
+│       └── hints.py            # hints for every task
+└── tests/                      # pytest: content, checker, progress, UI
+```
+
+## Development
+
+```bash
+git clone <school repository>
+cd maestro7it-trainer
+pip install -e ".[dev,syntax]"
+pytest                # all tests, including headless UI runs
+```
+
+Code quality (pre-commit: ruff, ruff-format, mypy):
+
+```bash
+pip install pre-commit
+pre-commit install    # hooks run on every git commit
+pre-commit run --all-files   # one-shot check of the whole repository
+```
+
+CI (GitHub Actions) runs ruff, mypy and the test suite on a
+Windows/macOS/Linux × Python 3.9-3.13 matrix on every push and PR.
+
+Reference solutions live next to the tasks in `content/` — they power
+the hidden tests and are available to school instructors.
+
+Building the package:
+
+```bash
+python -m build
+pip install dist/maestro7it_trainer-1.3.1-py3-none-any.whl
+```
+
+## Publishing to PyPI
+
+A release is published automatically when a version tag is pushed:
+
+```bash
+bump2version patch    # 1.3.1 -> 1.3.2: updates code, README and commits with a tag
+git push --tags       # GitHub Actions builds the package and publishes it to PyPI
+```
+
+For a one-off manual publication the standard `twine` tool is used
+(the package author creates the PyPI account and API token on pypi.org):
+
+```bash
+pip install twine
+twine check dist/*
+twine upload dist/*
+```
+
+One-time setup for automatic publishing: add a "Pending Publisher" on
+pypi.org with the repository details (Trusted Publishing, OIDC) — after
+that, releases tagged `v*` are signed with attestations and published
+without API tokens.
+
+After uploading, the package is available at
+[pypi.org/project/maestro7it-trainer](https://pypi.org/project/maestro7it-trainer/).
+
+## Contacts
+
+- School website: [school-maestro7it.ru](https://school-maestro7it.ru/)
+- Author email: maksimqwe42@mail.ru
+
+## How it differs from other trainers
+
+- closed source with a transparent content structure: new lessons are
+  added as plain Python dictionaries in `content/`;
+- runs on Python 3.9+ — older school computers are welcome;
+- offline mode and local progress with no accounts or servers;
+- checking in a separate process with a time limit — student code
+  cannot crash the trainer;
+- gamification: XP, levels, daily streak and a first-attempt bonus.
+
+## Terms of use
+
+This program is a commercial product. Copyright (c) 2026-present
+Maksim Igorevich Dupley, Maestro7IT Programming School. All exclusive
+rights belong to the rights holder. No part of the program, including
+the source code, may be used, copied, modified or distributed without
+the rights holder's permission. Full terms — in the [LICENSE](LICENSE)
+file (Russian).

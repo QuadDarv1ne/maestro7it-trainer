@@ -36,7 +36,7 @@ LESSONS_22_25 = [
                     "- метод `bark()` возвращает строку вида\n"
                     "  `Гав! Меня зовут Рекс`.\n\n"
                     "```python\n"
-                    "dog = Dog(\"Рекс\")\n"
+                    'dog = Dog("Рекс")\n'
                     "dog.bark()  # 'Гав! Меня зовут Рекс'\n"
                     "```"
                 ),
@@ -54,8 +54,18 @@ LESSONS_22_25 = [
                     "        pass\n"
                 ),
                 "tests": [
-                    {"construct": ["Рекс"], "method": "bark", "args": [], "expected": "Гав! Меня зовут Рекс"},
-                    {"construct": ["Джек"], "method": "bark", "args": [], "expected": "Гав! Меня зовут Джек"},
+                    {
+                        "construct": ["Рекс"],
+                        "method": "bark",
+                        "args": [],
+                        "expected": "Гав! Меня зовут Рекс",
+                    },
+                    {
+                        "construct": ["Джек"],
+                        "method": "bark",
+                        "args": [],
+                        "expected": "Гав! Меня зовут Джек",
+                    },
                 ],
                 "solution": (
                     "class Dog:\n"
@@ -63,7 +73,7 @@ LESSONS_22_25 = [
                     "        self.name = name\n"
                     "\n"
                     "    def bark(self):\n"
-                    "        return f\"Гав! Меня зовут {self.name}\"\n"
+                    '        return f"Гав! Меня зовут {self.name}"\n'
                 ),
             },
             {
@@ -165,11 +175,11 @@ LESSONS_22_25 = [
             "```python\n"
             "class Animal:\n"
             "    def speak(self):\n"
-            "        return \"...\"\n"
+            '        return "..."\n'
             "\n"
             "class Dog(Animal):\n"
             "    def speak(self):  # переопределяем метод\n"
-            "        return \"Гав\"\n"
+            '        return "Гав"\n'
             "```\n\n"
             "Метод `__str__` задаёт, как объект превращается в строку:\n"
             "`print(obj)` вызовет именно его."
@@ -180,7 +190,7 @@ LESSONS_22_25 = [
                 "title": "Животные",
                 "statement": (
                     "Создайте два класса:\n\n"
-                    "- `Animal` с методом `speak()`, возвращающим строку `\"...\"`,\n"
+                    '- `Animal` с методом `speak()`, возвращающим строку `"..."`,\n'
                     "  и методом `info()`, возвращающим строку `Я животное`;\n"
                     "- `Dog`, наследующий от `Animal`, у которого `speak()` возвращает\n"
                     "  `Гав` (а `info()` достаётся по наследству).\n\n"
@@ -212,15 +222,15 @@ LESSONS_22_25 = [
                 "solution": (
                     "class Animal:\n"
                     "    def speak(self):\n"
-                    "        return \"...\"\n"
+                    '        return "..."\n'
                     "\n"
                     "    def info(self):\n"
-                    "        return \"Я животное\"\n"
+                    '        return "Я животное"\n'
                     "\n"
                     "\n"
                     "class Dog(Animal):\n"
                     "    def speak(self):\n"
-                    "        return \"Гав\"\n"
+                    '        return "Гав"\n'
                 ),
             },
             {
@@ -310,7 +320,7 @@ LESSONS_22_25 = [
                     "        self.y = y\n"
                     "\n"
                     "    def __str__(self):\n"
-                    "        return f\"({self.x}, {self.y})\"\n"
+                    '        return f"({self.x}, {self.y})"\n'
                 ),
             },
         ],
@@ -334,7 +344,7 @@ LESSONS_22_25 = [
                     "не важен (приведите слова к нижнему регистру).\n\n"
                     "```python\n"
                     "word_counts(\"кот пёс кот\")  # {'кот': 2, 'пёс': 1}\n"
-                    "word_counts(\"\")             # {}\n"
+                    'word_counts("")             # {}\n'
                     "```"
                 ),
                 "kind": "func",
@@ -366,7 +376,7 @@ LESSONS_22_25 = [
                     "список уникальных элементов в порядке их первого появления.\n\n"
                     "```python\n"
                     "unique_in_order([1, 2, 2, 3, 1])   # [1, 2, 3]\n"
-                    "unique_in_order([\"a\", \"a\", \"b\"])  # ['a', 'b']\n"
+                    'unique_in_order(["a", "a", "b"])  # [\'a\', \'b\']\n'
                     "unique_in_order([])                # []\n"
                     "```"
                 ),
@@ -397,8 +407,8 @@ LESSONS_22_25 = [
                 "title": "FizzBuzz",
                 "statement": (
                     "Реализуйте функцию `fizzbuzz(n)`, которая возвращает список строк\n"
-                    "для чисел от `1` до `n`: кратные трём — `\"Fizz\"`, кратные пяти —\n"
-                    "`\"Buzz\"`, кратные и трём, и пяти — `\"FizzBuzz\"`, остальные — число\n"
+                    'для чисел от `1` до `n`: кратные трём — `"Fizz"`, кратные пяти —\n'
+                    '`"Buzz"`, кратные и трём, и пяти — `"FizzBuzz"`, остальные — число\n'
                     "в виде строки.\n\n"
                     "```python\n"
                     "fizzbuzz(5)  # ['1', '2', 'Fizz', '4', 'Buzz']\n"
@@ -417,8 +427,21 @@ LESSONS_22_25 = [
                     {
                         "args": [15],
                         "expected": [
-                            "1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8",
-                            "Fizz", "Buzz", "11", "Fizz", "13", "14", "FizzBuzz",
+                            "1",
+                            "2",
+                            "Fizz",
+                            "4",
+                            "Buzz",
+                            "Fizz",
+                            "7",
+                            "8",
+                            "Fizz",
+                            "Buzz",
+                            "11",
+                            "Fizz",
+                            "13",
+                            "14",
+                            "FizzBuzz",
                         ],
                     },
                 ],
@@ -427,11 +450,11 @@ LESSONS_22_25 = [
                     "    result = []\n"
                     "    for i in range(1, n + 1):\n"
                     "        if i % 15 == 0:\n"
-                    "            result.append(\"FizzBuzz\")\n"
+                    '            result.append("FizzBuzz")\n'
                     "        elif i % 3 == 0:\n"
-                    "            result.append(\"Fizz\")\n"
+                    '            result.append("Fizz")\n'
                     "        elif i % 5 == 0:\n"
-                    "            result.append(\"Buzz\")\n"
+                    '            result.append("Buzz")\n'
                     "        else:\n"
                     "            result.append(str(i))\n"
                     "    return result\n"
@@ -443,13 +466,13 @@ LESSONS_22_25 = [
         "id": "l25",
         "title": "Итоговый проект: журнал класса",
         "intro": (
-            "Финальный урок — мини-проект «журнал класса». В нём встречается всё:\n"
+            'Финальный урок — мини-проект "журнал класса". В нём встречается всё:\n'
             "словари, списки, функции, средние значения и сортировка.\n\n"
             "Журнал — это словарь вида:\n\n"
             "```python\n"
             "journal = {\n"
-            "    \"Аня\": [5, 4, 5],\n"
-            "    \"Борис\": [3, 4, 3],\n"
+            '    "Аня": [5, 4, 5],\n'
+            '    "Борис": [3, 4, 3],\n'
             "}\n"
             "```\n\n"
             "Ключ — имя ученика, значение — список его оценок."
@@ -481,8 +504,7 @@ LESSONS_22_25 = [
                     {"args": [[5]], "expected": 5.0},
                 ],
                 "solution": (
-                    "def average_grade(grades):\n"
-                    "    return round(sum(grades) / len(grades), 1)\n"
+                    "def average_grade(grades):\n    return round(sum(grades) / len(grades), 1)\n"
                 ),
             },
             {
@@ -493,7 +515,7 @@ LESSONS_22_25 = [
                     "ученика с наибольшим средним баллом. При равных средних верните\n"
                     "ученика, который встречается в журнале раньше.\n\n"
                     "```python\n"
-                    "best_student({\"Аня\": [5, 5, 4], \"Борис\": [3, 3, 4]})  # 'Аня'\n"
+                    'best_student({"Аня": [5, 5, 4], "Борис": [3, 3, 4]})  # \'Аня\'\n'
                     "```"
                 ),
                 "kind": "func",
@@ -536,7 +558,7 @@ LESSONS_22_25 = [
                     "по имени (алфавитный порядок). Средний балл округляйте до одного\n"
                     "знака.\n\n"
                     "```python\n"
-                    "report({\"Аня\": [5, 4], \"Борис\": [3, 4]})\n"
+                    'report({"Аня": [5, 4], "Борис": [3, 4]})\n'
                     "# ['Аня: 4.5', 'Борис: 3.5']\n"
                     "```"
                 ),
@@ -560,7 +582,7 @@ LESSONS_22_25 = [
                     "    result = []\n"
                     "    for name in sorted(journal):\n"
                     "        avg = round(sum(journal[name]) / len(journal[name]), 1)\n"
-                    "        result.append(f\"{name}: {avg}\")\n"
+                    '        result.append(f"{name}: {avg}")\n'
                     "    return result\n"
                 ),
             },

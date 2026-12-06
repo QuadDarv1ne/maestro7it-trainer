@@ -12,11 +12,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from textual.widgets import ListView, RichLog, Static, TextArea
+
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.content import LESSONS
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
-from textual.widgets import ListView, RichLog, Static, TextArea
 
 
 async def _scenario() -> dict:
@@ -74,13 +75,11 @@ async def _scenario() -> dict:
         facts["xp_after_solve"] = progress.xp
         facts["solved_t1"] = progress.is_solved("l01t1")
 
-        # Кнопка «Далее» открывает вторую задачу
+        # Кнопка "Далее" открывает вторую задачу
         await pilot.click("#btn_next")
         await pilot.pause(0.1)
         editor = app.screen.query_one("#code", TextArea)
-        facts["next_task_starter_loaded"] = (
-            editor.text == LESSONS[0]["tasks"][1]["starter"]
-        )
+        facts["next_task_starter_loaded"] = editor.text == LESSONS[0]["tasks"][1]["starter"]
 
         # Решаем вторую задачу через хранилище (проверка разблокировки)
         store.record_attempt("l01t2")

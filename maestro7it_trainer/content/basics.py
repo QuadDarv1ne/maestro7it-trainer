@@ -13,7 +13,7 @@ LESSONS_1_7 = [
             "Текст, который выводит программа, называется **строкой** и всегда\n"
             "записывается в кавычках.\n\n"
             "```python\n"
-            "print(\"Привет, мир!\")\n"
+            'print("Привет, мир!")\n'
             "```\n\n"
             "Запускайте свой код кнопкой **Запустить**, а проверяйте кнопкой\n"
             "**Проверить** — тесты подскажут, верно ли решена задача."
@@ -33,7 +33,7 @@ LESSONS_1_7 = [
                 "xp": 20,
                 "starter": "# Напишите команду print с текстом в кавычках\n",
                 "tests": [{"stdout": "Привет, Maestro!\n"}],
-                "solution": "print(\"Привет, Maestro!\")",
+                "solution": 'print("Привет, Maestro!")',
             },
             {
                 "id": "l01t2",
@@ -52,11 +52,7 @@ LESSONS_1_7 = [
                 "tests": [
                     {"stdout": "Программирование\nэто\nискусство\n"},
                 ],
-                "solution": (
-                    "print(\"Программирование\")\n"
-                    "print(\"это\")\n"
-                    "print(\"искусство\")"
-                ),
+                "solution": ('print("Программирование")\nprint("это")\nprint("искусство")'),
             },
             {
                 "id": "l01t3",
@@ -71,9 +67,9 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": "# Подсказка: можно вывести многострочную строку\n# print(\"строка1\\nстрока2\")\n",
+                "starter": '# Подсказка: можно вывести многострочную строку\n# print("строка1\\nстрока2")\n',
                 "tests": [{"stdout": "*****\n*****\n*****\n"}],
-                "solution": "print(\"*****\\n*****\\n*****\")",
+                "solution": 'print("*****\\n*****\\n*****")',
             },
         ],
     },
@@ -84,7 +80,7 @@ LESSONS_1_7 = [
             "Переменная — это имя, связанное со значением. Знак `=` присваивает\n"
             "значение: слева имя, справа значение.\n\n"
             "```python\n"
-            "name = \"Максим\"\n"
+            'name = "Максим"\n'
             "age = 17\n"
             "print(name)\n"
             "```\n\n"
@@ -108,23 +104,9 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "a = 5\n"
-                    "b = 7\n"
-                    "\n"
-                    "# Переставьте значения здесь\n"
-                    "\n"
-                    "print(a)\n"
-                    "print(b)\n"
-                ),
+                "starter": ("a = 5\nb = 7\n\n# Переставьте значения здесь\n\nprint(a)\nprint(b)\n"),
                 "tests": [{"stdout": "7\n5\n"}],
-                "solution": (
-                    "a = 5\n"
-                    "b = 7\n"
-                    "a, b = b, a\n"
-                    "print(a)\n"
-                    "print(b)\n"
-                ),
+                "solution": ("a = 5\nb = 7\na, b = b, a\nprint(a)\nprint(b)\n"),
             },
             {
                 "id": "l02t2",
@@ -139,16 +121,11 @@ LESSONS_1_7 = [
                 "kind": "io",
                 "xp": 20,
                 "starter": (
-                    "name = \"Максим\"\n"
-                    "age = 17\n"
-                    "\n"
-                    "# Выведите фразу, используя переменные\n"
+                    'name = "Максим"\nage = 17\n\n# Выведите фразу, используя переменные\n'
                 ),
                 "tests": [{"stdout": "Меня зовут Максим, мне 17 лет\n"}],
                 "solution": (
-                    "name = \"Максим\"\n"
-                    "age = 17\n"
-                    "print(\"Меня зовут\", name + \", мне\", age, \"лет\")\n"
+                    'name = "Максим"\nage = 17\nprint("Меня зовут", name + ", мне", age, "лет")\n'
                 ),
             },
             {
@@ -166,10 +143,7 @@ LESSONS_1_7 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "width = 8\n"
-                    "height = 3\n"
-                    "\n"
-                    "# Посчитайте периметр и площадь, затем выведите их\n"
+                    "width = 8\nheight = 3\n\n# Посчитайте периметр и площадь, затем выведите их\n"
                 ),
                 "tests": [{"stdout": "Периметр: 22\nПлощадь: 24\n"}],
                 "solution": (
@@ -177,8 +151,8 @@ LESSONS_1_7 = [
                     "height = 3\n"
                     "perimeter = 2 * (width + height)\n"
                     "area = width * height\n"
-                    "print(\"Периметр:\", perimeter)\n"
-                    "print(\"Площадь:\", area)\n"
+                    'print("Периметр:", perimeter)\n'
+                    'print("Площадь:", area)\n'
                 ),
             },
         ],
@@ -215,20 +189,13 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Разделите секунды на минуты и остаток\n"
-                ),
+                "starter": ("n = int(input())\n\n# Разделите секунды на минуты и остаток\n"),
                 "tests": [
                     {"stdin": "130\n", "stdout": "2 мин 10 с\n"},
                     {"stdin": "59\n", "stdout": "0 мин 59 с\n"},
                     {"stdin": "3600\n", "stdout": "60 мин 0 с\n"},
                 ],
-                "solution": (
-                    "n = int(input())\n"
-                    "print(n // 60, \"мин\", n % 60, \"с\")\n"
-                ),
+                "solution": ('n = int(input())\nprint(n // 60, "мин", n % 60, "с")\n'),
             },
             {
                 "id": "l03t2",
@@ -246,12 +213,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "n = int(input())\n"
-                    "k = int(input())\n"
-                    "\n"
-                    "# Используйте // и %\n"
-                ),
+                "starter": ("n = int(input())\nk = int(input())\n\n# Используйте // и %\n"),
                 "tests": [
                     {"stdin": "14\n3\n", "stdout": "Каждому: 4\nОсталось: 2\n"},
                     {"stdin": "10\n5\n", "stdout": "Каждому: 2\nОсталось: 0\n"},
@@ -260,8 +222,8 @@ LESSONS_1_7 = [
                 "solution": (
                     "n = int(input())\n"
                     "k = int(input())\n"
-                    "print(\"Каждому:\", n // k)\n"
-                    "print(\"Осталось:\", n % k)\n"
+                    'print("Каждому:", n // k)\n'
+                    'print("Осталось:", n % k)\n'
                 ),
             },
             {
@@ -278,21 +240,13 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Выведите n в квадрате и в кубе\n"
-                ),
+                "starter": ("n = int(input())\n\n# Выведите n в квадрате и в кубе\n"),
                 "tests": [
                     {"stdin": "3\n", "stdout": "9\n27\n"},
                     {"stdin": "5\n", "stdout": "25\n125\n"},
                     {"stdin": "12\n", "stdout": "144\n1728\n"},
                 ],
-                "solution": (
-                    "n = int(input())\n"
-                    "print(n ** 2)\n"
-                    "print(n ** 3)\n"
-                ),
+                "solution": ("n = int(input())\nprint(n ** 2)\nprint(n ** 3)\n"),
             },
         ],
     },
@@ -305,7 +259,7 @@ LESSONS_1_7 = [
             "- `s.upper()` — все буквы заглавные, `s.lower()` — строчные;\n"
             "- `s * 3` — повторить строку три раза.\n\n"
             "```python\n"
-            "word = \"Python\"\n"
+            'word = "Python"\n'
             "print(len(word))   # 6\n"
             "print(word.upper())  # PYTHON\n"
             "```"
@@ -324,20 +278,13 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "s = input()\n"
-                    "\n"
-                    "# Выведите длину строки\n"
-                ),
+                "starter": ("s = input()\n\n# Выведите длину строки\n"),
                 "tests": [
                     {"stdin": "Maestro\n", "stdout": "Длина: 7\n"},
                     {"stdin": "Привет, мир!\n", "stdout": "Длина: 12\n"},
                     {"stdin": "\n", "stdout": "Длина: 0\n"},
                 ],
-                "solution": (
-                    "s = input()\n"
-                    "print(\"Длина:\", len(s))\n"
-                ),
+                "solution": ('s = input()\nprint("Длина:", len(s))\n'),
             },
             {
                 "id": "l04t2",
@@ -348,19 +295,12 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "s = input()\n"
-                    "\n"
-                    "# Приведите строку к верхнему регистру\n"
-                ),
+                "starter": ("s = input()\n\n# Приведите строку к верхнему регистру\n"),
                 "tests": [
                     {"stdin": "python\n", "stdout": "PYTHON\n"},
                     {"stdin": "Привет\n", "stdout": "ПРИВЕТ\n"},
                 ],
-                "solution": (
-                    "s = input()\n"
-                    "print(s.upper())\n"
-                ),
+                "solution": ("s = input()\nprint(s.upper())\n"),
             },
             {
                 "id": "l04t3",
@@ -372,19 +312,12 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "s = input()\n"
-                    "\n"
-                    "# Повторите строку три раза\n"
-                ),
+                "starter": ("s = input()\n\n# Повторите строку три раза\n"),
                 "tests": [
                     {"stdin": "ха\n", "stdout": "хахаха\n"},
                     {"stdin": "бум\n", "stdout": "бумбумбум\n"},
                 ],
-                "solution": (
-                    "s = input()\n"
-                    "print(s * 3)\n"
-                ),
+                "solution": ("s = input()\nprint(s * 3)\n"),
             },
         ],
     },
@@ -399,7 +332,7 @@ LESSONS_1_7 = [
             "b = int(input())\n"
             "print(a + b)\n"
             "```\n\n"
-            "В поле «Ввод для input()» тренажёра каждая строка — это ответ\n"
+            'В поле "Ввод для input()" тренажёра каждая строка — это ответ\n'
             "на очередной `input()`."
         ),
         "tasks": [
@@ -413,22 +346,13 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "a = int(input())\n"
-                    "b = int(input())\n"
-                    "\n"
-                    "# Выведите сумму\n"
-                ),
+                "starter": ("a = int(input())\nb = int(input())\n\n# Выведите сумму\n"),
                 "tests": [
                     {"stdin": "3\n4\n", "stdout": "7\n"},
                     {"stdin": "10\n25\n", "stdout": "35\n"},
                     {"stdin": "-5\n5\n", "stdout": "0\n"},
                 ],
-                "solution": (
-                    "a = int(input())\n"
-                    "b = int(input())\n"
-                    "print(a + b)\n"
-                ),
+                "solution": ("a = int(input())\nb = int(input())\nprint(a + b)\n"),
             },
             {
                 "id": "l05t2",
@@ -440,22 +364,13 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "a = int(input())\n"
-                    "b = int(input())\n"
-                    "\n"
-                    "# Посчитайте среднее\n"
-                ),
+                "starter": ("a = int(input())\nb = int(input())\n\n# Посчитайте среднее\n"),
                 "tests": [
                     {"stdin": "4\n7\n", "stdout": "5.5\n"},
                     {"stdin": "6\n9\n", "stdout": "7.5\n"},
                     {"stdin": "8\n12\n", "stdout": "10.0\n"},
                 ],
-                "solution": (
-                    "a = int(input())\n"
-                    "b = int(input())\n"
-                    "print((a + b) / 2)\n"
-                ),
+                "solution": ("a = int(input())\nb = int(input())\nprint((a + b) / 2)\n"),
             },
             {
                 "id": "l05t3",
@@ -470,10 +385,7 @@ LESSONS_1_7 = [
                 "kind": "io",
                 "xp": 30,
                 "starter": (
-                    "name = input()\n"
-                    "age = int(input())\n"
-                    "\n"
-                    "# Соберите фразу и выведите её\n"
+                    "name = input()\nage = int(input())\n\n# Соберите фразу и выведите её\n"
                 ),
                 "tests": [
                     {"stdin": "Макс\n17\n", "stdout": "Привет, Макс! Через год тебе будет 18.\n"},
@@ -482,7 +394,7 @@ LESSONS_1_7 = [
                 "solution": (
                     "name = input()\n"
                     "age = int(input())\n"
-                    "print(f\"Привет, {name}! Через год тебе будет {age + 1}.\")\n"
+                    'print(f"Привет, {name}! Через год тебе будет {age + 1}.")\n'
                 ),
             },
         ],
@@ -495,9 +407,9 @@ LESSONS_1_7 = [
             "логическое выражение, а тело блока сдвигают вправо на 4 пробела:\n\n"
             "```python\n"
             "if age >= 18:\n"
-            "    print(\"Взрослый\")\n"
+            '    print("Взрослый")\n'
             "else:\n"
-            "    print(\"Ребёнок\")\n"
+            '    print("Ребёнок")\n'
             "```\n\n"
             "Для сравнения используют `==` (равно), `!=` (не равно),\n"
             "`<`, `>`, `<=`, `>=`. Остаток `%` помогает проверять делимость:\n"
@@ -514,11 +426,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "n = int(input())\n"
-                    "\n"
-                    "# Проверьте остаток от деления на 2\n"
-                ),
+                "starter": ("n = int(input())\n\n# Проверьте остаток от деления на 2\n"),
                 "tests": [
                     {"stdin": "4\n", "stdout": "Чётное\n"},
                     {"stdin": "7\n", "stdout": "Нечётное\n"},
@@ -527,9 +435,9 @@ LESSONS_1_7 = [
                 "solution": (
                     "n = int(input())\n"
                     "if n % 2 == 0:\n"
-                    "    print(\"Чётное\")\n"
+                    '    print("Чётное")\n'
                     "else:\n"
-                    "    print(\"Нечётное\")\n"
+                    '    print("Нечётное")\n'
                 ),
             },
             {
@@ -541,11 +449,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 20,
-                "starter": (
-                    "code = int(input())\n"
-                    "\n"
-                    "# Проверьте код\n"
-                ),
+                "starter": ("code = int(input())\n\n# Проверьте код\n"),
                 "tests": [
                     {"stdin": "777\n", "stdout": "Добро пожаловать\n"},
                     {"stdin": "123\n", "stdout": "Отказано\n"},
@@ -554,9 +458,9 @@ LESSONS_1_7 = [
                 "solution": (
                     "code = int(input())\n"
                     "if code == 777:\n"
-                    "    print(\"Добро пожаловать\")\n"
+                    '    print("Добро пожаловать")\n'
                     "else:\n"
-                    "    print(\"Отказано\")\n"
+                    '    print("Отказано")\n'
                 ),
             },
             {
@@ -599,17 +503,17 @@ LESSONS_1_7 = [
         "id": "l07",
         "title": "elif и логические операторы",
         "intro": (
-            "Когда вариантов больше двух, используют `elif` — «иначе если».\n"
+            'Когда вариантов больше двух, используют `elif` — "иначе если".\n'
             "Проверки выполняются сверху вниз, до первого совпадения:\n\n"
             "```python\n"
             "if score >= 85:\n"
-            "    print(\"отлично\")\n"
+            '    print("отлично")\n'
             "elif score >= 70:\n"
-            "    print(\"хорошо\")\n"
+            '    print("хорошо")\n'
             "else:\n"
-            "    print(\"учимся дальше\")\n"
+            '    print("учимся дальше")\n'
             "```\n\n"
-            "Условия можно объединять: `and` — «и», `or` — «или», `not` — «не»."
+            'Условия можно объединять: `and` — "и", `or` — "или", `not` — "не".'
         ),
         "tasks": [
             {
@@ -624,11 +528,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "score = int(input())\n"
-                    "\n"
-                    "# Проверьте балл по шкале сверху вниз\n"
-                ),
+                "starter": ("score = int(input())\n\n# Проверьте балл по шкале сверху вниз\n"),
                 "tests": [
                     {"stdin": "92\n", "stdout": "отлично\n"},
                     {"stdin": "85\n", "stdout": "отлично\n"},
@@ -639,13 +539,13 @@ LESSONS_1_7 = [
                 "solution": (
                     "score = int(input())\n"
                     "if score >= 85:\n"
-                    "    print(\"отлично\")\n"
+                    '    print("отлично")\n'
                     "elif score >= 70:\n"
-                    "    print(\"хорошо\")\n"
+                    '    print("хорошо")\n'
                     "elif score >= 50:\n"
-                    "    print(\"удовлетворительно\")\n"
+                    '    print("удовлетворительно")\n'
                     "else:\n"
-                    "    print(\"неудовлетворительно\")\n"
+                    '    print("неудовлетворительно")\n'
                 ),
             },
             {
@@ -659,11 +559,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "year = int(input())\n"
-                    "\n"
-                    "# Проверьте делимость на 4, 100 и 400\n"
-                ),
+                "starter": ("year = int(input())\n\n# Проверьте делимость на 4, 100 и 400\n"),
                 "tests": [
                     {"stdin": "2024\n", "stdout": "Да\n"},
                     {"stdin": "1900\n", "stdout": "Нет\n"},
@@ -673,9 +569,9 @@ LESSONS_1_7 = [
                 "solution": (
                     "year = int(input())\n"
                     "if (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:\n"
-                    "    print(\"Да\")\n"
+                    '    print("Да")\n'
                     "else:\n"
-                    "    print(\"Нет\")\n"
+                    '    print("Нет")\n'
                 ),
             },
             {
@@ -689,11 +585,7 @@ LESSONS_1_7 = [
                 ),
                 "kind": "io",
                 "xp": 30,
-                "starter": (
-                    "age = int(input())\n"
-                    "\n"
-                    "# Проверьте возраст с помощью or\n"
-                ),
+                "starter": ("age = int(input())\n\n# Проверьте возраст с помощью or\n"),
                 "tests": [
                     {"stdin": "5\n", "stdout": "Бесплатно\n"},
                     {"stdin": "6\n", "stdout": "Платно\n"},
@@ -703,9 +595,9 @@ LESSONS_1_7 = [
                 "solution": (
                     "age = int(input())\n"
                     "if age < 6 or age >= 70:\n"
-                    "    print(\"Бесплатно\")\n"
+                    '    print("Бесплатно")\n'
                     "else:\n"
-                    "    print(\"Платно\")\n"
+                    '    print("Платно")\n'
                 ),
             },
         ],

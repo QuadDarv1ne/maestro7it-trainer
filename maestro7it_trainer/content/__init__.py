@@ -1,7 +1,7 @@
-"""Контент курса «Python с нуля»: уроки, задачи, правила разблокировки.
+"""Контент курса "Python с нуля": уроки, задачи, правила разблокировки.
 
-После основного курса идут два дополнительных модуля: «SQL» (базы
-данных SQLite) и «Алгоритмы» (поиск, сортировки, рекурсия).
+После основного курса идут два дополнительных модуля: "SQL" (базы
+данных SQLite) и "Алгоритмы" (поиск, сортировки, рекурсия).
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -10,17 +10,16 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from .algorithms import LESSONS_29_31
 from .basics import LESSONS_1_7
-from .loops_collections import LESSONS_8_15
 from .functions import LESSONS_16_21
+from .loops_collections import LESSONS_8_15
 from .oop import LESSONS_22_25
 from .sql import LESSONS_26_28
-from .algorithms import LESSONS_29_31
 
 #: Все уроки курса по порядку.
 LESSONS: List[Dict[str, Any]] = (
-    LESSONS_1_7 + LESSONS_8_15 + LESSONS_16_21 + LESSONS_22_25
-    + LESSONS_26_28 + LESSONS_29_31
+    LESSONS_1_7 + LESSONS_8_15 + LESSONS_16_21 + LESSONS_22_25 + LESSONS_26_28 + LESSONS_29_31
 )
 
 #: Общее количество задач в курсе.
@@ -46,7 +45,7 @@ def lesson_unlocked(lesson: Dict[str, Any], lesson_index: int, solved_ids: List[
 
     Первый урок открыт всегда. Следующий открывается, когда в предыдущем
     решено не менее половины задач — так курс проходится по порядку,
-    но без занудного «решите все задачи до последней».
+    но без занудного "решите все задачи до последней".
     """
     if lesson_index == 0:
         return True
@@ -63,8 +62,8 @@ def course_completed(solved_ids: List[str]) -> bool:
 __all__ = [
     "LESSONS",
     "TOTAL_TASKS",
-    "task_by_id",
+    "course_completed",
     "lesson_solved_count",
     "lesson_unlocked",
-    "course_completed",
+    "task_by_id",
 ]

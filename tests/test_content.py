@@ -46,12 +46,11 @@ def test_reference_solutions_pass():
             with_solution = dict(task)
             with_solution["code"] = task["solution"]
             result = check_task(with_solution)
-            assert result.ok, (
-                f"{task['id']} ({task['title']}): "
-                + (result.error or "; ".join(
-                    f"{c.name}: got={c.got!r} exp={c.expected!r}"
-                    for c in result.cases if not c.ok
-                ))
+            assert result.ok, f"{task['id']} ({task['title']}): " + (
+                result.error
+                or "; ".join(
+                    f"{c.name}: got={c.got!r} exp={c.expected!r}" for c in result.cases if not c.ok
+                )
             )
 
 
@@ -75,9 +74,7 @@ def test_bonus_tracks_at_the_end():
     assert LESSONS[27]["id"] == "l28"
     assert LESSONS[28]["id"] == "l29"
     assert LESSONS[30]["id"] == "l31"
-    bonus_xp = sum(
-        task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"]
-    )
+    bonus_xp = sum(task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"])
     assert bonus_xp == 650
 
 

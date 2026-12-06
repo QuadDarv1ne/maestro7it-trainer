@@ -8,12 +8,16 @@
 """
 
 __title__ = "Maestro7IT Code Coach"
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 __author__ = "Дуплей Максим Игоревич"
 __school__ = "Школа программирования Maestro7IT"
 __email__ = "maksimqwe42@mail.ru"
 __site__ = "https://school-maestro7it.ru/"
 __all__ = [
-    "__title__", "__version__", "__author__", "__school__",
-    "__email__", "__site__",
+    "__author__",
+    "__email__",
+    "__school__",
+    "__site__",
+    "__title__",
+    "__version__",
 ]

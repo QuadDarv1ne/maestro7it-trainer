@@ -8,6 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from textual.app import App
+from textual.widgets import ListView
+
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.theme_screen import ThemeScreen
@@ -20,8 +23,6 @@ from maestro7it_trainer.themes import (
     theme_ids,
     theme_title,
 )
-from textual.app import App
-from textual.widgets import ListView
 
 
 def test_theme_registry():
@@ -153,3 +154,85 @@ async def _startup_theme_scenario() -> dict:
 def test_saved_theme_restored_on_start():
     facts = asyncio.run(_startup_theme_scenario())
     assert facts["restored_theme"] == "m7t-violet"
+
+
+async def _schedule_mode_scenario() -> dict:
+    """Сценарий: режим 'по времени' применяется при запуске приложения."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_mode_ui_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    store.save_theme_mode("schedule", "00:00-23:59")  # тёмная всегда
+    app = CoachApp(store=store)
+    facts = {}
+    async with app.run_test(size=(140, 45)) as pilot:
+        await pilot.pause()
+        facts["scheduled_theme"] = app.theme
+    return facts
+
+
+def test_schedule_mode_applied_on_start():
+    facts = asyncio.run(_schedule_mode_scenario())
+    # Интервал 00:00-23:59 покрывает весь день — тема тёмная
+    assert facts["scheduled_theme"] == "m7t-dark"
+
+
+async def _system_mode_scenario() -> dict:
+    """Сценарий: режим 'системная' применяется при запуске приложения."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_sys_ui_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    store.save_theme_mode("system")
+    app = CoachApp(store=store)
+    facts = {}
+    async with app.run_test(size=(140, 45)) as pilot:
+        await pilot.pause()
+        facts["system_theme"] = app.theme
+    return facts
+
+
+def test_system_mode_applied_on_start():
+    facts = asyncio.run(_system_mode_scenario())
+    assert facts["system_theme"] in ("m7t-dark", "m7t-light")
+
+
+async def _theme_screen_mode_buttons_scenario() -> dict:
+    """Сценарий: кнопки режима темы на экране Ctrl+T работают."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_btn_ui_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+    facts = {}
+    async with app.run_test(size=(140, 45)) as pilot:
+        await pilot.pause()
+        await pilot.press("ctrl+t")
+        await pilot.pause()
+        from textual.widgets import Button
+
+        assert isinstance(app.screen, ThemeScreen)
+
+        # Нажатие "Системная" сохраняет режим и применяет системную тему
+        await pilot.click("#mode_system")
+        await pilot.pause()
+        facts["mode_after_click"] = store.load_theme_mode()
+        facts["theme_after_system"] = app.theme
+
+        # Кнопка активного режима подсвечена зелёным
+        system_button = app.screen.query_one("#mode_system", Button)
+        facts["system_variant"] = system_button.variant
+
+        # Нажатие "По времени" переключает режим
+        await pilot.click("#mode_schedule")
+        await pilot.pause()
+        facts["mode_after_schedule"] = store.load_theme_mode()
+
+        # "Ручная" возвращает ручной режим
+        await pilot.click("#mode_manual")
+        await pilot.pause()
+        facts["mode_after_manual"] = store.load_theme_mode()
+    return facts
+
+
+def test_theme_screen_mode_buttons():
+    facts = asyncio.run(_theme_screen_mode_buttons_scenario())
+    assert facts["mode_after_click"] == "system"
+    assert facts["theme_after_system"] in ("m7t-dark", "m7t-light")
+    assert facts["system_variant"] == "success"
+    assert facts["mode_after_schedule"] == "schedule"
+    assert facts["mode_after_manual"] == "manual"

@@ -3,8 +3,6 @@
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from maestro7it_trainer import checker
@@ -133,7 +131,7 @@ def test_func_task_stringify():
             "        self.x, self.y = x, y\n"
             "\n"
             "    def __str__(self):\n"
-            "        return f\"({self.x}, {self.y})\"\n"
+            '        return f"({self.x}, {self.y})"\n'
         ),
         "target": "Point",
         "tests": [{"construct": [1, 2], "stringify": True, "expected": "(1, 2)"}],
@@ -142,7 +140,7 @@ def test_func_task_stringify():
 
 
 def test_run_snippet():
-    result = run_snippet("print(\"ок\")")
+    result = run_snippet('print("ок")')
     assert result.returncode == 0
     assert result.stdout.strip() == "ок"
 
