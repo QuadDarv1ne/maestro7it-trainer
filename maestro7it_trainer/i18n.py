@@ -132,7 +132,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_hint": "Стрелки — выбрать · Enter — применить · Esc — отмена",
         "language_current": "Текущий",
         "language_content_note": (
-            "Теория и условия задач пока на русском — перевод контента в разработке."
+            "Уроки переведены (RU/EN/ZH); часть строк интерфейса ещё уточняется."
         ),
         # Экран достижений
         "achievements_title": "Достижения",
@@ -505,7 +505,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_hint": "Arrows — select · Enter — apply · Esc — cancel",
         "language_current": "Current",
         "language_content_note": (
-            "Lessons and task statements are still in Russian — content translation is in progress."
+            "Lessons are translated (RU/EN/ZH); some interface strings are still being refined."
         ),
         "achievements_title": "Achievements",
         "achievements_progress": "Unlocked {unlocked} of {total}",
@@ -853,7 +853,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_saved": "界面语言：{name}",
         "language_hint": "箭头键选择 · Enter 应用 · Esc 取消",
         "language_current": "当前",
-        "language_content_note": "课程内容暂为俄语——内容翻译正在开发中。",
+        "language_content_note": "课程已翻译（RU/EN/ZH）；部分界面文案仍在完善中。",
         "achievements_title": "成就",
         "achievements_progress": "已解锁 {unlocked}/{total}",
         "achievement_locked": "尚未完成",
