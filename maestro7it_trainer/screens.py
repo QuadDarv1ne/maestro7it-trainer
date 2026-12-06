@@ -31,6 +31,7 @@ from textual.widgets import (
 from .checker import TIME_LIMIT, check_task, run_snippet
 from .content import LESSONS, lesson_solved_count
 from .content.hints import hint_for
+from .editor import CompletionEditor
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
 
@@ -242,7 +243,7 @@ class TaskScreen(Screen):
         with Horizontal(id="task_body"):
             yield Markdown(self.current_task["statement"], id="statement")
             with Vertical(id="editor_column"):
-                yield TextArea(id="code")
+                yield CompletionEditor(id="code")
                 yield TextArea(id="stdin_area")
                 with Horizontal(id="buttons"):
                     yield Button("Запустить", id="btn_run", variant="default")

@@ -17,7 +17,7 @@ a daily learning streak.
 **Maestro7IT Programming School**
 Website: [school-maestro7it.ru](https://school-maestro7it.ru/)
 Email: maksimqwe42@mail.ru
-Version: 1.5.0
+Version: 1.6.0
 
 > 🇷🇺 Русская документация: [README.md](README.md)
 
