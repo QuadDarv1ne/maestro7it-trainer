@@ -505,6 +505,10 @@ class TaskScreen(Screen):
                     f"[green bold]{t('task_solved', xp=gained)}[/]",
                     f"{t('streak')}: {outcome['streak']} {t('days')}",
                 ]
+                if outcome.get("new_record"):
+                    lines.append(
+                        f"[yellow]🔥 {t('new_streak_record', days=outcome['best_streak'])}[/]"
+                    )
                 if outcome["first_try"] and task["xp"] != gained:
                     lines.append(t("first_try_bonus"))
                 if outcome["level_up"]:

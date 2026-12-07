@@ -90,6 +90,8 @@ class Progress:
     #: achievement_id -> дата открытия (ISO)
     achievements: Dict[str, str] = field(default_factory=dict)
     streak_days: int = 0
+    #: Рекорд серии занятий (серия может обнулиться, рекорд — никогда)
+    best_streak_days: int = 0
     last_solved_date: Optional[str] = None
     first_run_date: Optional[str] = None
     #: Идентификатор выбранной темы оформления (см. themes.py)
@@ -130,6 +132,14 @@ class Progress:
         today = date.today().isoformat()
         return sum(1 for solved_date in self.solved.values() if solved_date == today)
 
+    def solved_last_days(self, days: int = 7) -> int:
+        """Задачи, решённые впервые за последние ``days`` дней (включая сегодня).
+
+        Даты в ``solved`` хранятся в ISO-формате, поэтому сравниваются как строки.
+        """
+        cutoff = (date.today() - timedelta(days=days - 1)).isoformat()
+        return sum(1 for solved_date in self.solved.values() if solved_date >= cutoff)
+
 
 class ProgressStore:
     """Загрузка и сохранение прогресса в JSON-файл."""
@@ -151,6 +161,7 @@ class ProgressStore:
                 attempts=dict(raw.get("attempts", {})),
                 achievements=dict(raw.get("achievements", {})),
                 streak_days=int(raw.get("streak_days", 0)),
+                best_streak_days=int(raw.get("best_streak_days", 0)),
                 last_solved_date=raw.get("last_solved_date"),
                 first_run_date=raw.get("first_run_date"),
                 theme=raw.get("theme"),
@@ -174,6 +185,7 @@ class ProgressStore:
             "attempts": progress.attempts,
             "achievements": progress.achievements,
             "streak_days": progress.streak_days,
+            "best_streak_days": progress.best_streak_days,
             "last_solved_date": progress.last_solved_date,
             "first_run_date": progress.first_run_date,
             "theme": progress.theme,
@@ -216,6 +228,7 @@ class ProgressStore:
                 "attempts": progress.attempts,
                 "achievements": progress.achievements,
                 "streak_days": progress.streak_days,
+                "best_streak_days": progress.best_streak_days,
                 "last_solved_date": progress.last_solved_date,
                 "first_run_date": progress.first_run_date,
                 "theme": progress.theme,
@@ -252,6 +265,7 @@ class ProgressStore:
             attempts=dict(data.get("attempts", {})),
             achievements=dict(data.get("achievements", {})),
             streak_days=int(data.get("streak_days", 0)),
+            best_streak_days=int(data.get("best_streak_days", 0)),
             last_solved_date=data.get("last_solved_date"),
             first_run_date=data.get("first_run_date"),
             theme=data.get("theme"),
@@ -280,6 +294,7 @@ class ProgressStore:
                 current.daily_goal = imported.daily_goal
             current.xp = max(current.xp, imported.xp)
             current.streak_days = max(current.streak_days, imported.streak_days)
+            current.best_streak_days = max(current.best_streak_days, imported.best_streak_days)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -373,6 +388,8 @@ class ProgressStore:
         ``gained`` — получено XP, ``first_try`` — решено с первой попытки,
         ``level_up`` — название нового уровня (если повышен),
         ``streak`` — текущая серия занятий,
+        ``best_streak`` — рекорд серии занятий,
+        ``new_record`` — установлен новый рекорд серии,
         ``new_achievements`` — список открытых достижений.
         Повторное решение задачи XP не приносит.
         """
@@ -384,6 +401,8 @@ class ProgressStore:
                 "first_try": False,
                 "level_up": None,
                 "streak": progress.streak_days,
+                "best_streak": progress.best_streak_days,
+                "new_record": False,
                 "new_achievements": [],
             }
 
@@ -404,6 +423,9 @@ class ProgressStore:
         progress.last_solved_date = today
 
         old_level = progress.level_name
+        old_best_streak = progress.best_streak_days
+        if progress.streak_days > progress.best_streak_days:
+            progress.best_streak_days = progress.streak_days
         progress.xp += gained
         progress.solved[task_id] = today
         new_level = progress.level_name
@@ -414,11 +436,14 @@ class ProgressStore:
             progress.achievements[achievement["id"]] = today
         self.save(progress)
 
+        new_record = progress.best_streak_days > old_best_streak
         return {
             "gained": gained,
             "first_try": first_try,
             "level_up": new_level if new_level != old_level else None,
             "streak": progress.streak_days,
+            "best_streak": progress.best_streak_days,
+            "new_record": new_record and gained > 0,
             "new_achievements": unlocked,
         }
 
@@ -438,8 +463,10 @@ class ProgressStore:
             "achievements": len(progress.achievements),
             "achievements_total": ACHIEVEMENTS_TOTAL,
             "streak": progress.streak_days,
+            "best_streak": progress.best_streak_days,
             "last_solved_date": progress.last_solved_date,
             "first_run_date": progress.first_run_date,
             "solved_today": progress.solved_today(),
+            "solved_last_week": progress.solved_last_days(7),
             "daily_goal": progress.daily_goal,
         }

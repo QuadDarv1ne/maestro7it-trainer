@@ -50,6 +50,20 @@ ALGO_IDS = [
     "l31t4",
     "l31t5",
 ]
+NETWORK_IDS = [
+    "l32t1",
+    "l32t2",
+    "l32t3",
+    "l32t4",
+    "l33t1",
+    "l33t2",
+    "l33t3",
+    "l33t4",
+    "l34t1",
+    "l34t2",
+    "l34t3",
+    "l34t4",
+]
 
 
 def _ids(achievements):
@@ -57,7 +71,7 @@ def _ids(achievements):
 
 
 def test_achievements_registry():
-    assert ACHIEVEMENTS_TOTAL == 10
+    assert ACHIEVEMENTS_TOTAL == 11
     ids = {a["id"] for a in ACHIEVEMENTS}
     assert len(ids) == ACHIEVEMENTS_TOTAL
     for achievement in ACHIEVEMENTS:
@@ -91,13 +105,18 @@ def test_streak_and_engineer():
 
 
 def test_module_achievements():
-    both = evaluate_achievements(SQL_IDS + ALGO_IDS, 0, 0)
-    ids = _ids(both)
+    all_modules = evaluate_achievements(SQL_IDS + ALGO_IDS + NETWORK_IDS, 0, 0)
+    ids = _ids(all_modules)
     assert "sql_master" in ids
     assert "algo_master" in ids
+    assert "network_master" in ids
     only_sql = evaluate_achievements(SQL_IDS, 0, 0)
     assert "sql_master" in _ids(only_sql)
     assert "algo_master" not in _ids(only_sql)
+    assert "network_master" not in _ids(only_sql)
+    only_network = evaluate_achievements(NETWORK_IDS, 0, 0)
+    assert "network_master" in _ids(only_network)
+    assert "sql_master" not in _ids(only_network)
 
 
 def test_store_unlocks_and_persists(tmp_path):

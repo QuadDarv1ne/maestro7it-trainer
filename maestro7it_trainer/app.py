@@ -160,7 +160,7 @@ class MainMenuScreen(Screen):
             f"[b]{t('level')} {stats['level']}[/b] · [cyan]{stats['level_name']}[/]",
             f"{t('xp')}: [b]{stats['xp']}[/]",
             level_line,
-            f"{t('streak')}: [b]{stats['streak']}[/] {t('days')}",
+            f"{t('streak')}: [b]{stats['streak']}[/] {t('days')} · {t('best_streak')}: [b]{stats['best_streak']}[/]",
         ]
         self.query_one("#stats", Static).update("\n".join(left))
 

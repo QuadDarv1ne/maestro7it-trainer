@@ -80,7 +80,9 @@ def _print_stats(store: ProgressStore) -> None:
     print(
         f"{t('cli_solved')}:       {stats['solved']} {t('of')} {stats['total_tasks']} {t('cli_tasks_count')}"
     )
-    print(f"{t('cli_streak')}:        {stats['streak']} {t('cli_days_short')}")
+    print(
+        f"{t('cli_streak')}:        {stats['streak']} {t('cli_days_short')} ({t('best_streak')}: {stats['best_streak']})"
+    )
     if stats["last_solved_date"]:
         print(f"{t('cli_last_solution')}: {stats['last_solved_date']}")
 
@@ -123,7 +125,10 @@ def _print_report(store: ProgressStore) -> None:
     print(
         f"{t('cli_solved')}:     {stats['solved']} {t('of')} {stats['total_tasks']} {t('cli_tasks_count')}"
     )
-    print(f"{t('cli_streak')}:      {stats['streak']} {t('cli_days_short')}")
+    print(
+        f"{t('cli_streak')}:      {stats['streak']} {t('cli_days_short')} ({t('best_streak')}: {stats['best_streak']})"
+    )
+    print(f"{t('cli_week_activity')}: {stats['solved_last_week']}")
     if progress.first_run_date:
         print(f"{t('cli_begin')}:     {progress.first_run_date}")
     if progress.last_solved_date:

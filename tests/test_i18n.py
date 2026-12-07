@@ -108,6 +108,7 @@ def test_no_unfilled_placeholders():
         "progress_label": {"solved": 0, "total": 1, "percent": 0},
         "task_solved": {"xp": 10},
         "task_solved_notify": {"xp": 10, "level": "L"},
+        "new_streak_record": {"days": 3},
         "checking_task": {"limit": 10},
         "timeout_error": {"limit": 10},
         "got_expected": {"got": "a", "expected": "b"},

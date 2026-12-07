@@ -40,8 +40,9 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   tasks (hidden unit tests call your code and compare results).
 - **XP, levels and daily streak.** +10 XP bonus for solving on the
   first attempt. 9 levels — from "Novice" to "Maestro".
-- **10 achievements** — from "First step" to "Code Maestro": daily
-  streaks, half of the course, fully completed SQL and Algorithms modules.
+- **11 achievements** — from "First step" to "Code Maestro": daily
+  streaks (and the all-time record), half of the course, fully completed
+  SQL, Algorithms and Networking & OS modules.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
 - **Progress is saved between sessions** on disk: XP, solved tasks,
@@ -258,6 +259,7 @@ Achievements unlock automatically after solving tasks:
 | ⚙ | Engineer | 700 XP ("Engineer" level) |
 | ▤ | Data keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
+| ⌘ | Networker | all "Networking & OS" module tasks |
 | ◆ | Equator | half of the course tasks |
 | ♛ | Code Maestro | all 118 course tasks |
 

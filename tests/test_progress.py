@@ -118,6 +118,94 @@ def test_stats(tmp_path):
     assert stats["solved"] == 1
     assert stats["xp"] == 30
     assert stats["streak"] == 1
+    assert stats["best_streak"] == 1
     assert stats["total_tasks"] == 118
     assert stats["achievements"] == 1  # "Первый шаг"
-    assert stats["achievements_total"] == 10
+    assert stats["achievements_total"] == 11
+
+
+def test_best_streak_kept_after_reset(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+
+    # Серия из трёх дней: рекорд 3 (перед каждым решением "вчера")
+    for day in range(3):
+        progress = store.load()
+        progress.last_solved_date = (date.today() - timedelta(days=1)).isoformat()
+        store.save(progress)
+        store.solve(f"a{day}", 20)
+    assert store.load().streak_days == 3
+    assert store.load().best_streak_days == 3
+
+    # Пропуск двух дней сбрасывает серию, но рекорд сохраняется
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=10)).isoformat()
+    store.save(progress)
+    store.solve("b1", 20)
+    fresh = store.load()
+    assert fresh.streak_days == 1
+    assert fresh.best_streak_days == 3
+
+
+def test_solve_reports_new_record(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+
+    # Вторая серия короче рекорда — флага new_record нет
+    store.solve("x1", 20)
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=5)).isoformat()
+    store.save(progress)
+    outcome = store.solve("x2", 20)
+    assert outcome["new_record"] is False
+    assert outcome["best_streak"] == 1
+
+    # Серия растёт до 2 — новый рекорд
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=1)).isoformat()
+    store.save(progress)
+    outcome = store.solve("x3", 20)
+    assert outcome["new_record"] is True
+    assert outcome["best_streak"] == 2
+
+    # Повторное решение не рапортует рекорд
+    outcome = store.solve("x3", 20)
+    assert outcome["gained"] == 0
+    assert outcome["new_record"] is False
+
+
+def test_solved_last_days(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    progress = store.load()
+    # Решения: сегодня, 3 дня назад, 10 дней назад
+    progress.solved = {
+        "today": date.today().isoformat(),
+        "recent": (date.today() - timedelta(days=3)).isoformat(),
+        "old": (date.today() - timedelta(days=10)).isoformat(),
+    }
+    store.save(progress)
+    assert store.load().solved_last_days(7) == 2
+    assert store.load().solved_last_days(1) == 1
+    assert store.load().solved_last_days(30) == 3
+    assert store.stats()["solved_last_week"] == 2
+
+
+def test_export_import_merge_best_streak(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("t1", 20)
+    progress = store.load()
+    progress.last_solved_date = (date.today() - timedelta(days=1)).isoformat()
+    store.save(progress)
+    store.solve("t2", 20)
+    assert store.load().best_streak_days == 2
+
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+
+    # Другая машина: своя серия из одного дня
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.solve("t3", 20)
+    assert other.load().best_streak_days == 1
+
+    merged = other.import_progress(export_path, merge=True)
+    fresh = other.load()
+    assert fresh.best_streak_days == 2
+    assert merged["solved"] == 3
