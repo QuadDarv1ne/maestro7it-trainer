@@ -34,7 +34,7 @@
 
 **Почта:** maksimqwe42@mail.ru
 
-**Версия:** 1.7.4
+**Версия:** 1.7.5
 
 > 🇬🇧 English documentation: [README.en.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.en.md)
 
