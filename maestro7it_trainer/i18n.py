@@ -84,11 +84,11 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "и только если ученик просит явно — покажи небольшой пример кода."
         ),
         "ai_error_no_key": (
-            "Ключ API не задан. Установите переменную окружения M7T_AI_API_KEY "
-            "(провайдер по умолчанию — Groq, настраивается через M7T_AI_BASE_URL "
-            "и M7T_AI_MODEL)."
+            "Ключ API не задан. Установите переменную окружения MAESTRO7IT_AI_API_KEY "
+            "(провайдер по умолчанию — Groq, настраивается через MAESTRO7IT_AI_BASE_URL "
+            "и MAESTRO7IT_AI_MODEL)."
         ),
-        "ai_error_auth": "Ошибка авторизации {status}: проверьте M7T_AI_API_KEY.",
+        "ai_error_auth": "Ошибка авторизации {status}: проверьте MAESTRO7IT_AI_API_KEY.",
         "ai_error_http": "Ошибка HTTP {status}: {detail}",
         "ai_error_network": "Сеть недоступна: {error}",
         "ai_error_format": "Неожиданный формат ответа: {body}",
@@ -512,11 +512,11 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "explicitly asks."
         ),
         "ai_error_no_key": (
-            "API key is not set. Set the M7T_AI_API_KEY environment variable "
-            "(default provider is Groq, configured via M7T_AI_BASE_URL and "
-            "M7T_AI_MODEL)."
+            "API key is not set. Set the MAESTRO7IT_AI_API_KEY environment variable "
+            "(default provider is Groq, configured via MAESTRO7IT_AI_BASE_URL and "
+            "MAESTRO7IT_AI_MODEL)."
         ),
-        "ai_error_auth": "Authorization error {status}: check M7T_AI_API_KEY.",
+        "ai_error_auth": "Authorization error {status}: check MAESTRO7IT_AI_API_KEY.",
         "ai_error_http": "HTTP error {status}: {detail}",
         "ai_error_network": "Network unavailable: {error}",
         "ai_error_format": "Unexpected response format: {body}",
@@ -919,10 +919,10 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "才展示简短的示例代码。"
         ),
         "ai_error_no_key": (
-            "未设置 API 密钥。请设置环境变量 M7T_AI_API_KEY"
-            "（默认提供商为 Groq，通过 M7T_AI_BASE_URL 和 M7T_AI_MODEL 配置）。"
+            "未设置 API 密钥。请设置环境变量 MAESTRO7IT_AI_API_KEY"
+            "（默认提供商为 Groq，通过 MAESTRO7IT_AI_BASE_URL 和 MAESTRO7IT_AI_MODEL 配置）。"
         ),
-        "ai_error_auth": "授权错误 {status}：请检查 M7T_AI_API_KEY。",
+        "ai_error_auth": "授权错误 {status}：请检查 MAESTRO7IT_AI_API_KEY。",
         "ai_error_http": "HTTP 错误 {status}：{detail}",
         "ai_error_network": "网络不可用：{error}",
         "ai_error_format": "意外的响应格式：{body}",

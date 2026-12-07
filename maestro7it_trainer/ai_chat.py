@@ -3,10 +3,10 @@
 Клиент использует только stdlib (urllib), чтобы не добавлять
 зависимостей. Провайдер настраивается переменными окружения:
 
-* ``M7T_AI_BASE_URL`` — базовый URL (по умолчанию Groq,
+* ``MAESTRO7IT_AI_BASE_URL`` — базовый URL (по умолчанию Groq,
   ``https://api.groq.com/openai/v1``);
-* ``M7T_AI_API_KEY`` — API-ключ (без него чат недоступен);
-* ``M7T_AI_MODEL`` — модель (по умолчанию ``llama-3.3-70b-versatile``).
+* ``MAESTRO7IT_AI_API_KEY`` — API-ключ (без него чат недоступен);
+* ``MAESTRO7IT_AI_MODEL`` — модель (по умолчанию ``llama-3.3-70b-versatile``).
 
 Экран чата поддерживает истории сообщений, системный промпт
 "наставник по Python", заполнение через Enter и Esc-выход.
@@ -60,8 +60,8 @@ class AIConfig:
     model: str = DEFAULT_MODEL
 
     @classmethod
-    def from_env(cls, prefix: str = "M7T_AI") -> AIConfig:
-        """Прочитать настройки из переменных окружения ``M7T_AI_*``."""
+    def from_env(cls, prefix: str = "MAESTRO7IT_AI") -> AIConfig:
+        """Прочитать настройки из переменных окружения ``MAESTRO7IT_AI_*``."""
         base_url = (os.environ.get(f"{prefix}_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip(
             "/"
         )
@@ -218,7 +218,10 @@ class AIChatScreen(Screen):
         self._append(f"[b]{t('ai_you')}[/] {text}", "user")
         self.history.append(ChatMessage(role="user", content=text))
         self._append(t("ai_thinking"), "dim")
-        self.run_worker(self._ask, exclusive=True)
+        # thread=True: _ask синхронный (блокирующий urllib-запрос) и должен
+        # выполняться в отдельном потоке, иначе Textual пытается запустить
+        # его как async-корутину и падает WorkerError.
+        self.run_worker(self._ask, exclusive=True, thread=True)
 
     def _ask(self) -> None:
         """Запрос к API из рабочего потока; результат пишет в ленту."""

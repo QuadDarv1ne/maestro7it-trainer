@@ -38,9 +38,9 @@ def _response(payload: dict):
 
 
 def test_config_from_env(monkeypatch):
-    monkeypatch.setenv("M7T_AI_BASE_URL", "https://example.com/v1/")
-    monkeypatch.setenv("M7T_AI_API_KEY", "  secret  ")
-    monkeypatch.setenv("M7T_AI_MODEL", "test-model")
+    monkeypatch.setenv("MAESTRO7IT_AI_BASE_URL", "https://example.com/v1/")
+    monkeypatch.setenv("MAESTRO7IT_AI_API_KEY", "  secret  ")
+    monkeypatch.setenv("MAESTRO7IT_AI_MODEL", "test-model")
     config = AIConfig.from_env()
     assert config.base_url == "https://example.com/v1"  # слэш срезан
     assert config.api_key == "secret"  # пробелы срезаны
@@ -49,7 +49,7 @@ def test_config_from_env(monkeypatch):
 
 
 def test_config_defaults_without_env(monkeypatch):
-    for var in ("M7T_AI_BASE_URL", "M7T_AI_API_KEY", "M7T_AI_MODEL"):
+    for var in ("MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_MODEL"):
         monkeypatch.delenv(var, raising=False)
     config = AIConfig.from_env()
     assert config.base_url.startswith("https://")
@@ -86,7 +86,7 @@ def test_chat_complete_no_key_is_error():
     try:
         chat_complete(config, [])
     except RuntimeError as error:
-        assert "M7T_AI_API_KEY" in str(error)
+        assert "MAESTRO7IT_AI_API_KEY" in str(error)
     else:
         raise AssertionError("ожидалась RuntimeError без ключа")
 
@@ -162,10 +162,10 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
                 facts["log_after"] = str(log.render())
         return facts
 
-    for var in ("M7T_AI_API_KEY", "M7T_AI_BASE_URL", "M7T_AI_MODEL"):
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
         os.environ.pop(var, None)
     facts = asyncio.run(_scenario())
     assert facts["is_chat"] is True
     assert facts["unchanged_after_empty"] is True
     assert facts["no_network_calls"] is True
-    assert "M7T_AI_API_KEY" in facts["log_after"]
+    assert "MAESTRO7IT_AI_API_KEY" in facts["log_after"]

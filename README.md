@@ -60,7 +60,7 @@
 - **Чат с ИИ-наставником** (`Ctrl+G`) — вопросы по Python и задачам
   курса прямо в тренажёре. OpenAI-совместимый API без новых
   зависимостей: Groq по умолчанию, любой провайдер через переменные
-  `M7T_AI_API_KEY`, `M7T_AI_BASE_URL`, `M7T_AI_MODEL`. Наставник
+  `MAESTRO7IT_AI_API_KEY`, `MAESTRO7IT_AI_BASE_URL`, `MAESTRO7IT_AI_MODEL`. Наставник
   подсказывает направление мысли, а не выдаёт готовые решения.
 - **Подсказка к каждой задаче** (клавиша `Ctrl+H`) — направление
   мысли без готового ответа; на XP и статистику попыток не влияет.
@@ -300,12 +300,12 @@ maestro7it-trainer --version   # версия
 
 | Переменная | Назначение | По умолчанию |
 | --- | --- | --- |
-| `M7T_AI_API_KEY` | ключ API (без него чат показывает подсказку) | — |
-| `M7T_AI_BASE_URL` | базовый URL провайдера | `https://api.groq.com/openai/v1` |
-| `M7T_AI_MODEL` | имя модели | `llama-3.3-70b-versatile` |
+| `MAESTRO7IT_AI_API_KEY` | ключ API (без него чат показывает подсказку) | — |
+| `MAESTRO7IT_AI_BASE_URL` | базовый URL провайдера | `https://api.groq.com/openai/v1` |
+| `MAESTRO7IT_AI_MODEL` | имя модели | `llama-3.3-70b-versatile` |
 
-Примеры: Groq (бесплатный тариф) — достаточно `M7T_AI_API_KEY`;
-Pollinations — `M7T_AI_BASE_URL=https://text.pollinations.ai/openai`;
+Примеры: Groq (бесплатный тариф) — достаточно `MAESTRO7IT_AI_API_KEY`;
+Pollinations — `MAESTRO7IT_AI_BASE_URL=https://text.pollinations.ai/openai`;
 Selectel или локальная модель — свой URL и ключ.
 
 ## Структура проекта

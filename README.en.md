@@ -45,8 +45,8 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   SQL, Algorithms and Networking & OS modules.
 - **AI mentor chat** (`Ctrl+G`) — ask about Python and course tasks
   right in the trainer. OpenAI-compatible API with no new dependencies:
-  Groq by default, any provider via the `M7T_AI_API_KEY`,
-  `M7T_AI_BASE_URL` and `M7T_AI_MODEL` environment variables. The mentor
+  Groq by default, any provider via the `MAESTRO7IT_AI_API_KEY`,
+  `MAESTRO7IT_AI_BASE_URL` and `MAESTRO7IT_AI_MODEL` environment variables. The mentor
   guides your thinking instead of handing out ready solutions.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
@@ -284,12 +284,12 @@ The chat works with any OpenAI-compatible API and adds no dependencies
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `M7T_AI_API_KEY` | API key (without it the chat shows a hint) | — |
-| `M7T_AI_BASE_URL` | provider base URL | `https://api.groq.com/openai/v1` |
-| `M7T_AI_MODEL` | model name | `llama-3.3-70b-versatile` |
+| `MAESTRO7IT_AI_API_KEY` | API key (without it the chat shows a hint) | — |
+| `MAESTRO7IT_AI_BASE_URL` | provider base URL | `https://api.groq.com/openai/v1` |
+| `MAESTRO7IT_AI_MODEL` | model name | `llama-3.3-70b-versatile` |
 
-Examples: Groq (free tier) — just set `M7T_AI_API_KEY`; Pollinations —
-`M7T_AI_BASE_URL=https://text.pollinations.ai/openai`; Selectel or a local
+Examples: Groq (free tier) — just set `MAESTRO7IT_AI_API_KEY`; Pollinations —
+`MAESTRO7IT_AI_BASE_URL=https://text.pollinations.ai/openai`; Selectel or a local
 model — your own URL and key.
 
 ## Project structure

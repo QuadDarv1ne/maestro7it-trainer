@@ -90,7 +90,7 @@
 * [x] Чат с ИИ-наставником
   (в ветке: `Ctrl+G`, экран AIChatScreen; OpenAI-совместимый API через
   stdlib urllib без новых зависимостей; Groq по умолчанию, любой
-  провайдер через M7T_AI_API_KEY/M7T_AI_BASE_URL/M7T_AI_MODEL;
+  провайдер через MAESTRO7IT_AI_API_KEY/MAESTRO7IT_AI_BASE_URL/MAESTRO7IT_AI_MODEL;
   системный промпт "наставник, а не решебник"; история 20 сообщений;
   запрос в worker-потоке, ошибки локализованы ru/en/zh)
 
