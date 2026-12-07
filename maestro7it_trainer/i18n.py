@@ -65,7 +65,33 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "daily_goal_title": "Цель дня",
         "binding_random": "Случайная задача",
         "binding_reset_code": "Сбросить код",
+        "binding_ai_chat": "Чат с ИИ",
         "code_reset": "Код сброшен к стартовому",
+        # Чат с ИИ
+        "ai_chat_title": "Чат с ИИ-наставником",
+        "ai_input_placeholder": "Спросите наставника о Python… (Enter — отправить)",
+        "ai_welcome": (
+            "ИИ-наставник готов помочь с уроками и задачами курса."
+            "\nМодель: {model}. Клавиша Esc — вернуться в меню."
+        ),
+        "ai_thinking": "…думаю",
+        "ai_you": "Вы:",
+        "ai_system_prompt": (
+            "Ты — дружелюбный наставник по Python в учебном тренажёре "
+            "Maestro7IT Code Coach. Отвечай кратко и по делу, на языке "
+            "ученика. Подсказывай направление мысли, а не готовые решения "
+            "задач курса: сначала задай наводящий вопрос или объясни идею, "
+            "и только если ученик просит явно — покажи небольшой пример кода."
+        ),
+        "ai_error_no_key": (
+            "Ключ API не задан. Установите переменную окружения M7T_AI_API_KEY "
+            "(провайдер по умолчанию — Groq, настраивается через M7T_AI_BASE_URL "
+            "и M7T_AI_MODEL)."
+        ),
+        "ai_error_auth": "Ошибка авторизации {status}: проверьте M7T_AI_API_KEY.",
+        "ai_error_http": "Ошибка HTTP {status}: {detail}",
+        "ai_error_network": "Сеть недоступна: {error}",
+        "ai_error_format": "Неожиданный формат ответа: {body}",
         "cli_help_daily_goal": "дневная цель: сколько задач решать в день (0 — выключить)",
         "cli_help_next": "показать следующую задачу для решения и выйти",
         "cli_next_header": "Следующая задача",
@@ -466,7 +492,34 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "daily_goal_title": "Daily goal",
         "binding_random": "Random task",
         "binding_reset_code": "Reset code",
+        "binding_ai_chat": "AI chat",
         "code_reset": "Code reset to the starter",
+        # AI chat
+        "ai_chat_title": "AI mentor chat",
+        "ai_input_placeholder": "Ask the mentor about Python… (Enter to send)",
+        "ai_welcome": (
+            "The AI mentor is ready to help with course lessons and tasks."
+            "\nModel: {model}. Press Esc to return to the menu."
+        ),
+        "ai_thinking": "…thinking",
+        "ai_you": "You:",
+        "ai_system_prompt": (
+            "You are a friendly Python mentor inside the Maestro7IT Code Coach "
+            "training app. Answer briefly and to the point, in the student's "
+            "language. Guide the student's thinking instead of giving ready "
+            "solutions to course tasks: ask a leading question or explain the "
+            "idea first, and show a small code example only if the student "
+            "explicitly asks."
+        ),
+        "ai_error_no_key": (
+            "API key is not set. Set the M7T_AI_API_KEY environment variable "
+            "(default provider is Groq, configured via M7T_AI_BASE_URL and "
+            "M7T_AI_MODEL)."
+        ),
+        "ai_error_auth": "Authorization error {status}: check M7T_AI_API_KEY.",
+        "ai_error_http": "HTTP error {status}: {detail}",
+        "ai_error_network": "Network unavailable: {error}",
+        "ai_error_format": "Unexpected response format: {body}",
         "cli_help_daily_goal": "daily goal: tasks to solve per day (0 to disable)",
         "cli_help_next": "show the next task to solve and exit",
         "cli_next_header": "Next task",
@@ -851,7 +904,28 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "daily_goal_title": "每日目标",
         "binding_random": "随机任务",
         "binding_reset_code": "重置代码",
+        "binding_ai_chat": "AI 对话",
         "code_reset": "代码已重置为初始模板",
+        # AI 对话
+        "ai_chat_title": "AI 导师对话",
+        "ai_input_placeholder": "向导师提问 Python……（回车发送）",
+        "ai_welcome": "AI 导师随时帮助您学习课程内容。\n模型：{model}。按 Esc 返回菜单。",
+        "ai_thinking": "……思考中",
+        "ai_you": "你：",
+        "ai_system_prompt": (
+            "你是 Maestro7IT Code Coach 编程训练器中的友好 Python 导师。"
+            "用学员的语言简明扼要地回答。引导学员思考，而不是直接给出课程"
+            "任务的完整答案：先提出启发性问题或讲解思路，只有学员明确要求时"
+            "才展示简短的示例代码。"
+        ),
+        "ai_error_no_key": (
+            "未设置 API 密钥。请设置环境变量 M7T_AI_API_KEY"
+            "（默认提供商为 Groq，通过 M7T_AI_BASE_URL 和 M7T_AI_MODEL 配置）。"
+        ),
+        "ai_error_auth": "授权错误 {status}：请检查 M7T_AI_API_KEY。",
+        "ai_error_http": "HTTP 错误 {status}：{detail}",
+        "ai_error_network": "网络不可用：{error}",
+        "ai_error_format": "意外的响应格式：{body}",
         "cli_help_daily_goal": "每日目标：每天解决多少任务（0 为关闭）",
         "cli_help_next": "显示下一个要解决的任务并退出",
         "cli_next_header": "下一个任务",
@@ -1254,6 +1328,7 @@ BINDING_KEYS = (
     "binding_support",
     "binding_random",
     "binding_reset_code",
+    "binding_ai_chat",
 )
 
 

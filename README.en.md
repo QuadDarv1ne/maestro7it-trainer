@@ -43,6 +43,11 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 - **11 achievements** — from "First step" to "Code Maestro": daily
   streaks (and the all-time record), half of the course, fully completed
   SQL, Algorithms and Networking & OS modules.
+- **AI mentor chat** (`Ctrl+G`) — ask about Python and course tasks
+  right in the trainer. OpenAI-compatible API with no new dependencies:
+  Groq by default, any provider via the `M7T_AI_API_KEY`,
+  `M7T_AI_BASE_URL` and `M7T_AI_MODEL` environment variables. The mentor
+  guides your thinking instead of handing out ready solutions.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
 - **Progress is saved between sessions** on disk: XP, solved tasks,
@@ -118,6 +123,7 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+H` | task hint ("Hint" button) |
 | `Ctrl+O` | reset the task code to the starter |
 | `Ctrl+P` | random task (from unlocked lessons) |
+| `Ctrl+G` | AI mentor chat |
 | `Ctrl+T` | pick color theme |
 | `Esc` | go back |
 | `Ctrl+Q` | quit the trainer |
@@ -265,6 +271,26 @@ Achievements unlock automatically after solving tasks:
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
+
+## AI mentor chat
+
+The `Ctrl+G` key opens a dialog with an AI assistant: ask about a lesson
+topic, walk through an error or request an explanation of a technique.
+The mentor is instructed to guide the student's thinking, not to hand out
+ready solutions to course tasks.
+
+The chat works with any OpenAI-compatible API and adds no dependencies
+(stdlib `urllib` is used). Configure with environment variables:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `M7T_AI_API_KEY` | API key (without it the chat shows a hint) | — |
+| `M7T_AI_BASE_URL` | provider base URL | `https://api.groq.com/openai/v1` |
+| `M7T_AI_MODEL` | model name | `llama-3.3-70b-versatile` |
+
+Examples: Groq (free tier) — just set `M7T_AI_API_KEY`; Pollinations —
+`M7T_AI_BASE_URL=https://text.pollinations.ai/openai`; Selectel or a local
+model — your own URL and key.
 
 ## Project structure
 

@@ -16,6 +16,7 @@ from textual.screen import Screen
 from textual.widgets import Header, ListItem, ListView, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
+from .ai_chat import AIChatScreen
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked, random_task
 from .content.localized import lesson_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
@@ -55,6 +56,7 @@ class MainMenuScreen(Screen):
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
         Binding("ctrl+d", "support", "binding_support", id="binding_support"),
+        Binding("ctrl+g", "ai_chat", "binding_ai_chat", id="binding_ai_chat"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
     ]
 
@@ -255,6 +257,9 @@ class MainMenuScreen(Screen):
 
     def action_support(self) -> None:
         self.app.push_screen(SupportScreen(self.store))
+
+    def action_ai_chat(self) -> None:
+        self.app.push_screen(AIChatScreen(self.store))
 
     def action_quit(self) -> None:
         self.app.exit()
