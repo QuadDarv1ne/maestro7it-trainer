@@ -413,6 +413,13 @@ twine upload dist/*
 
 - Сайт школы: [school-maestro7it.ru](https://school-maestro7it.ru/)
 - Почта автора: maksimqwe42@mail.ru
+- Rutube: [rutube.ru/channel/83050882](https://rutube.ru/channel/83050882/)
+- GitHub: [github.com/QuadDarv1ne](https://github.com/QuadDarv1ne)
+- VK: [vk.com/maestro7it](https://vk.com/maestro7it)
+- VK Video: [live.vkvideo.ru/quadd4rv1n7](https://live.vkvideo.ru/quadd4rv1n7)
+- ORCID: [orcid.org/0009-0007-7605-539X](https://orcid.org/0009-0007-7605-539X)
+- Stepik: [stepik.org/users/150943726/teach](https://stepik.org/users/150943726/teach)
+- Chess: [worldchess.com/profile/1094367](https://worldchess.com/profile/1094367)
 
 ## Отличия от других тренажёров
 
