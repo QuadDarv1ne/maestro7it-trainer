@@ -1,12 +1,20 @@
 """Чат с ИИ-ассистентом: OpenAI-совместимый API + TUI-экран.
 
 Клиент использует только stdlib (urllib), чтобы не добавлять
-зависимостей. Провайдер настраивается переменными окружения:
+зависимостей. Работает сразу после установки: провайдером по
+умолчанию служит бесплатный Pollinations (без ключа и регистрации).
+Свой провайдер настраивается переменными окружения:
 
-* ``MAESTRO7IT_AI_BASE_URL`` — базовый URL (по умолчанию Groq,
-  ``https://api.groq.com/openai/v1``);
-* ``MAESTRO7IT_AI_API_KEY`` — API-ключ (без него чат недоступен);
-* ``MAESTRO7IT_AI_MODEL`` — модель (по умолчанию ``llama-3.3-70b-versatile``).
+* ``MAESTRO7IT_AI_BASE_URL`` — базовый URL (по умолчанию Pollinations,
+  ``https://text.pollinations.ai/openai``);
+* ``MAESTRO7IT_AI_API_KEY`` — API-ключ (нужен для Groq, Google AI
+  Studio, Cerebras, Mistral и других требующих ключ сервисов);
+* ``MAESTRO7IT_AI_MODEL`` — модель (по умолчанию ``openai``).
+
+Отсутствующие значения дополняются из файла ``ai_config.json`` в
+каталоге данных; задать ключ и параметры можно и прямо в чате
+слэш-командами ``/key``, ``/url``, ``/model``, ``/status`` — они
+сохраняются в тот же файл.
 
 Экран чата поддерживает истории сообщений, системный промпт
 "наставник по Python", заполнение через Enter и Esc-выход.
@@ -33,14 +41,58 @@ from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .ui_widgets import M7TFooter
 
-#: Базовый URL по умолчанию (OpenAI-совместимый).
-DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-#: Модель по умолчанию (бесплатный тариф Groq).
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+#: Базовый URL по умолчанию (бесплатный, без ключа; OpenAI-совместимый).
+DEFAULT_BASE_URL = "https://text.pollinations.ai/openai"
+#: Модель по умолчанию (бесплатный анонимный доступ Pollinations).
+DEFAULT_MODEL = "openai"
 #: Таймаут запроса, секунд.
 REQUEST_TIMEOUT = 60
 #: Максимум сообщений истории, отправляемых модели (без системного).
 MAX_HISTORY = 20
+
+
+def default_config_path() -> str:
+    """Путь к файлу настроек чата (в каталоге данных тренажёра)."""
+    from .progress import default_data_dir
+
+    return os.path.join(default_data_dir(), "ai_config.json")
+
+
+def load_config_file(path: str | None = None) -> dict:
+    """Прочитать ai_config.json; отсутствие или битый JSON — пустой dict."""
+    path = path or default_config_path()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            raw = json.load(fh)
+        return raw if isinstance(raw, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_config_file(config: AIConfig, path: str | None = None) -> str:
+    """Сохранить настройки в ai_config.json; вернуть путь или поднять OSError.
+
+    Записываются только фактически заданные значения: пустой ключ не
+    сохраняется, чтобы не затирать ключ из env.
+    """
+    path = path or default_config_path()
+    data: dict = {}
+    existing = load_config_file(path)
+    if existing:
+        data.update(existing)
+    if config.base_url != DEFAULT_BASE_URL:
+        data["base_url"] = config.base_url
+    if config.model != DEFAULT_MODEL:
+        data["model"] = config.model
+    if config.api_key:
+        data["api_key"] = config.api_key
+    elif not existing.get("api_key"):
+        data.pop("api_key", None)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    return path
 
 
 @dataclass
@@ -53,7 +105,14 @@ class ChatMessage:
 
 @dataclass
 class AIConfig:
-    """Настройки подключения к OpenAI-совместимому API."""
+    """Настройки подключения к OpenAI-совместимому API.
+
+    Читаются из переменных окружения ``MAESTRO7IT_AI_*``; отсутствующие
+    значения дополняются из файла ``ai_config.json`` в каталоге данных
+    (см. ``default_config_path``) — ключ, URL и модель в формате::
+
+        {"api_key": "...", "base_url": "https://...", "model": "..."}
+    """
 
     base_url: str = DEFAULT_BASE_URL
     api_key: str = ""
@@ -61,17 +120,33 @@ class AIConfig:
 
     @classmethod
     def from_env(cls, prefix: str = "MAESTRO7IT_AI") -> AIConfig:
-        """Прочитать настройки из переменных окружения ``MAESTRO7IT_AI_*``."""
+        """Переменные окружения имеют приоритет над файлом конфигурации."""
         base_url = (os.environ.get(f"{prefix}_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip(
             "/"
         )
         api_key = os.environ.get(f"{prefix}_API_KEY", "").strip()
         model = os.environ.get(f"{prefix}_MODEL", "").strip() or DEFAULT_MODEL
-        return cls(base_url=base_url, api_key=api_key, model=model)
+        config = cls(base_url=base_url, api_key=api_key, model=model)
+        config._load_file_fallback()
+        return config
+
+    def _load_file_fallback(self) -> None:
+        """Дополнить настройки из ai_config.json (env приоритетнее)."""
+        raw = load_config_file()
+        if not self.api_key and isinstance(raw.get("api_key"), str):
+            self.api_key = raw["api_key"].strip()
+        if self.base_url == DEFAULT_BASE_URL and isinstance(raw.get("base_url"), str):
+            self.base_url = raw["base_url"].strip().rstrip("/") or DEFAULT_BASE_URL
+        if self.model == DEFAULT_MODEL and isinstance(raw.get("model"), str):
+            self.model = raw["model"].strip() or DEFAULT_MODEL
 
     def is_configured(self) -> bool:
-        """Чат доступен: задан ключ API."""
-        return bool(self.api_key)
+        """Чат доступен: ключ не нужен для дефолтного провайдера.
+
+        Дефолтный Pollinations принимает анонимные запросы без
+        Authorization; для остальных провайдеров требуется ключ.
+        """
+        return bool(self.api_key) or self.base_url == DEFAULT_BASE_URL
 
 
 def _system_prompt() -> str:
@@ -97,13 +172,15 @@ def chat_complete(
         "stream": False,
         "temperature": 0.7,
     }
+    headers = {"Content-Type": "application/json"}
+    if config.api_key:
+        # Дефолтный Pollinations принимает анонимные запросы: заголовок
+        # Authorization добавляется только при заданном ключе.
+        headers["Authorization"] = f"Bearer {config.api_key}"
     request = urllib.request.Request(
         f"{config.base_url}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {config.api_key}",
-        },
+        headers=headers,
         method="POST",
     )
     try:
@@ -210,6 +287,10 @@ class AIChatScreen(Screen):
         text = event.value.strip()
         if not text or self._busy:
             return
+        if text.startswith("/"):
+            event.input.value = ""
+            self._handle_command(text)
+            return
         if not self.config.is_configured():
             self._append(t("ai_error_no_key"), "red")
             return
@@ -222,6 +303,56 @@ class AIChatScreen(Screen):
         # выполняться в отдельном потоке, иначе Textual пытается запустить
         # его как async-корутину и падает WorkerError.
         self.run_worker(self._ask, exclusive=True, thread=True)
+
+    # ------------------------------------------------------ slash-команды
+    def _handle_command(self, text: str) -> None:
+        """Настройка чата без выхода: /key, /url, /model, /status, /clear.
+
+        Сохранение идёт в ai_config.json (см. ``save_config_file``); при
+        ошибке записи настройки остаются только для текущей сессии.
+        """
+        parts = text.split()
+        command = parts[0].lower()
+        argument = parts[1].strip() if len(parts) > 1 and parts[1].strip() else ""
+        if command == "/key" and argument:
+            self.config.api_key = argument
+            self._save_settings(success_key="ai_cmd_key_saved")
+        elif command == "/url" and argument:
+            self.config.base_url = argument.rstrip("/")
+            self._save_settings(success_key="ai_cmd_url_saved")
+        elif command == "/model" and argument:
+            self.config.model = argument
+            self._save_settings(success_key="ai_cmd_model_saved")
+        elif command == "/clear":
+            # Очистить и историю для модели, и ленту переписки
+            self.history.clear()
+            log = self.query_one("#chat_log", Static)
+            log.update(t("ai_cmd_cleared"))
+        elif command == "/status":
+            key_state = t("ai_cmd_key_set" if self.config.api_key else "ai_cmd_key_missing")
+            mode = t("ai_cmd_mode_free" if self.config.is_configured() else "ai_cmd_mode_key")
+            self._append(
+                t(
+                    "ai_cmd_status",
+                    model=self.config.model,
+                    base_url=self.config.base_url,
+                    key_state=key_state,
+                    mode=mode,
+                ),
+                "dim",
+            )
+        else:
+            self._append(t("ai_cmd_help"), "dim")
+
+    def _save_settings(self, success_key: str) -> None:
+        """Сохранить текущие настройки; успех или предупреждение в ленту."""
+        try:
+            save_config_file(self.config)
+        except OSError as error:
+            self._append(t("ai_cmd_save_error", error=str(error)), "red")
+            self._append(t(success_key), "dim")
+        else:
+            self._append(t(success_key), "dim")
 
     def _ask(self) -> None:
         """Запрос к API из рабочего потока; результат пишет в ленту."""

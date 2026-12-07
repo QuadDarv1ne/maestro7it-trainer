@@ -72,7 +72,8 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_input_placeholder": "Спросите наставника о Python… (Enter — отправить)",
         "ai_welcome": (
             "ИИ-наставник готов помочь с уроками и задачами курса."
-            "\nМодель: {model}. Клавиша Esc — вернуться в меню."
+            "\nМодель: {model}. Клавиша Esc — вернуться в меню. "
+            "Настройка — команды /help, /status, /key."
         ),
         "ai_thinking": "…думаю",
         "ai_you": "Вы:",
@@ -84,11 +85,30 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "и только если ученик просит явно — покажи небольшой пример кода."
         ),
         "ai_error_no_key": (
-            "Ключ API не задан. Установите переменную окружения MAESTRO7IT_AI_API_KEY "
-            "(провайдер по умолчанию — Groq, настраивается через MAESTRO7IT_AI_BASE_URL "
-            "и MAESTRO7IT_AI_MODEL)."
+            "Для выбранного провайдера нужен ключ API. Установите переменную "
+            "окружения MAESTRO7IT_AI_API_KEY или введите команду /key КЛЮЧ "
+            "прямо здесь (настройки сохраняются в ai_config.json). "
+            "Бесплатный провайдер по умолчанию работает без ключа — верните "
+            "его командой /url https://text.pollinations.ai/openai"
         ),
         "ai_error_auth": "Ошибка авторизации {status}: проверьте MAESTRO7IT_AI_API_KEY.",
+        "ai_cmd_help": (
+            "Команды настройки: /key КЛЮЧ — ключ API (для Groq и других "
+            "провайдеров), /url АДРЕС — адрес API, /model МОДЕЛЬ — модель, "
+            "/clear — очистить переписку, /status — текущие настройки. "
+            "По умолчанию работает бесплатный провайдер без ключа. "
+            "Настройки сохраняются в ai_config.json."
+        ),
+        "ai_cmd_cleared": "Переписка очищена. Начните новый вопрос.",
+        "ai_cmd_key_saved": "Ключ API сохранён в ai_config.json — можно задавать вопросы.",
+        "ai_cmd_url_saved": "Адрес API сохранён: {base_url}",
+        "ai_cmd_model_saved": "Модель сохранена: {model}",
+        "ai_cmd_status": "Чат: модель {model}, адрес {base_url}, ключ: {key_state}, режим: {mode}",
+        "ai_cmd_mode_free": "бесплатный (без ключа)",
+        "ai_cmd_mode_key": "с ключом API",
+        "ai_cmd_key_set": "задан",
+        "ai_cmd_key_missing": "не задан",
+        "ai_cmd_save_error": "Не удалось сохранить ai_config.json: {error}",
         "ai_error_http": "Ошибка HTTP {status}: {detail}",
         "ai_error_network": "Сеть недоступна: {error}",
         "ai_error_format": "Неожиданный формат ответа: {body}",
@@ -504,7 +524,8 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_input_placeholder": "Ask the mentor about Python… (Enter to send)",
         "ai_welcome": (
             "The AI mentor is ready to help with course lessons and tasks."
-            "\nModel: {model}. Press Esc to return to the menu."
+            "\nModel: {model}. Press Esc to return to the menu. "
+            "Setup: /help, /status, /key commands."
         ),
         "ai_thinking": "…thinking",
         "ai_you": "You:",
@@ -517,11 +538,30 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "explicitly asks."
         ),
         "ai_error_no_key": (
-            "API key is not set. Set the MAESTRO7IT_AI_API_KEY environment variable "
-            "(default provider is Groq, configured via MAESTRO7IT_AI_BASE_URL and "
-            "MAESTRO7IT_AI_MODEL)."
+            "The selected provider requires an API key. Set the "
+            "MAESTRO7IT_AI_API_KEY environment variable or type the /key KEY "
+            "command right here (settings are saved to ai_config.json). "
+            "The free default provider works without a key — restore it with "
+            "/url https://text.pollinations.ai/openai"
         ),
         "ai_error_auth": "Authorization error {status}: check MAESTRO7IT_AI_API_KEY.",
+        "ai_cmd_help": (
+            "Setup commands: /key KEY — API key (for Groq and other providers), "
+            "/url URL — API address, /model MODEL — model, "
+            "/clear — clear the conversation, /status — current settings. "
+            "The free default provider works without a key. "
+            "Settings are saved to ai_config.json."
+        ),
+        "ai_cmd_cleared": "Conversation cleared. Start a new question.",
+        "ai_cmd_key_saved": "API key saved to ai_config.json — you can ask questions now.",
+        "ai_cmd_url_saved": "API address saved: {base_url}",
+        "ai_cmd_model_saved": "Model saved: {model}",
+        "ai_cmd_status": "Chat: model {model}, address {base_url}, key: {key_state}, mode: {mode}",
+        "ai_cmd_mode_free": "free (no key)",
+        "ai_cmd_mode_key": "API key mode",
+        "ai_cmd_key_set": "set",
+        "ai_cmd_key_missing": "not set",
+        "ai_cmd_save_error": "Failed to save ai_config.json: {error}",
         "ai_error_http": "HTTP error {status}: {detail}",
         "ai_error_network": "Network unavailable: {error}",
         "ai_error_format": "Unexpected response format: {body}",
@@ -919,7 +959,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         # AI 对话
         "ai_chat_title": "AI 导师对话",
         "ai_input_placeholder": "向导师提问 Python……（回车发送）",
-        "ai_welcome": "AI 导师随时帮助您学习课程内容。\n模型：{model}。按 Esc 返回菜单。",
+        "ai_welcome": "AI 导师随时帮助您学习课程内容。\n模型：{model}。按 Esc 返回菜单。设置：命令 /help、/status、/key。",
         "ai_thinking": "……思考中",
         "ai_you": "你：",
         "ai_system_prompt": (
@@ -929,10 +969,27 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "才展示简短的示例代码。"
         ),
         "ai_error_no_key": (
-            "未设置 API 密钥。请设置环境变量 MAESTRO7IT_AI_API_KEY"
-            "（默认提供商为 Groq，通过 MAESTRO7IT_AI_BASE_URL 和 MAESTRO7IT_AI_MODEL 配置）。"
+            "Выбранному провайдеру нужен API-ключ. Задайте переменную окружения "
+            "MAESTRO7IT_AI_API_KEY или введите команду /key 密钥（设置保存到 "
+            "ai_config.json）。默认的免费提供商无需密钥即可工作 — командой "
+            "/url https://text.pollinations.ai/openai 可以返回默认提供商。"
         ),
         "ai_error_auth": "授权错误 {status}：请检查 MAESTRO7IT_AI_API_KEY。",
+        "ai_cmd_help": (
+            "设置命令：/key 密钥 — API 密钥（用于 Groq 等提供商），/url 地址 — API 地址，"
+            "/model 模型 — 模型，/clear — 清空对话记录，/status — 当前设置。默认免费提供商无需密钥。"
+            "设置保存到 ai_config.json。"
+        ),
+        "ai_cmd_cleared": "对话已清空。请开始新的提问。",
+        "ai_cmd_key_saved": "API 密钥已保存到 ai_config.json — 现在可以提问了。",
+        "ai_cmd_url_saved": "API 地址已保存：{base_url}",
+        "ai_cmd_model_saved": "模型已保存：{model}",
+        "ai_cmd_status": "对话：模型 {model}，地址 {base_url}，密钥：{key_state}，模式：{mode}",
+        "ai_cmd_mode_free": "免费（无需密钥）",
+        "ai_cmd_mode_key": "API 密钥模式",
+        "ai_cmd_key_set": "已设置",
+        "ai_cmd_key_missing": "未设置",
+        "ai_cmd_save_error": "无法保存 ai_config.json：{error}",
         "ai_error_http": "HTTP 错误 {status}：{detail}",
         "ai_error_network": "网络不可用：{error}",
         "ai_error_format": "意外的响应格式：{body}",

@@ -44,9 +44,10 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   streaks (and the all-time record), half of the course, fully completed
   SQL, Algorithms and Networking & OS modules.
 - **AI mentor chat** (`Ctrl+G`) — ask about Python and course tasks
-  right in the trainer. OpenAI-compatible API with no new dependencies:
-  Groq by default, any provider via the `MAESTRO7IT_AI_API_KEY`,
-  `MAESTRO7IT_AI_BASE_URL` and `MAESTRO7IT_AI_MODEL` environment variables. The mentor
+  right in the trainer. Works out of the box: free Pollinations by
+  default (no key), any OpenAI-compatible provider via the
+  `MAESTRO7IT_AI_API_KEY`, `MAESTRO7IT_AI_BASE_URL` and `MAESTRO7IT_AI_MODEL`
+  environment variables or the `/key`, `/url`, `/model` chat commands. The mentor
   guides your thinking instead of handing out ready solutions.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
@@ -279,18 +280,26 @@ topic, walk through an error or request an explanation of a technique.
 The mentor is instructed to guide the student's thinking, not to hand out
 ready solutions to course tasks.
 
-The chat works with any OpenAI-compatible API and adds no dependencies
-(stdlib `urllib` is used). Configure with environment variables:
+The chat works out of the box: the default provider is free Pollinations
+(anonymous access without a key or registration, rate limit is roughly
+one request per 15 seconds). Any OpenAI-compatible API is supported with
+no new dependencies (stdlib `urllib`). Configure with environment variables:
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `MAESTRO7IT_AI_API_KEY` | API key (without it the chat shows a hint) | — |
-| `MAESTRO7IT_AI_BASE_URL` | provider base URL | `https://api.groq.com/openai/v1` |
-| `MAESTRO7IT_AI_MODEL` | model name | `llama-3.3-70b-versatile` |
+| `MAESTRO7IT_AI_API_KEY` | API key (required by Groq and other providers; the default works without it) | — |
+| `MAESTRO7IT_AI_BASE_URL` | provider base URL | `https://text.pollinations.ai/openai` |
+| `MAESTRO7IT_AI_MODEL` | model name | `openai` |
 
-Examples: Groq (free tier) — just set `MAESTRO7IT_AI_API_KEY`; Pollinations —
-`MAESTRO7IT_AI_BASE_URL=https://text.pollinations.ai/openai`; Selectel or a local
+Examples: Groq (free tier, key required) —
+`MAESTRO7IT_AI_API_KEY=...` + `MAESTRO7IT_AI_BASE_URL=https://api.groq.com/openai/v1`
+and `MAESTRO7IT_AI_MODEL=llama-3.3-70b-versatile`; Selectel or a local
 model — your own URL and key.
+
+Without environment variables the settings can be made right in the chat via
+slash commands: `/key KEY`, `/url URL`, `/model MODEL`, `/status` — settings
+are saved to the `ai_config.json` file in the trainer data directory
+(environment variables take priority over the file).
 
 ## Project structure
 
