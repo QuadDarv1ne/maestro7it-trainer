@@ -96,6 +96,19 @@ def _print_stats(store: ProgressStore) -> None:
             print(f"  · {achievement_description(achievement)}")
 
 
+def _print_support() -> None:
+    """Контакты автора: сайт, почта и ссылки из профиля (как в README)."""
+    from .extra_screens import AUTHOR_LINKS
+
+    print(f"{__title__} — {t('cli_support_header')}")
+    print(f"{t('cli_support_site')}: https://school-maestro7it.ru/")
+    print(f"{t('cli_support_email')}: maksimqwe42@mail.ru")
+    for name, url in AUTHOR_LINKS:
+        print(f"{name}: {url}")
+    print()
+    print(t("support_title"))
+
+
 def _print_themes(store: ProgressStore) -> None:
     current = resolve_theme(store.load_theme()) or DEFAULT_THEME
     print(f"{__title__} — {t('cli_themes_title')}\n")
@@ -273,6 +286,11 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_next"),
     )
     parser.add_argument(
+        "--support",
+        action="store_true",
+        help=t("cli_help_support"),
+    )
+    parser.add_argument(
         "--daily-goal",
         metavar="N",
         type=int,
@@ -426,6 +444,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if args.themes:
             _print_themes(store)
+            return 0
+
+        if args.support:
+            _print_support()
             return 0
 
         if args.certificate is not None:

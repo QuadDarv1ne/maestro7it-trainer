@@ -377,6 +377,20 @@ class HelpScreen(Screen):
 # -------------------------------------------------------------------
 
 
+# -------------------------------------------------------------------
+# Ссылки автора в сети (синхронизированы с секцией "Контакты" README).
+# -------------------------------------------------------------------
+AUTHOR_LINKS = (
+    ("Rutube", "https://rutube.ru/channel/83050882/"),
+    ("GitHub", "https://github.com/QuadDarv1ne"),
+    ("VK", "https://vk.com/maestro7it"),
+    ("VK Video", "https://live.vkvideo.ru/quadd4rv1n7"),
+    ("ORCID", "https://orcid.org/0009-0007-7605-539X"),
+    ("Stepik", "https://stepik.org/users/150943726/teach"),
+    ("Chess", "https://worldchess.com/profile/1094367"),
+)
+
+
 class SupportScreen(Screen):
     """Как поддержать автора: СБП по телефону, QR-код, реквизиты."""
 
@@ -441,13 +455,17 @@ class SupportScreen(Screen):
             f"[b]{t('support_title')}[/]\n{t('support_intro')}\n[b]{t('support_sbp_phone')}[/]"
         )
         details = self.query_one("#support_details", Static)
+        # URL в link= обязательно в кавычках: парсер разметки Textual
+        # ломается на "://" в значении без кавычек.
+        links = "\n".join(f'  [blue link="{url}"]{name}[/]' for name, url in AUTHOR_LINKS)
         details.update(
             f"[b]{t('support_details_header')}[/]\n"
             f"{t('support_recipient')}: Дуплей Максим Игоревич\n"
             f'{t("support_bank")}: АО "ТБанк"\n'
             f"{t('support_account')}: 40817810500019082167\n"
             f"{t('support_bik')}: 044525974\n"
-            f"{t('support_invoice_note')}"
+            f"{t('support_invoice_note')}\n\n"
+            f"[b]{t('support_links_header')}[/]\n{links}"
         )
         hint = self.query_one("#support_hint", Static)
         hint.update(t("support_hint_line"))
