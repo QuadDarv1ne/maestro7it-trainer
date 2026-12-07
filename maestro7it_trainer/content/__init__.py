@@ -1,25 +1,34 @@
 """Контент курса "Python с нуля": уроки, задачи, правила разблокировки.
 
-После основного курса идут два дополнительных модуля: "SQL" (базы
-данных SQLite) и "Алгоритмы" (поиск, сортировки, рекурсия).
+После основного курса идут три дополнительных модуля: "SQL" (базы
+данных SQLite), "Алгоритмы" (поиск, сортировки, рекурсия) и
+"Сети и ОС" (socket, urllib, pathlib, os, время).
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+import random
+from typing import Any, Dict, List, Optional, Tuple
 
 from .algorithms import LESSONS_29_31
 from .basics import LESSONS_1_7
 from .functions import LESSONS_16_21
 from .loops_collections import LESSONS_8_15
+from .network_os import LESSONS_32_34
 from .oop import LESSONS_22_25
 from .sql import LESSONS_26_28
 
 #: Все уроки курса по порядку.
 LESSONS: List[Dict[str, Any]] = (
-    LESSONS_1_7 + LESSONS_8_15 + LESSONS_16_21 + LESSONS_22_25 + LESSONS_26_28 + LESSONS_29_31
+    LESSONS_1_7
+    + LESSONS_8_15
+    + LESSONS_16_21
+    + LESSONS_22_25
+    + LESSONS_26_28
+    + LESSONS_29_31
+    + LESSONS_32_34
 )
 
 #: Общее количество задач в курсе.
@@ -59,11 +68,53 @@ def course_completed(solved_ids: List[str]) -> bool:
     return len(solved_ids) >= TOTAL_TASKS
 
 
+def next_unsolved_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
+    """Индексы первого нерешённого урока/задачи.
+
+    Возвращает ``(lesson_index, task_index)`` — первую нерешённую задачу
+    в первом доступном уроке, или ``None``, если курс пройден полностью.
+    """
+    for li, lesson in enumerate(LESSONS):
+        if not lesson_unlocked(lesson, li, solved_ids):
+            continue
+        for ti, task in enumerate(lesson["tasks"]):
+            if task["id"] not in solved_ids:
+                return (li, ti)
+    return None
+
+
+def random_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
+    """Случайная нерешённая задача из доступных уроков.
+
+    Уроки фильтруются по ``lesson_unlocked`` — задача не выпадет из
+    ещё заблокированного модуля. Если все доступные задачи решены —
+    возвращает случайную решённую задачу для повторения.
+    Возвращает ``(lesson_index, task_index)`` или ``None``, если задач нет.
+    """
+    candidates: List[Tuple[int, int]] = []
+    for li, lesson in enumerate(LESSONS):
+        if not lesson_unlocked(lesson, li, solved_ids):
+            continue
+        for ti, _task in enumerate(lesson["tasks"]):
+            candidates.append((li, ti))
+    if not candidates:
+        return None
+    random.shuffle(candidates)
+    # Сначала пробуем нерешённые
+    for li, ti in candidates:
+        if LESSONS[li]["tasks"][ti]["id"] not in solved_ids:
+            return (li, ti)
+    # Все решены — повторяем
+    return candidates[0]
+
+
 __all__ = [
     "LESSONS",
     "TOTAL_TASKS",
     "course_completed",
     "lesson_solved_count",
     "lesson_unlocked",
+    "next_unsolved_task",
+    "random_task",
     "task_by_id",
 ]

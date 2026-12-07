@@ -16,12 +16,12 @@ from textual.screen import Screen
 from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
-from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked
+from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked, random_task
 from .content.localized import lesson_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_binding_translations, set_language, t
 from .progress import ProgressStore
-from .screens import LessonScreen
+from .screens import LessonScreen, TaskScreen
 from .theme_mode import (
     MODE_MANUAL,
     MODE_SCHEDULE,
@@ -49,6 +49,7 @@ class MainMenuScreen(Screen):
 
     BINDINGS: ClassVar[list] = [
         Binding("escape", "quit", "binding_quit", id="binding_quit"),
+        Binding("ctrl+p", "random_task", "binding_random", id="binding_random"),
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
@@ -167,6 +168,13 @@ class MainMenuScreen(Screen):
             f"[dim]{t('change_theme_hint')}[/]",
             f"[dim]{t('change_language_hint')}[/]",
         ]
+        daily_goal = int(stats.get("daily_goal") or 0)
+        if daily_goal:
+            done = int(stats.get("solved_today") or 0)
+            line = t("daily_goal_progress", done=done, goal=daily_goal)
+            if done >= daily_goal:
+                line = f"[green]{line} ✓[/]"
+            right.insert(1, f"[b]{t('daily_goal_label')}[/]        {line}")
         self.query_one("#stats_right", Static).update("\n".join(right))
 
     def _refresh_lessons(self, solved_ids: list) -> None:
@@ -223,6 +231,15 @@ class MainMenuScreen(Screen):
 
     def action_themes(self) -> None:
         self.app.push_screen(ThemeScreen(self.store))
+
+    def action_random_task(self) -> None:
+        """Открыть случайную нерешённую задачу (или решённую для повторения)."""
+        solved_ids = list(self.store.load().solved.keys())
+        choice = random_task(solved_ids)
+        if choice is None:
+            return
+        lesson_index, task_index = choice
+        self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
 
     def action_language(self) -> None:
         self.app.push_screen(LanguageScreen(self.store))

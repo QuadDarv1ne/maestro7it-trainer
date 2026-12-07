@@ -8,16 +8,19 @@
 
 **An interactive Python trainer in your terminal.**
 
-Solve tasks, run your code, get instant feedback, earn XP and keep
-a daily learning streak.
+Solve tasks, run your code, get instant feedback, earn XP and keep a daily learning streak.
 
 ![Main menu](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/01_main_menu.png)
 
 **Author:** Maksim Igorevich Dupley
+
 **Maestro7IT Programming School**
-Website: [school-maestro7it.ru](https://school-maestro7it.ru/)
-Email: maksimqwe42@mail.ru
-Version: 1.7.4
+
+**Website:** [school-maestro7it.ru](https://school-maestro7it.ru/)
+
+**Email:** maksimqwe42@mail.ru
+
+**Version:** 1.7.4
 
 > 🇷🇺 Русская документация: [README.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 
@@ -25,10 +28,11 @@ Version: 1.7.4
 
 ## Features
 
-- **106 tasks in 31 lessons** — a complete "Python from scratch" course:
+- **118 tasks in 34 lessons** — a complete "Python from scratch" course:
   from the first `print()` call to classes, inheritance and a final
-  project. After the core course — two extra modules: **SQL**
-  (SQLite databases) and **Algorithms** (search, sorting, recursion).
+  project. After the core course — three extra modules: **SQL**
+  (SQLite databases), **Algorithms** (search, sorting, recursion)
+  and **Networking & OS** (socket, urllib, pathlib, time).
 - **Automatic checking in a separate process.** Student code runs in an
   isolated interpreter with a time limit: an infinite loop never freezes
   the trainer, and errors show a readable traceback.
@@ -83,6 +87,8 @@ Other commands:
 maestro7it-trainer --stats     # student progress in the terminal
 maestro7it-trainer --report    # detailed per-lesson report (for instructors)
 maestro7it-trainer --lessons   # course syllabus
+maestro7it-trainer --next      # the next task to solve
+maestro7it-trainer --daily-goal 5   # daily goal: 5 tasks per day
 maestro7it-trainer --reset     # reset progress
 maestro7it-trainer --themes    # list color themes
 maestro7it-trainer --theme ocean   # start in the "Ocean" theme
@@ -109,6 +115,8 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+R` | run code ("Run" button) |
 | `Ctrl+S` | check task ("Check" button) |
 | `Ctrl+H` | task hint ("Hint" button) |
+| `Ctrl+O` | reset the task code to the starter |
+| `Ctrl+P` | random task (from unlocked lessons) |
 | `Ctrl+T` | pick color theme |
 | `Esc` | go back |
 | `Ctrl+Q` | quit the trainer |
@@ -200,11 +208,20 @@ List themes in the terminal: `maestro7it-trainer --themes`.
 | 30 | Sorting | bubble sort, selection sort, merging lists |
 | 31 | Recursion | factorial, Fibonacci, fast exponentiation |
 
+**Extra module "Networking & OS"** — standard-library networking and
+system tools:
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 32 | Networking: addresses, ports, sockets | IPv4, ports, `socket`, localhost |
+| 33 | HTTP requests without libraries | URL params, `quote/unquote`, status codes |
+| 34 | OS: paths, environment and time | `pathlib`, environment, `datetime`, timing |
+
 ## XP and levels
 
 Each solved task earns 20-40 XP depending on difficulty, plus a
-**+10 XP bonus for the first attempt**. The course contains 3230 base XP
-(up to 4290 with bonuses): completing the whole course guarantees the
+**+10 XP bonus for the first attempt**. The course contains 3530 base XP
+(up to 4710 with bonuses): completing the whole course guarantees the
 top level.
 
 | Level | Name | XP threshold |
@@ -242,7 +259,7 @@ Achievements unlock automatically after solving tasks:
 | ▤ | Data keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 106 course tasks |
+| ♛ | Code Maestro | all 118 course tasks |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -266,13 +283,14 @@ maestro7it-trainer/
 │   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └── content/                # course: 31 lessons, 106 tasks
+│   └───content/                # course: 34 lessons, 118 tasks
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21
 │       ├── oop.py              # lessons 22-25
 │       ├── sql.py              # lessons 26-28 (SQL module)
 │       ├── algorithms.py       # lessons 29-31 (Algorithms module)
+│       ├── network_os.py       # lessons 32-34 (Networking & OS module)
 │       └── hints.py            # hints for every task
 └── tests/                      # pytest: content, checker, progress, UI
 ```

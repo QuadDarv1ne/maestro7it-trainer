@@ -102,6 +102,8 @@ class Progress:
     student_name: Optional[str] = None
     #: Язык интерфейса: ru / en / zh (см. i18n.py)
     language: str = DEFAULT_LANGUAGE
+    #: Дневная цель: сколько задач решать в день (0 — выключено)
+    daily_goal: int = 0
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -122,6 +124,11 @@ class Progress:
 
     def is_solved(self, task_id: str) -> bool:
         return task_id in self.solved
+
+    def solved_today(self) -> int:
+        """Сколько задач решено сегодня (по дате первого решения)."""
+        today = date.today().isoformat()
+        return sum(1 for solved_date in self.solved.values() if solved_date == today)
 
 
 class ProgressStore:
@@ -151,6 +158,7 @@ class ProgressStore:
                 theme_schedule=raw.get("theme_schedule"),
                 student_name=raw.get("student_name"),
                 language=raw.get("language") or DEFAULT_LANGUAGE,
+                daily_goal=int(raw.get("daily_goal", 0)),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -173,6 +181,7 @@ class ProgressStore:
             "theme_schedule": progress.theme_schedule,
             "student_name": progress.student_name,
             "language": progress.language,
+            "daily_goal": progress.daily_goal,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -214,6 +223,7 @@ class ProgressStore:
                 "theme_schedule": progress.theme_schedule,
                 "student_name": progress.student_name,
                 "language": progress.language,
+                "daily_goal": progress.daily_goal,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -249,6 +259,7 @@ class ProgressStore:
             theme_schedule=data.get("theme_schedule"),
             student_name=data.get("student_name"),
             language=data.get("language") or DEFAULT_LANGUAGE,
+            daily_goal=int(data.get("daily_goal", 0)),
         )
         if merge:
             current = self.load()
@@ -264,6 +275,9 @@ class ProgressStore:
             # Язык интерфейса: переносим, если текущий не задан явно
             if imported.language in LANGUAGES and current.language == DEFAULT_LANGUAGE:
                 current.language = imported.language
+            # Дневная цель: переносим, если у текущего не задана
+            if imported.daily_goal and not current.daily_goal:
+                current.daily_goal = imported.daily_goal
             current.xp = max(current.xp, imported.xp)
             current.streak_days = max(current.streak_days, imported.streak_days)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
@@ -302,6 +316,16 @@ class ProgressStore:
         progress = self.load()
         progress.language = language
         self.save(progress)
+
+    def save_daily_goal(self, goal: int) -> None:
+        """Запомнить дневную цель (0 — выключить)."""
+        progress = self.load()
+        progress.daily_goal = max(0, int(goal))
+        self.save(progress)
+
+    def load_daily_goal(self) -> int:
+        """Сохранённая дневная цель (0 — выключена)."""
+        return self.load().daily_goal
 
     def load_language(self) -> str:
         """Сохранённый язык интерфейса (по умолчанию ru)."""
@@ -403,4 +427,6 @@ class ProgressStore:
             "streak": progress.streak_days,
             "last_solved_date": progress.last_solved_date,
             "first_run_date": progress.first_run_date,
+            "solved_today": progress.solved_today(),
+            "daily_goal": progress.daily_goal,
         }

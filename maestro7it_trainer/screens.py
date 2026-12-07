@@ -197,6 +197,7 @@ class TaskScreen(Screen):
         Binding("ctrl+r", "run", "binding_run", id="binding_run"),
         Binding("ctrl+s", "check", "binding_check", id="binding_check"),
         Binding("ctrl+h", "hint", "binding_hint", id="binding_hint"),
+        Binding("ctrl+o", "reset_code", "binding_reset_code", id="binding_reset_code"),
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
@@ -365,6 +366,13 @@ class TaskScreen(Screen):
             self.task_index += 1
             self._load_task()
 
+    def action_reset_code(self) -> None:
+        """Вернуть редактор к стартовому коду задачи."""
+        editor = self.query_one("#code", TextArea)
+        editor.text = task_starter(self.current_task)
+        output = self.query_one("#output", RichLog)
+        output.write(f"[dim]{t('code_reset')}[/]")
+
     def action_hint(self) -> None:
         """Показать подсказку к задаче (не влияет на XP и попытки)."""
         output = self.query_one("#output", RichLog)
@@ -525,6 +533,14 @@ class TaskScreen(Screen):
                     self.app.notify(
                         f"{achievement['icon']} {achievement_description(achievement)}",
                         title=f"{t('achievement_word')}: {achievement_title(achievement)}",
+                        severity="information",
+                        timeout=6,
+                    )
+                progress = self.store.load()
+                if progress.daily_goal and progress.solved_today() == progress.daily_goal:
+                    self.app.notify(
+                        t("daily_goal_reached", goal=progress.daily_goal),
+                        title=t("daily_goal_title"),
                         severity="information",
                         timeout=6,
                     )

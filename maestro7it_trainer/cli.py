@@ -6,6 +6,8 @@
 * ``maestro7it-trainer --stats``    — показать прогресс в терминале;
 * ``maestro7it-trainer --report``   — подробный отчёт по урокам (для преподавателя);
 * ``maestro7it-trainer --lessons``  — показать программу курса;
+* ``maestro7it-trainer --next``     — следующая задача для решения;
+* ``maestro7it-trainer --daily-goal 5`` — дневная цель (задач в день);
 * ``maestro7it-trainer --reset``    — сбросить прогресс;
 * ``maestro7it-trainer --themes``   — список тем оформления;
 * ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой;
@@ -30,7 +32,7 @@ import sys
 from typing import List, Optional, Tuple, cast
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
-from .content import LESSONS, TOTAL_TASKS
+from .content import LESSONS, TOTAL_TASKS, next_unsolved_task
 from .content.localized import lesson_title, task_title
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore
@@ -260,6 +262,18 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_lessons"),
     )
     parser.add_argument(
+        "--next",
+        action="store_true",
+        dest="next_task",
+        help=t("cli_help_next"),
+    )
+    parser.add_argument(
+        "--daily-goal",
+        metavar="N",
+        type=int,
+        help=t("cli_help_daily_goal"),
+    )
+    parser.add_argument(
         "--reset",
         action="store_true",
         help=t("cli_help_reset"),
@@ -336,6 +350,36 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         if args.lessons:
             _print_lessons()
+            return 0
+
+        if args.daily_goal is not None:
+            goal = max(0, int(args.daily_goal))
+            try:
+                store.save_daily_goal(goal)
+            except OSError:
+                pass
+            if goal:
+                print(t("cli_daily_goal_set", goal=goal))
+            return 0
+
+        if args.next_task:
+            progress = store.load()
+            choice = next_unsolved_task(list(progress.solved.keys()))
+            if choice is None:
+                print(t("cli_course_complete"))
+            else:
+                lesson_index, task_index = choice
+                task = LESSONS[lesson_index]["tasks"][task_index]
+                print(f"{__title__} — {t('cli_next_header')}")
+                print(
+                    t(
+                        "cli_next_lesson_task",
+                        lesson=lesson_index + 1,
+                        task=task_index + 1,
+                        title=task_title(task),
+                    )
+                )
+                print(f"{t('xp')}: {task['xp']}")
             return 0
 
         if args.reset:

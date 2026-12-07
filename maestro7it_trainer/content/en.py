@@ -3574,4 +3574,550 @@ TRANSLATIONS: Dict[str, Any] = {
         "Base: len(text) <= 1 - True; the outer characters differ - False, otherwise "
         "recurse on text[1:-1]."
     ),
+    # ----------------------------------------------- lesson 32 (network)
+    "lesson.l32": {
+        "title": "Networking: addresses, ports and sockets",
+        "intro": (
+            "Every computer on a network has an address (IP), and every\n"
+            "program has a port (a number from 0 to 65535). Data is\n"
+            'exchanged through a socket - a "plug" between two programs:\n\n'
+            "```python\n"
+            "import socket\n"
+            "\n"
+            "sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n"
+            "sock.settimeout(3)        # do not wait longer than 3 seconds\n"
+            'sock.connect(("127.0.0.1", 8080))\n'
+            'sock.sendall(b"ping")     # bytes go over the wire, not strings!\n'
+            "data = sock.recv(1024)    # read up to 1024 bytes\n"
+            "sock.close()\n"
+            "```\n\n"
+            'The address `127.0.0.1` (localhost) means "this very\n'
+            'computer" - handy for learning programs. A server and a\n'
+            "client are two sides of one conversation: the server listens\n"
+            "on a port, the client connects. Get a host address with\n"
+            "`socket.gethostbyname(host)`, and your machine name with\n"
+            "`socket.gethostname()`.\n\n"
+            "The tasks of this lesson do not need a real network: sockets\n"
+            "are checked on localhost addresses and by parsing strings."
+        ),
+    },
+    "task.l32t1": {
+        "title": "Parsing an IP address",
+        "statement": (
+            "Implement a function `parse_ipv4(address)` that validates an\n"
+            "IPv4 string: four numbers from 0 to 255 separated by dots.\n"
+            "Return the list of numbers, or `None` if the address is\n"
+            "invalid.\n\n"
+            "```python\n"
+            'parse_ipv4("192.168.1.1")   # [192, 168, 1, 1]\n'
+            'parse_ipv4("256.1.1.1")     # None (256 > 255)\n'
+            'parse_ipv4("1.2.3")         # None (not four parts)\n'
+            'parse_ipv4("a.b.c.d")       # None (not numbers)\n'
+            "```\n\n"
+            'Split the string with `split(".")`, check the number of\n'
+            "parts and each number: a string of digits (`isdigit`) and a\n"
+            "value of at most 255."
+        ),
+        "tests": [
+            {"args": ["192.168.1.1"], "expected": [192, 168, 1, 1]},
+            {"args": ["0.0.0.0"], "expected": [0, 0, 0, 0]},
+            {"args": ["255.255.255.255"], "expected": [255, 255, 255, 255]},
+            {"args": ["256.1.1.1"], "expected": None},
+            {"args": ["1.2.3"], "expected": None},
+            {"args": ["1.2.3.4.5"], "expected": None},
+            {"args": ["a.b.c.d"], "expected": None},
+            {"args": [""], "expected": None},
+        ],
+        "solution": (
+            "def parse_ipv4(address):\n"
+            '    parts = address.split(".")\n'
+            "    if len(parts) != 4:\n"
+            "        return None\n"
+            "    numbers = []\n"
+            "    for part in parts:\n"
+            "        if not part.isdigit():\n"
+            "            return None\n"
+            "        value = int(part)\n"
+            "        if value > 255:\n"
+            "            return None\n"
+            "        numbers.append(value)\n"
+            "    return numbers\n"
+        ),
+    },
+    "hint.l32t1": (
+        'split("."), check len(parts) == 4, each part.isdigit() and int(part) <= 255; '
+        "any violation - return None."
+    ),
+    "task.l32t2": {
+        "title": "Checking a port number",
+        "statement": (
+            "Implement a function `check_port(port)`: return `True` if\n"
+            "`port` is a valid port number (an integer from 1 to 65535),\n"
+            "otherwise `False`. Strings and fractional numbers are not\n"
+            "ports.\n\n"
+            "```python\n"
+            "check_port(80)      # True\n"
+            "check_port(8080)    # True\n"
+            "check_port(0)       # False (port 0 is reserved)\n"
+            "check_port(65536)   # False (too large)\n"
+            'check_port("80")    # False (a string is not a port)\n'
+            "```\n\n"
+            "Type check: `isinstance(port, int)` - but careful, `bool` is\n"
+            "also an `int` in Python, and the port `True` is invalid."
+        ),
+        "tests": [
+            {"args": [80], "expected": True},
+            {"args": [65535], "expected": True},
+            {"args": [1], "expected": True},
+            {"args": [0], "expected": False},
+            {"args": [-1], "expected": False},
+            {"args": [65536], "expected": False},
+            {"args": ["80"], "expected": False},
+            {"args": [True], "expected": False},
+            {"args": [3.5], "expected": False},
+        ],
+        "solution": (
+            "def check_port(port):\n"
+            "    if isinstance(port, bool) or not isinstance(port, int):\n"
+            "        return False\n"
+            "    return 1 <= port <= 65535\n"
+        ),
+    },
+    "hint.l32t2": ("isinstance(port, bool) or not int - False; otherwise 1 <= port <= 65535."),
+    "task.l32t3": {
+        "title": "Host name to address",
+        "statement": (
+            "Implement a function `describe_host(host)` that returns a\n"
+            "dictionary describing the host:\n\n"
+            '- `"name"` - the host name;\n'
+            '- `"ip"` - the first IPv4 address of that name;\n'
+            '- `"loopback"` - `True` if the address starts with `"127."`.\n\n'
+            "Use `socket.gethostbyname(host)` for the lookup.\n\n"
+            "```python\n"
+            'describe_host("localhost")\n'
+            "# {'name': 'localhost', 'ip': '127.0.0.1', 'loopback': True}\n"
+            "```\n\n"
+            "If the host is not found, `gethostbyname` raises\n"
+            "`socket.gaierror` - catch it and return `None`."
+        ),
+        "tests": [
+            {
+                "args": ["localhost"],
+                "expected": {"name": "localhost", "ip": "127.0.0.1", "loopback": True},
+            },
+        ],
+        "solution": (
+            "import socket\n"
+            "\n"
+            "\n"
+            "def describe_host(host):\n"
+            "    try:\n"
+            "        ip = socket.gethostbyname(host)\n"
+            "    except socket.gaierror:\n"
+            "        return None\n"
+            "    return {\n"
+            '        "name": host,\n'
+            '        "ip": ip,\n'
+            '        "loopback": ip.startswith("127."),\n'
+            "    }\n"
+        ),
+    },
+    "hint.l32t3": (
+        "ip = socket.gethostbyname(host) in try/except socket.gaierror: return None; "
+        'loopback - ip.startswith("127."). '
+    ),
+    "task.l32t4": {
+        "title": "Echo server in a list",
+        "statement": (
+            "A client and a server exchange messages. Implement a\n"
+            "function `echo_session(messages)` that imitates a talk with\n"
+            "an echo server: return the list of server responses, where\n"
+            "each response is the client message in upper case with the\n"
+            'prefix `"ECHO: "`.\n\n'
+            "```python\n"
+            'echo_session(["hello", "bye"])\n'
+            "# ['ECHO: HELLO', 'ECHO: BYE']\n"
+            "```\n\n"
+            "Remember: strings travel over the wire as bytes, but here we\n"
+            "work with strings - as after `recv().decode()`."
+        ),
+        "tests": [
+            {"args": [["hello", "bye"]], "expected": ["ECHO: HELLO", "ECHO: BYE"]},
+            {"args": [[]], "expected": []},
+            {"args": [["ping"]], "expected": ["ECHO: PING"]},
+        ],
+        "solution": (
+            "def echo_session(messages):\n"
+            '    return ["ECHO: " + message.upper() for message in messages]\n'
+        ),
+    },
+    "hint.l32t4": ('A list comprehension: "ECHO: " + message.upper() for each message. '),
+    # ----------------------------------------------- lesson 33 (HTTP)
+    "lesson.l33": {
+        "title": "HTTP requests without libraries",
+        "intro": (
+            "The web is HTTP: a client sends a request (method, address,\n"
+            "headers), the server replies (status code, headers, body).\n"
+            "Python offers two levels:\n\n"
+            "```python\n"
+            "from urllib.request import urlopen\n"
+            "from urllib.parse import urlencode\n"
+            "\n"
+            'url = "https://api.example.com/search?" + urlencode({"q": "python"})\n'
+            "with urlopen(url, timeout=5) as response:\n"
+            "    status = response.status        # 200 - success\n"
+            '    body = response.read().decode("utf-8")\n'
+            "```\n\n"
+            "The status code tells the result: `200` - success, `404` -\n"
+            "not found, `500` - server error. The query string (after\n"
+            '`?`) is built from "key=value" pairs, and spaces and non-\n'
+            "ASCII letters must be encoded - `urlencode` and `quote` do\n"
+            "that.\n\n"
+            "The tasks of this lesson do not touch the network: we parse\n"
+            "ready-made response strings and build correct URLs."
+        ),
+    },
+    "task.l33t1": {
+        "title": "Building a URL with parameters",
+        "statement": (
+            "Implement a function `build_query(base, params)` that attaches\n"
+            "a query string built from the `params` dictionary to the `base`\n"
+            'address: "key=value" pairs joined by `&`, keys in sorted order,\n'
+            "values encoded with `urllib.parse.quote` (a space becomes\n"
+            "`%20`). If `params` is empty - return `base` unchanged.\n\n"
+            "```python\n"
+            'build_query("https://api.test/search", {"q": "py thon", "page": 2})\n'
+            "# 'https://api.test/search?page=2&q=py%20thon'\n"
+            'build_query("https://api.test", {})\n'
+            "# 'https://api.test'\n"
+            "```\n\n"
+            "Sorting matters: the same URL is easier to cache and compare\n"
+            "in tests."
+        ),
+        "tests": [
+            {
+                "args": ["https://api.test/search", {"q": "py thon", "page": 2}],
+                "expected": "https://api.test/search?page=2&q=py%20thon",
+            },
+            {"args": ["https://api.test", {}], "expected": "https://api.test"},
+            {
+                "args": ["https://a.ru", {"b": "1", "a": "2"}],
+                "expected": "https://a.ru?a=2&b=1",
+            },
+        ],
+        "solution": (
+            "from urllib.parse import quote\n"
+            "\n"
+            "\n"
+            "def build_query(base, params):\n"
+            "    if not params:\n"
+            "        return base\n"
+            "    pairs = []\n"
+            "    for key in sorted(params):\n"
+            "        value = quote(str(params[key]))\n"
+            '        pairs.append(str(key) + "=" + value)\n'
+            '    return base + "?" + "&".join(pairs)\n'
+        ),
+    },
+    "hint.l33t1": (
+        "if not params: return base; for key in sorted(params): pairs.append(str(key) "
+        '+ "=" + quote(str(params[key]))); base + "?" + "&".join(pairs).'
+    ),
+    "task.l33t2": {
+        "title": "Parsing a query string",
+        "statement": (
+            "Implement a function `parse_query(query)` that parses a URL\n"
+            "query string (the text after `?`) into a dictionary:\n"
+            "`\"a=1&b=2\"` becomes `{'a': '1', 'b': '2'}`. Decode values with\n"
+            "`urllib.parse.unquote` (`%20` is a space). Skip pairs without\n"
+            "an `=` sign. An empty string gives an empty dictionary.\n\n"
+            "```python\n"
+            'parse_query("q=py%20thon&page=2")\n'
+            "# {'q': 'py thon', 'page': '2'}\n"
+            'parse_query("")          # {}\n'
+            'parse_query("flag")      # {} (no = sign in the pair)\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": ["q=py%20thon&page=2"],
+                "expected": {"q": "py thon", "page": "2"},
+            },
+            {"args": [""], "expected": {}},
+            {"args": ["flag"], "expected": {}},
+            {"args": ["a=1&b=2"], "expected": {"a": "1", "b": "2"}},
+        ],
+        "solution": (
+            "from urllib.parse import unquote\n"
+            "\n"
+            "\n"
+            "def parse_query(query):\n"
+            "    result = {}\n"
+            '    for pair in query.split("&"):\n'
+            '        if "=" not in pair:\n'
+            "            continue\n"
+            '        key, value = pair.split("=", 1)\n'
+            "        result[key] = unquote(value)\n"
+            "    return result\n"
+        ),
+    },
+    "hint.l33t2": (
+        'for pair in query.split("&"): if "=" not in pair: continue; key, value = '
+        'pair.split("=", 1); result[key] = unquote(value).'
+    ),
+    "task.l33t3": {
+        "title": "Reading the response status",
+        "statement": (
+            "Implement a function `describe_status(code)` that maps an\n"
+            'HTTP status code to a category: `"ok"` for 2xx (200-299),\n'
+            '`"redirect"` for 3xx (300-399), `"client_error"` for 4xx\n'
+            '(400-499), `"server_error"` for 5xx (500-599), otherwise\n'
+            '`"unknown"`.\n\n'
+            "```python\n"
+            "describe_status(200)   # 'ok'\n"
+            "describe_status(404)   # 'client_error'\n"
+            "describe_status(503)   # 'server_error'\n"
+            "describe_status(600)   # 'unknown'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [200], "expected": "ok"},
+            {"args": [299], "expected": "ok"},
+            {"args": [301], "expected": "redirect"},
+            {"args": [404], "expected": "client_error"},
+            {"args": [500], "expected": "server_error"},
+            {"args": [503], "expected": "server_error"},
+            {"args": [600], "expected": "unknown"},
+            {"args": [99], "expected": "unknown"},
+        ],
+        "solution": (
+            "def describe_status(code):\n"
+            "    if 200 <= code < 300:\n"
+            '        return "ok"\n'
+            "    if 300 <= code < 400:\n"
+            '        return "redirect"\n'
+            "    if 400 <= code < 500:\n"
+            '        return "client_error"\n'
+            "    if 500 <= code < 600:\n"
+            '        return "server_error"\n'
+            '    return "unknown"\n'
+        ),
+    },
+    "hint.l33t3": (
+        'A chain of if 200 <= code < 300: "ok"; 300-399: "redirect"; 400-499: '
+        '"client_error"; 500-599: "server_error"; otherwise "unknown". '
+    ),
+    "task.l33t4": {
+        "title": "Parsing headers",
+        "statement": (
+            'HTTP headers arrive as lines like "Name: value". Implement\n'
+            "a function `parse_headers(lines)` that collects them into a\n"
+            "dictionary: the name in lower case, the value stripped of\n"
+            "surrounding spaces. Skip lines without a colon.\n\n"
+            "```python\n"
+            'parse_headers(["Content-Type: text/html", "Server : nginx"])\n'
+            "# {'content-type': 'text/html', 'server': 'nginx'}\n"
+            'parse_headers(["no colon here"])   # {}\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [["Content-Type: text/html", "Server : nginx"]],
+                "expected": {"content-type": "text/html", "server": "nginx"},
+            },
+            {"args": [["no colon here"]], "expected": {}},
+            {"args": [[]], "expected": {}},
+        ],
+        "solution": (
+            "def parse_headers(lines):\n"
+            "    headers = {}\n"
+            "    for line in lines:\n"
+            '        if ":" not in line:\n'
+            "            continue\n"
+            '        name, value = line.split(":", 1)\n'
+            "        headers[name.strip().lower()] = value.strip()\n"
+            "    return headers\n"
+        ),
+    },
+    "hint.l33t4": (
+        'if ":" not in line: continue; name, value = line.split(":", 1); '
+        "headers[name.strip().lower()] = value.strip()."
+    ),
+    # ----------------------------------------------- lesson 34 (OS)
+    "lesson.l34": {
+        "title": "OS: paths, environment and time",
+        "intro": (
+            "Programs do not live in a vacuum: they read files, check\n"
+            "environment variables, measure time. Python tools:\n\n"
+            "```python\n"
+            "import os\n"
+            "from pathlib import Path\n"
+            "from datetime import datetime\n"
+            "import time\n"
+            "\n"
+            'path = Path.home() / "students" / "grade.txt"   # a cross-platform path\n'
+            'os.environ.get("M7T_HOME", "")     # an environment variable\n'
+            "datetime.now().strftime(\"%Y-%m-%d\")  # '2026-12-07'\n"
+            "start = time.perf_counter()          # measuring execution time\n"
+            "```\n\n"
+            "`pathlib` builds a path from parts with `/` and works the\n"
+            "same on Windows (`\\`) and Linux (`/`). Environment variables\n"
+            "pass settings to a program without changing its code.\n"
+            "`strftime` turns a date into a string by a template, and\n"
+            "`perf_counter` is the most precise timer for measurements."
+        ),
+    },
+    "task.l34t1": {
+        "title": "Building a path from parts",
+        "statement": (
+            "Implement a function `build_path(folder, name, ext)` that\n"
+            "assembles the path `folder/name.ext` with `pathlib.Path` and\n"
+            "returns it as a string in POSIX form (the `/` separator, the\n"
+            "`as_posix()` method). An empty folder - the path is just the\n"
+            "name with the extension.\n\n"
+            "```python\n"
+            'build_path("docs", "report", "txt")   # \'docs/report.txt\'\n'
+            'build_path("", "readme", "md")        # \'readme.md\'\n'
+            'build_path("a/b", "f", "csv")         # \'a/b/f.csv\'\n'
+            "```\n\n"
+            "POSIX form is handy for URLs and tests: the path reads the\n"
+            "same on Windows and Linux. Add the extension to the name\n"
+            'with `name + "." + ext`.'
+        ),
+        "tests": [
+            {"args": ["docs", "report", "txt"], "expected": "docs/report.txt"},
+            {"args": ["", "readme", "md"], "expected": "readme.md"},
+            {"args": ["a/b", "f", "csv"], "expected": "a/b/f.csv"},
+        ],
+        "solution": (
+            "from pathlib import Path\n"
+            "\n"
+            "\n"
+            "def build_path(folder, name, ext):\n"
+            '    filename = name + "." + ext\n'
+            "    if folder:\n"
+            "        return (Path(folder) / filename).as_posix()\n"
+            "    return Path(filename).as_posix()\n"
+        ),
+    },
+    "hint.l34t1": (
+        'filename = name + "." + ext; a non-empty folder - '
+        "(Path(folder) / filename).as_posix(), otherwise Path(filename).as_posix(). "
+    ),
+    "task.l34t2": {
+        "title": "Settings in a dictionary",
+        "statement": (
+            "Program settings often live in the environment - the\n"
+            "`os.environ` dictionary. Implement a function\n"
+            "`read_setting(env, name, default)` that returns the value of\n"
+            "`name` from the `env` dictionary converted to lower case. If\n"
+            "the key is missing - return `default` as is (without touching\n"
+            "its case).\n\n"
+            "```python\n"
+            'read_setting({"M7T_MODE": "FAST"}, "M7T_MODE", "slow")\n'
+            "# 'fast'\n"
+            'read_setting({}, "M7T_MODE", "Auto")   # \'Auto\'\n'
+            "```\n\n"
+            "The dictionary works like `os.environ`: `env.get(name)`\n"
+            "returns the value or `None` when the key is missing."
+        ),
+        "tests": [
+            {
+                "args": [{"M7T_MODE": "FAST"}, "M7T_MODE", "slow"],
+                "expected": "fast",
+            },
+            {"args": [{}, "M7T_MODE", "Auto"], "expected": "Auto"},
+            {
+                "args": [{"A": "MixEd"}, "A", ""],
+                "expected": "mixed",
+            },
+        ],
+        "solution": (
+            "def read_setting(env, name, default):\n"
+            "    value = env.get(name)\n"
+            "    if value is None:\n"
+            "        return default\n"
+            "    return value.lower()\n"
+        ),
+    },
+    "hint.l34t2": ("value = env.get(name); None - return default, otherwise value.lower(). "),
+    "task.l34t3": {
+        "title": "A date to a string and back",
+        "statement": (
+            "Implement two functions:\n\n"
+            '- `format_day(year, month, day)` - the `"YYYY-MM-DD"` string\n'
+            '  from numbers (`strftime("%Y-%m-%d")`);\n'
+            "- `parse_day(text)` - the tuple `(year, month, day)` from a\n"
+            "  string of that format (`datetime.strptime`).\n\n"
+            "```python\n"
+            "format_day(2026, 12, 7)          # '2026-12-07'\n"
+            'parse_day("2026-12-07")          # (2026, 12, 7)\n'
+            "format_day(2026, 3, 5)           # '2026-03-05' (leading zeros!)\n"
+            "```\n\n"
+            "If the string does not match the format, `strptime` raises a\n"
+            "`ValueError` - catch it in `parse_day` and return `None`."
+        ),
+        "tests": [
+            {"args": [2026, 12, 7], "expected": "2026-12-07"},
+            {"args": [2026, 3, 5], "expected": "2026-03-05"},
+            {"args": [1999, 1, 1], "expected": "1999-01-01"},
+        ],
+        "solution": (
+            "from datetime import datetime\n"
+            "\n"
+            "\n"
+            "def format_day(year, month, day):\n"
+            '    return datetime(year, month, day).strftime("%Y-%m-%d")\n'
+            "\n"
+            "\n"
+            "def parse_day(text):\n"
+            "    try:\n"
+            '        parsed = datetime.strptime(text, "%Y-%m-%d")\n'
+            "    except ValueError:\n"
+            "        return None\n"
+            "    return (parsed.year, parsed.month, parsed.day)\n"
+        ),
+    },
+    "hint.l34t3": (
+        'format_day: datetime(year, month, day).strftime("%Y-%m-%d"); parse_day: '
+        'strptime(text, "%Y-%m-%d") in try/except ValueError -> None, return '
+        "(parsed.year, parsed.month, parsed.day)."
+    ),
+    "task.l34t4": {
+        "title": "Measuring execution time",
+        "statement": (
+            "Implement a function `is_fast_enough(action, limit_ms)` that\n"
+            "measures the execution time of `action()` with the\n"
+            "`time.perf_counter()` timer and returns `True` if it took\n"
+            "less than `limit_ms` milliseconds, otherwise `False`.\n\n"
+            "```python\n"
+            "is_fast_enough(lambda: sum(range(1000)), 500)   # True\n"
+            "is_fast_enough(lambda: time.sleep(0.2), 100)    # False\n"
+            "```\n\n"
+            "Milliseconds are seconds multiplied by 1000:\n"
+            "`(end - start) * 1000 < limit_ms`."
+        ),
+        "tests": [
+            {"args": ["sum_range", 500], "expected": True},
+            {"args": ["sleep_short", 50], "expected": False},
+        ],
+        "solution": (
+            "import time\n"
+            "\n"
+            "\n"
+            "def is_fast_enough(action, limit_ms):\n"
+            "    actions = {\n"
+            '        "sum_range": lambda: sum(range(1000)),\n'
+            '        "sleep_short": lambda: time.sleep(0.2),\n'
+            "    }\n"
+            "    start = time.perf_counter()\n"
+            "    actions[action]()\n"
+            "    elapsed = (time.perf_counter() - start) * 1000\n"
+            "    return elapsed < limit_ms\n"
+        ),
+    },
+    "hint.l34t4": (
+        "start = time.perf_counter(); action(); elapsed = (time.perf_counter() - "
+        "start) * 1000; return elapsed < limit_ms. "
+    ),
 }

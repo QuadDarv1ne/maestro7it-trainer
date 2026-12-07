@@ -146,6 +146,21 @@ HINTS: Dict[str, str] = {
     "l31t3": "if exp == 0: return 1; half = quick_pow(base, exp // 2); чётная степень — half * half, нечётная — half * half * base.",
     "l31t4": "База: if n < 10: return n; шаг: digit_sum(n // 10) + n % 10 — остальное число плюс последняя цифра.",
     "l31t5": "База: len(text) <= 1 — True; крайние символы не равны — False, иначе рекурсия на text[1:-1].",
+    # ----------------------------------------------- урок 32 (сети)
+    "l32t1": 'split("."), проверьте len(parts) == 4, каждый part.isdigit() и int(part) <= 255; любое нарушение — None.',
+    "l32t2": "isinstance(port, bool) или не int — False; иначе 1 <= port <= 65535.",
+    "l32t3": 'ip = socket.gethostbyname(host) в try/except socket.gaierror: return None; loopback — ip.startswith("127.").',
+    "l32t4": 'Списковое включение: "ECHO: " + message.upper() для каждого message.',
+    # ----------------------------------------------- урок 33 (HTTP)
+    "l33t1": 'if not params: return base; for key in sorted(params): pairs.append(str(key) + "=" + quote(str(params[key]))); base + "?" + "&".join(pairs).',
+    "l33t2": 'for pair in query.split("&"): if "=" not in pair: continue; key, value = pair.split("=", 1); result[key] = unquote(value).',
+    "l33t3": 'Цепочка if 200 <= code < 300: "ok"; 300–399: "redirect"; 400–499: "client_error"; 500–599: "server_error"; иначе "unknown".',
+    "l33t4": 'if ":" not in line: continue; name, value = line.split(":", 1); headers[name.strip().lower()] = value.strip().',
+    # ----------------------------------------------- урок 34 (ОС)
+    "l34t1": 'filename = name + "." + ext; folder непуст — (Path(folder) / filename).as_posix(), иначе Path(filename).as_posix().',
+    "l34t2": "value = env.get(name); None — вернуть default, иначе value.lower().",
+    "l34t3": 'format_day: datetime(year, month, day).strftime("%Y-%m-%d"); parse_day: strptime(text, "%Y-%m-%d") в try/except ValueError -> None, вернуть (parsed.year, parsed.month, parsed.day).',
+    "l34t4": "start = time.perf_counter(); action(); elapsed = (time.perf_counter() - start) * 1000; return elapsed < limit_ms.",
 }
 
 
