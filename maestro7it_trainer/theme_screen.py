@@ -19,9 +19,9 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
-from textual.widgets import Button, Footer, Header, ListItem, ListView, Static
+from textual.widgets import Button, Header, ListItem, ListView, Static
 
-from .i18n import apply_binding_translations, t
+from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_mode import (
     MODE_MANUAL,
@@ -32,6 +32,7 @@ from .theme_mode import (
     theme_for_time,
 )
 from .themes import THEMES, THEMES_BY_ID, theme_description, theme_title
+from .ui_widgets import M7TFooter
 
 
 def _swatches(theme_id: str) -> str:
@@ -121,11 +122,12 @@ class ThemeScreen(Screen):
                 yield Button(t("theme_mode_schedule"), id="mode_schedule", variant="default")
             yield ListView(id="theme_list")
             yield Static(t("theme_preview_hint"), id="theme_hint")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("theme_screen_title")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self.original_theme = self.app.theme
 
         self._refresh_header()

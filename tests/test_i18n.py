@@ -258,3 +258,71 @@ def test_cli_unknown_language_rejected():
         except SystemExit as exc:
             assert exc.code == 2
     assert "invalid choice" in buffer.getvalue()
+
+
+# ------------------------------------------------- определение языка ОС
+def test_locale_to_language_formats():
+    from maestro7it_trainer.i18n import _locale_to_language
+
+    assert _locale_to_language("ru_RU.UTF-8") == "ru"
+    assert _locale_to_language("en_US") == "en"
+    assert _locale_to_language("zh_CN") == "zh"
+    assert _locale_to_language("zh-Hans") == "zh"
+    assert _locale_to_language("ru:en") == "ru"
+    assert _locale_to_language("Russian_Russia") == "ru"
+    assert _locale_to_language("English_United States") == "en"
+    assert _locale_to_language("Chinese_China") == "zh"
+    assert _locale_to_language("de_DE.UTF-8") is None
+    assert _locale_to_language("") is None
+    assert _locale_to_language(None) is None
+
+
+def test_detect_system_language_from_env(monkeypatch):
+    import locale as locale_mod
+
+    from maestro7it_trainer import i18n
+
+    monkeypatch.setattr(os, "environ", {"LANG": "en_US.UTF-8"}, raising=False)
+    monkeypatch.setattr(locale_mod, "getlocale", lambda: (None, None))
+    assert i18n.detect_system_language() == "en"
+
+    monkeypatch.setattr(os, "environ", {"LC_ALL": "zh_CN.UTF-8"}, raising=False)
+    assert i18n.detect_system_language() == "zh"
+
+
+def test_detect_system_language_from_locale(monkeypatch):
+    import locale as locale_mod
+
+    from maestro7it_trainer import i18n
+
+    monkeypatch.setattr(os, "environ", {}, raising=False)
+    monkeypatch.setattr(locale_mod, "getlocale", lambda: ("Russian_Russia", "1251"))
+    assert i18n.detect_system_language() == "ru"
+
+
+def test_detect_system_language_unknown_falls_back(monkeypatch):
+    import locale as locale_mod
+
+    from maestro7it_trainer import i18n
+
+    monkeypatch.setattr(os, "environ", {}, raising=False)
+    monkeypatch.setattr(locale_mod, "getlocale", lambda: (None, None))
+    assert i18n.detect_system_language() == DEFAULT_LANGUAGE
+
+
+def test_ensure_language_autodetects_on_first_run(monkeypatch, tmp_path):
+    from maestro7it_trainer import progress as progress_mod
+
+    monkeypatch.setattr(progress_mod, "detect_system_language", lambda: "en")
+    store = ProgressStore(str(tmp_path / "nope" / "progress.json"))
+    assert store.ensure_language() == "en"
+
+
+def test_ensure_language_uses_saved_when_file_exists(monkeypatch, tmp_path):
+    from maestro7it_trainer import progress as progress_mod
+
+    monkeypatch.setattr(progress_mod, "detect_system_language", lambda: "en")
+    store = ProgressStore(str(tmp_path / "progress.json"))
+    store.save_language("zh")
+    # Файл есть — автоопределение не зовём, берём сохранённый выбор.
+    assert store.ensure_language() == "zh"

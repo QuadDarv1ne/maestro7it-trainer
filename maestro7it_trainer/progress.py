@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .achievements import ACHIEVEMENTS_TOTAL, new_achievements
 from .content import TOTAL_TASKS
-from .i18n import DEFAULT_LANGUAGE, LANGUAGES, t
+from .i18n import DEFAULT_LANGUAGE, LANGUAGES, detect_system_language, t
 from .theme_mode import DEFAULT_DARK_FROM, DEFAULT_DARK_TO, MODE_MANUAL, parse_schedule
 
 #: Таблица уровней: (порог XP, ключ названия уровня в i18n).
@@ -331,6 +331,19 @@ class ProgressStore:
         """Сохранённый язык интерфейса (по умолчанию ru)."""
         language = self.load().language
         return language if language in LANGUAGES else DEFAULT_LANGUAGE
+
+    def ensure_language(self) -> str:
+        """Язык интерфейса: сохранённый, а при первом запуске — язык ОС.
+
+        Первый запуск — это отсутствие файла прогресса. Пока ученик сам не
+        выбрал язык (меню ``Ctrl+L`` или флаг ``--language``), интерфейс
+        автоматически получает язык операционной системы. После первого же
+        сохранения прогресса используется сохранённый выбор, а не локаль
+        системы, — так язык не «плавает» при смене региона в ОС.
+        """
+        if os.path.exists(self.path):
+            return self.load_language()
+        return detect_system_language()
 
     def save_theme_mode(
         self,

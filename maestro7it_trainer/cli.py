@@ -336,11 +336,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     store = ProgressStore()
     saved_language: Optional[str] = None
     try:
-        saved_language = store.load_language()
+        saved_language = store.ensure_language()
     except OSError:
         saved_language = None
     # Язык применяем до создания парсера: help-строки argparse локализуются
-    # в build_parser(). Приоритет: флаг --language, затем сохранённый выбор.
+    # в build_parser(). Приоритет: флаг --language, затем сохранённый выбор
+    # (а при первом запуске — автоопределение по локали ОС).
     set_language(_prescan_language(argv) or saved_language)
     parser = build_parser()
     args = parser.parse_args(argv)

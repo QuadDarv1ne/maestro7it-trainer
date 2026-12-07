@@ -13,7 +13,9 @@ import html
 import os
 from dataclasses import dataclass
 from datetime import date
-from typing import Optional
+from typing import List, Optional
+
+from rich.cells import cell_len
 
 from . import __author__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
@@ -53,51 +55,75 @@ def certificate_text(
     store: ProgressStore,
     name: Optional[str] = None,
 ) -> str:
-    """Сформировать текстовый сертификат (для терминала и .txt)."""
+    """Сформировать текстовый сертификат (для терминала и .txt).
+
+    Ширина рамки подбирается по самой длинной строке, а центрирование
+    учитывает отображаемую ширину символов (``cell_len``), иначе китайские
+    и другие полноширинные символы «разъезжались» бы с рамкой.
+    """
     progress = store.load()
     student = _student_name(store, name)
     stats = store.stats()
     today = date.today().strftime("%d.%m.%Y")
 
-    width = 72
-    line = "=" * width
-    thin = "-" * width
     started = progress.first_run_date or "—"
     streak = stats["streak"]
     attempts_total = sum(progress.attempts.values())
 
-    center = lambda text: text.center(width).rstrip()  # noqa: E731
+    center_texts: List[str] = [
+        t("certificate"),
+        f'"{__title__}" · "{t("course_name")}"',
+        t("certificate_awarded_to"),
+        f"**{student}**",
+        t("certificate_for_course", tasks=TOTAL_TASKS, lessons=len(LESSONS)),
+        t(
+            "certificate_solved",
+            solved=len(progress.solved),
+            total=TOTAL_TASKS,
+            xp=stats["xp"],
+        ),
+        t(
+            "certificate_level_streak",
+            level=stats["level_name"],
+            streak=streak,
+            attempts=attempts_total,
+        ),
+        t("certificate_dates", started=started, today=today),
+        f"{__school__} · {__site__}",
+        f"{__title__} {__version__} · {t('certificate_author', author=__author__)}",
+    ]
+
+    width = max(72, max(cell_len(text) for text in center_texts))
+    line = "=" * width
+    thin = "-" * width
+
+    def center(text: str) -> str:
+        pad = width - cell_len(text)
+        if pad <= 0:
+            return text
+        left = pad // 2
+        return " " * left + text + " " * (pad - left)
 
     rows = [
         line,
-        center(t("certificate")),
-        center(f'"{__title__}" · "{t("course_name")}"'),
+        center(center_texts[0]),
+        center(center_texts[1]),
         thin,
-        center(t("certificate_awarded_to")),
+        center(center_texts[2]),
         "",
-        center(f"**{student}**"),
+        center(center_texts[3]),
         "",
-        center(t("certificate_for_course", tasks=TOTAL_TASKS, lessons=len(LESSONS))),
-        center(
-            t("certificate_solved", solved=len(progress.solved), total=TOTAL_TASKS, xp=stats["xp"])
-        ),
-        center(
-            t(
-                "certificate_level_streak",
-                level=stats["level_name"],
-                streak=streak,
-                attempts=attempts_total,
-            )
-        ),
+        center(center_texts[4]),
+        center(center_texts[5]),
+        center(center_texts[6]),
         "",
-        center(t("certificate_dates", started=started, today=today)),
+        center(center_texts[7]),
         thin,
-        center(f"{__school__} · {__site__}"),
-        center(f"{__title__} {__version__} · {t('certificate_author', author=__author__)}"),
+        center(center_texts[8]),
+        center(center_texts[9]),
         line,
     ]
-    text = "\n".join(rows)
-    return text
+    return "\n".join(rows)
 
 
 def certificate_html(

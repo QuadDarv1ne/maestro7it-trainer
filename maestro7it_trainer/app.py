@@ -13,13 +13,13 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.screen import Screen
-from textual.widgets import Footer, Header, ListItem, ListView, ProgressBar, Static
+from textual.widgets import Header, ListItem, ListView, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked, random_task
 from .content.localized import lesson_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
-from .i18n import apply_binding_translations, set_language, t
+from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
 from .screens import LessonScreen, TaskScreen
 from .theme_mode import (
@@ -32,6 +32,7 @@ from .theme_mode import (
 )
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
+from .ui_widgets import M7TFooter
 
 
 def _banner() -> str:
@@ -118,15 +119,17 @@ class MainMenuScreen(Screen):
         with Horizontal(id="progress_row"):
             yield ProgressBar(id="course_progress", show_percentage=False, show_eta=False)
             yield Static(id="progress_label")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("main_menu")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self.refresh_all()
 
     def on_screen_resume(self) -> None:
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self.refresh_all()
 
     def refresh_all(self) -> None:
@@ -300,8 +303,9 @@ class CoachApp(App):
 
     def on_mount(self) -> None:
         register_themes(self)
-        # Применяем язык интерфейса
-        stored = self.store.load_language()
+        # Применяем язык интерфейса: флаг CLI, затем сохранённый выбор,
+        # а при первом запуске — автоопределение по локали ОС.
+        stored = self.store.ensure_language()
         set_language(self._requested_language or stored)
         self.theme = self._initial_theme()
         self.push_screen(MainMenuScreen(self.store))

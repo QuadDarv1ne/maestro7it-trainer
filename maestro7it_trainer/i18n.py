@@ -13,6 +13,8 @@
 
 from __future__ import annotations
 
+import locale
+import os
 from typing import Dict, Optional
 
 #: Поддерживаемые языки: код -> название (в самом языке).
@@ -1241,14 +1243,14 @@ BINDING_KEYS = (
 
 
 def apply_binding_translations(screen: object) -> int:
-    """Локализовать описания биндингов экрана перед показом.
+    """Локализовать описания биндингов экрана и приложения перед показом.
 
-    В BINDINGS экранов подписи — литеральные ключи i18n ("binding_quit").
-    Textual копирует их в экземплярную карту биндингов при создании экрана,
-    поэтому после смены языка описания нужно заменить вручную. Биндинг ищется
-    по полю ``id`` (оно задано в BINDINGS и не меняется при замене описания),
-    поэтому повторные вызовы после смены языка работают. Возвращает число
-    заменённых описаний.
+    В BINDINGS экранов и приложения подписи — литеральные ключи i18n
+    ("binding_quit"). Textual копирует их в экземплярную карту биндингов
+    при создании экрана, поэтому после смены языка описания нужно заменить
+    вручную. Биндинг ищется по полю ``id`` (оно задано в BINDINGS и не
+    меняется при замене описания), поэтому повторные вызовы после смены
+    языка работают. Возвращает число заменённых описаний.
     """
     from dataclasses import replace as _dc_replace
 
@@ -1276,11 +1278,94 @@ def apply_binding_translations(screen: object) -> int:
     return replaced
 
 
+def apply_app_binding_translations(app: object) -> int:
+    """Локализовать описания app-level биндингов (видны в футере всех экранов).
+
+    На экранах вызывается apply_binding_translations(), но карта биндингов
+    самого приложения отдельно не переводилась — пункты Ctrl+Q/Ctrl+T
+    отображались сырыми ключами ("binding_quit"). Вызывается вместе с ней
+    при показе и смене языка.
+    """
+    from dataclasses import replace as _dc_replace
+
+    bindings_map = getattr(app, "_bindings", None)
+    if bindings_map is None:
+        return 0
+    replaced = 0
+    for key, key_bindings in list(bindings_map.key_to_bindings.items()):
+        new_list = list(key_bindings)
+        changed = False
+        for index, binding in enumerate(new_list):
+            if binding.id in BINDING_KEYS:
+                new_list[index] = _dc_replace(binding, description=t(binding.id))
+                changed = True
+        if changed:
+            bindings_map.key_to_bindings[key] = new_list
+            replaced += len(new_list)
+    if replaced:
+        refresh = getattr(app, "refresh_bindings", None)
+        if callable(refresh):
+            refresh()
+    return replaced
+
+
+#: Полные названия языков, которые возвращает локаль Windows (``getlocale``):
+#: "Russian_Russia", "English_United States", "Chinese_China".
+_FULL_LANGUAGE_NAMES: Dict[str, str] = {
+    "russian": "ru",
+    "english": "en",
+    "chinese": "zh",
+    "mandarin": "zh",
+    "zh-hans": "zh",
+    "zh-hant": "zh",
+}
+
+
+def _locale_to_language(raw: Optional[str]) -> Optional[str]:
+    """Свести строку локали к коду ru/en/zh или вернуть None.
+
+    Понимает POSIX-формат ("ru_RU.UTF-8", "zh-Hans", "LANGUAGE=ru:en")
+    и Windows-названия ("Russian_Russia").
+    """
+    if not raw:
+        return None
+    value = raw.split(":", 1)[0]  # "ru:en" -> "ru"
+    value = value.split(".", 1)[0]  # "ru_RU.UTF-8" -> "ru_RU"
+    value = value.replace("-", "_")
+    prefix = value.split("_", 1)[0].lower()
+    if prefix in LANGUAGES:
+        return prefix
+    return _FULL_LANGUAGE_NAMES.get(prefix) or _FULL_LANGUAGE_NAMES.get(
+        value.lower().replace("_", "-")
+    )
+
+
+def detect_system_language() -> str:
+    """Определить язык интерфейса по локали операционной системы.
+
+    Используется при первом запуске, пока язык не выбран пользователем.
+    Приоритет: переменные окружения POSIX (LC_ALL, LC_MESSAGES, LANGUAGE,
+    LANG), затем локаль Python (на Windows отражает язык системы).
+    Распознаются ru/en/zh; при неизвестной локали — язык по умолчанию (ru).
+    """
+    for variable in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
+        code = _locale_to_language(os.environ.get(variable))
+        if code:
+            return code
+    try:
+        code = _locale_to_language(locale.getlocale()[0])
+    except (ValueError, TypeError):
+        code = None
+    return code or DEFAULT_LANGUAGE
+
+
 __all__ = [
     "BINDING_KEYS",
     "DEFAULT_LANGUAGE",
     "LANGUAGES",
+    "apply_app_binding_translations",
     "apply_binding_translations",
+    "detect_system_language",
     "get_language",
     "language_name",
     "set_language",

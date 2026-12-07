@@ -11,7 +11,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
-from textual.widgets import Footer, Header, ListItem, ListView, Static
+from textual.widgets import Header, ListItem, ListView, Static
 
 from .achievements import (
     ACHIEVEMENTS,
@@ -21,6 +21,7 @@ from .achievements import (
 )
 from .i18n import (
     LANGUAGES,
+    apply_app_binding_translations,
     apply_binding_translations,
     get_language,
     language_name,
@@ -28,6 +29,7 @@ from .i18n import (
     t,
 )
 from .progress import ProgressStore
+from .ui_widgets import M7TFooter
 
 # -------------------------------------------------------------------
 # QR-код СБП (мерчант Т-Банка, ссылка tbank-online.com): матрица
@@ -142,11 +144,12 @@ class LanguageScreen(Screen):
             yield Static(id="lang_header")
             yield ListView(id="lang_list")
             yield Static(id="lang_hint")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("language_title")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self._refresh_header()
         lang_list = self.query_one("#lang_list", ListView)
         current = get_language()
@@ -229,11 +232,12 @@ class AchievementsScreen(Screen):
         with Vertical():
             yield Static(id="ach_header")
             yield ListView(id="ach_list")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("achievements_title")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self._refresh()
 
     def on_screen_resume(self) -> None:
@@ -309,11 +313,12 @@ class HelpScreen(Screen):
             yield Static(id="help_header")
             yield Static(id="help_keys", markup=True)
             yield Static(id="help_hint")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("help_title")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self._refresh()
 
     def _refresh(self) -> None:
@@ -417,11 +422,12 @@ class SupportScreen(Screen):
                 yield Static(_qr_rich(), id="support_qr", markup=True)
                 yield Static(id="support_details", markup=True)
             yield Static(id="support_hint")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = t("support_title")
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self._refresh()
 
     def on_screen_resume(self) -> None:

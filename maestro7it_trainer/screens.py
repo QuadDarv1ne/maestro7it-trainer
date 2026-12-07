@@ -20,7 +20,6 @@ from textual.css.query import NoMatches
 from textual.screen import Screen
 from textual.widgets import (
     Button,
-    Footer,
     Header,
     ListItem,
     ListView,
@@ -44,9 +43,10 @@ from .content.localized import (
 )
 from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
-from .i18n import apply_binding_translations, t
+from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
+from .ui_widgets import M7TFooter
 
 #: Максимальный размер файла с кодом, который можно перетащить в редактор.
 MAX_DROPPED_FILE_SIZE = 64 * 1024
@@ -135,15 +135,17 @@ class LessonScreen(Screen):
         yield Static(id="lesson_title")
         yield Markdown(lesson_intro(self.lesson), id="lesson_intro")
         yield ListView(id="task_list")
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = lesson_title(self.lesson)
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self.refresh_tasks()
 
     def on_screen_resume(self) -> None:
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self.refresh_tasks()
 
     def refresh_tasks(self) -> None:
@@ -277,11 +279,12 @@ class TaskScreen(Screen):
                     yield Button(t("next"), id="btn_next", variant="primary", disabled=True)
                 yield Static("", id="attempts_info")
                 yield RichLog(id="output", markup=True, highlight=False)
-        yield Footer()
+        yield M7TFooter()
 
     def on_mount(self) -> None:
         self.sub_title = task_title(self.current_task)
         apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
         self._load_task()
 
     def _load_task(self) -> None:
