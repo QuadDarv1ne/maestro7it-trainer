@@ -16,6 +16,7 @@ from textual import events, work
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.css.query import NoMatches
 from textual.screen import Screen
 from textual.widgets import (
     Button,
@@ -404,7 +405,7 @@ class TaskScreen(Screen):
         stdin_text = ""
         try:
             stdin_text = self.query_one("#stdin_area", TextArea).text
-        except Exception:
+        except NoMatches:
             pass
         output = self.query_one("#output", RichLog)
         output.clear()
@@ -506,7 +507,9 @@ class TaskScreen(Screen):
                 lesson_total = len(self.lesson["tasks"])
                 solved_in_lesson = lesson_solved_count(self.lesson, solved_ids)
                 if solved_in_lesson == lesson_total:
-                    lines.append(f"[green]{t('lesson_completed', title=self.lesson['title'])}[/]")
+                    lines.append(
+                        f"[green]{t('lesson_completed', title=lesson_title(self.lesson))}[/]"
+                    )
                 for line in lines:
                     output.write(line)
                 self.app.notify(

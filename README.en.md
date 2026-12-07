@@ -3,8 +3,8 @@
 [![CI](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![Python](https://img.shields.io/pypi/pyversions/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
-[![License](https://img.shields.io/badge/license-commercial-blue)](LICENSE)
-[![Документация RU](https://img.shields.io/badge/docs-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue)](README.md)
+[![License](https://img.shields.io/badge/license-commercial-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE)
+[![Документация RU](https://img.shields.io/badge/docs-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 
 **An interactive Python trainer in your terminal.**
 
@@ -19,13 +19,13 @@ Website: [school-maestro7it.ru](https://school-maestro7it.ru/)
 Email: maksimqwe42@mail.ru
 Version: 1.7.3
 
-> 🇷🇺 Русская документация: [README.md](README.md)
+> 🇷🇺 Русская документация: [README.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 
 ---
 
 ## Features
 
-- **100 tasks in 31 lessons** — a complete "Python from scratch" course:
+- **106 tasks in 31 lessons** — a complete "Python from scratch" course:
   from the first `print()` call to classes, inheritance and a final
   project. After the core course — two extra modules: **SQL**
   (SQLite databases) and **Algorithms** (search, sorting, recursion).
@@ -57,7 +57,7 @@ Version: 1.7.3
 - **Lessons open in order**: the next one unlocks when you solve at
   least half of the previous lesson's tasks.
 - **Works offline** — internet is only needed for installation.
-- **Compatible with Python 3.9-3.13** on Windows, macOS and Linux.
+- **Compatible with Python 3.9-3.14** on Windows, macOS and Linux.
 
 ## Installation
 
@@ -203,8 +203,8 @@ List themes in the terminal: `maestro7it-trainer --themes`.
 ## XP and levels
 
 Each solved task earns 20-40 XP depending on difficulty, plus a
-**+10 XP bonus for the first attempt**. The course contains 2740 base XP
-(up to 3670 with bonuses): completing the whole course guarantees the
+**+10 XP bonus for the first attempt**. The course contains 3230 base XP
+(up to 4290 with bonuses): completing the whole course guarantees the
 top level.
 
 | Level | Name | XP threshold |
@@ -242,7 +242,7 @@ Achievements unlock automatically after solving tasks:
 | ▤ | Data keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 100 course tasks |
+| ♛ | Code Maestro | all 106 course tasks |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -266,7 +266,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └── content/                # course: 31 lessons, 100 tasks
+│   └── content/                # course: 31 lessons, 106 tasks
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21
@@ -295,7 +295,7 @@ pre-commit run --all-files   # one-shot check of the whole repository
 ```
 
 CI (GitHub Actions) runs ruff, mypy and the test suite on a
-Windows/macOS/Linux × Python 3.9-3.13 matrix on every push and PR.
+Windows/macOS/Linux × Python 3.9-3.14 matrix on every push and PR.
 
 Reference solutions live next to the tasks in `content/` — they power
 the hidden tests and are available to school instructors.
@@ -367,5 +367,5 @@ This program is a commercial product. Copyright (c) 2026-present
 Maksim Igorevich Dupley, Maestro7IT Programming School. All exclusive
 rights belong to the rights holder. No part of the program, including
 the source code, may be used, copied, modified or distributed without
-the rights holder's permission. Full terms — in the [LICENSE](LICENSE)
+the rights holder's permission. Full terms — in the [LICENSE](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE)
 file (Russian).

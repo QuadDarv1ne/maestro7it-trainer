@@ -35,7 +35,13 @@ from .content.localized import lesson_title, task_title
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore
 from .theme_mode import THEME_MODES, parse_schedule
-from .themes import DEFAULT_THEME, THEMES, resolve_theme
+from .themes import (
+    DEFAULT_THEME,
+    THEMES,
+    resolve_theme,
+    theme_description,
+    theme_title,
+)
 
 
 def _print_lessons() -> None:
@@ -91,7 +97,10 @@ def _print_themes(store: ProgressStore) -> None:
     print(f"{__title__} — {t('cli_themes_title')}\n")
     for theme in THEMES:
         mark = "*" if theme["id"] == current else " "
-        print(f" {mark} {theme['title']:<12} {theme['id']:<12} {theme['description']}")
+        print(
+            f" {mark} {theme_title(theme['id']):<12} {theme['id']:<12} "
+            f"{theme_description(theme['id'])}"
+        )
     print(t("cli_select_theme"))
     print(t("cli_select_theme_tui"))
 

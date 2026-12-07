@@ -75,6 +75,49 @@ def test_completion_dataclass():
     assert c.insert == "print"
 
 
+# ------------------------------------------------- подсказки автодополнения
+def test_completion_hints_exist_in_all_languages():
+    """Каждый ключ i18n из подсказок автодополнения есть во всех языках.
+
+    Регрессия: метод добавили в _METHOD_HINTS/_MODULE_MEMBERS, а перевод
+    забыли — t() вернул бы русский текст в en/zh-интерфейсе.
+    """
+    from maestro7it_trainer.editor import _METHOD_HINTS, _MODULE_MEMBERS
+    from maestro7it_trainer.i18n import _STRINGS
+
+    keys = list(_METHOD_HINTS.values())
+    for members in _MODULE_MEMBERS.values():
+        keys.extend(hint for _, hint in members)
+
+    assert len(keys) == len(set(keys)), "дубликаты ключей i18n в подсказках"
+    for key in keys:
+        for lang in ("ru", "en", "zh"):
+            value = _STRINGS[lang].get(key)
+            assert value, f"{lang}: нет строки {key} для автодополнения"
+            assert "{" not in value, f"{lang}/{key}: незаполненный плейсхолдер в {value!r}"
+
+
+def test_method_hints_match_real_attributes():
+    """Имена методов из _METHOD_HINTS существуют у встроенных типов или sqlite3.
+
+    Регрессия на опечатки в названиях методов (молча не показывались бы
+    в списке дополнений).
+    """
+    import sqlite3
+
+    from maestro7it_trainer.editor import _METHOD_HINTS
+
+    builtin_attrs: set = set()
+    for typ in (str, list, dict, set, tuple):
+        builtin_attrs.update(dir(typ))
+    sql_attrs = set(dir(sqlite3.Connection)) | set(dir(sqlite3.Cursor))
+
+    for method in _METHOD_HINTS:
+        assert method in builtin_attrs or method in sql_attrs, (
+            f"метод {method!r} не существует ни у одного поддерживаемого типа"
+        )
+
+
 # ---------------------------------------------------------------- UI-часть
 def _run_headless(scenario) -> None:
     """Запустить headless-сценарий: CoachApp с временным хранилищем."""

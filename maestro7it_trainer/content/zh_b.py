@@ -222,14 +222,14 @@ TRANSLATIONS: Dict[str, Any] = {
             "实现函数 `long_words(words, n)`，它返回长度**严格大于** `n`\n"
             "的单词列表。顺序保持不变。\n\n"
             "```python\n"
-            'long_words(["py", "code", "大师"], 3)\n'
-            "# ['code', '大师']\n"
+            'long_words(["py", "code", "程序设计"], 3)\n'
+            "# ['code', '程序设计']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [["py", "code", "大师"], 3],
-                "expected": ["code", "大师"],
+                "args": [["py", "code", "程序设计"], 3],
+                "expected": ["code", "程序设计"],
             },
             {"args": [["a"], 0], "expected": ["a"]},
             {"args": [[], 1], "expected": []},
@@ -1142,6 +1142,91 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l26t4": "SELECT grade FROM students GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC LIMIT 1 — 频率放在 ORDER BY，相等时较小的成绩靠 ASC 得到。",
+    "task.l26t5": {
+        "title": "用 SUM 求成绩总和",
+        "statement": (
+            "实现函数 `sum_grades(rows)`：创建表\n"
+            "`students (name TEXT, grade INTEGER)`，插入记录，\n"
+            "返回所有成绩的总和。\n\n"
+            "```python\n"
+            'sum_grades([["安雅", 5], ["鲍里斯", 4]])  # 9\n'
+            "sum_grades([])                           # 0\n"
+            "```\n\n"
+            "聚合函数 `SUM(grade)` 把列中的所有值相加。\n"
+            "对空表它返回 `NULL`（在 Python 中是 `None`）——\n"
+            "这种情况要返回 `0`。"
+        ),
+        "tests": [
+            {"args": [[["安雅", 5], ["鲍里斯", 4]]], "expected": 9},
+            {"args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]]], "expected": 12},
+            {"args": [[]], "expected": 0},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def sum_grades(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT SUM(grade) FROM students")\n'
+            "    value = cur.fetchone()[0]\n"
+            "    if value is None:\n"
+            "        return 0\n"
+            "    return value\n"
+        ),
+    },
+    "hint.l26t5": "SUM(grade) 对空表返回 NULL（在 Python 中是 None）——这种情况要返回 0。",
+    "task.l26t6": {
+        "title": "统计以某个字母开头的名字",
+        "statement": (
+            "实现函数 `count_names(rows, letter)`：创建表\n"
+            "`students (name TEXT, grade INTEGER)`，插入记录，\n"
+            "返回以字母 `letter` 开头的名字数量。\n\n"
+            "```python\n"
+            'count_names([["安雅", 5], ["鲍里斯", 4], ["安德烈", 3]], "安")\n'
+            "# 2\n"
+            'count_names([["安雅", 5]], "鲍")  # 0\n'
+            "```\n\n"
+            '模式 `letter + "%"` 代入 `LIKE ?`，而统计满足条件的行\n'
+            "用 `COUNT(*)`。"
+        ),
+        "tests": [
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 4], ["安德烈", 3]], "安"],
+                "expected": 2,
+            },
+            {"args": [[["安雅", 5]], "鲍"], "expected": 0},
+            {"args": [[["鲍里斯", 3], ["薇拉", 4]], "鲍"], "expected": 1},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def count_names(rows, letter):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT COUNT(*) FROM students WHERE name LIKE ?",\n'
+            '        (letter + "%",),\n'
+            "    )\n"
+            "    return cur.fetchone()[0]\n"
+        ),
+    },
+    "hint.l26t6": 'SELECT COUNT(*) FROM students WHERE name LIKE ?，模式为 letter + "%"。',
     # --------------------------------------------------------------- lesson 27
     "lesson.l27": {
         "title": "查询：排序与聚合",
@@ -1333,6 +1418,100 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l27t4": "一条查询同时返回两个值：SELECT MIN(grade), MAX(grade) FROM students — 它们以元组形式返回。",
+    "task.l27t5": {
+        "title": "成绩按降序排列",
+        "statement": (
+            "实现函数 `unique_grades(rows)`：创建表\n"
+            "`students (name TEXT, grade INTEGER)`，插入记录，\n"
+            "返回不同成绩的列表——从大到小。\n\n"
+            "```python\n"
+            'unique_grades([["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]])\n'
+            "# [5, 4]\n"
+            'unique_grades([["安雅", 3]])  # [3]\n'
+            "```\n\n"
+            "重复值由 `DISTINCT` 去除：查询\n"
+            "`SELECT DISTINCT grade FROM students ORDER BY grade DESC`\n"
+            "会把每个值只返回一次。"
+        ),
+        "tests": [
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]]],
+                "expected": [5, 4],
+            },
+            {"args": [[["安雅", 3]]], "expected": [3]},
+            {
+                "args": [[["安雅", 4], ["鲍里斯", 3], ["薇拉", 4], ["格里沙", 5]]],
+                "expected": [5, 4, 3],
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def unique_grades(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT DISTINCT grade FROM students ORDER BY grade DESC"\n'
+            "    )\n"
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l27t5": "SELECT DISTINCT grade FROM students ORDER BY grade DESC — DISTINCT 去除重复值，ORDER BY 决定顺序。",
+    "task.l27t6": {
+        "title": "高于平均分的成绩",
+        "statement": (
+            "实现函数 `grades_above_avg(rows)`：创建表\n"
+            "`students (name TEXT, grade INTEGER)`，插入记录，\n"
+            "返回成绩严格大于班级平均分的学生数量。\n\n"
+            "```python\n"
+            'grades_above_avg([["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]])  # 1\n'
+            'grades_above_avg([["安雅", 4], ["鲍里斯", 4]])                # 0\n'
+            "```\n\n"
+            "平均值可以直接用在条件里：子查询\n"
+            "`WHERE grade > (SELECT AVG(grade) FROM students)` 会把每行\n"
+            "与平均值比较。"
+        ),
+        "tests": [
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]]],
+                "expected": 1,
+            },
+            {"args": [[["安雅", 4], ["鲍里斯", 4]]], "expected": 0},
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 3], ["格里沙", 5]]],
+                "expected": 2,
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def grades_above_avg(rows):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students VALUES (?, ?)", rows\n'
+            "    )\n"
+            "    conn.commit()\n"
+            "    cur.execute(\n"
+            '        "SELECT COUNT(*) FROM students "\n'
+            '        "WHERE grade > (SELECT AVG(grade) FROM students)"\n'
+            "    )\n"
+            "    return cur.fetchone()[0]\n"
+        ),
+    },
+    "hint.l27t6": "统计满足 WHERE grade > (SELECT AVG(grade) FROM students) 的行——子查询会把每个成绩与平均值比较。",
     # --------------------------------------------------------------- lesson 28
     "lesson.l28": {
         "title": "修改数据：UPDATE 和 DELETE",
@@ -1552,6 +1731,112 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l28t4": "不带 WHERE 的 UPDATE 会改所有行：SET grade = MIN(grade + ?, 5) — SQL 函数 MIN 返回两个值中较小的。",
+    "task.l28t5": {
+        "title": "重命名学生",
+        "statement": (
+            "实现函数 `rename_student(rows, old, new)`：\n"
+            "创建表 `students (id INTEGER PRIMARY KEY,\n"
+            "name TEXT, grade INTEGER)`，插入记录，把名字 `old`\n"
+            "改为 `new`，并按插入顺序返回名字列表。\n\n"
+            "```python\n"
+            'rename_student([["安雅", 4], ["鲍里斯", 5]], "安雅", "安娜")\n'
+            "# ['安娜', '鲍里斯']\n"
+            'rename_student([["安雅", 4]], "奥利亚", "克谢尼娅")  # [\'安雅\']\n'
+            "```\n\n"
+            "如果表中没有名字 `old`，`UPDATE` 不会修改任何行——\n"
+            "不会引发错误。"
+        ),
+        "tests": [
+            {
+                "args": [[["安雅", 4], ["鲍里斯", 5]], "安雅", "安娜"],
+                "expected": ["安娜", "鲍里斯"],
+            },
+            {"args": [[["安雅", 4]], "奥利亚", "克谢尼娅"], "expected": ["安雅"]},
+            {
+                "args": [[["安雅", 3], ["鲍里斯", 2]], "鲍里斯", "弗拉德"],
+                "expected": ["安雅", "弗拉德"],
+            },
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def rename_student(rows, old, new):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            "    cur.execute(\n"
+            '        "UPDATE students SET name = ? WHERE name = ?",\n'
+            "        (new, old),\n"
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT name FROM students ORDER BY id")\n'
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l28t5": "UPDATE students SET name = ? WHERE name = ? — 如果旧名字不存在，不会修改任何行。",
+    "task.l28t6": {
+        "title": "按名单删除",
+        "statement": (
+            "实现函数 `remove_named(rows, names)`：创建表\n"
+            "`students (id INTEGER PRIMARY KEY, name TEXT,\n"
+            "grade INTEGER)`，插入记录，删除名字在列表 `names`\n"
+            "中的所有学生。按插入顺序返回剩余学生的名字。\n\n"
+            "```python\n"
+            'remove_named([["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]],\n'
+            "             [\"鲍里斯\"])  # ['安雅', '薇拉']\n"
+            "```\n\n"
+            "SQL 中“名字在列表里”的条件是 `IN`：查询\n"
+            "`DELETE FROM students WHERE name IN (?, ?)` 会删除这两行。\n"
+            "占位符列表这样构造：\n"
+            '`",".join("?" for _ in names)`——不要把值拼接进字符串，\n'
+            "只拼接 `?` 符号。"
+        ),
+        "tests": [
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], ["鲍里斯"]],
+                "expected": ["安雅", "薇拉"],
+            },
+            {
+                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], ["安雅", "薇拉"]],
+                "expected": ["鲍里斯"],
+            },
+            {"args": [[["安雅", 5]], ["奥利亚"]], "expected": ["安雅"]},
+        ],
+        "solution": (
+            "import sqlite3\n"
+            "\n"
+            "\n"
+            "def remove_named(rows, names):\n"
+            '    conn = sqlite3.connect(":memory:")\n'
+            "    cur = conn.cursor()\n"
+            "    cur.execute(\n"
+            '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+            '        "name TEXT, grade INTEGER)"\n'
+            "    )\n"
+            "    cur.executemany(\n"
+            '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+            "        rows,\n"
+            "    )\n"
+            '    placeholders = ",".join("?" for _ in names)\n'
+            "    cur.execute(\n"
+            '        "DELETE FROM students WHERE name IN ("\n'
+            '        + placeholders + ")",\n'
+            "        names,\n"
+            "    )\n"
+            "    conn.commit()\n"
+            '    cur.execute("SELECT name FROM students ORDER BY id")\n'
+            "    return [row[0] for row in cur.fetchall()]\n"
+        ),
+    },
+    "hint.l28t6": '构造占位符：",".join("?" for _ in names)，然后 DELETE FROM students WHERE name IN (...)，把 names 作为参数传入。',
     # --------------------------------------------------------------- lesson 29
     "lesson.l29": {
         "title": "查找：线性与二分",
@@ -2006,7 +2291,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "是否为回文——正着读和反着读一样。返回 `True` 或 `False`。\n\n"
             "```python\n"
             'is_palindrome(" kayak ")   # True\n'
-            'is_palindrome("shalash")  # True\n'
+            'is_palindrome("level")   # True\n'
             'is_palindrome("hello")  # False\n'
             'is_palindrome("")        # True (空字符串是回文)\n'
             'is_palindrome("a")       # True\n'
@@ -2016,7 +2301,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "`text[1:-1]`。"
         ),
         "tests": [
-            {"args": ["shalash"], "expected": True},
+            {"args": ["level"], "expected": True},
             {"args": ["hello"], "expected": False},
             {"args": [""], "expected": True},
             {"args": ["a"], "expected": True},

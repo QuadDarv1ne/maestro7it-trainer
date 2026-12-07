@@ -3,8 +3,8 @@
 [![CI](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![Python](https://img.shields.io/pypi/pyversions/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
-[![License](https://img.shields.io/badge/license-commercial-blue)](LICENSE)
-[![Documentation EN](https://img.shields.io/badge/docs-English-blue)](README.en.md)
+[![License](https://img.shields.io/badge/license-commercial-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE)
+[![Documentation EN](https://img.shields.io/badge/docs-English-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.en.md)
 
 > **Справочная информация**
 >
@@ -33,13 +33,13 @@
 Почта: maksimqwe42@mail.ru
 Версия: 1.7.3
 
-> 🇬🇧 English documentation: [README.en.md](README.en.md)
+> 🇬🇧 English documentation: [README.en.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.en.md)
 
 ---
 
 ## Возможности
 
-- **100 задач в 31 уроке** — полный курс "Python с нуля": от первой
+- **106 задач в 31 уроке** — полный курс "Python с нуля": от первой
   команды `print()` до классов, наследования и итогового проекта.
   После основного курса — два дополнительных модуля:
   **SQL** (базы данных SQLite) и **Алгоритмы** (поиск, сортировки,
@@ -71,7 +71,7 @@
 - **Уроки открываются по порядку**: следующий открывается, когда решено
   хотя бы половина задач предыдущего.
 - **Работает офлайн** — интернет нужен только для установки.
-- **Совместимость с Python 3.9–3.13** на Windows, macOS и Linux.
+- **Совместимость с Python 3.9–3.14** на Windows, macOS и Linux.
 
 ## Установка
 
@@ -217,8 +217,8 @@ maestro7it-trainer --version   # версия
 ## XP и уровни
 
 За каждую решённую задачу начисляется 20–40 XP в зависимости от
-сложности, плюс **+10 XP за первую попытку**. В курсе 2740 XP базовых
-и до 3670 XP с бонусами: полное прохождение курса гарантированно
+сложности, плюс **+10 XP за первую попытку**. В курсе 3230 XP базовых
+и до 4290 XP с бонусами: полное прохождение курса гарантированно
 достигает высшего уровня.
 
 | Уровень | Название | Порог XP |
@@ -258,7 +258,7 @@ maestro7it-trainer --version   # версия
 | ▤ | Хранитель данных | все задачи модуля "SQL" |
 | λ | Алгоритмист | все задачи модуля "Алгоритмы" |
 | ◆ | Экватор | половина задач курса |
-| ♛ | Маэстро кода | все 100 задач курса |
+| ♛ | Маэстро кода | все 106 задач курса |
 
 Открытые достижения видны в панели главного меню и в
 `maestro7it-trainer --stats`; момент открытия сопровождается
@@ -283,7 +283,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 8 тем оформления и их псевдонимы
 │   ├── theme_mode.py           # режимы темы: системная, по времени
 │   ├── theme_screen.py         # экран выбора темы с предпросмотром
-│   └── content/                # курс: 31 урок, 100 задач
+│   └── content/                # курс: 31 урок, 106 задач
 │       ├── basics.py           # уроки 1-7
 │       ├── loops_collections.py# уроки 8-15
 │       ├── functions.py        # уроки 16-21
@@ -312,7 +312,7 @@ pre-commit run --all-files   # разовая проверка всего реп
 ```
 
 CI (GitHub Actions) проверяет линтер ruff, типы mypy и тесты на матрице
-Windows/macOS/Linux × Python 3.9-3.13 при каждом push и pull request.
+Windows/macOS/Linux × Python 3.9-3.14 при каждом push и pull request.
 
 Эталонные решения всех задач лежат рядом с задачами в `content/` —
 они используются автотестами и доступны преподавателям школы.
@@ -386,4 +386,4 @@ twine upload dist/*
 Исключительные права принадлежат правообладателю. Никакая часть
 программы, включая исходный код, не может быть использована,
 скопирована, модифицирована или распространена без разрешения
-правообладателя. Полные условия — в файле [LICENSE](LICENSE).
+правообладателя. Полные условия — в файле [LICENSE](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE).

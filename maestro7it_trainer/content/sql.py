@@ -254,6 +254,115 @@ LESSONS_26_28 = [
                     "    return cur.fetchone()[0]\n"
                 ),
             },
+            {
+                "id": "l26t5",
+                "title": "Сумма оценок через SUM",
+                "statement": (
+                    "Реализуйте функцию `sum_grades(rows)`: создайте таблицу\n"
+                    "`students (name TEXT, grade INTEGER)`, вставьте записи и\n"
+                    "верните сумму всех оценок.\n\n"
+                    "```python\n"
+                    'sum_grades([("Аня", 5), ("Борис", 4)])  # 9\n'
+                    "sum_grades([])                           # 0\n"
+                    "```\n\n"
+                    "Агрегат `SUM(grade)` складывает все значения столбца. По\n"
+                    "пустой таблице он возвращает `NULL` (`None` в Python) —\n"
+                    "этот случай верните как `0`."
+                ),
+                "kind": "func",
+                "target": "sum_grades",
+                "xp": 30,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def sum_grades(rows):\n"
+                    "    # посчитайте сумму оценок через SUM(grade),\n"
+                    "    # для пустой таблицы верните 0\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [[["Аня", 5], ["Борис", 4]]], "expected": 9},
+                    {"args": [[["Аня", 5], ["Борис", 4], ["Вера", 3]]], "expected": 12},
+                    {"args": [[]], "expected": 0},
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def sum_grades(rows):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    '    cur.execute("SELECT SUM(grade) FROM students")\n'
+                    "    value = cur.fetchone()[0]\n"
+                    "    if value is None:\n"
+                    "        return 0\n"
+                    "    return value\n"
+                ),
+            },
+            {
+                "id": "l26t6",
+                "title": "Сколько имён на букву",
+                "statement": (
+                    "Реализуйте функцию `count_names(rows, letter)`: создайте\n"
+                    "таблицу `students (name TEXT, grade INTEGER)`, вставьте\n"
+                    "записи и верните количество имён, начинающихся на букву\n"
+                    "`letter`.\n\n"
+                    "```python\n"
+                    'count_names([("Аня", 5), ("Борис", 4), ("Аркадий", 3)], "А")\n'
+                    "# 2\n"
+                    'count_names([("Аня", 5)], "Б")  # 0\n'
+                    "```\n\n"
+                    'Шаблон `letter + "%"` подставляется в `LIKE ?`, а посчитать\n'
+                    "подходящие строки поможет `COUNT(*)`."
+                ),
+                "kind": "func",
+                "target": "count_names",
+                "xp": 30,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def count_names(rows, letter):\n"
+                    "    # посчитайте имена через WHERE name LIKE ? и COUNT(*)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 5], ["Борис", 4], ["Аркадий", 3]], "А"],
+                        "expected": 2,
+                    },
+                    {"args": [[["Аня", 5]], "Б"], "expected": 0},
+                    {"args": [[["Борис", 3], ["Вера", 4]], "Б"], "expected": 1},
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def count_names(rows, letter):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    "    cur.execute(\n"
+                    '        "SELECT COUNT(*) FROM students WHERE name LIKE ?",\n'
+                    '        (letter + "%",),\n'
+                    "    )\n"
+                    "    return cur.fetchone()[0]\n"
+                ),
+            },
         ],
     },
     {
@@ -496,6 +605,125 @@ LESSONS_26_28 = [
                     "    )\n"
                     "    row = cur.fetchone()\n"
                     "    return (row[0], row[1])\n"
+                ),
+            },
+            {
+                "id": "l27t5",
+                "title": "Оценки в порядке убывания",
+                "statement": (
+                    "Реализуйте функцию `unique_grades(rows)`: создайте таблицу\n"
+                    "`students (name TEXT, grade INTEGER)`, вставьте записи и\n"
+                    "верните список различных оценок — от большей к меньшей.\n\n"
+                    "```python\n"
+                    'unique_grades([("Аня", 5), ("Борис", 4), ("Вера", 5)])\n'
+                    "# [5, 4]\n"
+                    'unique_grades([("Аня", 3)])  # [3]\n'
+                    "```\n\n"
+                    "Дубликаты убирает `DISTINCT`: запрос\n"
+                    "`SELECT DISTINCT grade FROM students ORDER BY grade DESC`\n"
+                    "вернёт каждое значение один раз."
+                ),
+                "kind": "func",
+                "target": "unique_grades",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def unique_grades(rows):\n"
+                    "    # выберите различные оценки через DISTINCT\n"
+                    "    # и отсортируйте их по убыванию\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 5], ["Борис", 4], ["Вера", 5]]],
+                        "expected": [5, 4],
+                    },
+                    {"args": [[["Аня", 3]]], "expected": [3]},
+                    {
+                        "args": [[["Аня", 4], ["Борис", 3], ["Вера", 4], ["Гриша", 5]]],
+                        "expected": [5, 4, 3],
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def unique_grades(rows):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    "    cur.execute(\n"
+                    '        "SELECT DISTINCT grade FROM students ORDER BY grade DESC"\n'
+                    "    )\n"
+                    "    return [row[0] for row in cur.fetchall()]\n"
+                ),
+            },
+            {
+                "id": "l27t6",
+                "title": "Средний балл по группе",
+                "statement": (
+                    "Реализуйте функцию `grades_above_avg(rows)`: создайте таблицу\n"
+                    "`students (name TEXT, grade INTEGER)`, вставьте записи и\n"
+                    "верните количество учеников, чья оценка строго больше\n"
+                    "среднего балла класса.\n\n"
+                    "```python\n"
+                    'grades_above_avg([("Аня", 5), ("Борис", 4), ("Вера", 3)])  # 1\n'
+                    'grades_above_avg([("Аня", 4), ("Борис", 4)])                # 0\n'
+                    "```\n\n"
+                    "Среднее можно считать прямо в условии: подзапрос\n"
+                    "`WHERE grade > (SELECT AVG(grade) FROM students)` сравнит\n"
+                    "каждую строку со средним значением."
+                ),
+                "kind": "func",
+                "target": "grades_above_avg",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def grades_above_avg(rows):\n"
+                    "    # сравните каждую оценку со средней через подзапрос\n"
+                    "    # WHERE grade > (SELECT AVG(grade) ...) и посчитайте COUNT(*)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 5], ["Борис", 4], ["Вера", 3]]],
+                        "expected": 1,
+                    },
+                    {"args": [[["Аня", 4], ["Борис", 4]]], "expected": 0},
+                    {
+                        "args": [[["Аня", 5], ["Борис", 3], ["Вера", 3], ["Гриша", 5]]],
+                        "expected": 2,
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def grades_above_avg(rows):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students VALUES (?, ?)", rows\n'
+                    "    )\n"
+                    "    conn.commit()\n"
+                    "    cur.execute(\n"
+                    '        "SELECT COUNT(*) FROM students "\n'
+                    '        "WHERE grade > (SELECT AVG(grade) FROM students)"\n'
+                    "    )\n"
+                    "    return cur.fetchone()[0]\n"
                 ),
             },
         ],
@@ -768,6 +996,138 @@ LESSONS_26_28 = [
                     "    )\n"
                     "    conn.commit()\n"
                     '    cur.execute("SELECT grade FROM students ORDER BY id")\n'
+                    "    return [row[0] for row in cur.fetchall()]\n"
+                ),
+            },
+            {
+                "id": "l28t5",
+                "title": "Переименовываем ученика",
+                "statement": (
+                    "Реализуйте функцию `rename_student(rows, old, new)`:\n"
+                    "создайте таблицу `students (id INTEGER PRIMARY KEY,\n"
+                    "name TEXT, grade INTEGER)`, вставьте записи, замените имя\n"
+                    "`old` на `new` и верните список имён в порядке вставки.\n\n"
+                    "```python\n"
+                    'rename_student([("Аня", 4), ("Борис", 5)], "Аня", "Анна")\n'
+                    "# ['Анна', 'Борис']\n"
+                    'rename_student([("Аня", 4)], "Оля", "Оксана")  # [\'Аня\']\n'
+                    "```\n\n"
+                    "Если имени `old` в таблице нет, `UPDATE` не изменит ни\n"
+                    "одной строки — ошибки это не вызывает."
+                ),
+                "kind": "func",
+                "target": "rename_student",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def rename_student(rows, old, new):\n"
+                    "    # обновите имя через UPDATE SET name = ? WHERE name = ?\n"
+                    "    # и верните список имён по ORDER BY id\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 4], ["Борис", 5]], "Аня", "Анна"],
+                        "expected": ["Анна", "Борис"],
+                    },
+                    {"args": [[["Аня", 4]], "Оля", "Оксана"], "expected": ["Аня"]},
+                    {
+                        "args": [[["Аня", 3], ["Борис", 2]], "Борис", "Влад"],
+                        "expected": ["Аня", "Влад"],
+                    },
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def rename_student(rows, old, new):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+                    '        "name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+                    "        rows,\n"
+                    "    )\n"
+                    "    cur.execute(\n"
+                    '        "UPDATE students SET name = ? WHERE name = ?",\n'
+                    "        (new, old),\n"
+                    "    )\n"
+                    "    conn.commit()\n"
+                    '    cur.execute("SELECT name FROM students ORDER BY id")\n'
+                    "    return [row[0] for row in cur.fetchall()]\n"
+                ),
+            },
+            {
+                "id": "l28t6",
+                "title": "Удаляем по именам",
+                "statement": (
+                    "Реализуйте функцию `remove_named(rows, names)`: создайте\n"
+                    "таблицу `students (id INTEGER PRIMARY KEY, name TEXT,\n"
+                    "grade INTEGER)`, вставьте записи и удалите всех учеников,\n"
+                    "чьё имя входит в список `names`. Верните имена оставшихся\n"
+                    "в порядке вставки.\n\n"
+                    "```python\n"
+                    'remove_named([("Аня", 5), ("Борис", 3), ("Вера", 4)],\n'
+                    "             [\"Борис\"])  # ['Аня', 'Вера']\n"
+                    "```\n\n"
+                    'Условие "имя в списке" в SQL — это `IN`: запрос\n'
+                    "`DELETE FROM students WHERE name IN (?, ?)` удалит обе\n"
+                    "строки. Список плейсхолдеров соберите так:\n"
+                    '`",".join("?" for _ in names)` — не склеивайте значения строкой,\n'
+                    "только знаки `?`."
+                ),
+                "kind": "func",
+                "target": "remove_named",
+                "xp": 40,
+                "starter": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def remove_named(rows, names):\n"
+                    '    # соберите плейсхолдеры "?, ?, ..." по len(names),\n'
+                    "    # удалите строки через DELETE ... WHERE name IN (...) и\n"
+                    "    # верните имена оставшихся по ORDER BY id\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[["Аня", 5], ["Борис", 3], ["Вера", 4]], ["Борис"]],
+                        "expected": ["Аня", "Вера"],
+                    },
+                    {
+                        "args": [[["Аня", 5], ["Борис", 3], ["Вера", 4]], ["Аня", "Вера"]],
+                        "expected": ["Борис"],
+                    },
+                    {"args": [[["Аня", 5]], ["Оля"]], "expected": ["Аня"]},
+                ],
+                "solution": (
+                    "import sqlite3\n"
+                    "\n"
+                    "\n"
+                    "def remove_named(rows, names):\n"
+                    '    conn = sqlite3.connect(":memory:")\n'
+                    "    cur = conn.cursor()\n"
+                    "    cur.execute(\n"
+                    '        "CREATE TABLE students (id INTEGER PRIMARY KEY, "\n'
+                    '        "name TEXT, grade INTEGER)"\n'
+                    "    )\n"
+                    "    cur.executemany(\n"
+                    '        "INSERT INTO students (name, grade) VALUES (?, ?)",\n'
+                    "        rows,\n"
+                    "    )\n"
+                    '    placeholders = ",".join("?" for _ in names)\n'
+                    "    cur.execute(\n"
+                    '        "DELETE FROM students WHERE name IN ("\n'
+                    '        + placeholders + ")",\n'
+                    "        names,\n"
+                    "    )\n"
+                    "    conn.commit()\n"
+                    '    cur.execute("SELECT name FROM students ORDER BY id")\n'
                     "    return [row[0] for row in cur.fetchall()]\n"
                 ),
             },

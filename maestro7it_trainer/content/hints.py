@@ -114,16 +114,22 @@ HINTS: Dict[str, str] = {
     "l26t2": "SELECT grade ... WHERE name = ?; fetchone() вернёт кортеж или None.",
     "l26t3": 'WHERE name LIKE ? с шаблоном letter + "%" и ORDER BY name; имена — первый столбец каждой строки.',
     "l26t4": "SELECT grade FROM students GROUP BY grade ORDER BY COUNT(*) DESC, grade ASC LIMIT 1 — частота в ORDER BY, а меньшая оценка при равенстве даст ASC.",
+    "l26t5": "SUM(grade) по пустой таблице даёт NULL (None в Python) — этот случай верните как 0.",
+    "l26t6": 'SELECT COUNT(*) FROM students WHERE name LIKE ? с шаблоном letter + "%".',
     # ----------------------------------------------------- урок 27 (SQL)
     "l27t1": "SELECT name FROM students ORDER BY grade DESC LIMIT ? — и соберите первые столбцы строк.",
     "l27t2": "AVG(grade) по пустой таблице даёт NULL (None в Python) — этот случай верните как 0.",
     "l27t3": "SELECT COUNT(*) FROM students WHERE grade >= ?.",
     "l27t4": "Один запрос вернёт оба значения сразу: SELECT MIN(grade), MAX(grade) FROM students — они придут кортежем.",
+    "l27t5": "SELECT DISTINCT grade FROM students ORDER BY grade DESC — DISTINCT уберёт дубликаты, ORDER BY задаст порядок.",
+    "l27t6": "Посчитайте строки с WHERE grade > (SELECT AVG(grade) FROM students) — подзапрос сравнит каждую оценку со средней.",
     # ----------------------------------------------------- урок 28 (SQL)
     "l28t1": "UPDATE students SET grade = grade + ? WHERE name = ?, потом SELECT grade ORDER BY id.",
     "l28t2": "DELETE FROM students WHERE grade < ?, затем SELECT name ORDER BY id.",
     "l28t3": "UPDATE ... SET grade = ? WHERE name = ?, а список пар даст SELECT name, grade ORDER BY id.",
     "l28t4": "UPDATE без WHERE меняет все строки: SET grade = MIN(grade + ?, 5) — SQL-функция MIN вернёт меньшее из двух значений.",
+    "l28t5": "UPDATE students SET name = ? WHERE name = ? — если старого имени нет, ни одна строка не изменится.",
+    "l28t6": 'Соберите плейсхолдеры: ",".join("?" for _ in names), затем DELETE FROM students WHERE name IN (...) и передайте names параметром.',
     # ----------------------------------------------- урок 29 (алгоритмы)
     "l29t1": "Переберите enumerate(items) и сразу возвращайте индекс при совпадении; после цикла — -1.",
     "l29t2": "Держите low и high, mid = (low + high) // 2: равенство — return mid, середина меньше — low = mid + 1, иначе high = mid - 1.",
