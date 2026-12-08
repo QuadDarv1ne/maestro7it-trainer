@@ -113,7 +113,16 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "Ошибка HTTP {status}: {detail}",
         "ai_error_network": "Сеть недоступна: {error}",
         "ai_error_format": "Неожиданный формат ответа: {body}",
+        "ai_error_rate_limit": (
+            "Лимит бесплатного провайдера: один ответ в {seconds} с. "
+            "Жду и повторяю запрос автоматически…"
+        ),
+        "ai_copied": "Последний ответ скопирован в буфер обмена (Ctrl+C).",
+        "ai_copied_code": "Код скопирован в буфер обмена.",
+        "ai_copy_code_tip": "Скопировать код",
+        "ai_copy_nothing": "Пока нечего копировать — сначала задайте вопрос.",
         "binding_ask_mentor": "Спросить наставника",
+        "binding_copy": "Копировать ответ",
         "explain_error": "Объяснить ошибку",
         "ai_context_attached": "📎 Прикрепил условие задачи и свой код — смотри выше.",
         "ai_rate_wait": "Бесплатный режим: подождите {seconds} с до следующего запроса…",
@@ -586,7 +595,13 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "HTTP error {status}: {detail}",
         "ai_error_network": "Network unavailable: {error}",
         "ai_error_format": "Unexpected response format: {body}",
+        "ai_error_rate_limit": "Free provider limit: one reply per {seconds}s. Waiting and retrying automatically…",
+        "ai_copied": "Last reply copied to clipboard (Ctrl+C).",
+        "ai_copied_code": "Code copied to the clipboard.",
+        "ai_copy_code_tip": "Copy code",
+        "ai_copy_nothing": "Nothing to copy yet — ask a question first.",
         "binding_ask_mentor": "Ask the mentor",
+        "binding_copy": "Copy reply",
         "explain_error": "Explain error",
         "ai_context_attached": "📎 Attached the task statement and my code — see above.",
         "ai_rate_wait": "Free mode: please wait {seconds}s before the next request…",
@@ -1034,7 +1049,13 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "HTTP 错误 {status}：{detail}",
         "ai_error_network": "网络不可用：{error}",
         "ai_error_format": "意外的响应格式：{body}",
+        "ai_error_rate_limit": "免费提供商限制：每 {seconds} 秒一个回复。正在等待并自动重试……",
+        "ai_copied": "最新回复已复制到剪贴板（Ctrl+C）。",
+        "ai_copied_code": "代码已复制到剪贴板。",
+        "ai_copy_code_tip": "复制代码",
+        "ai_copy_nothing": "还没有可复制的内容——请先提问。",
         "binding_ask_mentor": "问导师",
+        "binding_copy": "复制回复",
         "explain_error": "解释错误",
         "ai_context_attached": "📎 已附上题目和我的代码——见上方。",
         "ai_rate_wait": "免费模式：请等待 {seconds} 秒后再发送下一个请求……",
@@ -1462,6 +1483,7 @@ BINDING_KEYS = (
     "binding_reset_code",
     "binding_ai_chat",
     "binding_ask_mentor",
+    "binding_copy",
 )
 
 

@@ -289,14 +289,17 @@ ready solutions to course tasks.
 On the task screen `Ctrl+G` automatically attaches the current task
 statement and your code to the question — no manual copying needed. After
 a failed check an "Explain error" button appears in the results: the chat
-opens right away with the test results. In free mode the chat politely
-asks to wait a few seconds between requests (provider limit ~1 request
-per 15 seconds) and sends the question itself after the pause. Code blocks
-in mentor answers are rendered with syntax highlighting.
+opens right away with the test results. `Ctrl+C` copies the mentor's last
+reply to the clipboard, and the "⧉" icon in the corner of each code block
+copies the code itself in one click. In free mode the chat politely asks to wait
+between requests (provider limit ~1 request per 45 seconds) and sends the
+question itself after the pause — including automatically when the
+provider answers with its rate-limit error. Code blocks in mentor answers
+are rendered with syntax highlighting.
 
 The chat works out of the box: the default provider is free Pollinations
 (anonymous access without a key or registration, rate limit is roughly
-one request per 15 seconds). Any OpenAI-compatible API is supported with
+one request per 45 seconds). Any OpenAI-compatible API is supported with
 no new dependencies (stdlib `urllib`). Configure with environment variables:
 
 | Variable | Purpose | Default |

@@ -37,9 +37,10 @@ from rich.syntax import Syntax
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
-from textual.widgets import Header, Input, RichLog, Static
+from textual.widget import Widget
+from textual.widgets import Button, Header, Input, Static
 
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
@@ -54,8 +55,36 @@ REQUEST_TIMEOUT = 60
 #: Максимум сообщений истории, отправляемых модели (без системного).
 MAX_HISTORY = 20
 #: Минимальный интервал между запросами к бесплатному анонимному
-#: провайдеру, секунд (~1 запрос/15 c у Pollinations).
-FREE_MIN_INTERVAL = 15.0
+#: провайдеру, секунд (реальный лимит Pollinations: 1 ответ в 45 с на IP).
+FREE_MIN_INTERVAL = 45.0
+
+
+class RateLimitError(RuntimeError):
+    """Провайдер просит подождать: у ошибки есть ``retry_after`` секунд."""
+
+    def __init__(self, message: str, retry_after: float) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def _parse_retry_after(detail: str, error: urllib.error.HTTPError | None) -> float | None:
+    """Извлечь сколько секунд ждать из ответа API (Pollinations FREE_LIMIT).
+
+    Понимает "Retry after 16s" в теле ошибки и заголовок Retry-After.
+    """
+    import re
+
+    if error is not None:
+        try:
+            header = error.headers.get("Retry-After") if error.headers else None
+            if header and header.strip().isdigit():
+                return float(header)
+        except (OSError, ValueError):
+            pass
+    match = re.search(r"[Rr]etry after (\d+)s", detail)
+    if match:
+        return float(match.group(1))
+    return None
 
 
 def default_config_path() -> str:
@@ -201,6 +230,11 @@ def chat_complete(
             pass
         if error.code in (401, 403):
             raise RuntimeError(t("ai_error_auth", status=error.code)) from error
+        if error.code == 402 or "FREE_LIMIT" in detail or "free limit" in detail.lower():
+            retry = _parse_retry_after(detail, error) or FREE_MIN_INTERVAL
+            raise RateLimitError(
+                t("ai_error_rate_limit", seconds=math.ceil(retry)), retry
+            ) from error
         raise RuntimeError(t("ai_error_http", status=error.code, detail=detail)) from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise RuntimeError(t("ai_error_network", error=str(error))) from error
@@ -277,6 +311,7 @@ class AIChatScreen(Screen):
 
     BINDINGS: ClassVar[list] = [
         Binding("escape", "back", "binding_esc", id="binding_esc"),
+        Binding("ctrl+c", "copy_last", "binding_copy", id="binding_copy"),
     ]
 
     DEFAULT_CSS = """
@@ -285,7 +320,31 @@ class AIChatScreen(Screen):
         margin: 1 1 0 1;
         border: round $primary;
         background: $surface;
-        padding: 1 2;
+        padding: 0 2;
+    }
+    .chat-line {
+        height: auto;
+    }
+    #chat_code_row {
+        height: auto;
+        width: 1fr;
+    }
+    #chat_code_row Vertical {
+        width: 1fr;
+        max-height: 18;
+        overflow-y: auto;
+    }
+    .chat-code {
+        margin: 0;
+        padding: 0 1;
+        background: $panel;
+        border: none;
+    }
+    .chat-copy {
+        width: auto;
+        min-width: 3;
+        margin: 0 0 0 1;
+        background: $panel;
     }
     #chat_input_row {
         height: auto;
@@ -312,16 +371,13 @@ class AIChatScreen(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
-        with Vertical():
-            chat_log = RichLog(id="chat_log", markup=False, highlight=False, wrap=True)
-            chat_log.can_focus = False
-            yield chat_log
-            with Horizontal(id="chat_input_row"):
-                yield Input(
-                    placeholder=t("ai_input_placeholder"),
-                    id="chat_input",
-                )
-            yield Static(id="chat_hint")
+        yield VerticalScroll(id="chat_log")
+        with Horizontal(id="chat_input_row"):
+            yield Input(
+                placeholder=t("ai_input_placeholder"),
+                id="chat_input",
+            )
+        yield Static(id="chat_hint")
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -406,8 +462,7 @@ class AIChatScreen(Screen):
         elif command == "/clear":
             # Очистить и историю для модели, и ленту переписки
             self.history.clear()
-            log = self.query_one("#chat_log", RichLog)
-            log.clear()
+            self._clear_log()
             self._set_status("")
             self._append(t("ai_cmd_cleared"), "dim")
         elif command == "/status":
@@ -440,10 +495,24 @@ class AIChatScreen(Screen):
         """Запрос к API из рабочего потока; результат пишет в ленту."""
         try:
             reply = chat_complete(self.config, trimmed_history(self.history))
+        except RateLimitError as error:
+            # Бесплатный провайдер просит подождать: ждём и повторяем сами
+            wait = max(1.0, error.retry_after)
+            self.app.call_from_thread(self._on_rate_limited, math.ceil(wait))
         except RuntimeError as error:
             self.app.call_from_thread(self._on_error, str(error))
         else:
             self.app.call_from_thread(self._on_reply, reply)
+
+    def _on_rate_limited(self, seconds: int) -> None:
+        """Провайдер просит паузу: показываем подсказку и повторяем после неё."""
+        self._busy = True
+        self._set_status(t("ai_rate_wait", seconds=seconds))
+        self.set_timer(float(seconds), self._retry_after_limit)
+
+    def _retry_after_limit(self) -> None:
+        """Повторить запрос после паузы провайдера (в рабочем потоке)."""
+        self.run_worker(self._ask, exclusive=True, thread=True)
 
     def _on_reply(self, reply: str) -> None:
         """Ответ получен: убрать статус и показать текст с подсветкой кода."""
@@ -460,32 +529,51 @@ class AIChatScreen(Screen):
 
     def _write_reply(self, reply: str) -> None:
         """Вывести ответ наставника: текст обычным, кодовые блоки — с подсветкой."""
-        log = self.query_one("#chat_log", RichLog)
         for is_code, lang, content in _split_code_fences(reply):
             if is_code:
-                try:
-                    log.write(
-                        Syntax(
-                            content,
-                            lang or "python",
-                            theme="monokai",
-                            line_numbers=False,
-                            word_wrap=True,
-                        )
-                    )
-                except Exception:
-                    # Неизвестный язык подсветки — показать как обычный текст
-                    log.write(Text(content, style="cyan"))
+                self._write_code_block(content, lang or "python")
             elif content.strip():
-                log.write(Text(content))
-        log.scroll_end(animate=False)
+                self._append(content)
+        self._scroll_to_bottom()
 
-    def _append(self, line: str, kind: str) -> None:
+    def _write_code_block(self, code: str, lang: str) -> None:
+        """Кодовый блок: подсветка + кнопка копирования в правом углу."""
+        try:
+            renderable: Syntax | Text = Syntax(
+                code,
+                lang,
+                theme="monokai",
+                line_numbers=False,
+                word_wrap=True,
+            )
+        except Exception:
+            # Неизвестный язык подсветки — показать как обычный текст
+            renderable = Text(code, style="cyan")
+        code_view = Vertical(Static(renderable, classes="chat-code"))
+        code_view.styles.height = max(1, code.count("\n") + 1)
+        code_view.can_focus = False
+        button = Button("⧉", classes="chat-copy", tooltip=t("ai_copy_code_tip"))
+        button.chat_code = code  # type: ignore[attr-defined]
+        self._mount(Horizontal(code_view, button, classes="chat-line"))
+
+    def _append(self, line: str, kind: str = "") -> None:
         """Добавить строку в ленту чата с оформлением по типу."""
-        log = self.query_one("#chat_log", RichLog)
         style = {"user": "bold", "red": "red", "dim": "dim"}.get(kind, "")
-        log.write(Text(line, style=style))
-        log.scroll_end(animate=False)
+        self._mount(Static(Text(line, style=style), classes="chat-line"))
+
+    def _mount(self, widget: Widget) -> None:
+        """Добавить виджет в конец ленты и прокрутить вниз."""
+        log = self.query_one("#chat_log", VerticalScroll)
+        log.mount(widget)
+        self._scroll_to_bottom()
+
+    def _scroll_to_bottom(self) -> None:
+        log = self.query_one("#chat_log", VerticalScroll)
+        log.scroll_end(animate=False, force=True)
+
+    def _clear_log(self) -> None:
+        """Очистить ленту переписки."""
+        self.query_one("#chat_log", VerticalScroll).remove_children()
 
     def _set_status(self, message: str) -> None:
         """Показать служебный статус под полем ввода (пусто — очистить)."""
@@ -494,3 +582,24 @@ class AIChatScreen(Screen):
 
     def action_back(self) -> None:
         self.app.pop_screen()
+
+    def action_copy_last(self) -> None:
+        """Ctrl+C: скопировать последний ответ наставника в буфер обмена."""
+        if self._busy:
+            return
+        last_reply = next(
+            (m.content for m in reversed(self.history) if m.role == "assistant"), None
+        )
+        if not last_reply:
+            self._append(t("ai_copy_nothing"), "dim")
+            return
+        self.app.copy_to_clipboard(last_reply)
+        self._append(t("ai_copied"), "dim")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        """Кнопка ⧉ на кодовом блоке: скопировать код в буфер обмена."""
+        code = getattr(event.button, "chat_code", None)
+        if not code:
+            return
+        self.app.copy_to_clipboard(code)
+        self._set_status(t("ai_copied_code"))

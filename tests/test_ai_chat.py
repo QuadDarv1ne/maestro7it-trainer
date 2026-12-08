@@ -17,6 +17,8 @@ from maestro7it_trainer.ai_chat import (
     AIChatScreen,
     AIConfig,
     ChatMessage,
+    RateLimitError,
+    _parse_retry_after,
     _split_code_fences,
     build_failure_context,
     build_task_context,
@@ -30,8 +32,18 @@ from maestro7it_trainer.progress import ProgressStore
 
 
 def _log_text(log) -> str:
-    """Собрать текст ленты RichLog (список Strip) в одну строку."""
-    return "\n".join(strip.text for strip in log.lines)
+    """Собрать текст ленты чата (вертикальный список Static) в одну строку."""
+    from textual.widgets import Static
+
+    parts = []
+    for child in log.children:
+        if isinstance(child, Static):
+            content = child.render()
+            text = getattr(content, "plain", None)
+            if text is None:
+                text = getattr(content, "text", "")
+            parts.append(text)
+    return "\n".join(parts)
 
 
 def _response(payload: dict):
@@ -187,6 +199,73 @@ def test_chat_complete_http_error(monkeypatch):
             raise AssertionError("ожидалась RuntimeError при 401")
 
 
+def test_parse_retry_after_variants():
+    """Парсер понимает тело Pollinations и заголовок Retry-After."""
+    assert (
+        _parse_retry_after(
+            "Free limit reached: 1 reply every 45 seconds per IP. Retry after 16s", None
+        )
+        == 16.0
+    )
+    assert _parse_retry_after("nothing useful here", None) is None
+    import email.message
+    import urllib.error
+
+    headers = email.message.Message()
+    headers["Retry-After"] = "23"
+    error = urllib.error.HTTPError("https://x", 402, "Payment Required", hdrs=headers, fp=None)
+    assert _parse_retry_after("", error) == 23.0
+    # Заголовок без числа — парсим только тело
+    empty = email.message.Message()
+    err2 = urllib.error.HTTPError("https://x", 402, "Payment Required", hdrs=empty, fp=None)
+    assert _parse_retry_after("Retry after 7s", err2) == 7.0
+
+
+def test_chat_complete_rate_limit_402(monkeypatch):
+    """HTTP 402 FREE_LIMIT поднимает RateLimitError с секундами ожидания."""
+    import urllib.error
+
+    config = AIConfig()  # дефолтный бесплатный провайдер
+    body = (
+        b'{"code": "FREE_LIMIT", "message": "Free limit reached: 1 reply '
+        b'every 45 seconds per IP. Retry after 16s"}'
+    )
+
+    def fake_urlopen(request, timeout):
+        import io
+
+        raise urllib.error.HTTPError(
+            request.full_url, 402, "Payment Required", hdrs=None, fp=io.BytesIO(body)
+        )
+
+    with patch("maestro7it_trainer.ai_chat.urllib.request.urlopen", fake_urlopen):
+        try:
+            chat_complete(config, [ChatMessage(role="user", content="x")])
+        except RateLimitError as error:
+            assert error.retry_after == 16.0
+            assert "45" in str(error) or "16" in str(error)
+        else:
+            raise AssertionError("ожидалась RateLimitError при 402 FREE_LIMIT")
+
+
+def test_chat_complete_rate_limit_without_detail_uses_default(monkeypatch):
+    """402 без тела ошибки — берём FREE_MIN_INTERVAL (45 с)."""
+    import urllib.error
+
+    config = AIConfig()
+
+    def fake_urlopen(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 402, "Payment Required", hdrs=None, fp=None)
+
+    with patch("maestro7it_trainer.ai_chat.urllib.request.urlopen", fake_urlopen):
+        try:
+            chat_complete(config, [ChatMessage(role="user", content="x")])
+        except RateLimitError as error:
+            assert error.retry_after == 45.0
+        else:
+            raise AssertionError("ожидалась RateLimitError при голом 402")
+
+
 def test_chat_complete_bad_format():
     config = AIConfig(base_url="https://x", api_key="k", model="m")
     with patch(
@@ -213,7 +292,8 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
     """Ctrl+G открывает чат; кастомный провайдер без ключа даёт ошибку."""
 
     async def _scenario() -> dict:
-        from textual.widgets import Input, RichLog
+        from textual.containers import VerticalScroll
+        from textual.widgets import Input
 
         from maestro7it_trainer.app import CoachApp
 
@@ -226,7 +306,7 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
             await pilot.pause()
             facts["is_chat"] = isinstance(app.screen, AIChatScreen)
             if facts["is_chat"]:
-                log = app.screen.query_one("#chat_log", RichLog)
+                log = app.screen.query_one("#chat_log", VerticalScroll)
                 facts["welcome"] = _log_text(log)
                 # Пустой ввод не отправляется
                 await pilot.press("enter")
@@ -259,7 +339,8 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
         monkeypatch.delenv(var, raising=False)
 
     async def _scenario() -> dict:
-        from textual.widgets import Input, RichLog
+        from textual.containers import VerticalScroll
+        from textual.widgets import Input
 
         from maestro7it_trainer.app import CoachApp
 
@@ -272,7 +353,7 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
             screen = app.screen
             assert isinstance(screen, AIChatScreen)
             inp = screen.query_one("#chat_input", Input)
-            log = screen.query_one("#chat_log", RichLog)
+            log = screen.query_one("#chat_log", VerticalScroll)
             # /status до настройки: ключ не задан
             inp.value = "/status"
             await pilot.press("enter")
@@ -363,7 +444,8 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
         monkeypatch.delenv(var, raising=False)
 
     async def _scenario() -> dict:
-        from textual.widgets import Input, RichLog, Static
+        from textual.containers import VerticalScroll
+        from textual.widgets import Input, Static
 
         from maestro7it_trainer import ai_chat
         from maestro7it_trainer.app import CoachApp
@@ -381,7 +463,7 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
                 screen = AIChatScreen(store, initial_context="условие задачи X")
                 app.push_screen(screen)
                 await pilot.pause()
-                log = screen.query_one("#chat_log", RichLog)
+                log = screen.query_one("#chat_log", VerticalScroll)
                 facts["context_in_history"] = screen.history[0].content == "условие задачи X"
                 await pilot.pause(0.5)
                 text = _log_text(log)
@@ -446,3 +528,154 @@ def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
     facts = asyncio.run(_scenario())
     assert facts["is_chat"] is True
     assert "print('мой код')" in facts["context"]
+
+
+def test_ai_chat_screen_copy_last_reply(tmp_path, monkeypatch):
+    """Ctrl+C копирует последний ответ наставника; без ответов — подсказка."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _scenario() -> dict:
+        from textual.containers import VerticalScroll
+
+        from maestro7it_trainer.app import CoachApp
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        facts = {}
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.press("ctrl+g")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, AIChatScreen)
+            log = screen.query_one("#chat_log", VerticalScroll)
+            # Пока нет ответов: подсказка, буфер не трогается
+            with patch.object(app, "copy_to_clipboard") as mocked_copy:
+                await pilot.press("ctrl+c")
+                await pilot.pause()
+                facts["no_copy_call"] = mocked_copy.call_count == 0
+            facts["nothing_text"] = _log_text(log)
+            # После ответа наставника Ctrl+C кладёт его в буфер
+            screen.history.append(ChatMessage(role="assistant", content="целебный ответ"))
+            with patch.object(app, "copy_to_clipboard") as mocked_copy:
+                await pilot.press("ctrl+c")
+                await pilot.pause()
+                facts["copied_value"] = (
+                    mocked_copy.call_args[0][0] if mocked_copy.call_args else None
+                )
+            facts["copied_text"] = _log_text(log)
+        return facts
+
+    facts = asyncio.run(_scenario())
+    assert facts["no_copy_call"] is True
+    assert "нечего копировать" in facts["nothing_text"].lower()
+    assert facts["copied_value"] == "целебный ответ"
+    assert "скопирован" in facts["copied_text"].lower()
+
+
+def test_ai_chat_screen_code_copy_button(tmp_path, monkeypatch):
+    """Кнопка ⧉ на кодовом блоке копирует код; текстовые строки без кнопок."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _scenario() -> dict:
+        from textual.containers import VerticalScroll
+        from textual.widgets import Button, Static
+
+        from maestro7it_trainer.app import CoachApp
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        facts = {}
+        reply = "Идея:\n```python\nprint('привет')\n```\nПопробуй."
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.press("ctrl+g")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, AIChatScreen)
+            screen._write_reply(reply)
+            await pilot.pause()
+            log = screen.query_one("#chat_log", VerticalScroll)
+            buttons = list(log.query(Button))
+            facts["buttons"] = len(buttons)
+            if facts["buttons"]:
+                button = buttons[0]
+                facts["code"] = getattr(button, "chat_code", None)
+                facts["tooltip"] = str(button.tooltip) if button.tooltip else ""
+                with patch.object(app, "copy_to_clipboard") as mocked_copy:
+                    await pilot.click(button)
+                    await pilot.pause()
+                    facts["copied"] = mocked_copy.call_args[0][0] if mocked_copy.call_args else None
+            facts["text"] = _log_text(log)
+            facts["hint"] = str(screen.query_one("#chat_hint", Static).render())
+        return facts
+
+    facts = asyncio.run(_scenario())
+    assert facts["buttons"] == 1  # один кодовый блок — одна кнопка
+    assert facts["code"] == "print('привет')"
+    assert "Скопировать код" in facts["tooltip"] or "копировать" in facts["tooltip"].lower()
+    assert facts["copied"] == "print('привет')"
+    assert "Идея:" in facts["text"]
+    assert "скопирован" in facts["hint"].lower()
+
+
+def test_ai_chat_screen_retries_after_402(tmp_path, monkeypatch):
+    """402 от провайдера: статус ожидания, авто-повтор приносит ответ."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _scenario() -> dict:
+        from textual.containers import VerticalScroll
+        from textual.widgets import Input, Static
+
+        from maestro7it_trainer import ai_chat
+        from maestro7it_trainer.app import CoachApp
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        facts = {}
+        calls = {"n": 0}
+
+        def fake_chat_complete(config, messages, timeout=60):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise RateLimitError("лимит", retry_after=1.0)
+            return "ответ после ожидания"
+
+        with patch.object(ai_chat, "chat_complete", fake_chat_complete):
+            async with app.run_test(size=(100, 40)) as pilot:
+                screen = AIChatScreen(store)
+                app.push_screen(screen)
+                await pilot.pause()
+                log = screen.query_one("#chat_log", VerticalScroll)
+                hint = screen.query_one("#chat_hint", Static)
+                inp = screen.query_one("#chat_input", Input)
+                inp.value = "вопрос"
+                await pilot.press("enter")
+                await pilot.pause()
+                facts["wait_status"] = str(hint.render())
+                facts["busy_held"] = screen._busy is True
+                # Таймер retry_after=1с: ждём чуть больше
+                await pilot.pause(1.6)
+                facts["retried"] = calls["n"] >= 2
+                facts["final_reply"] = "ответ после ожидания" in _log_text(log)
+                facts["busy_released"] = screen._busy is False
+                # После успеха Ctrl+C копирует финальный ответ
+                with patch.object(app, "copy_to_clipboard") as mocked_copy:
+                    await pilot.press("ctrl+c")
+                    await pilot.pause()
+                    facts["copy_after_retry"] = (
+                        mocked_copy.call_args[0][0] if mocked_copy.call_args else None
+                    )
+        return facts
+
+    facts = asyncio.run(_scenario())
+    assert "подождите" in facts["wait_status"].lower()
+    assert facts["busy_held"] is True
+    assert facts["retried"] is True
+    assert facts["final_reply"] is True
+    assert facts["busy_released"] is True
+    assert facts["copy_after_retry"] == "ответ после ожидания"
