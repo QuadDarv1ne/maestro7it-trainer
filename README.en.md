@@ -286,6 +286,8 @@ topic, walk through an error or request an explanation of a technique.
 The mentor is instructed to guide the student's thinking, not to hand out
 ready solutions to course tasks.
 
+![AI mentor chat: syntax highlighting and a copy button](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/07_ai_chat.png)
+
 On the task screen `Ctrl+G` automatically attaches the current task
 statement and your code to the question — no manual copying needed. After
 a failed check an "Explain error" button appears in the results: the chat
