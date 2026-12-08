@@ -24,11 +24,11 @@ def test_level_for_xp():
 
 
 def test_full_course_reaches_top_level():
-    """Базовых XP всего курса (3530) хватает на уровень "Маэстро"."""
+    """Базовых XP всего курса (3840) хватает на уровень "Маэстро"."""
     from maestro7it_trainer.content import LESSONS
 
     base_xp = sum(task["xp"] for lesson in LESSONS for task in lesson["tasks"])
-    assert base_xp == 3530
+    assert base_xp == 3840
     assert level_for_xp(base_xp)[0] == 9
 
 
@@ -120,9 +120,9 @@ def test_stats(tmp_path):
     assert stats["xp"] == 30
     assert stats["streak"] == 1
     assert stats["best_streak"] == 1
-    assert stats["total_tasks"] == 118
+    assert stats["total_tasks"] == 130
     assert stats["achievements"] == 1  # "Первый шаг"
-    assert stats["achievements_total"] == 11
+    assert stats["achievements_total"] == 12
 
 
 def test_best_streak_kept_after_reset(tmp_path):

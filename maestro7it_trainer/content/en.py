@@ -4120,4 +4120,392 @@ TRANSLATIONS: Dict[str, Any] = {
         "start = time.perf_counter(); action(); elapsed = (time.perf_counter() - "
         "start) * 1000; return elapsed < limit_ms. "
     ),
+    # ---------------------------------------------------------------- lesson 35
+    "lesson.l35": {
+        "title": "JSON: a dict to a string and back",
+        "intro": (
+            "JSON is a text format for exchanging data: this is how programs\n"
+            "pass dictionaries, lists, numbers and strings to each other. Almost\n"
+            "any web service API replies in JSON. Python handles it with the\n"
+            "`json` module:\n\n"
+            "```python\n"
+            "import json\n"
+            "\n"
+            'text = json.dumps({"name": "Ann", "age": 13})\n'
+            '# \'{"name": "Ann", "age": 13}\'\n'
+            "data = json.loads(text)   # a dict again\n"
+            "```\n\n"
+            '`dumps` ("dump string") turns a Python object into a string,\n'
+            "`loads` turns the string back into an object. Between the two calls\n"
+            'the data "travels" over the network or is stored in files. For a\n'
+            "nice human-readable look there is `indent`:\n"
+            "`json.dumps(data, indent=2, ensure_ascii=False)` - indentation and\n"
+            "real letters instead of `\\uXXXX`.\n\n"
+            "The tasks of this lesson do not need files: the same strings are\n"
+            "simply written to a file via `f.write(...)` and read via\n"
+            "`json.load(f)`."
+        ),
+    },
+    "task.l35t1": {
+        "title": "Serializing settings",
+        "statement": (
+            "Implement a function `to_json(data)` that turns the object `data`\n"
+            "(a dict or a list) into a JSON string without extra spaces: keys\n"
+            'and values are separated by `": "` and `", "` - that is the\n'
+            "standard output of `json.dumps` with default separators.\n\n"
+            "```python\n"
+            'to_json({"a": 1})         # \'{"a": 1}\'\n'
+            "to_json([1, 2])           # '[1, 2]'\n"
+            'to_json({"b": 2, "a": 1}) # \'{"b": 2, "a": 1}\' (dict order kept)\n'
+            "```\n\n"
+            'An empty dict is `"{}"`, an empty list is `"[]"`.'
+        ),
+        "solution": ("import json\n\n\ndef to_json(data):\n    return json.dumps(data)\n"),
+    },
+    "task.l35t2": {
+        "title": "Reading data from JSON",
+        "statement": (
+            "Implement a function `from_json(text)` that parses a JSON string\n"
+            "into a Python object. If the string is broken (cannot be parsed),\n"
+            "return `None`: catch `json.JSONDecodeError`.\n\n"
+            "```python\n"
+            'from_json("[1, 2, 3]")        # [1, 2, 3]\n'
+            'from_json(\'{"x": "y"}\')      # {"x": "y"}\n'
+            'from_json("{broken string}")  # None\n'
+            'from_json("")                 # None\n'
+            "```\n\n"
+            "`json.loads` raises `ValueError` too (the parent of\n"
+            "`JSONDecodeError`) - catch `ValueError`, it is more reliable."
+        ),
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def from_json(text):\n"
+            "    try:\n"
+            "        return json.loads(text)\n"
+            "    except ValueError:\n"
+            "        return None\n"
+        ),
+    },
+    "task.l35t3": {
+        "title": "Pretty-printing JSON",
+        "statement": (
+            "Implement a function `pretty_json(data)` that returns JSON with\n"
+            "2-space indentation (`indent=2`) and real letters instead of\n"
+            "`\\uXXXX` (`ensure_ascii=False`).\n\n"
+            "```python\n"
+            'pretty_json({"a": 1})\n'
+            "# '{\\n  \"a\": 1\\n}'\n"
+            "```\n\n"
+            "This form is handy for logs and configs: a human can read it\n"
+            "without any tools."
+        ),
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def pretty_json(data):\n"
+            "    return json.dumps(data, indent=2, ensure_ascii=False)\n"
+        ),
+    },
+    "task.l35t4": {
+        "title": "Data round trip",
+        "statement": (
+            "Let us check that data does not get lost while packed: implement\n"
+            "a function `roundtrip(data)` that serializes `data` into JSON and\n"
+            "immediately parses it back. Return `True` if the result equals\n"
+            "the original data, otherwise `False`.\n\n"
+            "```python\n"
+            'roundtrip({"a": [1, 2]})    # True\n'
+            'roundtrip({"t": True})      # True\n'
+            "```\n\n"
+            "Should the function handle broken data? No: `data` is always a\n"
+            "valid Python object, serialization cannot fail."
+        ),
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def roundtrip(data):\n"
+            "    return json.loads(json.dumps(data)) == data\n"
+        ),
+    },
+    "hint.l35t1": "json.dumps(data) - default separators and order; an empty dict/list gives '{}' and '[]'.",
+    "hint.l35t2": "try: return json.loads(text) - except ValueError: return None (JSONDecodeError is a subclass of ValueError).",
+    "hint.l35t3": "json.dumps(data, indent=2, ensure_ascii=False) - 2-space indentation and real letters.",
+    "hint.l35t4": "return json.loads(json.dumps(data)) == data - pack, unpack and compare.",
+    # ---------------------------------------------------------------- lesson 36
+    "lesson.l36": {
+        "title": "JSON: config files and API data",
+        "intro": (
+            "Program settings are stored in a JSON file, and API replies are\n"
+            "JSON too. The `json` module has file-based versions of its\n"
+            "commands:\n\n"
+            "```python\n"
+            "import json\n"
+            "\n"
+            'with open("config.json", "w", encoding="utf-8") as f:\n'
+            "    json.dump(settings, f, indent=2, ensure_ascii=False)  # object -> file\n"
+            "\n"
+            'with open("config.json", "r", encoding="utf-8") as f:\n'
+            "    settings = json.load(f)   # file -> object\n"
+            "```\n\n"
+            "JSON types are poorer than Python's: there are numbers, strings,\n"
+            "lists, dicts, `true`/`false` (in Python `True`/`False`) and `null`\n"
+            "(in Python `None`). Tuples become lists in JSON:\n"
+            "`json.loads(json.dumps((1, 2))) == [1, 2]`.\n\n"
+            "Let us parse and build typical API data - journal records and\n"
+            "surveys. Files are not needed again: the data arrives as strings."
+        ),
+    },
+    "task.l36t1": {
+        "title": "Indexing journal records",
+        "statement": (
+            "An API returns a journal as a list of dicts. Implement a function\n"
+            "`index_records(records, key)` that builds a dict:\n"
+            "`record[key]` -> the record itself. Skip records without the key.\n"
+            "If the same key repeats, the last record wins.\n\n"
+            "```python\n"
+            "index_records([{'id': 'r1', 'msg': 'a'}, {'id': 'r2', 'msg': 'b'}], 'id')\n"
+            "# {'r1': {'id': 'r1', 'msg': 'a'}, 'r2': {'id': 'r2', 'msg': 'b'}}\n"
+            "index_records([{'msg': 'a'}], 'id')   # {} (no id key)\n"
+            "```"
+        ),
+        "solution": (
+            "def index_records(records, key):\n"
+            "    result = {}\n"
+            "    for record in records:\n"
+            "        if key in record:\n"
+            "            result[record[key]] = record\n"
+            "    return result\n"
+        ),
+    },
+    "task.l36t2": {
+        "title": "Extracting fields",
+        "statement": (
+            "Implement a function `pluck(records, key)` that returns the list\n"
+            "of `record[key]` values over all records that have the key (in\n"
+            "the original order).\n\n"
+            "```python\n"
+            "pluck([{'n': 'A', 's': 1}, {'n': 'B', 's': 2}], 'n')\n"
+            "# ['A', 'B']\n"
+            "pluck([{'n': 'A'}, {}], 'n')   # ['A']\n"
+            "```"
+        ),
+        "solution": (
+            "def pluck(records, key):\n"
+            "    return [record[key] for record in records if key in record]\n"
+        ),
+    },
+    "task.l36t3": {
+        "title": "Average score from an API reply",
+        "statement": (
+            "The server sent a JSON string with a list of scores. Implement a\n"
+            "function `average_score(text)` that parses the string\n"
+            '(`json.loads`), takes the `"scores"` field and returns the\n'
+            "average rounded to 2 digits (`round`). An empty list or a broken\n"
+            "string - return `0.0` (catch `ValueError` and check for emptiness).\n\n"
+            "```python\n"
+            "average_score('{\"scores\": [5, 4]}')     # 4.5\n"
+            "average_score('{\"scores\": [3, 3, 4]}')  # 3.33\n"
+            "average_score('{\"scores\": []}')         # 0.0\n"
+            'average_score("broken")                  # 0.0\n'
+            "```"
+        ),
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def average_score(text):\n"
+            "    try:\n"
+            "        data = json.loads(text)\n"
+            "    except ValueError:\n"
+            "        return 0.0\n"
+            '    scores = data.get("scores", [])\n'
+            "    if not scores:\n"
+            "        return 0.0\n"
+            "    return round(sum(scores) / len(scores), 2)\n"
+        ),
+    },
+    "task.l36t4": {
+        "title": "Loading a settings file",
+        "statement": (
+            "Implement a function `load_config(path)` that reads a JSON\n"
+            "settings file (`json.load`) and returns the dict. If the file is\n"
+            "missing or broken, return `None`: catch `FileNotFoundError` and\n"
+            "`ValueError` (a broken JSON raises exactly that).\n\n"
+            "```python\n"
+            'load_config("cfg.json")      # {"theme": "ocean"}\n'
+            'load_config("empty.json")    # {} ("{}" inside)\n'
+            'load_config("no-such.json")  # None (no file)\n'
+            'load_config("broken.json")   # None (not JSON)\n'
+            "```\n\n"
+            "Saving settings is done with the paired command -\n"
+            "`json.dump(settings, f, indent=2, ensure_ascii=False)`; in this\n"
+            "task the files are already created by the tests."
+        ),
+        "tests": [
+            {
+                "setup_write": ["cfg.json", '{"theme": "ocean", "level": 3}'],
+                "args": ["cfg.json"],
+                "expected": {"theme": "ocean", "level": 3},
+            },
+            {"setup_write": ["empty.json", "{}"], "args": ["empty.json"], "expected": {}},
+            {"args": ["no-such.json"], "expected": None},
+            {"setup_write": ["broken.json", "{oops"], "args": ["broken.json"], "expected": None},
+        ],
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def load_config(path):\n"
+            "    try:\n"
+            '        with open(path, "r", encoding="utf-8") as f:\n'
+            "            return json.load(f)\n"
+            "    except (FileNotFoundError, ValueError):\n"
+            "        return None\n"
+        ),
+    },
+    "hint.l36t1": "for record in records: if key in record: result[record[key]] = record - repeated keys are overwritten by the last record automatically.",
+    "hint.l36t2": "A list comprehension with a condition: [record[key] for record in records if key in record].",
+    "hint.l36t3": "try: data = json.loads(text) except ValueError: return 0.0; scores = data.get('scores', []); empty - 0.0, otherwise round(sum(scores) / len(scores), 2).",
+    "hint.l36t4": 'try: with open(path, "r", encoding="utf-8") as f: return json.load(f) - except (FileNotFoundError, ValueError): return None.',
+    # ---------------------------------------------------------------- lesson 37
+    "lesson.l37": {
+        "title": "CSV: tables and exports",
+        "intro": (
+            'CSV ("comma-separated values") is a text format for tables: each\n'
+            "line of the file is a table row, values are separated by commas.\n"
+            "Excel, Google Sheets and almost every database can export it. In\n"
+            "Python there is the `csv` module:\n\n"
+            "```python\n"
+            "import csv\n"
+            "\n"
+            'with open("marks.csv", "w", encoding="utf-8", newline="") as f:\n'
+            "    writer = csv.writer(f)\n"
+            '    writer.writerow(["Name", "Score"])\n'
+            '    writer.writerow(["Ann", 5])\n'
+            "\n"
+            'with open("marks.csv", "r", encoding="utf-8", newline="") as f:\n'
+            "    for row in csv.reader(f):\n"
+            "        print(row)   # ['Name', 'Score'], ['Ann', '5']\n"
+            "```\n\n"
+            'Important: open CSV files with `newline=""`, otherwise on Windows\n'
+            "empty lines appear between rows. `csv.writer` writes lists,\n"
+            "`csv.reader` reads lists of strings (numbers arrive as strings!\n"
+            "convert them with `int(row[1])`). For tables with a header,\n"
+            "`csv.DictReader` is more convenient - rows become dicts like\n"
+            '`{"Name": "Ann", "Score": "5"}`.\n\n'
+            "Let us parse and build CSV strings: the same module works with\n"
+            "strings via `io.StringIO`."
+        ),
+    },
+    "task.l37t1": {
+        "title": "Building a CSV row",
+        "statement": (
+            "Implement a function `to_csv_row(cells)` that builds a single CSV\n"
+            "row: values separated by commas, and returns it with a newline at\n"
+            "the end. Convert values to strings (`str`).\n\n"
+            "```python\n"
+            'to_csv_row(["Name", "Score"])   # \'Name,Score\\n\'\n'
+            "to_csv_row([\"Ann\", 5])          # 'Ann,5\\n'\n"
+            "to_csv_row([])                  # '\\n'\n"
+            "```"
+        ),
+        "solution": (
+            'def to_csv_row(cells):\n    return ",".join(str(cell) for cell in cells) + "\\n"\n'
+        ),
+    },
+    "task.l37t2": {
+        "title": "Parsing a CSV row",
+        "statement": (
+            "Implement a function `parse_csv_line(line)` that parses a single\n"
+            "CSV row (without a trailing newline) into a list of values. The\n"
+            "separator is a comma; strip whitespace from each value (`strip`).\n\n"
+            "```python\n"
+            "parse_csv_line(\"Name,Score\")      # ['Name', 'Score']\n"
+            "parse_csv_line(\"Ann , 5\")         # ['Ann', '5']\n"
+            "parse_csv_line(\"\")                # ['']\n"
+            "```\n\n"
+            "An empty string gives a list of one empty value - that is how\n"
+            '`"".split(",")` works.'
+        ),
+        "solution": (
+            'def parse_csv_line(line):\n    return [cell.strip() for cell in line.split(",")]\n'
+        ),
+    },
+    "task.l37t3": {
+        "title": "A table into dicts",
+        "statement": (
+            "A CSV table arrives as two parts: a header and data rows.\n"
+            "Implement a function `csv_to_dicts(header, rows)` that builds a\n"
+            "list of dicts: `header[i]` is the key, `row[i]` is the value. If a\n"
+            "row has fewer values than the header, the missing keys get\n"
+            "`None` (use the `dict(zip(header, row))` approach - it keeps only\n"
+            "pairs where both sides exist; fill the missing ones yourself).\n\n"
+            "```python\n"
+            "csv_to_dicts(['n', 's'], [['A', '1'], ['B']])\n"
+            "# [{'n': 'A', 's': '1'}, {'n': 'B', 's': None}]\n"
+            "```"
+        ),
+        "solution": (
+            "def csv_to_dicts(header, rows):\n"
+            "    result = []\n"
+            "    for row in rows:\n"
+            "        record = dict(zip(header, row))\n"
+            "        for name in header:\n"
+            "            record.setdefault(name, None)\n"
+            "        result.append(record)\n"
+            "    return result\n"
+        ),
+    },
+    "task.l37t4": {
+        "title": "Sum of a column",
+        "statement": (
+            "Implement a function `column_sum(rows, index)` that returns the\n"
+            "sum of numbers in the column `index`. Values arrive as strings -\n"
+            "convert them (`float`); skip an empty value; skip a non-numeric\n"
+            'one (`"n/a"`) too (catch `ValueError`).\n\n'
+            "```python\n"
+            'column_sum([["Ann", "5"], ["Bob", "4"]], 1)   # 9.0\n'
+            'column_sum([["Ann", "5"], ["Bob", "n/a"]], 1) # 5.0\n'
+            "column_sum([], 0)                              # 0.0\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[["Ann", "5"], ["Bob", "4"]], 1],
+                "expected": 9.0,
+            },
+            {
+                "args": [[["Ann", "5"], ["Bob", "n/a"]], 1],
+                "expected": 5.0,
+            },
+            {
+                "args": [[["Ann", ""], ["Bob", "2.5"]], 1],
+                "expected": 2.5,
+            },
+            {"args": [[], 0], "expected": 0.0},
+        ],
+        "solution": (
+            "def column_sum(rows, index):\n"
+            "    total = 0.0\n"
+            "    for row in rows:\n"
+            "        if index >= len(row):\n"
+            "            continue\n"
+            "        value = row[index]\n"
+            "        if not value.strip():\n"
+            "            continue\n"
+            "        try:\n"
+            "            total += float(value)\n"
+            "        except ValueError:\n"
+            "            continue\n"
+            "    return total\n"
+        ),
+    },
+    "hint.l37t1": '",".join(str(cell) for cell in cells) + "\\n" - join inserts the commas itself.',
+    "hint.l37t2": '[cell.strip() for cell in line.split(",")] - split by comma, strip the spaces.',
+    "hint.l37t3": "record = dict(zip(header, row)), then for name in header: record.setdefault(name, None) - missing keys get None.",
+    "hint.l37t4": "value.strip() empty - continue; try: total += float(value) except ValueError: continue; return total.",
 }

@@ -161,6 +161,21 @@ HINTS: Dict[str, str] = {
     "l34t2": "value = env.get(name); None — вернуть default, иначе value.lower().",
     "l34t3": 'format_day: datetime(year, month, day).strftime("%Y-%m-%d"); parse_day: strptime(text, "%Y-%m-%d") в try/except ValueError -> None, вернуть (parsed.year, parsed.month, parsed.day).',
     "l34t4": "start = time.perf_counter(); action(); elapsed = (time.perf_counter() - start) * 1000; return elapsed < limit_ms.",
+    # --------------------------------------- урок 35 (JSON: основы)
+    "l35t1": "json.dumps(data) — разделители и порядок по умолчанию; пустые словарь/список дадут '{}' и '[]'.",
+    "l35t2": "try: return json.loads(text) — except ValueError: return None (JSONDecodeError — наследник ValueError).",
+    "l35t3": "json.dumps(data, indent=2, ensure_ascii=False) — отступы в 2 пробела и настоящие буквы.",
+    "l35t4": "return json.loads(json.dumps(data)) == data — упаковали и распаковали, сравнили.",
+    # --------------------------------------- урок 36 (JSON: практика)
+    "l36t1": "for record in records: if key in record: result[record[key]] = record — повторяющиеся ключи сами перезапишутся последней записью.",
+    "l36t2": "Списковое включение с условием: [record[key] for record in records if key in record].",
+    "l36t3": "try: data = json.loads(text) except ValueError: return 0.0; scores = data.get('scores', []); пусто — 0.0, иначе round(sum(scores) / len(scores), 2).",
+    "l36t4": 'save_config: open("w") + json.dump(settings, f, indent=2, ensure_ascii=False), затем open("r") + json.load(f); load_config: try/except (FileNotFoundError, ValueError) -> None.',
+    # --------------------------------------- урок 37 (CSV)
+    "l37t1": '",".join(str(cell) for cell in cells) + "\\n" — join сам вставит запятые.',
+    "l37t2": '[cell.strip() for cell in line.split(",")] — split по запятой, пробелы убрать.',
+    "l37t3": "record = dict(zip(header, row)), затем for name in header: record.setdefault(name, None) — недостающие ключи получат None.",
+    "l37t4": "value.strip() пуст — continue; try: total += float(value) except ValueError: continue; вернуть total.",
 }
 
 

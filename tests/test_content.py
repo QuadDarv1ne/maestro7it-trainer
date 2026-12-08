@@ -15,8 +15,8 @@ from maestro7it_trainer.content import (
 
 
 def test_course_size():
-    assert len(LESSONS) == 34
-    assert TOTAL_TASKS == 118
+    assert len(LESSONS) == 37
+    assert TOTAL_TASKS == 130
 
 
 def test_unique_ids_and_fields():
@@ -76,8 +76,10 @@ def test_bonus_tracks_at_the_end():
     assert LESSONS[30]["id"] == "l31"
     assert LESSONS[31]["id"] == "l32"
     assert LESSONS[33]["id"] == "l34"
+    assert LESSONS[34]["id"] == "l35"
+    assert LESSONS[36]["id"] == "l37"
     bonus_xp = sum(task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"])
-    assert bonus_xp == 1440
+    assert bonus_xp == 1750
 
 
 def test_hints_cover_all_tasks():

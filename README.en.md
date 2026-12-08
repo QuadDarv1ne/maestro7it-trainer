@@ -28,11 +28,12 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 ## Features
 
-- **118 tasks in 34 lessons** — a complete "Python from scratch" course:
+- **130 tasks in 37 lessons** — a complete "Python from scratch" course:
   from the first `print()` call to classes, inheritance and a final
-  project. After the core course — three extra modules: **SQL**
-  (SQLite databases), **Algorithms** (search, sorting, recursion)
-  and **Networking & OS** (socket, urllib, pathlib, time).
+  project. After the core course — four extra modules: **SQL**
+  (SQLite databases), **Algorithms** (search, sorting, recursion),
+  **Networking & OS** (socket, urllib, pathlib, time) and **Files &
+  Data** (JSON, CSV).
 - **Automatic checking in a separate process.** Student code runs in an
   isolated interpreter with a time limit: an infinite loop never freezes
   the trainer, and errors show a readable traceback.
@@ -40,9 +41,9 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   tasks (hidden unit tests call your code and compare results).
 - **XP, levels and daily streak.** +10 XP bonus for solving on the
   first attempt. 9 levels — from "Novice" to "Maestro".
-- **11 achievements** — from "First step" to "Code Maestro": daily
+- **12 achievements** — from "First step" to "Code Maestro": daily
   streaks (and the all-time record), half of the course, fully completed
-  SQL, Algorithms and Networking & OS modules.
+  SQL, Algorithms, Networking & OS and Files & Data modules.
 - **AI mentor chat** (`Ctrl+G`) — ask about Python and course tasks
   right in the trainer. Works out of the box: free Pollinations by
   default (no key), any OpenAI-compatible provider via the
@@ -231,11 +232,19 @@ system tools:
 | 33 | HTTP requests without libraries | URL params, `quote/unquote`, status codes |
 | 34 | OS: paths, environment and time | `pathlib`, environment, `datetime`, timing |
 
+**Extra module "Files & Data"** — text data exchange formats:
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 35 | JSON: a dict to a string and back | `json.dumps/loads`, `indent`, `ensure_ascii` |
+| 36 | JSON: config files and API data | `json.dump/load`, `FileNotFoundError`, record fields |
+| 37 | CSV: tables and exports | separators, `DictReader` approach, columns |
+
 ## XP and levels
 
 Each solved task earns 20-40 XP depending on difficulty, plus a
-**+10 XP bonus for the first attempt**. The course contains 3530 base XP
-(up to 4710 with bonuses): completing the whole course guarantees the
+**+10 XP bonus for the first attempt**. The course contains 3840 base XP
+(up to 5140 with bonuses): completing the whole course guarantees the
 top level.
 
 | Level | Name | XP threshold |
@@ -273,8 +282,9 @@ Achievements unlock automatically after solving tasks:
 | ▤ | Data keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
 | ⌘ | Networker | all "Networking & OS" module tasks |
+| ≡ | Data keeper | all "Files & Data" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 118 course tasks |
+| ♛ | Code Maestro | all 130 course tasks |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -339,7 +349,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └───content/                # course: 34 lessons, 118 tasks
+│   └───content/                # course: 37 lessons, 130 tasks
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21
@@ -347,6 +357,7 @@ maestro7it-trainer/
 │       ├── sql.py              # lessons 26-28 (SQL module)
 │       ├── algorithms.py       # lessons 29-31 (Algorithms module)
 │       ├── network_os.py       # lessons 32-34 (Networking & OS module)
+│       ├── files_data.py      # lessons 35-37 (Files & Data module)
 │       └── hints.py            # hints for every task
 └── tests/                      # pytest: content, checker, progress, UI
 ```

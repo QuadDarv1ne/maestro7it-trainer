@@ -64,6 +64,20 @@ NETWORK_IDS = [
     "l34t3",
     "l34t4",
 ]
+FILES_IDS = [
+    "l35t1",
+    "l35t2",
+    "l35t3",
+    "l35t4",
+    "l36t1",
+    "l36t2",
+    "l36t3",
+    "l36t4",
+    "l37t1",
+    "l37t2",
+    "l37t3",
+    "l37t4",
+]
 
 
 def _ids(achievements):
@@ -71,7 +85,7 @@ def _ids(achievements):
 
 
 def test_achievements_registry():
-    assert ACHIEVEMENTS_TOTAL == 11
+    assert ACHIEVEMENTS_TOTAL == 12
     ids = {a["id"] for a in ACHIEVEMENTS}
     assert len(ids) == ACHIEVEMENTS_TOTAL
     for achievement in ACHIEVEMENTS:
@@ -105,18 +119,24 @@ def test_streak_and_engineer():
 
 
 def test_module_achievements():
-    all_modules = evaluate_achievements(SQL_IDS + ALGO_IDS + NETWORK_IDS, 0, 0)
+    all_modules = evaluate_achievements(SQL_IDS + ALGO_IDS + NETWORK_IDS + FILES_IDS, 0, 0)
     ids = _ids(all_modules)
     assert "sql_master" in ids
     assert "algo_master" in ids
     assert "network_master" in ids
+    assert "files_master" in ids
     only_sql = evaluate_achievements(SQL_IDS, 0, 0)
     assert "sql_master" in _ids(only_sql)
     assert "algo_master" not in _ids(only_sql)
     assert "network_master" not in _ids(only_sql)
+    assert "files_master" not in _ids(only_sql)
     only_network = evaluate_achievements(NETWORK_IDS, 0, 0)
     assert "network_master" in _ids(only_network)
     assert "sql_master" not in _ids(only_network)
+    assert "files_master" not in _ids(only_network)
+    only_files = evaluate_achievements(FILES_IDS, 0, 0)
+    assert "files_master" in _ids(only_files)
+    assert "network_master" not in _ids(only_files)
 
 
 def test_store_unlocks_and_persists(tmp_path):

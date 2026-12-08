@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "maestro7it-trainer"
 version = "1.7.6"
-description = "Maestro7IT Code Coach — интерактивный тренажёр Python в вашем терминале: 34 урока (основы, SQL, алгоритмы, сети и ОС), 118 задач с автопроверкой, XP, подсказки, достижения"
+description = "Maestro7IT Code Coach — интерактивный тренажёр Python в вашем терминале: 37 уроков (основы, SQL, алгоритмы, сети и ОС, файлы и данные), 130 задач с автопроверкой, XP, подсказки, достижения"
 readme = "README.md"
 license = "LicenseRef-Maestro7IT-Commercial-1.0"
 license-files = ["LICENSE"]
