@@ -78,6 +78,21 @@ def default_data_dir() -> str:
         return os.path.expanduser("~/.maestro7it-trainer")
 
 
+def format_time_spent(seconds: int) -> str:
+    """Человеческое представление времени: "1 ч 23 мин", "5 мин", "42 с"."""
+    seconds = max(0, int(seconds))
+    if seconds < 60:
+        return f"{seconds} {t('cli_time_sec')}"
+    minutes = seconds // 60
+    if minutes < 60:
+        return f"{minutes} {t('cli_time_min')}"
+    hours = minutes // 60
+    rest = minutes % 60
+    if rest:
+        return f"{hours} {t('cli_time_hour')} {rest} {t('cli_time_min')}"
+    return f"{hours} {t('cli_time_hour')}"
+
+
 @dataclass
 class Progress:
     """Состояние прогресса, сохраняемое на диск в формате JSON."""
@@ -106,6 +121,8 @@ class Progress:
     language: str = DEFAULT_LANGUAGE
     #: Дневная цель: сколько задач решать в день (0 — выключено)
     daily_goal: int = 0
+    #: Суммарное время на задачах, секунд (секундомер задачи)
+    time_spent_seconds: int = 0
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -170,9 +187,18 @@ class ProgressStore:
                 student_name=raw.get("student_name"),
                 language=raw.get("language") or DEFAULT_LANGUAGE,
                 daily_goal=int(raw.get("daily_goal", 0)),
+                time_spent_seconds=int(raw.get("time_spent_seconds", 0)),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
+
+    def add_time_spent(self, seconds: int) -> None:
+        """Добавить секунды, проведённые на текущей задаче (секундомер)."""
+        if seconds <= 0:
+            return
+        progress = self.load()
+        progress.time_spent_seconds += int(seconds)
+        self.save(progress)
 
     def save(self, progress: Progress) -> None:
         """Записать прогресс на диск (каталог создаётся при необходимости)."""
@@ -194,6 +220,7 @@ class ProgressStore:
             "student_name": progress.student_name,
             "language": progress.language,
             "daily_goal": progress.daily_goal,
+            "time_spent_seconds": progress.time_spent_seconds,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -237,6 +264,7 @@ class ProgressStore:
                 "student_name": progress.student_name,
                 "language": progress.language,
                 "daily_goal": progress.daily_goal,
+                "time_spent_seconds": progress.time_spent_seconds,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -274,6 +302,7 @@ class ProgressStore:
             student_name=data.get("student_name"),
             language=data.get("language") or DEFAULT_LANGUAGE,
             daily_goal=int(data.get("daily_goal", 0)),
+            time_spent_seconds=int(data.get("time_spent_seconds", 0)),
         )
         if merge:
             current = self.load()
@@ -295,6 +324,8 @@ class ProgressStore:
             current.xp = max(current.xp, imported.xp)
             current.streak_days = max(current.streak_days, imported.streak_days)
             current.best_streak_days = max(current.best_streak_days, imported.best_streak_days)
+            # Время на задачах суммируется (обе машины тратили время честно)
+            current.time_spent_seconds = current.time_spent_seconds + imported.time_spent_seconds
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -469,4 +500,5 @@ class ProgressStore:
             "solved_today": progress.solved_today(),
             "solved_last_week": progress.solved_last_days(7),
             "daily_goal": progress.daily_goal,
+            "time_spent_seconds": progress.time_spent_seconds,
         }

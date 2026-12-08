@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Any, ClassVar, Dict, List, Optional
 
 from textual import events, work
@@ -266,6 +267,8 @@ class TaskScreen(Screen):
         self.current_task: Dict[str, Any] = self.lesson["tasks"][task_index]
         self.solved_before_open = False
         self.last_failure: Optional[str] = None
+        #: Момент открытия текущей задачи (для секундомера времени)
+        self._task_opened_ts: float = time.monotonic()
 
     # ------------------------------------------------------------- интерфейс
     def compose(self) -> ComposeResult:
@@ -355,6 +358,20 @@ class TaskScreen(Screen):
         button.disabled = self.last_failure is None
 
     # ------------------------------------------------------------- действия
+    def _flush_task_time(self) -> None:
+        """Записать время, проведённое на текущей задаче, в прогресс."""
+        elapsed = time.monotonic() - self._task_opened_ts
+        if elapsed >= 10:  # короткие показы не учитываем
+            try:
+                self.store.add_time_spent(int(elapsed))
+            except OSError:
+                pass
+        self._task_opened_ts = time.monotonic()
+
+    def on_unmount(self) -> None:
+        """Уход с экрана задачи: зафиксировать время сессии."""
+        self._flush_task_time()
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "btn_run":
             self.action_run()
@@ -384,6 +401,7 @@ class TaskScreen(Screen):
 
     def action_next_task(self) -> None:
         if self.task_index + 1 < len(self.lesson["tasks"]):
+            self._flush_task_time()
             self.task_index += 1
             self._load_task()
 

@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from maestro7it_trainer.progress import (
     FIRST_TRY_BONUS,
     ProgressStore,
+    format_time_spent,
     level_for_xp,
     next_level_progress,
 )
@@ -209,3 +210,46 @@ def test_export_import_merge_best_streak(tmp_path):
     fresh = other.load()
     assert fresh.best_streak_days == 2
     assert merged["solved"] == 3
+
+
+def test_time_spent_accumulates(tmp_path):
+    """Секундомер: add_time_spent суммирует время, в stats попадает."""
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.add_time_spent(30)
+    store.add_time_spent(90)
+    assert store.load().time_spent_seconds == 120
+    stats = store.stats()
+    assert stats["time_spent_seconds"] == 120
+    # Ноль и отрицательные не учитываются
+    store.add_time_spent(0)
+    store.add_time_spent(-5)
+    assert store.load().time_spent_seconds == 120
+
+
+def test_time_spent_persists_and_exports(tmp_path):
+    """Время переживает сохранение/загрузку и экспорт/импорт."""
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.add_time_spent(600)
+    # Перезагрузка с диска
+    reloaded = ProgressStore(path=str(tmp_path / "progress.json"))
+    assert reloaded.load().time_spent_seconds == 600
+    # Экспорт и импорт в другую машину (замена)
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.import_progress(export_path, merge=False)
+    assert other.load().time_spent_seconds == 600
+    # Слияние: время суммируется (900 текущих + 600 импортированных)
+    other.add_time_spent(300)
+    other.import_progress(export_path, merge=True)
+    assert other.load().time_spent_seconds == 1500
+
+
+def test_format_time_spent():
+    """Человекочитаемое время: секунды, минуты, часы с остатком."""
+    assert format_time_spent(0) == "0 с"
+    assert format_time_spent(45) == "45 с"
+    assert format_time_spent(60) == "1 мин"
+    assert format_time_spent(150) == "2 мин"
+    assert format_time_spent(3600) == "1 ч"
+    assert format_time_spent(5000) == "1 ч 23 мин"

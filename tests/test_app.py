@@ -8,6 +8,7 @@ import asyncio
 import os
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -131,6 +132,44 @@ def test_app_flow():
     assert "решено 2/3" in str(facts["lesson_title_after_resume"])
     assert facts["lesson2_opened"] is True
     assert facts["lesson2_title"] == LESSONS[1]["title"]
+
+
+def test_main_menu_activity_heatmap():
+    """Теплокарта 4 недель на главном экране отражает решённые задачи."""
+    from datetime import timedelta as td
+
+    from maestro7it_trainer.app import CoachApp
+    from maestro7it_trainer.progress import ProgressStore
+
+    tmpdir = tempfile.mkdtemp(prefix="m7t_heat_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    # Сегодня: 3 задачи, вчера: 1, неделю назад: 6
+    today = date.today()
+    for task in LESSONS[0]["tasks"][:3]:
+        store.solve(task["id"], 20)
+    progress = store.load()
+    progress.solved["x1"] = (today - td(days=1)).isoformat()
+    progress.solved["x2"] = (today - td(days=7)).isoformat()
+    progress.solved["x3"] = (today - td(days=7)).isoformat()
+    progress.solved["x4"] = (today - td(days=7)).isoformat()
+    progress.solved["x5"] = (today - td(days=7)).isoformat()
+    progress.solved["x6"] = (today - td(days=7)).isoformat()
+    progress.solved["x7"] = (today - td(days=7)).isoformat()
+    store.save(progress)
+
+    app = CoachApp(store=store)
+
+    async def _grab() -> str:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            stats_widget = app.screen.query_one("#stats", Static)
+            return str(stats_widget.render())
+
+    text = asyncio.run(_grab())
+    assert "4 недели" in text
+    # 28 ячеек теплокарты: 27 dim-квадратов + 1 сегодня минус пустые дни
+    assert "▫" in text  # пустые дни
+    assert "▪" in text  # дни с активностью
 
 
 def test_no_color_controls_monochrome():

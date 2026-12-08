@@ -6,8 +6,8 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
-from typing import ClassVar, Optional
+from datetime import date, datetime, timedelta
+from typing import ClassVar, List, Optional
 
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -164,6 +164,7 @@ class MainMenuScreen(Screen):
             level_line,
             f"{t('streak')}: [b]{stats['streak']}[/] {t('days')} · {t('best_streak')}: [b]{stats['best_streak']}[/]",
         ]
+        left.append(self._activity_heatmap(stats))
         self.query_one("#stats", Static).update("\n".join(left))
 
         right = [
@@ -181,6 +182,31 @@ class MainMenuScreen(Screen):
                 line = f"[green]{line} ✓[/]"
             right.insert(1, f"[b]{t('daily_goal_label')}[/]        {line}")
         self.query_one("#stats_right", Static).update("\n".join(right))
+
+    def _activity_heatmap(self, stats: dict) -> str:
+        """Теплокарта активности за 4 недели: квадраты ▫▪█ по числу решённых задач.
+
+        0 задач — тусклый квадрат, 1-2 — зелёный, 3-4 — яркий зелёный,
+        5+ — жирный яркий зелёный (насыщенность = интенсивность занятий).
+        """
+        progress = self.store.load()
+        today = date.today()
+        cells: List[str] = []
+        for offset in range(27, -1, -1):
+            day = (today - timedelta(days=offset)).isoformat()
+            count = sum(1 for d in progress.solved.values() if d == day)
+            if count == 0:
+                cells.append("[dim]▫[/]")
+            elif count <= 2:
+                cells.append("[green]▪[/]")
+            elif count <= 4:
+                cells.append("[bold green]▪[/]")
+            else:
+                cells.append("[bold green]█[/]")
+        # Разрезаем список ячеек на недели (не строку — теги не рвутся)
+        weeks = [cells[i : i + 7] for i in range(0, 28, 7)]
+        weeks.reverse()  # старые недели слева, текущая справа
+        return f"[dim]{t('activity_heatmap')}[/] " + " ".join("".join(w) for w in weeks)
 
     def _refresh_lessons(self, solved_ids: list) -> None:
         lesson_list = self.query_one("#lesson_list", ListView)

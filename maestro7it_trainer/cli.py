@@ -35,7 +35,7 @@ from . import __author__, __email__, __school__, __site__, __title__, __version_
 from .content import LESSONS, TOTAL_TASKS, next_unsolved_task
 from .content.localized import lesson_title, task_title
 from .i18n import LANGUAGES, set_language, t
-from .progress import ProgressStore
+from .progress import ProgressStore, format_time_spent
 from .theme_mode import THEME_MODES, parse_schedule
 from .themes import (
     DEFAULT_THEME,
@@ -85,6 +85,7 @@ def _print_stats(store: ProgressStore) -> None:
     )
     if stats["last_solved_date"]:
         print(f"{t('cli_last_solution')}: {stats['last_solved_date']}")
+    print(f"{t('cli_time_spent')}: {format_time_spent(cast(int, stats['time_spent_seconds']))}")
 
     # Достижения: открытые — с значками, закрытые — условием
     progress = store.load()
@@ -142,6 +143,7 @@ def _print_report(store: ProgressStore) -> None:
         f"{t('cli_streak')}:      {stats['streak']} {t('cli_days_short')} ({t('best_streak')}: {stats['best_streak']})"
     )
     print(f"{t('cli_week_activity')}: {stats['solved_last_week']}")
+    print(f"{t('cli_time_spent')}: {format_time_spent(cast(int, stats['time_spent_seconds']))}")
     if progress.first_run_date:
         print(f"{t('cli_begin')}:     {progress.first_run_date}")
     if progress.last_solved_date:

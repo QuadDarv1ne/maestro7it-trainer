@@ -49,6 +49,12 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   `MAESTRO7IT_AI_API_KEY`, `MAESTRO7IT_AI_BASE_URL` and `MAESTRO7IT_AI_MODEL`
   environment variables or the `/key`, `/url`, `/model` chat commands. The mentor
   guides your thinking instead of handing out ready solutions.
+  On the task screen `Ctrl+G` attaches the statement and your code to
+  the question; after a failed check an "Explain error" button sends
+  the test results to the chat.
+- **Activity heatmap** on the main menu — 4 weeks of practice shown
+  as GitHub-style squares. `--stats` and `--report` also show the total
+  time spent on tasks.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
 - **Progress is saved between sessions** on disk: XP, solved tasks,
