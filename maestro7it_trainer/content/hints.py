@@ -176,6 +176,21 @@ HINTS: Dict[str, str] = {
     "l37t2": '[cell.strip() for cell in line.split(",")] — split по запятой, пробелы убрать.',
     "l37t3": "record = dict(zip(header, row)), затем for name in header: record.setdefault(name, None) — недостающие ключи получат None.",
     "l37t4": "value.strip() пуст — continue; try: total += float(value) except ValueError: continue; вернуть total.",
+    # --------------------------------------- урок 38 (декораторы)
+    "l38t1": "Обёртка увеличивает wrapper.calls += 1 и возвращает func(*args, **kwargs); не забудьте wrapper.calls = 0 перед return wrapper.",
+    "l38t2": "result = func(...); if isinstance(result, str): return result.upper() — иначе вернуть result как есть.",
+    "l38t3": 'wrapper.log = [] заранее; в обёртке entry = func.__name__ + ": " + ", ".join(str(a) for a in args), append и вернуть результат func.',
+    "l38t4": "wrapper.cache = {}; ключ — кортеж args: если args not in wrapper.cache — вычислить и сохранить; вернуть из кеша.",
+    # --------------------------------------- урок 39 (генераторы)
+    "l39t1": "while n >= 1: yield n; n -= 1 — генератор заканчивается, когда цикл кончился.",
+    "l39t2": "a, b = 1, 1; while True: yield a; a, b = b, a + b — бесконечный генератор; обёртка first_fibs через itertools.islice.",
+    "l39t3": "for item in items: if item % 2 == 0: yield item — yield внутри цикла делает функцию генератором.",
+    "l39t4": "if size < 1: return; for start in range(0, len(items), size): yield items[start:start + size].",
+    # --------------------------------------- урок 40 (контекст-менеджеры)
+    "l40t1": "__enter__: count += 1, return self; __exit__: count -= 1, return False. nested_counts: рекурсия с with counter внутри — на каждом уровне append(counter.count).",
+    "l40t2": "add возвращает False при not self.active; __enter__ ставит active = True, __exit__ — False и items = []. collect_two вернёт [inside, collector.add(b)] после блока.",
+    "l40t3": "try: yield except Exception: pass под @contextmanager. safe_divide: with suppress_errors(): return a / b; после блока return 'ошибка'.",
+    "l40t4": "json.loads в try/except ValueError; sorted(scores, reverse=True)[:3]; пусто или битый JSON — 'Топ-3: -', иначе 'Топ-3: ' + ', '.join(str(s) ...).",
 }
 
 

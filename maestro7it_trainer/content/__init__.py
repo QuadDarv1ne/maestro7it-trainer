@@ -1,9 +1,10 @@
 """Контент курса "Python с нуля": уроки, задачи, правила разблокировки.
 
-После основного курса идут четыре дополнительных модуля: "SQL" (базы
+После основного курса идут пять дополнительных модулей: "SQL" (базы
 данных SQLite), "Алгоритмы" (поиск, сортировки, рекурсия), "Сети и
-ОС" (socket, urllib, pathlib, os, время) и "Файлы и данные" (JSON,
-CSV — форматы обмена данными).
+ОС" (socket, urllib, pathlib, os, время), "Файлы и данные" (JSON,
+CSV — форматы обмена данными) и "Продвинутый Python" (декораторы,
+генераторы, контекст-менеджеры).
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List, Optional, Tuple
 
+from .advanced import LESSONS_38_40
 from .algorithms import LESSONS_29_31
 from .basics import LESSONS_1_7
 from .files_data import LESSONS_35_37
@@ -32,6 +34,7 @@ LESSONS: List[Dict[str, Any]] = (
     + LESSONS_29_31
     + LESSONS_32_34
     + LESSONS_35_37
+    + LESSONS_38_40
 )
 
 #: Общее количество задач в курсе.

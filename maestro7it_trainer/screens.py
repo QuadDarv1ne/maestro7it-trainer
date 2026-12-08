@@ -43,6 +43,7 @@ from .content.localized import (
     task_tests,
     task_title,
 )
+from .difficulty import difficulty_stars
 from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
@@ -170,7 +171,7 @@ class LessonScreen(Screen):
                 marker = "[cyan]•[/]"
             label = (
                 f"{marker} {t('task_n', n=task_index + 1)}. {task_title(task)}"
-                f"  [dim]{task['xp']} XP[/]"
+                f"  [dim]{difficulty_stars(task)} {task['xp']} XP[/]"
             )
             item = ListItem(Static(label, markup=True))
             item.task_index = task_index  # type: ignore[attr-defined]
@@ -302,7 +303,10 @@ class TaskScreen(Screen):
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
         self.last_failure = None
 
-        self.sub_title = t("task_n_of_m", n=self.task_index + 1, m=len(self.lesson["tasks"]))
+        self.sub_title = (
+            f"{t('task_n_of_m', n=self.task_index + 1, m=len(self.lesson['tasks']))}"
+            f"  ·  {difficulty_stars(self.current_task)} {self.current_task['xp']} XP"
+        )
 
         statement = self.query_one("#statement", Markdown)
         statement.update(task_statement(self.current_task))

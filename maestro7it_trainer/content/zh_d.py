@@ -1,7 +1,8 @@
-"""Chinese translations of lessons l35-l37 (files and data: JSON, CSV).
+"""Chinese translations of lessons l35-l40 (files and data: JSON, CSV;
+advanced Python: decorators, generators, context managers).
 
 Part D of the zh content split: extends zh_a (l01-l15), zh_b (l16-l31)
-and zh_c (l32-l34) with the new module.
+and zh_c (l32-l34) with the new modules.
 
 Author: Dupley Maxim Igorevich, Maestro7IT Programming School.
 """
@@ -394,4 +395,601 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l37t2": "[cell.strip() for cell in line.split(',')]——按逗号分割，去掉空白。",
     "hint.l37t3": "record = dict(zip(header, row))，然后 for name in header: record.setdefault(name, None)——缺少的键得到 None。",
     "hint.l37t4": "value.strip() 为空——continue；try: total += float(value) except ValueError: continue；返回 total。",
+    # ---------------------------------------------------------------- 课 38
+    "lesson.l38": {
+        "title": "装饰器：包裹函数的函数",
+        "intro": (
+            "Python 中的函数是对象：可以把函数传给另一个函数、从函数中返回函数、\n"
+            "把函数赋给变量。装饰器是一个函数，它接受一个函数并返回一个新函数\n"
+            "（通常是包在原函数外面的“包装函数”）：\n"
+            "\n"
+            "```python\n"
+            "def shout(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        result = func(*args, **kwargs)\n"
+            "        return result.upper()\n"
+            "    return wrapper\n"
+            "\n"
+            "@shout\n"
+            "def greet(name):\n"
+            "    return '你好, ' + name\n"
+            "\n"
+            "greet('安娜')   # '你好, 安娜'.upper()\n"
+            "```\n"
+            "\n"
+            "写法 `@shout` 等价于 `greet = shout(greet)`。包装函数接受 `*args, **kwargs`\n"
+            "并原样转发——所以同一个装饰器适合任何函数。为了让包装函数不丢失原函数的\n"
+            "名字和文档，要用 `functools.wraps`。\n"
+            "\n"
+            "装饰器无处不在：`@staticmethod`、缓存、计时、权限检查。"
+        ),
+    },
+    "task.l38t1": {
+        "title": "统计调用次数的装饰器",
+        "statement": (
+            "实现装饰器 `count_calls(func)`，它统计被装饰函数的调用次数。计数器保存在\n"
+            "包装函数自己的属性 `calls` 里，调用之后可以读取：`wrapped.calls`。\n"
+            "\n"
+            "```python\n"
+            "@count_calls\n"
+            "def double(n):\n"
+            "    return n * 2\n"
+            "\n"
+            "double(1); double(5)\n"
+            "double.calls   # 2\n"
+            "```\n"
+            "\n"
+            "在包装函数里把计数器加一并返回原函数的结果，不做任何修改。"
+        ),
+        "tests": [
+            {"args": [1], "expected": 2},
+            {"args": [5], "expected": 10},
+            {"args": [0], "expected": 0},
+        ],
+        "solution": (
+            "def count_calls(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        wrapper.calls += 1\n"
+            "        return func(*args, **kwargs)\n"
+            "\n"
+            "    wrapper.calls = 0\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@count_calls\n"
+            "def double(n):\n"
+            "    return n * 2\n"
+        ),
+    },
+    "task.l38t2": {
+        "title": "结果变大写的装饰器",
+        "statement": (
+            "实现装饰器 `uppercase_result(func)`：被装饰函数返回的每个字符串都变成\n"
+            "大写。非字符串的结果（数字、列表）原样通过。\n"
+            "\n"
+            "```python\n"
+            "@uppercase_result\n"
+            "def greet(name):\n"
+            "    return '你好, ' + name\n"
+            "\n"
+            "greet('安娜')     # '你好, 安娜'.upper()\n"
+            "@uppercase_result\n"
+            "def square(n):\n"
+            "    return n * n\n"
+            "square(3)        # 9（数字不被改动）\n"
+            "```\n"
+            "\n"
+            "类型检查用：`isinstance(result, str)`。"
+        ),
+        "tests": [
+            {"args": ["安娜"], "expected": "你好, 安娜".upper()},
+            {"args": ["鲍勃"], "expected": "你好, 鲍勃".upper()},
+        ],
+        "solution": (
+            "def uppercase_result(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        result = func(*args, **kwargs)\n"
+            "        if isinstance(result, str):\n"
+            "            return result.upper()\n"
+            "        return result\n"
+            "\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@uppercase_result\n"
+            "def greet(name):\n"
+            "    return '你好, ' + name\n"
+        ),
+    },
+    "task.l38t3": {
+        "title": "记录日志的装饰器",
+        "statement": (
+            '实现装饰器 `log_calls(func)`：每次调用之前，把一行 `"名字: 参数1, 参数2"`\n'
+            "写入列表 `wrapper.log`，并原样返回函数的结果。记录里的参数用 `str(...)`\n"
+            "转换，用逗号加空格连接。\n"
+            "\n"
+            "```python\n"
+            "@log_calls\n"
+            "def add(a, b):\n"
+            "    return a + b\n"
+            "\n"
+            "add(1, 2)      # 3\n"
+            "add.log        # ['add: 1, 2']\n"
+            "```\n"
+            "\n"
+            "位置参数都在 `*args` 里：记录行是\n"
+            '`func.__name__ + ": " + ", ".join(str(a) for a in args)。`'
+        ),
+        "tests": [
+            {"args": [1, 2], "expected": 3},
+            {"args": [10, 20], "expected": 30},
+        ],
+        "solution": (
+            "def log_calls(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            '        entry = func.__name__ + ": " + ", ".join(\n'
+            "            str(argument) for argument in args\n"
+            "        )\n"
+            "        wrapper.log.append(entry)\n"
+            "        return func(*args, **kwargs)\n"
+            "\n"
+            "    wrapper.log = []\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@log_calls\n"
+            "def add(a, b):\n"
+            "    return a + b\n"
+        ),
+    },
+    "task.l38t4": {
+        "title": "带缓存的装饰器",
+        "statement": (
+            "实现装饰器 `memoize(func)`，它按位置参数缓存结果：同样的参数再次调用时\n"
+            "不再重新计算，而是从字典 `wrapper.cache` 里取值（键是元组 `args`）。\n"
+            "\n"
+            "```python\n"
+            "calls = 0\n"
+            "@memoize\n"
+            "def slow_square(n):\n"
+            "    global calls\n"
+            "    calls += 1\n"
+            "    return n * n\n"
+            "\n"
+            "slow_square(4)   # 16（计算过了）\n"
+            "slow_square(4)   # 16（来自缓存，calls == 1）\n"
+            "```\n"
+            "\n"
+            "模式：如果键不在缓存里——计算并保存，然后从缓存返回。"
+        ),
+        "tests": [
+            {"args": [4], "expected": 16},
+            {"args": [7], "expected": 49},
+            {"args": [0], "expected": 0},
+        ],
+        "solution": (
+            "def memoize(func):\n"
+            "    def wrapper(*args):\n"
+            "        if args not in wrapper.cache:\n"
+            "            wrapper.cache[args] = func(*args)\n"
+            "        return wrapper.cache[args]\n"
+            "\n"
+            "    wrapper.cache = {}\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "calls = 0\n"
+            "\n"
+            "\n"
+            "@memoize\n"
+            "def slow_square(n):\n"
+            "    global calls\n"
+            "    calls += 1\n"
+            "    return n * n\n"
+        ),
+    },
+    "hint.l38t1": "包装函数执行 wrapper.calls += 1 并返回 func(*args, **kwargs)；别忘了在 return wrapper 之前写 wrapper.calls = 0。",
+    "hint.l38t2": "result = func(...)；if isinstance(result, str): return result.upper()——否则原样返回 result。",
+    "hint.l38t3": '先写 wrapper.log = []；在包装函数里 entry = func.__name__ + ": " + ", ".join(str(a) for a in args)，append 之后返回 func 的结果。',
+    "hint.l38t4": "wrapper.cache = {}；键是元组 args：如果 args not in wrapper.cache——计算并保存；再从缓存返回。",
+    # ---------------------------------------------------------------- 课 39
+    "lesson.l39": {
+        "title": "生成器：懒惰的序列",
+        "intro": (
+            "生成器是带 `yield` 的函数：它按需一个一个地返回值，并在两次调用之间记住\n"
+            "自己的状态。列表会整个构建好并放在内存里；生成器“边走边产出”数值——\n"
+            "哪怕处理十亿个数也没问题：\n"
+            "\n"
+            "```python\n"
+            "def countdown(n):\n"
+            "    while n > 0:\n"
+            "        yield n\n"
+            "        n -= 1\n"
+            "\n"
+            "for value in countdown(3):\n"
+            "    print(value)      # 3, 2, 1\n"
+            "\n"
+            "squares = (x * x for x in range(5))   # 生成器表达式\n"
+            "sum(squares)                          # 30\n"
+            "```\n"
+            "\n"
+            "函数执行到 `yield` 时会“睡着”并交出值；下一个请求（`next()` 或循环的一步）\n"
+            "会从停下的地方继续。函数结束后生成器抛出 `StopIteration`——`for` 循环\n"
+            "自己会接住它。\n"
+            "\n"
+            "生成器是数据处理流水线和逐行读取大文件的基础。"
+        ),
+    },
+    "task.l39t1": {
+        "title": "倒计时生成器",
+        "statement": (
+            "实现生成器 `countdown(n)`：它按降序产出从 `n` 到 1 的数字然后结束。\n"
+            "`n` 小于 1——什么都不产出。\n"
+            "\n"
+            "```python\n"
+            "list(countdown(3))   # [3, 2, 1]\n"
+            "list(countdown(1))   # [1]\n"
+            "list(countdown(0))   # []\n"
+            "```\n"
+            "\n"
+            "一个带 `yield` 的 `while` 循环就够了。\n"
+            "\n"
+            "为了自动检查，再写一个包装函数 `run_countdown(n)`（它本身没有 `yield`）：\n"
+            "它调用 `countdown(n)` 并返回产出的值组成的列表，就像 `list(...)` 那样。"
+        ),
+        "tests": [
+            {"args": [3], "expected": [3, 2, 1]},
+            {"args": [1], "expected": [1]},
+            {"args": [0], "expected": []},
+            {"args": [5], "expected": [5, 4, 3, 2, 1]},
+        ],
+        "solution": (
+            "def countdown(n):\n"
+            "    while n >= 1:\n"
+            "        yield n\n"
+            "        n -= 1\n"
+            "\n"
+            "\n"
+            "def run_countdown(n):\n"
+            "    return list(countdown(n))\n"
+        ),
+    },
+    "task.l39t2": {
+        "title": "无穷的斐波那契数列",
+        "statement": (
+            "实现生成器 `fibonacci()`，它无穷地产出斐波那契数：1, 1, 2, 3, 5, 8, ...。\n"
+            "用 `itertools.islice` 从中取前 N 个值——只要取有限个，无穷生成器是安全的。\n"
+            "\n"
+            "```python\n"
+            "from itertools import islice\n"
+            "\n"
+            "list(islice(fibonacci(), 6))   # [1, 1, 2, 3, 5, 8]\n"
+            "```\n"
+            "\n"
+            "经典写法：两个数 a, b = 1, 1；循环里 yield a，然后 a, b = b, a + b。\n"
+            "\n"
+            "为了自动检查，再写一个包装函数 `first_fibs(n)`（不带 `yield`）：返回生成器\n"
+            "给出的前 `n` 个斐波那契数组成的列表——通过 `itertools.islice`。"
+        ),
+        "tests": [
+            {"args": [6], "expected": [1, 1, 2, 3, 5, 8]},
+            {"args": [1], "expected": [1]},
+            {"args": [0], "expected": []},
+        ],
+        "solution": (
+            "from itertools import islice\n"
+            "\n"
+            "\n"
+            "def fibonacci():\n"
+            "    a, b = 1, 1\n"
+            "    while True:\n"
+            "        yield a\n"
+            "        a, b = b, a + b\n"
+            "\n"
+            "\n"
+            "def first_fibs(n):\n"
+            "    return list(islice(fibonacci(), n))\n"
+        ),
+    },
+    "task.l39t3": {
+        "title": "过滤用的生成器",
+        "statement": (
+            "实现生成器 `evens(items)`：接受可迭代对象，只产出其中的偶数（懒惰地，\n"
+            "一个一个）。\n"
+            "\n"
+            "```python\n"
+            "list(evens([1, 2, 3, 4, 5, 6]))   # [2, 4, 6]\n"
+            "list(evens([1, 3]))               # []\n"
+            "```\n"
+            "\n"
+            "这就是“流水线”：过滤生成器可以插在数据源和消费者之间，而且不创建列表。\n"
+            "\n"
+            "为了自动检查，再写一个包装函数 `pick_evens(items)`（不带 `yield`）：返回\n"
+            "`evens(items)` 中偶数组成的列表。"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3, 4, 5, 6]], "expected": [2, 4, 6]},
+            {"args": [[1, 3]], "expected": []},
+            {"args": [[]], "expected": []},
+            {"args": [[2, 2]], "expected": [2, 2]},
+        ],
+        "solution": (
+            "def evens(items):\n"
+            "    for item in items:\n"
+            "        if item % 2 == 0:\n"
+            "            yield item\n"
+            "\n"
+            "\n"
+            "def pick_evens(items):\n"
+            "    return list(evens(items))\n"
+        ),
+    },
+    "task.l39t4": {
+        "title": "把序列切成块",
+        "statement": (
+            "实现生成器 `chunks(items, size)`：把列表按每 `size` 个元素切成块并以列表\n"
+            "形式产出。最后一块可能更短。`size` 小于 1——什么都不产出。\n"
+            "\n"
+            "```python\n"
+            "list(chunks([1, 2, 3, 4, 5], 2))   # [[1, 2], [3, 4], [5]]\n"
+            "list(chunks([], 3))                # []\n"
+            "list(chunks([1, 2], 0))            # []\n"
+            "```\n"
+            "\n"
+            "带步长的切片：`items[start:start + size]`，直到 `start` 走到末尾。\n"
+            "\n"
+            "为了自动检查，再写一个包装函数 `cut_chunks(items, size)`（不带 `yield`）：\n"
+            "返回 `chunks(items, size)` 的块组成的列表。"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3, 4, 5], 2], "expected": [[1, 2], [3, 4], [5]]},
+            {"args": [[], 3], "expected": []},
+            {"args": [[1, 2], 0], "expected": []},
+            {"args": [[1, 2, 3], 5], "expected": [[1, 2, 3]]},
+        ],
+        "solution": (
+            "def chunks(items, size):\n"
+            "    if size < 1:\n"
+            "        return\n"
+            "    for start in range(0, len(items), size):\n"
+            "        yield items[start : start + size]\n"
+            "\n"
+            "\n"
+            "def cut_chunks(items, size):\n"
+            "    return list(chunks(items, size))\n"
+        ),
+    },
+    "hint.l39t1": "while n >= 1: yield n; n -= 1——循环结束时生成器就结束了。",
+    "hint.l39t2": "a, b = 1, 1; while True: yield a; a, b = b, a + b——无穷生成器；包装函数 first_fibs 用 itertools.islice。",
+    "hint.l39t3": "for item in items: if item % 2 == 0: yield item——循环里的 yield 让函数变成生成器。",
+    "hint.l39t4": "if size < 1: return; for start in range(0, len(items), size): yield items[start:start + size]。",
+    # ---------------------------------------------------------------- 课 40
+    "lesson.l40": {
+        "title": "上下文管理器：with 的内部机制",
+        "intro": (
+            "`with` 语句不只是关闭文件——它是一个通用的资源管理协议。任何带 `__enter__`\n"
+            "和 `__exit__` 方法的对象都是上下文管理器：进入块时调用 `__enter__`（它的返回值\n"
+            "进入 `as`），退出时调用 `__exit__`——即使块里发生了异常也一样：\n"
+            "\n"
+            "```python\n"
+            "class Timer:\n"
+            "    def __enter__(self):\n"
+            "        self.start = time.perf_counter()\n"
+            "        return self          # 这个值进入 `as`\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.elapsed = time.perf_counter() - self.start\n"
+            "        return False         # False = 不吞掉异常\n"
+            "\n"
+            "with Timer() as timer:\n"
+            "    sum(range(1000))\n"
+            "timer.elapsed   # 秒数\n"
+            "```\n"
+            "\n"
+            "如果 `__exit__` 返回 `True`，异常被视为已处理，不会跑到外面去。用 `contextlib`\n"
+            "模块的 `@contextmanager` 装饰器写这类类更简单——一个在块前后各有一段代码的\n"
+            "带 `yield` 的函数。"
+        ),
+    },
+    "task.l40t1": {
+        "title": "活动块计数器",
+        "statement": (
+            "实现类 `BlockCounter`——一个上下文管理器，统计当前有多少个 `with` 块是打开的。\n"
+            "进入时 `__enter__` 把 `count` 加一，退出时减一。`count` 的值是对象的属性。\n"
+            "\n"
+            "```python\n"
+            "counter = BlockCounter()\n"
+            "with counter:\n"
+            "    counter.count   # 1\n"
+            "counter.count     # 0\n"
+            "```\n"
+            "\n"
+            "`__exit__` 接收三个参数（异常类型、异常、回溯）并返回 `False`。\n"
+            "\n"
+            "为了自动检查，再写函数 `nested_counts(n)`：它创建一个共用的 `BlockCounter`，\n"
+            "（递归地）打开 `n` 层嵌套的 `with` 块，收集每一层上的 `counter.count` 值——\n"
+            "从最外层到最内层，然后返回这个列表加上离开所有块之后的值。"
+        ),
+        "tests": [
+            {"args": [1], "expected": [1, 0]},
+            {"args": [3], "expected": [1, 2, 3, 0]},
+            {"args": [0], "expected": [0]},
+        ],
+        "solution": (
+            "class BlockCounter:\n"
+            "    def __init__(self):\n"
+            "        self.count = 0\n"
+            "\n"
+            "    def __enter__(self):\n"
+            "        self.count += 1\n"
+            "        return self\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.count -= 1\n"
+            "        return False\n"
+            "\n"
+            "\n"
+            "def nested_counts(n):\n"
+            "    counter = BlockCounter()\n"
+            "    counts = []\n"
+            "\n"
+            "    def open_level(depth):\n"
+            "        if depth == 0:\n"
+            "            return\n"
+            "        with counter:\n"
+            "            counts.append(counter.count)\n"
+            "            open_level(depth - 1)\n"
+            "\n"
+            "    open_level(n)\n"
+            "    return counts + [counter.count]\n"
+        ),
+    },
+    "task.l40t2": {
+        "title": "收集用的管理器",
+        "statement": (
+            "实现类 `Collector`——一个上下文管理器，把块内添加的值收进列表 `items`。\n"
+            "方法 `add(value)` 把值放进列表（只在块内有效：在 `with` 之前添加不行——\n"
+            "返回 `False`）；离开块时 `items` 被清空。\n"
+            "\n"
+            "```python\n"
+            "c = Collector()\n"
+            "with c:\n"
+            "    c.add('a')\n"
+            "    c.add('b')\n"
+            "    c.items       # ['a', 'b']\n"
+            "c.items           # []（退出时清空了）\n"
+            "c.add('x')        # False（在块外）\n"
+            "```\n"
+            "\n"
+            "为了自动检查，再写函数 `collect_two(a, b)`：它打开块，添加 `a` 和 `b`，\n"
+            "然后返回（块内的 items，块外的第三个 add 调用是否成功）——组成一个列表。"
+        ),
+        "tests": [
+            {"args": ["甲", "乙"], "expected": [["甲", "乙"], False]},
+            {"args": [1, 2], "expected": [[1, 2], False]},
+            {"args": ["", 0], "expected": [["", 0], False]},
+        ],
+        "solution": (
+            "class Collector:\n"
+            "    def __init__(self):\n"
+            "        self.items = []\n"
+            "        self.active = False\n"
+            "\n"
+            "    def add(self, value):\n"
+            "        if not self.active:\n"
+            "            return False\n"
+            "        self.items.append(value)\n"
+            "        return True\n"
+            "\n"
+            "    def __enter__(self):\n"
+            "        self.active = True\n"
+            "        return self\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.active = False\n"
+            "        self.items = []\n"
+            "        return False\n"
+            "\n"
+            "\n"
+            "def collect_two(a, b):\n"
+            "    collector = Collector()\n"
+            "    with collector:\n"
+            "        collector.add(a)\n"
+            "        collector.add(b)\n"
+            "        inside = list(collector.items)\n"
+            "    return [inside, collector.add(b)]\n"
+        ),
+    },
+    "task.l40t3": {
+        "title": "通过 @contextmanager 实现管理器",
+        "statement": (
+            "用装饰器 `@contextmanager`（`contextlib` 模块）实现管理器 `suppress_errors`，\n"
+            "它吞掉块内的任何异常：出错行之后的代码继续执行，异常不会跑到外面。\n"
+            "\n"
+            "```python\n"
+            "from contextlib import contextmanager\n"
+            "\n"
+            "@contextmanager\n"
+            "def suppress_errors():\n"
+            "    try:\n"
+            "        yield\n"
+            "    except Exception:\n"
+            "        pass\n"
+            "\n"
+            "with suppress_errors():\n"
+            "    1 / 0        # 不会崩\n"
+            "print('走到了')  # 会打印\n"
+            "```\n"
+            "\n"
+            "带 `yield` 的函数就变成了管理器：`yield` 之前的代码是 `__enter__`，\n"
+            "之后是 `__exit__`。\n"
+            "\n"
+            "为了自动检查，再写函数 `safe_divide(a, b)`：它在 `with suppress_errors():`\n"
+            "里做 `a` 除以 `b` 并返回结果，除以零时返回字符串“错误”。"
+        ),
+        "tests": [
+            {"args": [10, 2], "expected": 5.0},
+            {"args": [9, 3], "expected": 3.0},
+            {"args": [1, 0], "expected": "错误"},
+        ],
+        "solution": (
+            "from contextlib import contextmanager\n"
+            "\n"
+            "\n"
+            "@contextmanager\n"
+            "def suppress_errors():\n"
+            "    try:\n"
+            "        yield\n"
+            "    except Exception:\n"
+            "        pass\n"
+            "\n"
+            "\n"
+            "def safe_divide(a, b):\n"
+            "    with suppress_errors():\n"
+            "        return a / b\n"
+            '    return "错误"\n'
+        ),
+    },
+    "task.l40t4": {
+        "title": "毕业项目：数据流水线",
+        "statement": (
+            "把学过的都用上。实现函数 `top_scores(text)`，它接受形如\n"
+            '`{"scores": [5, 4, ...]}` 的 JSON 字符串，返回报告字符串：按降序排列的前三个\n'
+            '分数用逗号连接，格式为 `"前3: 5, 4, 3"`。如果分数不足三个——有几个算几个；\n'
+            '字符串损坏或列表为空——返回 `"前3: -"`。\n'
+            "\n"
+            "```python\n"
+            'top_scores(\'{"scores": [4, 5, 3, 5]}\')   # "前3: 5, 5, 4"\n'
+            'top_scores(\'{"scores": [2]}\')           # "前3: 2"\n'
+            "top_scores('{oops}')                     # \"前3: -\"\n"
+            "```\n"
+            "\n"
+            "内部：`json.loads` 放在 try/except 里、`sorted(..., reverse=True)`、切片 `[:3]`\n"
+            '以及 `", ".join`（每个数字先过 `str`）。'
+        ),
+        "tests": [
+            {"args": ['{"scores": [4, 5, 3, 5]}'], "expected": "前3: 5, 5, 4"},
+            {"args": ['{"scores": [2]}'], "expected": "前3: 2"},
+            {"args": ['{"scores": []}'], "expected": "前3: -"},
+            {"args": ["{oops}"], "expected": "前3: -"},
+        ],
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def top_scores(text):\n"
+            "    try:\n"
+            "        data = json.loads(text)\n"
+            "    except ValueError:\n"
+            '        return "前3: -"\n'
+            '    scores = sorted(data.get("scores", []), reverse=True)[:3]\n'
+            "    if not scores:\n"
+            '        return "前3: -"\n'
+            '    return "前3: " + ", ".join(str(s) for s in scores)\n'
+        ),
+    },
+    "hint.l40t1": "__enter__: count += 1, return self；__exit__: count -= 1, return False。nested_counts：递归，每层 with counter 里 append(counter.count)。",
+    "hint.l40t2": "not self.active 时 add 返回 False；__enter__ 设 active = True，__exit__ 设 False 并清空 items = []。collect_two 在块外返回 [inside, collector.add(b)]。",
+    "hint.l40t3": "@contextmanager 下面写 try: yield except Exception: pass。safe_divide：with suppress_errors(): return a / b；块后 return '错误'。",
+    "hint.l40t4": "json.loads 放在 try/except ValueError 里；sorted(scores, reverse=True)[:3]；空或坏 JSON——'前3: -'，否则 '前3: ' + ', '.join(str(s) ...)。",
 }

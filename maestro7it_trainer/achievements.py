@@ -24,6 +24,7 @@ SQL_LESSON_IDS = {"l26", "l27", "l28"}
 ALGO_LESSON_IDS = {"l29", "l30", "l31"}
 NETWORK_LESSON_IDS = {"l32", "l33", "l34"}
 FILES_LESSON_IDS = {"l35", "l36", "l37"}
+ADVANCED_LESSON_IDS = {"l38", "l39", "l40"}
 
 
 def _lesson_task_ids(lesson_ids: Set[str]) -> Set[str]:
@@ -39,6 +40,7 @@ SQL_TASK_IDS = _lesson_task_ids(SQL_LESSON_IDS)
 ALGO_TASK_IDS = _lesson_task_ids(ALGO_LESSON_IDS)
 NETWORK_TASK_IDS = _lesson_task_ids(NETWORK_LESSON_IDS)
 FILES_TASK_IDS = _lesson_task_ids(FILES_LESSON_IDS)
+ADVANCED_TASK_IDS = _lesson_task_ids(ADVANCED_LESSON_IDS)
 
 
 def _build_stats(solved_ids: List[str], xp: int, streak_days: int) -> Dict[str, Any]:
@@ -54,6 +56,7 @@ def _build_stats(solved_ids: List[str], xp: int, streak_days: int) -> Dict[str, 
         "algo_done": ALGO_TASK_IDS.issubset(solved_set),
         "network_done": NETWORK_TASK_IDS.issubset(solved_set),
         "files_done": FILES_TASK_IDS.issubset(solved_set),
+        "advanced_done": ADVANCED_TASK_IDS.issubset(solved_set),
         "half_course": len(solved_ids) >= half_course,
         "course_done": len(solved_ids) >= TOTAL_TASKS,
     }
@@ -132,6 +135,13 @@ ACHIEVEMENTS: List[Dict[str, Any]] = [
         "title_key": "ach_files_master",
         "description_key": "ach_files_master_desc",
         "check": lambda s: s["files_done"],
+    },
+    {
+        "id": "advanced_master",
+        "icon": "λ",
+        "title_key": "ach_advanced_master",
+        "description_key": "ach_advanced_master_desc",
+        "check": lambda s: s["advanced_done"],
     },
     {
         "id": "half_course",

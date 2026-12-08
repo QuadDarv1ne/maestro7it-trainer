@@ -78,6 +78,20 @@ FILES_IDS = [
     "l37t3",
     "l37t4",
 ]
+ADVANCED_IDS = [
+    "l38t1",
+    "l38t2",
+    "l38t3",
+    "l38t4",
+    "l39t1",
+    "l39t2",
+    "l39t3",
+    "l39t4",
+    "l40t1",
+    "l40t2",
+    "l40t3",
+    "l40t4",
+]
 
 
 def _ids(achievements):
@@ -85,7 +99,7 @@ def _ids(achievements):
 
 
 def test_achievements_registry():
-    assert ACHIEVEMENTS_TOTAL == 12
+    assert ACHIEVEMENTS_TOTAL == 13
     ids = {a["id"] for a in ACHIEVEMENTS}
     assert len(ids) == ACHIEVEMENTS_TOTAL
     for achievement in ACHIEVEMENTS:
@@ -119,24 +133,33 @@ def test_streak_and_engineer():
 
 
 def test_module_achievements():
-    all_modules = evaluate_achievements(SQL_IDS + ALGO_IDS + NETWORK_IDS + FILES_IDS, 0, 0)
+    all_modules = evaluate_achievements(
+        SQL_IDS + ALGO_IDS + NETWORK_IDS + FILES_IDS + ADVANCED_IDS, 0, 0
+    )
     ids = _ids(all_modules)
     assert "sql_master" in ids
     assert "algo_master" in ids
     assert "network_master" in ids
     assert "files_master" in ids
+    assert "advanced_master" in ids
     only_sql = evaluate_achievements(SQL_IDS, 0, 0)
     assert "sql_master" in _ids(only_sql)
     assert "algo_master" not in _ids(only_sql)
     assert "network_master" not in _ids(only_sql)
     assert "files_master" not in _ids(only_sql)
+    assert "advanced_master" not in _ids(only_sql)
     only_network = evaluate_achievements(NETWORK_IDS, 0, 0)
     assert "network_master" in _ids(only_network)
     assert "sql_master" not in _ids(only_network)
     assert "files_master" not in _ids(only_network)
+    assert "advanced_master" not in _ids(only_network)
     only_files = evaluate_achievements(FILES_IDS, 0, 0)
     assert "files_master" in _ids(only_files)
     assert "network_master" not in _ids(only_files)
+    assert "advanced_master" not in _ids(only_files)
+    only_advanced = evaluate_achievements(ADVANCED_IDS, 0, 0)
+    assert "advanced_master" in _ids(only_advanced)
+    assert "files_master" not in _ids(only_advanced)
 
 
 def test_store_unlocks_and_persists(tmp_path):

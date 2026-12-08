@@ -28,12 +28,13 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 ## Features
 
-- **130 tasks in 37 lessons** — a complete "Python from scratch" course:
+- **142 tasks in 40 lessons** — a complete "Python from scratch" course:
   from the first `print()` call to classes, inheritance and a final
-  project. After the core course — four extra modules: **SQL**
+  project. After the core course — five extra modules: **SQL**
   (SQLite databases), **Algorithms** (search, sorting, recursion),
-  **Networking & OS** (socket, urllib, pathlib, time) and **Files &
-  Data** (JSON, CSV).
+  **Networking & OS** (socket, urllib, pathlib, time), **Files &
+  Data** (JSON, CSV) and **Advanced Python** (decorators, generators,
+  context managers).
 - **Automatic checking in a separate process.** Student code runs in an
   isolated interpreter with a time limit: an infinite loop never freezes
   the trainer, and errors show a readable traceback.
@@ -41,9 +42,10 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   tasks (hidden unit tests call your code and compare results).
 - **XP, levels and daily streak.** +10 XP bonus for solving on the
   first attempt. 9 levels — from "Novice" to "Maestro".
-- **12 achievements** — from "First step" to "Code Maestro": daily
+- **13 achievements** — from "First step" to "Code Maestro": daily
   streaks (and the all-time record), half of the course, fully completed
-  SQL, Algorithms, Networking & OS and Files & Data modules.
+  SQL, Algorithms, Networking & OS, Files & Data and Advanced Python
+  modules.
 - **AI mentor chat** (`Ctrl+G`) — ask about Python and course tasks
   right in the trainer. Works out of the box: free Pollinations by
   default (no key), any OpenAI-compatible provider via the
@@ -58,6 +60,8 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   time spent on tasks.
 - **A hint for every task** (`Ctrl+H`) — points you in the right
   direction without giving the answer; no effect on XP or attempts.
+- **Difficulty stars** — every task is marked ★ (20 XP), ★★ (30 XP)
+  or ★★★ (40 XP): visible in the task list and on the task screen.
 - **Progress is saved between sessions** on disk: XP, solved tasks,
   daily streak, attempt statistics.
 - **Run without checking** — the "Run" button executes your code with
@@ -240,11 +244,20 @@ system tools:
 | 36 | JSON: config files and API data | `json.dump/load`, `FileNotFoundError`, record fields |
 | 37 | CSV: tables and exports | separators, `DictReader` approach, columns |
 
+**Extra module "Advanced Python"** — higher-order functions and lazy
+evaluation:
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 38 | Decorators | functions as objects, wrappers, call counters, `memoize` cache |
+| 39 | Generators | `yield`, endless sequences, pipelines, `chunks` |
+| 40 | Context managers | `__enter__/__exit__`, `@contextmanager`, silencing errors |
+
 ## XP and levels
 
 Each solved task earns 20-40 XP depending on difficulty, plus a
-**+10 XP bonus for the first attempt**. The course contains 3840 base XP
-(up to 5140 with bonuses): completing the whole course guarantees the
+**+10 XP bonus for the first attempt**. The course contains 4270 base XP
+(up to 7110 with bonuses): completing the whole course guarantees the
 top level.
 
 | Level | Name | XP threshold |
@@ -279,12 +292,13 @@ Achievements unlock automatically after solving tasks:
 | ⚑ | Three days in a row | 3-day streak |
 | ☀ | Week of discipline | 7-day streak |
 | ⚙ | Engineer | 700 XP ("Engineer" level) |
-| ▤ | Data keeper | all "SQL" module tasks |
+| ▤ | SQL keeper | all "SQL" module tasks |
 | λ | Algorithmist | all "Algorithms" module tasks |
 | ⌘ | Networker | all "Networking & OS" module tasks |
 | ≡ | Data keeper | all "Files & Data" module tasks |
+| ∞ | Python master | all "Advanced Python" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 130 course tasks |
+| ♛ | Code Maestro | all 142 course tasks |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -349,7 +363,7 @@ maestro7it-trainer/
 │   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └───content/                # course: 37 lessons, 130 tasks
+│   └───content/                # course: 40 lessons, 142 tasks
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21
@@ -358,6 +372,7 @@ maestro7it-trainer/
 │       ├── algorithms.py       # lessons 29-31 (Algorithms module)
 │       ├── network_os.py       # lessons 32-34 (Networking & OS module)
 │       ├── files_data.py      # lessons 35-37 (Files & Data module)
+│       ├── advanced.py         # lessons 38-40 (Advanced Python module)
 │       └── hints.py            # hints for every task
 └── tests/                      # pytest: content, checker, progress, UI
 ```

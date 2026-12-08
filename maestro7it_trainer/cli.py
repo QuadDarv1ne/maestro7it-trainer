@@ -34,6 +34,7 @@ from typing import List, Optional, Tuple, cast
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS, next_unsolved_task
 from .content.localized import lesson_title, task_title
+from .difficulty import difficulty_stars
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore, format_time_spent
 from .theme_mode import THEME_MODES, parse_schedule
@@ -405,7 +406,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         title=task_title(task),
                     )
                 )
-                print(f"{t('xp')}: {task['xp']}")
+                print(f"{t('xp')}: {difficulty_stars(task)} {task['xp']}")
             return 0
 
         if args.reset:

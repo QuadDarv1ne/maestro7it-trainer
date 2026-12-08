@@ -2,7 +2,8 @@
 
 The entry format is described in ``content.localized``. Parts live in
 ``content.zh_a`` (lessons l01-l15), ``content.zh_b`` (lessons l16-l31),
-``content.zh_c`` (lessons l32-l34) and ``content.zh_d`` (lessons l35-l37).
+``content.zh_c`` (lessons l32-l34) and ``content.zh_d`` (lessons
+l35-l40).
 
 Author: Dupley Maxim Igorevich, Maestro7IT Programming School.
 """

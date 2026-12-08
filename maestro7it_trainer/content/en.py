@@ -4508,4 +4508,608 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l37t2": '[cell.strip() for cell in line.split(",")] - split by comma, strip the spaces.',
     "hint.l37t3": "record = dict(zip(header, row)), then for name in header: record.setdefault(name, None) - missing keys get None.",
     "hint.l37t4": "value.strip() empty - continue; try: total += float(value) except ValueError: continue; return total.",
+    # ---------------------------------------------------------------- lesson 38
+    "lesson.l38": {
+        "title": "Decorators: functions around functions",
+        "intro": (
+            "A function in Python is an object: you can pass it to another\n"
+            "function, return it from a function, assign it to a variable.\n"
+            "A decorator is a function that takes a function and returns a new\n"
+            'one (usually a "wrapper" around it):\n\n'
+            "```python\n"
+            "def shout(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        result = func(*args, **kwargs)\n"
+            "        return result.upper()\n"
+            "    return wrapper\n"
+            "\n"
+            "@shout\n"
+            "def greet(name):\n"
+            '    return "Hello, " + name\n'
+            "\n"
+            "greet(\"Ann\")   # 'HELLO, ANN'\n"
+            "```\n\n"
+            "The syntax `@shout` is the same as `greet = shout(greet)`. The\n"
+            "wrapper takes `*args, **kwargs` and forwards them - so the\n"
+            "decorator fits any function. To keep the original's name and\n"
+            "docstring, use `functools.wraps`.\n\n"
+            "Decorators are everywhere: `@staticmethod`, caching, timing,\n"
+            "access control."
+        ),
+    },
+    "task.l38t1": {
+        "title": "A call-counting decorator",
+        "statement": (
+            "Implement the decorator `count_calls(func)` that counts calls of\n"
+            "the decorated function. The counter is stored in the `calls`\n"
+            "attribute of the wrapper itself and is available after the calls:\n"
+            "`wrapped.calls`.\n\n"
+            "```python\n"
+            "@count_calls\n"
+            "def double(n):\n"
+            "    return n * 2\n"
+            "\n"
+            "double(1); double(5)\n"
+            "double.calls   # 2\n"
+            "```\n\n"
+            "Inside the wrapper increment the counter and return the result\n"
+            "of the original unchanged."
+        ),
+        "tests": [
+            {"args": [1], "expected": 2},
+            {"args": [5], "expected": 10},
+            {"args": [0], "expected": 0},
+        ],
+        "solution": (
+            "def count_calls(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        wrapper.calls += 1\n"
+            "        return func(*args, **kwargs)\n"
+            "\n"
+            "    wrapper.calls = 0\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@count_calls\n"
+            "def double(n):\n"
+            "    return n * 2\n"
+        ),
+    },
+    "task.l38t2": {
+        "title": "Decorator with an uppercase result",
+        "statement": (
+            "Implement the decorator `uppercase_result(func)`: every string\n"
+            "result of the decorated function is returned in uppercase.\n"
+            "Non-string results (numbers, lists) pass through unchanged.\n\n"
+            "```python\n"
+            "@uppercase_result\n"
+            "def greet(name):\n"
+            '    return "Hello, " + name\n'
+            "\n"
+            "greet(\"Ann\")     # 'HELLO, ANN'\n"
+            "@uppercase_result\n"
+            "def square(n):\n"
+            "    return n * n\n"
+            "square(3)        # 9 (a number is untouched)\n"
+            "```\n\n"
+            "Type check: `isinstance(result, str)`."
+        ),
+        "tests": [
+            {"args": ["Ann"], "expected": "HELLO, ANN"},
+            {"args": ["bob"], "expected": "HELLO, BOB"},
+        ],
+        "solution": (
+            "def uppercase_result(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            "        result = func(*args, **kwargs)\n"
+            "        if isinstance(result, str):\n"
+            "            return result.upper()\n"
+            "        return result\n"
+            "\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@uppercase_result\n"
+            "def greet(name):\n"
+            '    return "Hello, " + name\n'
+        ),
+    },
+    "task.l38t3": {
+        "title": "A logging decorator",
+        "statement": (
+            "Implement the decorator `log_calls(func)`: before each call it\n"
+            'appends the line `"name: arg1, arg2"` to the list `wrapper.log`\n'
+            "and returns the function result unchanged. Arguments in the entry\n"
+            "are converted with `str(...)` and joined with a comma and space.\n\n"
+            "```python\n"
+            "@log_calls\n"
+            "def add(a, b):\n"
+            "    return a + b\n"
+            "\n"
+            "add(1, 2)      # 3\n"
+            "add.log        # ['add: 1, 2']\n"
+            "```\n\n"
+            "Positional arguments arrive in `*args`: the entry is\n"
+            '`func.__name__ + ": " + ", ".join(str(a) for a in args).`'
+        ),
+        "tests": [
+            {"args": [1, 2], "expected": 3},
+            {"args": [10, 20], "expected": 30},
+        ],
+        "solution": (
+            "def log_calls(func):\n"
+            "    def wrapper(*args, **kwargs):\n"
+            '        entry = func.__name__ + ": " + ", ".join(\n'
+            "            str(argument) for argument in args\n"
+            "        )\n"
+            "        wrapper.log.append(entry)\n"
+            "        return func(*args, **kwargs)\n"
+            "\n"
+            "    wrapper.log = []\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "@log_calls\n"
+            "def add(a, b):\n"
+            "    return a + b\n"
+        ),
+    },
+    "task.l38t4": {
+        "title": "A caching decorator",
+        "statement": (
+            "Implement the decorator `memoize(func)` that caches results by\n"
+            "positional arguments: a repeated call with the same arguments\n"
+            "does not recompute the function but takes the value from the\n"
+            "dict `wrapper.cache` (the key is the tuple `args`).\n\n"
+            "```python\n"
+            "calls = 0\n"
+            "@memoize\n"
+            "def slow_square(n):\n"
+            "    global calls\n"
+            "    calls += 1\n"
+            "    return n * n\n"
+            "\n"
+            "slow_square(4)   # 16 (computed)\n"
+            "slow_square(4)   # 16 (from cache, calls == 1)\n"
+            "```\n\n"
+            "Pattern: if the key is not in the cache - compute and store,\n"
+            "then return from the cache."
+        ),
+        "tests": [
+            {"args": [4], "expected": 16},
+            {"args": [7], "expected": 49},
+            {"args": [0], "expected": 0},
+        ],
+        "solution": (
+            "def memoize(func):\n"
+            "    def wrapper(*args):\n"
+            "        if args not in wrapper.cache:\n"
+            "            wrapper.cache[args] = func(*args)\n"
+            "        return wrapper.cache[args]\n"
+            "\n"
+            "    wrapper.cache = {}\n"
+            "    return wrapper\n"
+            "\n"
+            "\n"
+            "calls = 0\n"
+            "\n"
+            "\n"
+            "@memoize\n"
+            "def slow_square(n):\n"
+            "    global calls\n"
+            "    calls += 1\n"
+            "    return n * n\n"
+        ),
+    },
+    "hint.l38t1": "The wrapper does wrapper.calls += 1 and returns func(*args, **kwargs); remember wrapper.calls = 0 before return wrapper.",
+    "hint.l38t2": "result = func(...); if isinstance(result, str): return result.upper() - otherwise return result as is.",
+    "hint.l38t3": 'wrapper.log = [] in advance; in the wrapper entry = func.__name__ + ": " + ", ".join(str(a) for a in args), append and return the result of func.',
+    "hint.l38t4": "wrapper.cache = {}; the key is the tuple args: if args not in wrapper.cache - compute and store; return from the cache.",
+    # ---------------------------------------------------------------- lesson 39
+    "lesson.l39": {
+        "title": "Generators: lazy sequences",
+        "intro": (
+            "A generator is a function with `yield`: it returns values one at\n"
+            "a time, on demand, and remembers its state between calls. A list\n"
+            "is built entirely and sits in memory; a generator produces values\n"
+            '"on the fly" - you can process even a billion of them:\n\n'
+            "```python\n"
+            "def countdown(n):\n"
+            "    while n > 0:\n"
+            "        yield n\n"
+            "        n -= 1\n"
+            "\n"
+            "for value in countdown(3):\n"
+            "    print(value)      # 3, 2, 1\n"
+            "\n"
+            "squares = (x * x for x in range(5))   # a generator expression\n"
+            "sum(squares)                          # 30\n"
+            "```\n\n"
+            'When the function reaches `yield` it "falls asleep" and hands\n'
+            "out the value; the next request (`next()` or a loop step) resumes\n"
+            "it from the stopping point. After the function ends the generator\n"
+            "raises `StopIteration` - the `for` loop catches it itself.\n\n"
+            "Generators are the basis of data pipelines and reading large\n"
+            "files line by line."
+        ),
+    },
+    "task.l39t1": {
+        "title": "A countdown generator",
+        "statement": (
+            "Implement the generator `countdown(n)`: it yields numbers from\n"
+            "`n` down to 1 in descending order and finishes. `n` below 1 -\n"
+            "yields nothing.\n\n"
+            "```python\n"
+            "list(countdown(3))   # [3, 2, 1]\n"
+            "list(countdown(1))   # [1]\n"
+            "list(countdown(0))   # []\n"
+            "```\n\n"
+            "A single `while` loop with `yield` inside is enough.\n\n"
+            "For the automatic check also write the wrapper function\n"
+            "`run_countdown(n)` (it has no `yield` itself): it calls\n"
+            "`countdown(n)` and returns the list of yielded values, just like\n"
+            "`list(...)` does."
+        ),
+        "tests": [
+            {"args": [3], "expected": [3, 2, 1]},
+            {"args": [1], "expected": [1]},
+            {"args": [0], "expected": []},
+            {"args": [5], "expected": [5, 4, 3, 2, 1]},
+        ],
+        "solution": (
+            "def countdown(n):\n"
+            "    while n >= 1:\n"
+            "        yield n\n"
+            "        n -= 1\n"
+            "\n"
+            "\n"
+            "def run_countdown(n):\n"
+            "    return list(countdown(n))\n"
+        ),
+    },
+    "task.l39t2": {
+        "title": "An endless Fibonacci sequence",
+        "statement": (
+            "Implement the generator `fibonacci()` that yields Fibonacci\n"
+            "numbers endlessly: 1, 1, 2, 3, 5, 8, ... Take the first N values\n"
+            "from it via `itertools.islice` - an endless generator is safe as\n"
+            "long as you take a finite amount.\n\n"
+            "```python\n"
+            "from itertools import islice\n"
+            "\n"
+            "list(islice(fibonacci(), 6))   # [1, 1, 2, 3, 5, 8]\n"
+            "```\n\n"
+            "The classic: two numbers a, b = 1, 1; in the loop yield a,\n"
+            "then a, b = b, a + b.\n\n"
+            "For the automatic check also write the wrapper function\n"
+            "`first_fibs(n)` (without `yield`): it returns the list of the\n"
+            "first `n` Fibonacci numbers from the generator - via\n"
+            "`itertools.islice`."
+        ),
+        "tests": [
+            {"args": [6], "expected": [1, 1, 2, 3, 5, 8]},
+            {"args": [1], "expected": [1]},
+            {"args": [0], "expected": []},
+        ],
+        "solution": (
+            "from itertools import islice\n"
+            "\n"
+            "\n"
+            "def fibonacci():\n"
+            "    a, b = 1, 1\n"
+            "    while True:\n"
+            "        yield a\n"
+            "        a, b = b, a + b\n"
+            "\n"
+            "\n"
+            "def first_fibs(n):\n"
+            "    return list(islice(fibonacci(), n))\n"
+        ),
+    },
+    "task.l39t3": {
+        "title": "A filtering generator",
+        "statement": (
+            "Implement the generator `evens(items)`: it takes an iterable and\n"
+            "yields only the even numbers from it (lazily, one by one).\n\n"
+            "```python\n"
+            "list(evens([1, 2, 3, 4, 5, 6]))   # [2, 4, 6]\n"
+            "list(evens([1, 3]))               # []\n"
+            "```\n\n"
+            'This is a "pipeline": a filtering generator can sit between the\n'
+            "source and the consumer, and no lists are created.\n\n"
+            "For the automatic check also write the wrapper function\n"
+            "`pick_evens(items)` (without `yield`): it returns the list of\n"
+            "evens from `evens(items)`."
+        ),
+        "tests": [
+            {"args": [[1, 2, 3, 4, 5, 6]], "expected": [2, 4, 6]},
+            {"args": [[1, 3]], "expected": []},
+            {"args": [[]], "expected": []},
+            {"args": [[2, 2]], "expected": [2, 2]},
+        ],
+        "solution": (
+            "def evens(items):\n"
+            "    for item in items:\n"
+            "        if item % 2 == 0:\n"
+            "            yield item\n"
+            "\n"
+            "\n"
+            "def pick_evens(items):\n"
+            "    return list(evens(items))\n"
+        ),
+    },
+    "task.l39t4": {
+        "title": "Slicing a sequence into chunks",
+        "statement": (
+            "Implement the generator `chunks(items, size)`: it cuts a list\n"
+            "into chunks of `size` elements and yields them as lists. The last\n"
+            "chunk may be smaller. `size` below 1 - yields nothing.\n\n"
+            "```python\n"
+            "list(chunks([1, 2, 3, 4, 5], 2))   # [[1, 2], [3, 4], [5]]\n"
+            "list(chunks([], 3))                # []\n"
+            "list(chunks([1, 2], 0))            # []\n"
+            "```\n\n"
+            "Slices with a step: `items[start:start + size]` until `start`\n"
+            "reaches the end.\n\n"
+            "For the automatic check also write the wrapper function\n"
+            "`cut_chunks(items, size)` (without `yield`): it returns the list\n"
+            "of chunks from `chunks(items, size)`."
+        ),
+        "tests": [
+            {"args": [[1, 2, 3, 4, 5], 2], "expected": [[1, 2], [3, 4], [5]]},
+            {"args": [[], 3], "expected": []},
+            {"args": [[1, 2], 0], "expected": []},
+            {"args": [[1, 2, 3], 5], "expected": [[1, 2, 3]]},
+        ],
+        "solution": (
+            "def chunks(items, size):\n"
+            "    if size < 1:\n"
+            "        return\n"
+            "    for start in range(0, len(items), size):\n"
+            "        yield items[start : start + size]\n"
+            "\n"
+            "\n"
+            "def cut_chunks(items, size):\n"
+            "    return list(chunks(items, size))\n"
+        ),
+    },
+    "hint.l39t1": "while n >= 1: yield n; n -= 1 - the generator ends when the loop is over.",
+    "hint.l39t2": "a, b = 1, 1; while True: yield a; a, b = b, a + b - an endless generator; the first_fibs wrapper via itertools.islice.",
+    "hint.l39t3": "for item in items: if item % 2 == 0: yield item - yield inside a loop makes the function a generator.",
+    "hint.l39t4": "if size < 1: return; for start in range(0, len(items), size): yield items[start:start + size].",
+    # ---------------------------------------------------------------- lesson 40
+    "lesson.l40": {
+        "title": "Context managers: with from the inside",
+        "intro": (
+            "The `with` statement does more than close files - it is a general\n"
+            "protocol for resource management. Any object with `__enter__` and\n"
+            "`__exit__` methods is a context manager: on entering the block\n"
+            "`__enter__` is called (its value lands in `as`), on leaving -\n"
+            "`__exit__`, even if an exception happened inside the block:\n\n"
+            "```python\n"
+            "class Timer:\n"
+            "    def __enter__(self):\n"
+            "        self.start = time.perf_counter()\n"
+            "        return self          # this lands in `as`\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.elapsed = time.perf_counter() - self.start\n"
+            "        return False         # False = do not silence exceptions\n"
+            "\n"
+            "with Timer() as timer:\n"
+            "    sum(range(1000))\n"
+            "timer.elapsed   # seconds\n"
+            "```\n\n"
+            "If `__exit__` returns `True`, the exception is considered handled\n"
+            "and does not escape. Writing such classes is easier with the\n"
+            "`@contextmanager` decorator from `contextlib` - a function with\n"
+            "`yield` before and after the block."
+        ),
+    },
+    "task.l40t1": {
+        "title": "A counter of active blocks",
+        "statement": (
+            "Implement the class `BlockCounter` - a context manager counting\n"
+            "how many `with` blocks are open right now. `__enter__` increments\n"
+            "`count`, on exit it decrements. The `count` value is an attribute\n"
+            "of the object.\n\n"
+            "```python\n"
+            "counter = BlockCounter()\n"
+            "with counter:\n"
+            "    counter.count   # 1\n"
+            "counter.count     # 0\n"
+            "```\n\n"
+            "`__exit__` takes three arguments (exception type, exception,\n"
+            "traceback) and returns `False`.\n\n"
+            "For the automatic check also write the function `nested_counts(n)`:\n"
+            "it creates one shared `BlockCounter`, opens `n` nested `with`\n"
+            "blocks (recursively) and collects the `counter.count` values on\n"
+            "each level - from the outermost to the innermost, then returns\n"
+            "the list of values together with the number after leaving all\n"
+            "the blocks."
+        ),
+        "tests": [
+            {"args": [1], "expected": [1, 0]},
+            {"args": [3], "expected": [1, 2, 3, 0]},
+            {"args": [0], "expected": [0]},
+        ],
+        "solution": (
+            "class BlockCounter:\n"
+            "    def __init__(self):\n"
+            "        self.count = 0\n"
+            "\n"
+            "    def __enter__(self):\n"
+            "        self.count += 1\n"
+            "        return self\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.count -= 1\n"
+            "        return False\n"
+            "\n"
+            "\n"
+            "def nested_counts(n):\n"
+            "    counter = BlockCounter()\n"
+            "    counts = []\n"
+            "\n"
+            "    def open_level(depth):\n"
+            "        if depth == 0:\n"
+            "            return\n"
+            "        with counter:\n"
+            "            counts.append(counter.count)\n"
+            "            open_level(depth - 1)\n"
+            "\n"
+            "    open_level(n)\n"
+            "    return counts + [counter.count]\n"
+        ),
+    },
+    "task.l40t2": {
+        "title": "A collecting manager",
+        "statement": (
+            "Implement the class `Collector` - a context manager collecting\n"
+            "values added inside the block into the list `items`. The method\n"
+            "`add(value)` puts the value into the list (works only inside the\n"
+            "block: before `with` adding is not allowed - it returns `False`);\n"
+            "on leaving the block `items` is cleared.\n\n"
+            "```python\n"
+            "c = Collector()\n"
+            "with c:\n"
+            '    c.add("a")\n'
+            '    c.add("b")\n'
+            "    c.items       # ['a', 'b']\n"
+            "c.items           # [] (cleared on exit)\n"
+            'c.add("x")        # False (outside the block)\n'
+            "```\n\n"
+            "For the automatic check also write the function `collect_two(a,\n"
+            "b)`: it opens a block, adds `a` and `b` and returns a tuple of\n"
+            "(the items inside the block, whether the third add call outside\n"
+            "the block succeeded)."
+        ),
+        "tests": [
+            {"args": ["a", "b"], "expected": [["a", "b"], False]},
+            {"args": [1, 2], "expected": [[1, 2], False]},
+            {"args": ["", 0], "expected": [["", 0], False]},
+        ],
+        "solution": (
+            "class Collector:\n"
+            "    def __init__(self):\n"
+            "        self.items = []\n"
+            "        self.active = False\n"
+            "\n"
+            "    def add(self, value):\n"
+            "        if not self.active:\n"
+            "            return False\n"
+            "        self.items.append(value)\n"
+            "        return True\n"
+            "\n"
+            "    def __enter__(self):\n"
+            "        self.active = True\n"
+            "        return self\n"
+            "\n"
+            "    def __exit__(self, exc_type, exc, tb):\n"
+            "        self.active = False\n"
+            "        self.items = []\n"
+            "        return False\n"
+            "\n"
+            "\n"
+            "def collect_two(a, b):\n"
+            "    collector = Collector()\n"
+            "    with collector:\n"
+            "        collector.add(a)\n"
+            "        collector.add(b)\n"
+            "        inside = list(collector.items)\n"
+            "    return [inside, collector.add(b)]\n"
+        ),
+    },
+    "task.l40t3": {
+        "title": "A manager via @contextmanager",
+        "statement": (
+            "Implement, via the `@contextmanager` decorator (module\n"
+            "`contextlib`), the manager `suppress_errors` that silences any\n"
+            "exception inside the block: the code after the failing line runs,\n"
+            "the exception does not escape.\n\n"
+            "```python\n"
+            "from contextlib import contextmanager\n"
+            "\n"
+            "@contextmanager\n"
+            "def suppress_errors():\n"
+            "    try:\n"
+            "        yield\n"
+            "    except Exception:\n"
+            "        pass\n"
+            "\n"
+            "with suppress_errors():\n"
+            "    1 / 0        # does not crash\n"
+            'print("reached")  # printed\n'
+            "```\n\n"
+            "A function with `yield` becomes a manager: the code before\n"
+            "`yield` is `__enter__`, after it - `__exit__`.\n\n"
+            "For the automatic check also write the function `safe_divide(a,\n"
+            "b)`: it divides `a` by `b` inside `with suppress_errors():` and\n"
+            'returns the result, or the string "error" on division by zero.'
+        ),
+        "tests": [
+            {"args": [10, 2], "expected": 5.0},
+            {"args": [9, 3], "expected": 3.0},
+            {"args": [1, 0], "expected": "error"},
+        ],
+        "solution": (
+            "from contextlib import contextmanager\n"
+            "\n"
+            "\n"
+            "@contextmanager\n"
+            "def suppress_errors():\n"
+            "    try:\n"
+            "        yield\n"
+            "    except Exception:\n"
+            "        pass\n"
+            "\n"
+            "\n"
+            "def safe_divide(a, b):\n"
+            "    with suppress_errors():\n"
+            "        return a / b\n"
+            '    return "error"\n'
+        ),
+    },
+    "task.l40t4": {
+        "title": "Final project: a data pipeline",
+        "statement": (
+            "Put everything you have learned together. Implement the function\n"
+            "`top_scores(text)` that takes a JSON string like\n"
+            '`{"scores": [5, 4, ...]}` and returns a report string: the top-3\n'
+            "scores comma-separated in descending order in the format\n"
+            '"Top-3: 5, 4, 3". If there are fewer than three scores - as many\n'
+            'as there are; a broken string or an empty list - return "Top-3: -".\n\n'
+            "```python\n"
+            'top_scores(\'{"scores": [4, 5, 3, 5]}\')   # "Top-3: 5, 5, 4"\n'
+            'top_scores(\'{"scores": [2]}\')           # "Top-3: 2"\n'
+            'top_scores("{oops}")                     # "Top-3: -"\n'
+            "```\n\n"
+            "Inside: `json.loads` in try/except, `sorted(..., reverse=True)`,\n"
+            'the slice `[:3]` and `", ".join` with `str` for every number.'
+        ),
+        "tests": [
+            {"args": ['{"scores": [4, 5, 3, 5]}'], "expected": "Top-3: 5, 5, 4"},
+            {"args": ['{"scores": [2]}'], "expected": "Top-3: 2"},
+            {"args": ['{"scores": []}'], "expected": "Top-3: -"},
+            {"args": ["{oops}"], "expected": "Top-3: -"},
+        ],
+        "solution": (
+            "import json\n"
+            "\n"
+            "\n"
+            "def top_scores(text):\n"
+            "    try:\n"
+            "        data = json.loads(text)\n"
+            "    except ValueError:\n"
+            '        return "Top-3: -"\n'
+            '    scores = sorted(data.get("scores", []), reverse=True)[:3]\n'
+            "    if not scores:\n"
+            '        return "Top-3: -"\n'
+            '    return "Top-3: " + ", ".join(str(s) for s in scores)\n'
+        ),
+    },
+    "hint.l40t1": "__enter__: count += 1, return self; __exit__: count -= 1, return False. nested_counts: recursion with with counter inside - append(counter.count) on each level.",
+    "hint.l40t2": "add returns False when not self.active; __enter__ sets active = True, __exit__ - False and items = []. collect_two returns [inside, collector.add(b)] after the block.",
+    "hint.l40t3": "try: yield except Exception: pass under @contextmanager. safe_divide: with suppress_errors(): return a / b; after the block return 'error'.",
+    "hint.l40t4": "json.loads in try/except ValueError; sorted(scores, reverse=True)[:3]; empty or broken JSON - 'Top-3: -', else 'Top-3: ' + ', '.join(str(s) ...).",
 }

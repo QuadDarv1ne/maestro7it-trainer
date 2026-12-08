@@ -25,7 +25,14 @@ from maestro7it_trainer.content.localized import (
 _SAME_TITLES_EN = {"l24t3"}  # FizzBuzz
 
 #: Задачи, у которых подсказка - чистый код и совпадает в ru/en (не ошибка).
-_SAME_HINTS_EN = {"l25t1", "l27t3", "l33t1", "l33t2", "l33t4"}  # round(...), SQL, разбор строк
+_SAME_HINTS_EN = {
+    "l25t1",
+    "l27t3",
+    "l33t1",
+    "l33t2",
+    "l33t4",
+    "l39t4",
+}  # round(...), SQL, разбор строк, генератор-срезы
 
 
 def test_en_content_is_complete():
