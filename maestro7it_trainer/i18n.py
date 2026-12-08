@@ -112,6 +112,21 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "Ошибка HTTP {status}: {detail}",
         "ai_error_network": "Сеть недоступна: {error}",
         "ai_error_format": "Неожиданный формат ответа: {body}",
+        "binding_ask_mentor": "Спросить наставника",
+        "explain_error": "Объяснить ошибку",
+        "ai_context_attached": "📎 Прикрепил условие задачи и свой код — смотри выше.",
+        "ai_rate_wait": "Бесплатный режим: подождите {seconds} с до следующего запроса…",
+        "ai_context_message": (
+            "Помоги мне с задачей курса.\n\nЗадача: {title}\n\n"
+            "Условие:\n{statement}\n\nМой текущий код:\n```\n{code}\n```\n\n"
+            "Не давай готовое решение — подскажи направление мысли."
+        ),
+        "ai_failure_message": (
+            "Я решил задачу, но проверка не прошла. Объясни, что не так, "
+            "и подскажи, как исправить (не давай готовый код).\n\n"
+            "Задача: {title}\n\nУсловие:\n{statement}\n\n"
+            "Мой код:\n```\n{code}\n```\n\nРезультаты проверки:\n{failure}"
+        ),
         "cli_help_daily_goal": "дневная цель: сколько задач решать в день (0 — выключить)",
         "cli_help_next": "показать следующую задачу для решения и выйти",
         "cli_next_header": "Следующая задача",
@@ -565,6 +580,21 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "HTTP error {status}: {detail}",
         "ai_error_network": "Network unavailable: {error}",
         "ai_error_format": "Unexpected response format: {body}",
+        "binding_ask_mentor": "Ask the mentor",
+        "explain_error": "Explain error",
+        "ai_context_attached": "📎 Attached the task statement and my code — see above.",
+        "ai_rate_wait": "Free mode: please wait {seconds}s before the next request…",
+        "ai_context_message": (
+            "Help me with a course task.\n\nTask: {title}\n\n"
+            "Statement:\n{statement}\n\nMy current code:\n```\n{code}\n```\n\n"
+            "Don't give the full solution — point me in the right direction."
+        ),
+        "ai_failure_message": (
+            "I tried the task but the check failed. Explain what's wrong and "
+            "how to fix it (don't give the finished code).\n\n"
+            "Task: {title}\n\nStatement:\n{statement}\n\n"
+            "My code:\n```\n{code}\n```\n\nCheck results:\n{failure}"
+        ),
         "cli_help_daily_goal": "daily goal: tasks to solve per day (0 to disable)",
         "cli_help_next": "show the next task to solve and exit",
         "cli_next_header": "Next task",
@@ -993,6 +1023,21 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ai_error_http": "HTTP 错误 {status}：{detail}",
         "ai_error_network": "网络不可用：{error}",
         "ai_error_format": "意外的响应格式：{body}",
+        "binding_ask_mentor": "问导师",
+        "explain_error": "解释错误",
+        "ai_context_attached": "📎 已附上题目和我的代码——见上方。",
+        "ai_rate_wait": "免费模式：请等待 {seconds} 秒后再发送下一个请求……",
+        "ai_context_message": (
+            "请帮我解决课程任务。\n\n任务：{title}\n\n"
+            "题目：\n{statement}\n\n我当前的代码：\n```\n{code}\n```\n\n"
+            "不要给出完整答案——请提示思路。"
+        ),
+        "ai_failure_message": (
+            "我做了这道题但检查没通过。请解释问题所在并提示如何修改"
+            "（不要给现成代码）。\n\n"
+            "任务：{title}\n\n题目：\n{statement}\n\n"
+            "我的代码：\n```\n{code}\n```\n\n检查结果：\n{failure}"
+        ),
         "cli_help_daily_goal": "每日目标：每天解决多少任务（0 为关闭）",
         "cli_help_next": "显示下一个要解决的任务并退出",
         "cli_next_header": "下一个任务",
@@ -1401,6 +1446,7 @@ BINDING_KEYS = (
     "binding_random",
     "binding_reset_code",
     "binding_ai_chat",
+    "binding_ask_mentor",
 )
 
 

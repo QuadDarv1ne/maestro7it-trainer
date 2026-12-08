@@ -25,17 +25,21 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import ClassVar, List
+from typing import ClassVar, List, Tuple
 
+from rich.syntax import Syntax
+from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
-from textual.widgets import Header, Input, Static
+from textual.widgets import Header, Input, RichLog, Static
 
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
@@ -49,6 +53,9 @@ DEFAULT_MODEL = "openai"
 REQUEST_TIMEOUT = 60
 #: Максимум сообщений истории, отправляемых модели (без системного).
 MAX_HISTORY = 20
+#: Минимальный интервал между запросами к бесплатному анонимному
+#: провайдеру, секунд (~1 запрос/15 c у Pollinations).
+FREE_MIN_INTERVAL = 15.0
 
 
 def default_config_path() -> str:
@@ -214,6 +221,47 @@ def trimmed_history(history: List[ChatMessage]) -> List[ChatMessage]:
     return [ChatMessage(role="system", content=_system_prompt()), *tail]
 
 
+def build_task_context(title: str, statement: str, code: str) -> str:
+    """Собрать контекст задачи для отправки наставнику (заголовок + условие + код)."""
+    return t("ai_context_message", title=title, statement=statement, code=code)
+
+
+def build_failure_context(title: str, statement: str, code: str, failure: str) -> str:
+    """Собрать контекст провала проверки: задача + код + результаты тестов."""
+    return t("ai_failure_message", title=title, statement=statement, code=code, failure=failure)
+
+
+def _split_code_fences(text: str) -> List[Tuple[bool, str, str]]:
+    """Разбить текст на сегменты: (code_block, lang, content).
+
+    Разделители — строки, начинающиеся с ````` (опционально с языком).
+    Возвращает список кортежей ``(is_code, lang, lines_text)``.
+    """
+    lines = text.split("\n")
+    segments: list[tuple[bool, str, str]] = []
+    buf: list[str] = []
+    in_code = False
+    lang = "python"
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            if not in_code:
+                if buf:
+                    segments.append((False, "", "\n".join(buf)))
+                buf = []
+                in_code = True
+                lang = stripped[3:].strip() or "python"
+            else:
+                segments.append((True, lang, "\n".join(buf)))
+                buf = []
+                in_code = False
+        else:
+            buf.append(line)
+    if buf:
+        segments.append((in_code, lang if in_code else "", "\n".join(buf)))
+    return segments
+
+
 # -------------------------------------------------------------------
 # Экран чата
 # -------------------------------------------------------------------
@@ -253,17 +301,21 @@ class AIChatScreen(Screen):
     }
     """
 
-    def __init__(self, store: ProgressStore) -> None:
+    def __init__(self, store: ProgressStore, initial_context: str | None = None) -> None:
         super().__init__()
         self.store = store
         self.config = AIConfig.from_env()
         self.history: List[ChatMessage] = []
+        self.initial_context = initial_context
         self._busy = False
+        self._last_request_ts: float | None = None
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with Vertical():
-            yield Static(id="chat_log", markup=False)
+            chat_log = RichLog(id="chat_log", markup=False, highlight=False, wrap=True)
+            chat_log.can_focus = False
+            yield chat_log
             with Horizontal(id="chat_input_row"):
                 yield Input(
                     placeholder=t("ai_input_placeholder"),
@@ -276,8 +328,20 @@ class AIChatScreen(Screen):
         self.sub_title = t("ai_chat_title")
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
-        log = self.query_one("#chat_log", Static)
-        log.update(t("ai_welcome", model=self.config.model))
+        self._append(t("ai_welcome", model=self.config.model), "dim")
+        if self.initial_context:
+            self._start_with_context()
+        self.query_one("#chat_input", Input).focus()
+
+    def _start_with_context(self) -> None:
+        """Отправить наставнику контекст задачи/ошибки без ввода пользователя."""
+        assert self.initial_context is not None
+        self._append(t("ai_context_attached"), "user")
+        self.history.append(ChatMessage(role="user", content=self.initial_context))
+        if not self.config.is_configured():
+            self._append(t("ai_error_no_key"), "red")
+            return
+        self._dispatch()
 
     # ----------------------------------------------------------- отправка
     def on_input_submitted(self, event: Input.Submitted) -> None:
@@ -295,13 +359,29 @@ class AIChatScreen(Screen):
             self._append(t("ai_error_no_key"), "red")
             return
         event.input.value = ""
-        self._busy = True
-        self._append(f"[b]{t('ai_you')}[/] {text}", "user")
+        self._append(f"{t('ai_you')} {text}", "user")
         self.history.append(ChatMessage(role="user", content=text))
-        self._append(t("ai_thinking"), "dim")
-        # thread=True: _ask синхронный (блокирующий urllib-запрос) и должен
-        # выполняться в отдельном потоке, иначе Textual пытается запустить
-        # его как async-корутину и падает WorkerError.
+        self._dispatch()
+
+    def _dispatch(self) -> None:
+        """Отправить с проверкой rate-limit бесплатного провайдера."""
+        now = time.monotonic()
+        if not self.config.api_key and self.config.base_url == DEFAULT_BASE_URL:
+            if self._last_request_ts is not None:
+                elapsed = now - self._last_request_ts
+                if elapsed < FREE_MIN_INTERVAL:
+                    wait = math.ceil(FREE_MIN_INTERVAL - elapsed)
+                    self._busy = True  # блокируем ввод до отправки после паузы
+                    self._set_status(t("ai_rate_wait", seconds=wait))
+                    self.set_timer(wait, lambda: self._start_request())
+                    return
+        self._start_request()
+
+    def _start_request(self) -> None:
+        """Начать запрос к API: показать «думаю» и запустить воркер."""
+        self._busy = True
+        self._last_request_ts = time.monotonic()
+        self._set_status(t("ai_thinking"))
         self.run_worker(self._ask, exclusive=True, thread=True)
 
     # ------------------------------------------------------ slash-команды
@@ -326,8 +406,10 @@ class AIChatScreen(Screen):
         elif command == "/clear":
             # Очистить и историю для модели, и ленту переписки
             self.history.clear()
-            log = self.query_one("#chat_log", Static)
-            log.update(t("ai_cmd_cleared"))
+            log = self.query_one("#chat_log", RichLog)
+            log.clear()
+            self._set_status("")
+            self._append(t("ai_cmd_cleared"), "dim")
         elif command == "/status":
             key_state = t("ai_cmd_key_set" if self.config.api_key else "ai_cmd_key_missing")
             mode = t("ai_cmd_mode_free" if self.config.is_configured() else "ai_cmd_mode_key")
@@ -364,34 +446,51 @@ class AIChatScreen(Screen):
             self.app.call_from_thread(self._on_reply, reply)
 
     def _on_reply(self, reply: str) -> None:
-        """Ответ получен: убрать '…думаю' и показать текст."""
+        """Ответ получен: убрать статус и показать текст с подсветкой кода."""
         self._busy = False
+        self._set_status("")
         self.history.append(ChatMessage(role="assistant", content=reply))
-        log = self.query_one("#chat_log", Static)
-        current = str(log.render())
-        thinking = t("ai_thinking")
-        if current.endswith(thinking):
-            current = current[: -len(thinking)].rstrip("\n")
-        log.update(current + "\n" + reply)
+        self._write_reply(reply)
 
     def _on_error(self, message: str) -> None:
         """Ошибка запроса: показать в ленте красным."""
         self._busy = False
+        self._set_status("")
         self._append(message, "red")
 
+    def _write_reply(self, reply: str) -> None:
+        """Вывести ответ наставника: текст обычным, кодовые блоки — с подсветкой."""
+        log = self.query_one("#chat_log", RichLog)
+        for is_code, lang, content in _split_code_fences(reply):
+            if is_code:
+                try:
+                    log.write(
+                        Syntax(
+                            content,
+                            lang or "python",
+                            theme="monokai",
+                            line_numbers=False,
+                            word_wrap=True,
+                        )
+                    )
+                except Exception:
+                    # Неизвестный язык подсветки — показать как обычный текст
+                    log.write(Text(content, style="cyan"))
+            elif content.strip():
+                log.write(Text(content))
+        log.scroll_end(animate=False)
+
     def _append(self, line: str, kind: str) -> None:
-        """Добавить строку в ленту чата."""
-        log = self.query_one("#chat_log", Static)
-        current = str(log.render())
-        if kind == "user":
-            new_line = f"{line}"
-        elif kind == "red":
-            new_line = f"[red]{line}[/]"
-        elif kind == "dim":
-            new_line = f"[dim]{line}[/]"
-        else:
-            new_line = line
-        log.update(f"{current}\n{new_line}" if current else new_line)
+        """Добавить строку в ленту чата с оформлением по типу."""
+        log = self.query_one("#chat_log", RichLog)
+        style = {"user": "bold", "red": "red", "dim": "dim"}.get(kind, "")
+        log.write(Text(line, style=style))
+        log.scroll_end(animate=False)
+
+    def _set_status(self, message: str) -> None:
+        """Показать служебный статус под полем ввода (пусто — очистить)."""
+        hint = self.query_one("#chat_hint", Static)
+        hint.update(f"[dim]{message}[/]" if message else "")
 
     def action_back(self) -> None:
         self.app.pop_screen()

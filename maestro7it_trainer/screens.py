@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, ClassVar, Dict, Optional
+from typing import Any, ClassVar, Dict, List, Optional
 
 from textual import events, work
 from textual.app import ComposeResult
@@ -30,6 +30,7 @@ from textual.widgets import (
 )
 
 from .achievements import achievement_description, achievement_title
+from .ai_chat import AIChatScreen, build_failure_context, build_task_context
 from .checker import TIME_LIMIT, check_task, run_snippet
 from .content import LESSONS, lesson_solved_count
 from .content.localized import (
@@ -200,6 +201,7 @@ class TaskScreen(Screen):
         Binding("ctrl+s", "check", "binding_check", id="binding_check"),
         Binding("ctrl+h", "hint", "binding_hint", id="binding_hint"),
         Binding("ctrl+o", "reset_code", "binding_reset_code", id="binding_reset_code"),
+        Binding("ctrl+g", "ask_mentor", "binding_ask_mentor", id="binding_ask_mentor"),
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
@@ -263,6 +265,7 @@ class TaskScreen(Screen):
         self.lesson = LESSONS[lesson_index]
         self.current_task: Dict[str, Any] = self.lesson["tasks"][task_index]
         self.solved_before_open = False
+        self.last_failure: Optional[str] = None
 
     # ------------------------------------------------------------- интерфейс
     def compose(self) -> ComposeResult:
@@ -276,6 +279,9 @@ class TaskScreen(Screen):
                     yield Button(t("run"), id="btn_run", variant="default")
                     yield Button(t("check"), id="btn_check", variant="success")
                     yield Button(t("hint"), id="btn_hint", variant="warning")
+                    yield Button(
+                        t("explain_error"), id="btn_explain", variant="default", disabled=True
+                    )
                     yield Button(t("next"), id="btn_next", variant="primary", disabled=True)
                 yield Static("", id="attempts_info")
                 yield RichLog(id="output", markup=True, highlight=False)
@@ -291,6 +297,7 @@ class TaskScreen(Screen):
         """Заполнить экран данными текущей задачи."""
         self.current_task = self.lesson["tasks"][self.task_index]
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
+        self.last_failure = None
 
         self.sub_title = t("task_n_of_m", n=self.task_index + 1, m=len(self.lesson["tasks"]))
 
@@ -337,6 +344,15 @@ class TaskScreen(Screen):
         """Обновить доступность кнопки "Далее"."""
         next_button = self.query_one("#btn_next", Button)
         next_button.disabled = self.task_index + 1 >= len(self.lesson["tasks"])
+        self._update_explain_button()
+
+    def _update_explain_button(self) -> None:
+        """Кнопка «Объяснить ошибку» активна только после неудачной проверки."""
+        try:
+            button = self.query_one("#btn_explain", Button)
+        except NoMatches:
+            return
+        button.disabled = self.last_failure is None
 
     # ------------------------------------------------------------- действия
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -346,6 +362,8 @@ class TaskScreen(Screen):
             self.action_check()
         elif event.button.id == "btn_hint":
             self.action_hint()
+        elif event.button.id == "btn_explain":
+            self.action_explain_error()
         elif event.button.id == "btn_next":
             self.action_next_task()
 
@@ -375,6 +393,8 @@ class TaskScreen(Screen):
         editor.text = task_starter(self.current_task)
         output = self.query_one("#output", RichLog)
         output.write(f"[dim]{t('code_reset')}[/]")
+        self.last_failure = None
+        self._update_explain_button()
 
     def action_hint(self) -> None:
         """Показать подсказку к задаче (не влияет на XP и попытки)."""
@@ -385,6 +405,27 @@ class TaskScreen(Screen):
             output.write(text)
         else:
             output.write(f"[dim]{t('no_hint')}[/]")
+
+    def action_ask_mentor(self) -> None:
+        """Открыть чат с наставником с контекстом текущей задачи и кода."""
+        editor = self.query_one("#code", TextArea)
+        code = editor.text
+        statement = task_statement(self.current_task)
+        title = task_title(self.current_task)
+        context = build_task_context(title=title, statement=statement, code=code)
+        self.app.push_screen(AIChatScreen(self.store, initial_context=context))
+
+    def action_explain_error(self) -> None:
+        """Открыть чат с наставником с контекстом ошибки проверки."""
+        assert self.last_failure is not None
+        editor = self.query_one("#code", TextArea)
+        code = editor.text
+        statement = task_statement(self.current_task)
+        title = task_title(self.current_task)
+        context = build_failure_context(
+            title=title, statement=statement, code=code, failure=self.last_failure
+        )
+        self.app.push_screen(AIChatScreen(self.store, initial_context=context))
 
     @work(thread=True, exclusive=True, group="run")
     def _run_worker(self, code: str, stdin_text: str) -> None:
@@ -484,18 +525,27 @@ class TaskScreen(Screen):
         if result.error:
             output.write(f"[red]{t('check_failed')}[/]")
             output.write(result.error)
+            self.last_failure = t("check_failed") + "\n" + result.error
             self._update_attempts_indicator()
+            self._update_explain_button()
             return
 
+        failures: List[str] = []
         for case in result.cases:
             mark = "[green]✓[/]" if case.ok else "[red]×[/]"
             line = f"{mark} {case.name}"
             if not case.ok:
                 if case.error:
                     line += f" — [red]{case.error}[/]"
+                    failures.append(f"{case.name}: {case.error}")
                 else:
-                    line += " — " + t("got_expected", got=case.got, expected=case.expected)
+                    detail = t("got_expected", got=case.got, expected=case.expected)
+                    line += " — " + detail
+                    failures.append(f"{case.name}: {detail}")
             output.write(line)
+
+        self.last_failure = "\n".join(failures) if failures else None
+        self._update_explain_button()
 
         if result.ok:
             outcome = self.store.solve(task["id"], task["xp"])

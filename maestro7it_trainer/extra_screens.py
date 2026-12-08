@@ -342,6 +342,7 @@ class HelpScreen(Screen):
         t_random = t("binding_random")
         t_reset_code = t("binding_reset_code")
         t_ai_chat = t("binding_ai_chat")
+        t_ask_mentor = t("binding_ask_mentor")
         t_quit = t("binding_quit")
         t_help = t("help_help")
         keys.update(
@@ -351,7 +352,7 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+H[/]  {t_hint}\n"
             f"  [b]Ctrl+O[/]  {t_reset_code}\n"
             f"  [b]Ctrl+P[/]  {t_random}\n"
-            f"  [b]Ctrl+G[/]  {t_ai_chat}\n"
+            f"  [b]Ctrl+G[/]  {t_ai_chat} ({t_ask_mentor})\n"
             f"  [b]Ctrl+T[/]  {t_themes}\n"
             f"  [b]Ctrl+L[/]  {t_language}\n"
             f"  [b]Ctrl+A[/]  {t_achievements}\n"

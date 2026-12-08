@@ -280,6 +280,14 @@ topic, walk through an error or request an explanation of a technique.
 The mentor is instructed to guide the student's thinking, not to hand out
 ready solutions to course tasks.
 
+On the task screen `Ctrl+G` automatically attaches the current task
+statement and your code to the question — no manual copying needed. After
+a failed check an "Explain error" button appears in the results: the chat
+opens right away with the test results. In free mode the chat politely
+asks to wait a few seconds between requests (provider limit ~1 request
+per 15 seconds) and sends the question itself after the pause. Code blocks
+in mentor answers are rendered with syntax highlighting.
+
 The chat works out of the box: the default provider is free Pollinations
 (anonymous access without a key or registration, rate limit is roughly
 one request per 15 seconds). Any OpenAI-compatible API is supported with

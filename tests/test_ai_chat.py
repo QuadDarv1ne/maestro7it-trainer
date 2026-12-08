@@ -17,6 +17,9 @@ from maestro7it_trainer.ai_chat import (
     AIChatScreen,
     AIConfig,
     ChatMessage,
+    _split_code_fences,
+    build_failure_context,
+    build_task_context,
     chat_complete,
     default_config_path,
     load_config_file,
@@ -24,6 +27,11 @@ from maestro7it_trainer.ai_chat import (
     trimmed_history,
 )
 from maestro7it_trainer.progress import ProgressStore
+
+
+def _log_text(log) -> str:
+    """Собрать текст ленты RichLog (список Strip) в одну строку."""
+    return "\n".join(strip.text for strip in log.lines)
 
 
 def _response(payload: dict):
@@ -205,7 +213,7 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
     """Ctrl+G открывает чат; кастомный провайдер без ключа даёт ошибку."""
 
     async def _scenario() -> dict:
-        from textual.widgets import Input, Static
+        from textual.widgets import Input, RichLog
 
         from maestro7it_trainer.app import CoachApp
 
@@ -218,12 +226,12 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
             await pilot.pause()
             facts["is_chat"] = isinstance(app.screen, AIChatScreen)
             if facts["is_chat"]:
-                log = app.screen.query_one("#chat_log", Static)
-                facts["welcome"] = str(log.render())
+                log = app.screen.query_one("#chat_log", RichLog)
+                facts["welcome"] = _log_text(log)
                 # Пустой ввод не отправляется
                 await pilot.press("enter")
                 await pilot.pause()
-                facts["unchanged_after_empty"] = str(log.render()) == facts["welcome"]
+                facts["unchanged_after_empty"] = _log_text(log) == facts["welcome"]
                 # Кастомный провайдер без ключа: ввод текста даёт ошибку,
                 # сеть не трогается
                 app.screen.config.base_url = "https://api.groq.com/openai/v1"
@@ -232,7 +240,7 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
                     await pilot.press("enter")
                     await pilot.pause()
                     facts["no_network_calls"] = mocked.call_count == 0
-                facts["log_after"] = str(log.render())
+                facts["log_after"] = _log_text(log)
         return facts
 
     for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
@@ -251,7 +259,7 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
         monkeypatch.delenv(var, raising=False)
 
     async def _scenario() -> dict:
-        from textual.widgets import Input, Static
+        from textual.widgets import Input, RichLog
 
         from maestro7it_trainer.app import CoachApp
 
@@ -264,12 +272,12 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
             screen = app.screen
             assert isinstance(screen, AIChatScreen)
             inp = screen.query_one("#chat_input", Input)
-            log = screen.query_one("#chat_log", Static)
+            log = screen.query_one("#chat_log", RichLog)
             # /status до настройки: ключ не задан
             inp.value = "/status"
             await pilot.press("enter")
             await pilot.pause()
-            facts["status_before"] = str(log.render())
+            facts["status_before"] = _log_text(log)
             # /key с сохранением: файл должен появиться
             inp.value = "/key test-key-123"
             await pilot.press("enter")
@@ -283,7 +291,7 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
             inp.value = "/status"
             await pilot.press("enter")
             await pilot.pause()
-            facts["status_after"] = str(log.render())
+            facts["status_after"] = _log_text(log)
             # /clear: история и лента очищаются
             screen.history.append(ChatMessage(role="user", content="черновик"))
             screen.history.append(ChatMessage(role="assistant", content="ответ"))
@@ -291,12 +299,12 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
             await pilot.press("enter")
             await pilot.pause()
             facts["history_cleared"] = screen.history == []
-            facts["log_cleared"] = str(log.render())
+            facts["log_cleared"] = _log_text(log)
             # Неизвестная команда — справка
             inp.value = "/unknown"
             await pilot.press("enter")
             await pilot.pause()
-            facts["help_shown"] = str(log.render())
+            facts["help_shown"] = _log_text(log)
             # Слэш-команды не уходят в историю и не вызывают сеть
             facts["no_user_messages"] = screen.history == []
         return facts
@@ -312,3 +320,129 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
     assert "очищена" in facts["log_cleared"]
     assert "/key КЛЮЧ" in facts["help_shown"]
     assert facts["no_user_messages"] is True
+
+
+def test_split_code_fences():
+    """_split_code_fences отделяет кодовые блоки от обычного текста."""
+    text = "Идея такая:\n```python\nprint(1)\n```\nПопробуй сам."
+    segments = _split_code_fences(text)
+    assert [s[0] for s in segments] == [False, True, False]
+    assert segments[1][1] == "python"
+    assert segments[1][2] == "print(1)"
+    assert "Попробуй сам." in segments[2][2]
+    # Незакрытый блок — всё содержимое до конца считается кодом
+    opened = _split_code_fences("текст\n```\ncode_line")
+    assert opened == [(False, "", "текст"), (True, "python", "code_line")]
+    # Без блоков — один текстовый сегмент
+    assert _split_code_fences("просто текст") == [(False, "", "просто текст")]
+
+
+def test_build_task_and_failure_context():
+    """Контекст задачи и провала содержит условие, код и результаты."""
+    context = build_task_context(
+        title="Задача А", statement="Выведи привет", code="print('привет')"
+    )
+    assert "Задача А" in context
+    assert "Выведи привет" in context
+    assert "print('привет')" in context
+    failure = build_failure_context(
+        title="Задача А",
+        statement="Выведи привет",
+        code="print('пока')",
+        failure="t1: ожидается 'привет'",
+    )
+    assert "Задача А" in failure
+    assert "print('пока')" in failure
+    assert "t1: ожидается 'привет'" in failure
+
+
+def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
+    """initial_context отправляется наставнику; throttle ждёт между запросами."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _scenario() -> dict:
+        from textual.widgets import Input, RichLog, Static
+
+        from maestro7it_trainer import ai_chat
+        from maestro7it_trainer.app import CoachApp
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        facts = {}
+        replies = ["ответ-1", "ответ-2"]
+
+        def fake_chat_complete(config, messages, timeout=60):
+            return replies.pop(0)
+
+        with patch.object(ai_chat, "chat_complete", fake_chat_complete):
+            async with app.run_test(size=(100, 40)) as pilot:
+                screen = AIChatScreen(store, initial_context="условие задачи X")
+                app.push_screen(screen)
+                await pilot.pause()
+                log = screen.query_one("#chat_log", RichLog)
+                facts["context_in_history"] = screen.history[0].content == "условие задачи X"
+                await pilot.pause(0.5)
+                text = _log_text(log)
+                facts["auto_sent"] = "ответ-1" in text
+                facts["attached_shown"] = "Прикрепил" in text or "📎" in text
+                # Второй запрос сразу: должен попасть в rate-limit ожидание
+                inp = screen.query_one("#chat_input", Input)
+                inp.value = "второй вопрос"
+                await pilot.press("enter")
+                await pilot.pause()
+                hint = screen.query_one("#chat_hint", Static)
+                facts["rate_wait_shown"] = "подождите" in str(hint.render())
+                # Ответ-2 ещё не пришёл (таймер не истёк)
+                facts["second_not_yet"] = "ответ-2" not in _log_text(log)
+        return facts
+
+    facts = asyncio.run(_scenario())
+    assert facts["context_in_history"] is True
+    assert facts["auto_sent"] is True
+    assert facts["attached_shown"] is True
+    assert facts["rate_wait_shown"] is True
+    assert facts["second_not_yet"] is True
+
+
+def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
+    """Ctrl+G на экране задачи открывает чат с контекстом задачи и кода."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _scenario() -> dict:
+        from maestro7it_trainer.app import CoachApp
+        from maestro7it_trainer.screens import TaskScreen
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        facts = {}
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.pause()
+            # Открываем первый урок и первую задачу через Enter
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+            task_screen = app.screen
+            assert isinstance(task_screen, TaskScreen)
+            editor = task_screen.query_one("#code")
+            editor.text = "print('мой код')"
+            await pilot.press("ctrl+g")
+            await pilot.pause()
+            facts["is_chat"] = isinstance(app.screen, AIChatScreen)
+            if facts["is_chat"]:
+                chat = app.screen
+                assert isinstance(chat, AIChatScreen)
+                facts["context"] = chat.initial_context or ""
+                await pilot.pause(0.2)
+            await pilot.press("escape")
+            await pilot.pause()
+        return facts
+
+    facts = asyncio.run(_scenario())
+    assert facts["is_chat"] is True
+    assert "print('мой код')" in facts["context"]
