@@ -304,6 +304,11 @@ TRANSLATIONS: Dict[str, Any] = {
         "solution": (
             "def to_csv_row(cells):\n    return ','.join(str(cell) for cell in cells) + '\\n'\n"
         ),
+        "tests": [
+            {"args": [["姓名", "分数"]], "expected": "姓名,分数\n"},
+            {"args": [["安雅", 5]], "expected": "安雅,5\n"},
+            {"args": [[]], "expected": "\n"},
+        ],
     },
     "task.l37t2": {
         "title": "解析 CSV 行",
@@ -322,6 +327,12 @@ TRANSLATIONS: Dict[str, Any] = {
         "solution": (
             "def parse_csv_line(line):\n    return [cell.strip() for cell in line.split(',')]\n"
         ),
+        "tests": [
+            {"args": ["姓名,分数"], "expected": ["姓名", "分数"]},
+            {"args": ["安雅 , 5"], "expected": ["安雅", "5"]},
+            {"args": [""], "expected": [""]},
+            {"args": ["a,b,c"], "expected": ["a", "b", "c"]},
+        ],
     },
     "task.l37t3": {
         "title": "表格变成字典",
