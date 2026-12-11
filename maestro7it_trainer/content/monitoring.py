@@ -6,6 +6,25 @@
 ученик проверяет контрольную сумму короткого образца.
 """
 
+
+def _lib_note(*, detail: str) -> str:
+    """Хвост условия задачи: опциональные сторонние библиотеки."""
+    return (
+        f'\n\n**Библиотеки (по желанию, для "Запустить"):** {detail}\n'
+        "Пакеты: `psutil` — `pip install \"maestro7it-trainer[monitoring]\"`; "
+        "GPU NVIDIA — `import pynvml` — extra `[gpu]`. "
+        "Список и команды pip: `maestro7it-trainer --packages`. "
+        "Для **проверки** задачи библиотека не обязательна.\n"
+    )
+
+
+def _lib_note_stdlib_only() -> str:
+    return (
+        "\n\n**Библиотеки:** достаточно стандартного Python; "
+        "сторонний pip-пакет для этой задачи не нужен.\n"
+    )
+
+
 LESSONS_42 = [
     {
         "id": "l42",
@@ -16,7 +35,7 @@ LESSONS_42 = [
             "и сколько видеопамяти у видеокарт. Задачи урока считают ответ\n"
             "по уже переданным числам, чтобы проверка не зависела от вашего\n"
             "компьютера. В редакторе можно импортировать установленные\n"
-            "библиотеки и снять свой снимок кнопкой «Запустить»:\n\n"
+            'библиотеки и снять свой снимок кнопкой "Запустить":\n\n'
             "```python\n"
             "import psutil  # pip install psutil\n"
             "\n"
@@ -46,6 +65,12 @@ LESSONS_42 = [
                     "memory_percent(8, 16)   # 50\n"
                     "memory_percent(1, 0)    # None\n"
                     "```"
+                    + _lib_note(
+                        detail=(
+                            "`import psutil` → `psutil.virtual_memory()` "
+                            "(`used`, `total`, `percent` в байтах и %)."
+                        )
+                    ),
                 ),
                 "kind": "func",
                 "target": "memory_percent",
@@ -85,6 +110,9 @@ LESSONS_42 = [
                     "cpu_label(80)    # 'busy'\n"
                     "cpu_label(120)   # None\n"
                     "```"
+                    + _lib_note(
+                        detail="`psutil.cpu_percent(interval=1)` — текущая загрузка CPU в %."
+                    ),
                 ),
                 "kind": "func",
                 "target": "cpu_label",
@@ -130,6 +158,7 @@ LESSONS_42 = [
                     "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
                     "memory_sample_ok([], 0)           # True\n"
                     "```"
+                    + _lib_note_stdlib_only(),
                 ),
                 "kind": "func",
                 "target": "memory_sample_ok",
@@ -166,6 +195,12 @@ LESSONS_42 = [
                     "link_report(False, 1000)   # 'down'\n"
                     "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
                     "```"
+                    + _lib_note(
+                        detail=(
+                            "`psutil.net_if_stats()` — у интерфейса (имя зависит от ОС) "
+                            "поля `isup` и `speed` (бит/с, делите на 1_000_000 для Mbit/s)."
+                        )
+                    ),
                 ),
                 "kind": "func",
                 "target": "link_report",
@@ -200,6 +235,12 @@ LESSONS_42 = [
                     'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
                     "gpu_memory_total([])  # 0\n"
                     "```"
+                    + _lib_note(
+                        detail=(
+                            "`import pynvml` (extra `[gpu]`, драйвер NVIDIA) — "
+                            "объём VRAM в МБ; встроенные GPU в задаче задаются числами вручную."
+                        )
+                    ),
                 ),
                 "kind": "func",
                 "target": "gpu_memory_total",
@@ -236,13 +277,20 @@ LESSONS_42 = [
                     "# 'cpu=20, mem=50'\n"
                     "metrics_line([])  # ''\n"
                     "```"
+                    + _lib_note(
+                        detail=(
+                            "снимок из `psutil`: например "
+                            "`('mem', virtual_memory().percent)` и "
+                            "`('cpu', cpu_percent())`, затем `metrics_line(...)`."
+                        )
+                    ),
                 ),
                 "kind": "func",
                 "target": "metrics_line",
                 "xp": 40,
                 "starter": (
                     "def metrics_line(readings):\n"
-                    '    """Строка name=value через «, »; пары отсортированы по имени."""\n'
+                    '    """Строка name=value через ", "; пары отсортированы по имени."""\n'
                     "    # sorted(readings) — по первому элементу кортежа (имени)\n"
                     "    pass\n"
                 ),
@@ -277,6 +325,13 @@ LESSONS_42 = [
                     "health_status(90, 10)    # 'critical'\n"
                     "health_status(50, 101)   # None\n"
                     "```"
+                    + _lib_note(
+                        detail=(
+                            "`cpu=psutil.cpu_percent()`, "
+                            "`mem=psutil.virtual_memory().percent` — "
+                            "передайте оба в `health_status`."
+                        )
+                    ),
                 ),
                 "kind": "func",
                 "target": "health_status",

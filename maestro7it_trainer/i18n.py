@@ -222,7 +222,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_check_failed": "Не удалось выполнить проверку.",
         "checker_tests_failed": "Ошибка автотестов.",
         "checker_pip_install_hint": (
-            "Модуль «{module}» не найден в этом Python ({command}). "
+            'Модуль "{module}" не найден в этом Python ({command}). '
             "Пакеты ставьте в тот же интерпретатор, которым запущен тренажёр."
         ),
         "help_pip_libs": (
@@ -409,7 +409,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_packages_installed": "установлен",
         "cli_packages_missing": "не установлен",
         "cli_packages_footer": (
-            "Другие пакеты: «{python}» -m pip install имя_пакета "
+            'Другие пакеты: "{python}" -m pip install имя_пакета '
             "или extras syntax / monitoring / full из README."
         ),
         "cli_begin": "Начало",
@@ -1250,7 +1250,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_check_failed": "无法完成检查。",
         "checker_tests_failed": "自动测试错误。",
         "checker_pip_install_hint": (
-            "此 Python 中未找到模块「{module}」（{command}）。"
+            '此 Python 中未找到模块 "{module}"（{command}）。'
             "请在运行训练器的同一解释器中安装包。"
         ),
         "help_pip_libs": (

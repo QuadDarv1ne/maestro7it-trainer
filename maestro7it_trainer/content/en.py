@@ -5291,7 +5291,12 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             "memory_percent(8, 16)   # 50\n"
             "memory_percent(1, 0)    # None\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** `import psutil` → "
+            "`psutil.virtual_memory()` (`used`, `total`, `percent`).\n"
+            "Install: `pip install \"maestro7it-trainer[monitoring]\"`; NVIDIA GPU — "
+            "`pynvml` via `[gpu]`. See `maestro7it-trainer --packages`. "
+            "Checking the task does not require imports.\n"
         ),
         "tests": [
             {"args": [8, 16], "expected": 50},
@@ -5321,7 +5326,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "cpu_label(5)     # 'idle'\n"
             "cpu_label(80)    # 'busy'\n"
             "cpu_label(120)   # None\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** `psutil.cpu_percent(interval=1)` "
+            "for CPU load in percent. Extras `[monitoring]` / `[gpu]`; "
+            "`maestro7it-trainer --packages`. Imports are not required to pass checks.\n"
         ),
         "tests": [
             {"args": [0], "expected": "idle"},
@@ -5356,7 +5364,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_sample_ok([1, 2, 3], 6)    # True\n"
             "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
             "memory_sample_ok([], 0)           # True\n"
-            "```"
+            "```\n\n"
+            "**Libraries:** standard Python only (`list`, `%`); no third-party pip package.\n"
         ),
         "tests": [
             {"args": [[1, 2, 3], 6], "expected": True},
@@ -5384,7 +5393,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** `psutil.net_if_stats()` — `isup` and "
+            "`speed` (bits/s; divide by 1_000_000 for Mbit/s). Interface names vary by OS. "
+            "`[monitoring]` / `--packages`. Not required for checks.\n"
         ),
         "tests": [
             {"args": [False, 1000], "expected": "down"},
@@ -5410,7 +5422,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
             "gpu_memory_total([])  # 0\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** `import pynvml` (extra `[gpu]`, NVIDIA "
+            "driver) for VRAM in MB; integrated GPUs in the task use hand-picked numbers. "
+            "`maestro7it-trainer --packages`.\n"
         ),
         "tests": [
             {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
@@ -5436,7 +5451,10 @@ TRANSLATIONS: Dict[str, Any] = {
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
             "metrics_line([])  # ''\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** build readings from `psutil` "
+            "(`virtual_memory().percent`, `cpu_percent()`), then `metrics_line(...)`. "
+            "`[monitoring]` / `--packages`.\n"
         ),
         "tests": [
             {
@@ -5468,7 +5486,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "health_status(70, 10)    # 'warn'\n"
             "health_status(90, 10)    # 'critical'\n"
             "health_status(50, 101)   # None\n"
-            "```"
+            "```\n\n"
+            "**Libraries (optional, for Run):** "
+            "`cpu=psutil.cpu_percent()`, `mem=psutil.virtual_memory().percent`, "
+            "then `health_status(cpu, mem)`. `[monitoring]` / `--packages`.\n"
         ),
         "tests": [
             {"args": [50, 50], "expected": "ok"},

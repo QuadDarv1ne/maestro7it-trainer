@@ -1158,7 +1158,12 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             "memory_percent(8, 16)   # 50\n"
             "memory_percent(1, 0)    # None\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** `import psutil` → "
+            "`psutil.virtual_memory()`（`used`、`total`、`percent`）。\n"
+            "安装：`pip install \"maestro7it-trainer[monitoring]\"`；NVIDIA GPU — "
+            "extra `[gpu]` 的 `pynvml`。见 `maestro7it-trainer --packages`。"
+            "通过检查不强制 import。\n"
         ),
         "tests": [
             {"args": [8, 16], "expected": 50},
@@ -1188,7 +1193,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "cpu_label(5)     # 'idle'\n"
             "cpu_label(80)    # 'busy'\n"
             "cpu_label(120)   # None\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** `psutil.cpu_percent(interval=1)`。"
+            "extras `[monitoring]` / `[gpu]`；`maestro7it-trainer --packages`。"
+            "通过检查不需要 import。\n"
         ),
         "tests": [
             {"args": [0], "expected": "idle"},
@@ -1223,7 +1231,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_sample_ok([1, 2, 3], 6)    # True\n"
             "memory_sample_ok([300], 44)       # True\n"
             "memory_sample_ok([], 0)           # True\n"
-            "```"
+            "```\n\n"
+            "**库：** 标准库即可（`list`、`%`）；无需第三方 pip 包。\n"
         ),
         "tests": [
             {"args": [[1, 2, 3], 6], "expected": True},
@@ -1250,7 +1259,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** `psutil.net_if_stats()` 的 `isup`、"
+            "`speed`（比特/秒，除以 1_000_000 得 Mbit/s）。网卡名因系统而异。"
+            "`[monitoring]` / `--packages`。检查不要求 import。\n"
         ),
         "tests": [
             {"args": [False, 1000], "expected": "down"},
@@ -1275,7 +1287,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
             "gpu_memory_total([])  # 0\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** `import pynvml`（extra `[gpu]`，NVIDIA 驱动）"
+            "读 VRAM（MB）；核显在题目里用手动数字。`maestro7it-trainer --packages`。\n"
         ),
         "tests": [
             {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
@@ -1300,7 +1314,10 @@ TRANSLATIONS: Dict[str, Any] = {
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
             "metrics_line([])  # ''\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** 用 `psutil` 构造 readings "
+            "（`virtual_memory().percent`、`cpu_percent()`），再 `metrics_line(...)`。"
+            "`[monitoring]` / `--packages`。\n"
         ),
         "tests": [
             {
@@ -1331,7 +1348,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "health_status(70, 10)    # 'warn'\n"
             "health_status(90, 10)    # 'critical'\n"
             "health_status(50, 101)   # None\n"
-            "```"
+            "```\n\n"
+            "**库（可选，用于「运行」）：** "
+            "`cpu=psutil.cpu_percent()`，`mem=psutil.virtual_memory().percent`，"
+            "再 `health_status(cpu, mem)`。`[monitoring]` / `--packages`。\n"
         ),
         "tests": [
             {"args": [50, 50], "expected": "ok"},

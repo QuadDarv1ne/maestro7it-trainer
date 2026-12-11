@@ -29,7 +29,7 @@ pytest
 Код ученика в проверке выполняется в отдельном процессе Python **без**
 ``python -I``, поэтому в редакторе доступны пакеты из того же
 интерпретатора (`import psutil` после ``pip install psutil``). При
-`ModuleNotFoundError` в «Запустить» / «Проверить» выводится подсказка
+`ModuleNotFoundError` в "Запустить" / "Проверить" выводится подсказка
 ``pip install`` с путём к ``sys.executable``; extras: ``[monitoring]``,
 ``[gpu]`` (``pynvml``), ``[full]``. Диагностика: ``maestro7it-trainer --packages``.
 
