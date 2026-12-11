@@ -87,6 +87,9 @@ def _dropped_file_code(text: str) -> Optional[str]:
 
 def _enable_syntax(editor: TextArea) -> None:
     """Включить подсветку синтаксиса, если установлен tree-sitter."""
+    # В pytest на Windows + Python 3.14 tree-sitter иногда падает с AV в headless.
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return
     try:
         editor.language = "python"
     except Exception:

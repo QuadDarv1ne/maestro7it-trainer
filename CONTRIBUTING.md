@@ -65,6 +65,18 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 Новая задача: эталонное `solution` обязано проходить все `tests` —
 проверка в `tests/test_content.py::test_reference_solutions_pass`.
 
+Чеклист новой задачи:
+
+1. Добавить словарь задачи в модуль урока (`content/*.py`): `id`, `title`,
+   `statement`, `kind`, `xp`, `starter`, `tests`, `solution` (+ `target` для
+   `kind: func`).
+2. Подсказка в `content/hints.py` с тем же `id`.
+3. Переводы в `content/en.py` и `content/zh_*.py` (ключи `task.<id>`,
+   `hint.<id>`), без кириллицы в en/zh — ловит `test_content_i18n`.
+4. `pytest tests/test_content.py tests/test_content_i18n.py`.
+5. Для задач с «хрупкой» логикой после смены имён — запись в
+   `scripts/name_task_repairs.py`.
+
 ## Стиль кода
 
 - Форматирование и линт: **ruff** (длина строки 100, см. `pyproject.toml`).

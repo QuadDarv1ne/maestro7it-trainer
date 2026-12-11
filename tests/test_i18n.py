@@ -141,6 +141,21 @@ def test_no_unfilled_placeholders():
         "cli_report_task": {"n": 1, "title": "T", "note": "n"},
         "cli_report_solved_at": {"date": "d"},
         "cli_report_attempts": {"n": 1},
+        "cli_report_work_line": {
+            "lesson": 1,
+            "task": 2,
+            "title": "T",
+            "detail": "d",
+        },
+        "cli_class_report_row": {
+            "label": "A",
+            "solved": 1,
+            "total": 2,
+            "drafts": 0,
+            "pending": 1,
+            "xp": 10,
+        },
+        "cli_class_report_not_dir": {"path": "p"},
         "ach_course_done_desc": {"total": 100},
     }
     for lang in ("ru", "en", "zh"):

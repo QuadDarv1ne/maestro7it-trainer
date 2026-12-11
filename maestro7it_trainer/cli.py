@@ -5,6 +5,8 @@
 * ``maestro7it-trainer``            — запустить тренажёр;
 * ``maestro7it-trainer --stats``    — показать прогресс в терминале;
 * ``maestro7it-trainer --report``   — подробный отчёт по урокам (для преподавателя);
+* ``maestro7it-trainer --class-report ./exports`` — сводка по нескольким
+  файлам ``progress.json`` (класс, кружок);
 * ``maestro7it-trainer --lessons``  — показать программу курса;
 * ``maestro7it-trainer --next``     — следующая задача для решения;
 * ``maestro7it-trainer --daily-goal 5`` — дневная цель (задач в день);
@@ -29,6 +31,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from pathlib import Path
 from typing import List, Optional, Tuple, cast
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
@@ -37,6 +40,7 @@ from .content.localized import lesson_title, task_title
 from .difficulty import difficulty_stars
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore, format_time_spent
+from .reporting import count_open_drafts, tasks_in_progress
 from .theme_mode import THEME_MODES, parse_schedule
 from .themes import (
     DEFAULT_THEME,
@@ -186,10 +190,73 @@ def _print_report(store: ProgressStore) -> None:
                     if attempts
                     else t("cli_report_not_started")
                 )
+                if task["id"] in progress.drafts:
+                    note += t("cli_report_draft")
             print(
                 f"{mark} {t('cli_report_task', n=task_index + 1, title=task_title(task), note=note)}"
             )
         print()
+
+    in_progress = tasks_in_progress(progress)
+    print(t("cli_report_work_header"))
+    if not in_progress:
+        print(t("cli_report_work_empty"))
+        return
+
+    for row in in_progress:
+        task = LESSONS[row.lesson_index]["tasks"][row.task_index]
+        flags: List[str] = []
+        if row.has_draft:
+            flags.append(t("cli_report_flag_draft"))
+        if row.attempts:
+            flags.append(t("cli_report_attempts", n=row.attempts))
+        detail = ", ".join(flags) if flags else t("cli_report_not_started")
+        print(
+            t(
+                "cli_report_work_line",
+                lesson=row.lesson_index + 1,
+                task=row.task_index + 1,
+                title=task_title(task),
+                detail=detail,
+            )
+        )
+
+
+def _print_class_report(directory: str) -> int:
+    """Сводная таблица по каталогу с progress.json (по одному файлу на ученика)."""
+    root = Path(directory)
+    if not root.is_dir():
+        print(t("cli_class_report_not_dir", path=directory), file=sys.stderr)
+        return 2
+
+    files = sorted(p for p in root.glob("*.json") if p.is_file())
+    if not files:
+        print(t("cli_class_report_no_files", path=directory), file=sys.stderr)
+        return 2
+
+    print(f"{__title__} — {t('cli_class_report_title')}")
+    print(f"{t('cli_class_report_dir')}: {root.resolve()}\n")
+    print(t("cli_class_report_columns"))
+
+    for path in files:
+        store = ProgressStore(path=str(path))
+        progress = store.load()
+        stats = store.stats()
+        drafts = count_open_drafts(progress)
+        pending = len(tasks_in_progress(progress))
+        label = progress.student_name or path.name
+        print(
+            t(
+                "cli_class_report_row",
+                label=label,
+                solved=stats["solved"],
+                total=stats["total_tasks"],
+                drafts=drafts,
+                pending=pending,
+                xp=stats["xp"],
+            )
+        )
+    return 0
 
 
 def _handle_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
@@ -255,6 +322,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--report",
         action="store_true",
         help=t("cli_help_report"),
+    )
+    parser.add_argument(
+        "--class-report",
+        metavar="DIR",
+        help=t("cli_help_class_report"),
     )
     parser.add_argument(
         "--export",
@@ -462,6 +534,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if args.certificate is not None:
             return _handle_certificate(store, args)
+
+        if args.class_report:
+            return _print_class_report(args.class_report)
 
         if args.report:
             _print_report(store)
