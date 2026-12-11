@@ -224,6 +224,13 @@ HINTS: Dict[str, str] = {
         "Склейка '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
         "В подписи справа — тот же percent, что передали."
     ),
+    "l42t9": (
+        "Для n < 0 или None → None. Цикл по Б/КБ/МБ/ГБ/ТБ делит на "
+        "1024, пока значение ≥1024 и единица не ТБ."
+    ),
+    "l42t10": "При total ≤ 0, used < 0 или used > total → None; percent округлите и примените пороги 70/90.",
+    "l42t11": "Ниже -273.15 → None; меньше 40 cool, меньше 80 warm, иначе hot.",
+    "l42t12": "Вне 0…100 → None; charging — ternary 'charging'/'battery', затем f'{state} {percent}%'.",
 }
 
 

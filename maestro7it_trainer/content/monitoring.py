@@ -415,6 +415,183 @@ LESSONS_42 = [
                     "    return '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'\n"
                 ),
             },
+            {
+                "id": "l42t9",
+                "title": "Красивый размер в байтах",
+                "statement": (
+                    "Реализуйте `human_bytes(n)`: преобразуйте байты в строку\n"
+                    "с единицей `Б`, `КБ`, `МБ`, `ГБ` или `ТБ`. Делите на 1024,\n"
+                    "пока значение не меньше 1024 и единица не достигла `ТБ`.\n"
+                    "Для байт верните целое вида `123 Б`, для остальных — одно\n"
+                    "знак после запятой. Отрицательное число и `None` — `None`.\n\n"
+                    "```python\n"
+                    "human_bytes(1023)       # '1023 Б'\n"
+                    "human_bytes(1024)       # '1.0 КБ'\n"
+                    "human_bytes(1536)       # '1.5 КБ'\n"
+                    "human_bytes(-1)         # None\n"
+                    "```\n"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "human_bytes",
+                "xp": 30,
+                "starter": (
+                    "def human_bytes(n):\n"
+                    "    # 1024: Б → КБ → МБ → ГБ → ТБ\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [1023], "expected": "1023 Б"},
+                    {"args": [1024], "expected": "1.0 КБ"},
+                    {"args": [1536], "expected": "1.5 КБ"},
+                    {"args": [1048576], "expected": "1.0 МБ"},
+                    {"args": [1099511627776], "expected": "1.0 ТБ"},
+                    {"args": [-1], "expected": None},
+                    {"args": [None], "expected": None},
+                ],
+                "solution": (
+                    "def human_bytes(n):\n"
+                    "    if n is None or n < 0:\n"
+                    "        return None\n"
+                    "    units = ('Б', 'КБ', 'МБ', 'ГБ', 'ТБ')\n"
+                    "    value = float(n)\n"
+                    "    unit = units[0]\n"
+                    "    for unit in units:\n"
+                    "        if value < 1024 or unit == 'ТБ':\n"
+                    "            break\n"
+                    "        value /= 1024\n"
+                    "    if unit == 'Б':\n"
+                    "        return f'{int(value)} Б'\n"
+                    "    return f'{value:.1f} {unit}'\n"
+                ),
+            },
+            {
+                "id": "l42t10",
+                "title": "Состояние диска",
+                "statement": (
+                    "Реализуйте `disk_status(used, total)`: если числа неверны\n"
+                    "(total ≤ 0, used < 0 или used > total), верните `None`.\n"
+                    "Иначе округлите занятое место до процентов и верните:\n"
+                    "`\"ok\"` при <70, `\"warn\"` при 70–89, `\"critical\"` при ≥90.\n\n"
+                    "```python\n"
+                    "disk_status(6, 10)     # 'ok'\n"
+                    "disk_status(7, 10)     # 'warn'\n"
+                    "disk_status(9, 10)     # 'critical'\n"
+                    "disk_status(11, 10)    # None\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "disk_status",
+                "xp": 30,
+                "starter": (
+                    "def disk_status(used, total):\n"
+                    "    # проверка границ, затем round(used * 100 / total)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [6, 10], "expected": "ok"},
+                    {"args": [69, 100], "expected": "ok"},
+                    {"args": [7, 10], "expected": "warn"},
+                    {"args": [89, 100], "expected": "warn"},
+                    {"args": [9, 10], "expected": "critical"},
+                    {"args": [11, 10], "expected": None},
+                    {"args": [1, 0], "expected": None},
+                ],
+                "solution": (
+                    "def disk_status(used, total):\n"
+                    "    if total <= 0 or used < 0 or used > total:\n"
+                    "        return None\n"
+                    "    percent = round(used * 100 / total)\n"
+                    "    if percent < 70:\n"
+                    "        return 'ok'\n"
+                    "    if percent < 90:\n"
+                    "        return 'warn'\n"
+                    "    return 'critical'\n"
+                ),
+            },
+            {
+                "id": "l42t11",
+                "title": "Температурная отметка",
+                "statement": (
+                    "Реализуйте `temperature_label(celsius)`: для датчика в °C.\n"
+                    "Если температура ниже абсолютного нуля (-273.15 °C), верните\n"
+                    "`None`. Ниже 40 — `\"cool\"`, от 40 до 79 включительно —\n"
+                    '`"warm"`, от 80 — `"hot"`.\n\n'
+                    "```python\n"
+                    "temperature_label(35)    # 'cool'\n"
+                    "temperature_label(40)    # 'warm'\n"
+                    "temperature_label(80)    # 'hot'\n"
+                    "temperature_label(-274)  # None\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "temperature_label",
+                "xp": 30,
+                "starter": (
+                    "def temperature_label(celsius):\n"
+                    "    # сначала абсолютный ноль, затем пороги cool/warm/hot\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [35], "expected": "cool"},
+                    {"args": [39], "expected": "cool"},
+                    {"args": [40], "expected": "warm"},
+                    {"args": [79], "expected": "warm"},
+                    {"args": [80], "expected": "hot"},
+                    {"args": [-273.15], "expected": "cool"},
+                    {"args": [-274], "expected": None},
+                ],
+                "solution": (
+                    "def temperature_label(celsius):\n"
+                    "    if celsius < -273.15:\n"
+                    "        return None\n"
+                    "    if celsius < 40:\n"
+                    "        return 'cool'\n"
+                    "    if celsius < 80:\n"
+                    "        return 'warm'\n"
+                    "    return 'hot'\n"
+                ),
+            },
+            {
+                "id": "l42t12",
+                "title": "Красивая строка батареи",
+                "statement": (
+                    "Реализуйте `battery_report(percent, charging)`. При проценте\n"
+                    "вне 0…100 верните `None`. Если зарядка включена, верните\n"
+                    "`\"charging {percent}%\"`, иначе `\"battery {percent}%\"`.\n\n"
+                    "```python\n"
+                    "battery_report(42, False)  # 'battery 42%'\n"
+                    "battery_report(42, True)   # 'charging 42%'\n"
+                    "battery_report(101, True)  # None\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "battery_report",
+                "xp": 30,
+                "starter": (
+                    "def battery_report(percent, charging):\n"
+                    "    # сначала диапазон, затем имя режима\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [42, False], "expected": "battery 42%"},
+                    {"args": [42, True], "expected": "charging 42%"},
+                    {"args": [0, False], "expected": "battery 0%"},
+                    {"args": [100, True], "expected": "charging 100%"},
+                    {"args": [-1, False], "expected": None},
+                    {"args": [101, True], "expected": None},
+                ],
+                "solution": (
+                    "def battery_report(percent, charging):\n"
+                    "    if percent < 0 or percent > 100:\n"
+                    "        return None\n"
+                    "    state = 'charging' if charging else 'battery'\n"
+                    "    return f'{state} {percent}%'\n"
+                ),
+            },
         ],
     },
 ]

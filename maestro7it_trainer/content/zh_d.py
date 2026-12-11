@@ -1463,4 +1463,144 @@ TRANSLATIONS: Dict[str, Any] = {
         "filled = max(0, min(width, round(percent * width / 100)))；"
         "右侧百分比与传入的 percent 相同。"
     ),
+    "task.l42t9": {
+        "title": "美观的字节大小",
+        "statement": (
+            "实现 `human_bytes(n)`，用 `B`、`KB`、`MB`、`GB` 或 `TB` 格式化字节。\n"
+            "只要数值至少为 1024 且单位未到 `TB`，就除以 1024。\n"
+            "字节部分返回整数；更大的单位保留一位小数。\n"
+            "负数和 `None` 返回 `None`。\n\n"
+            "```python\n"
+            "human_bytes(1023)       # '1023 B'\n"
+            "human_bytes(1024)       # '1.0 KB'\n"
+            "human_bytes(1536)       # '1.5 KB'\n"
+            "human_bytes(-1)         # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [1023], "expected": "1023 B"},
+            {"args": [1024], "expected": "1.0 KB"},
+            {"args": [1536], "expected": "1.5 KB"},
+            {"args": [1048576], "expected": "1.0 MB"},
+            {"args": [1099511627776], "expected": "1.0 TB"},
+            {"args": [-1], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def human_bytes(n):\n"
+            "    if n is None or n < 0:\n"
+            "        return None\n"
+            "    units = ('B', 'KB', 'MB', 'GB', 'TB')\n"
+            "    value = float(n)\n"
+            "    for unit in units:\n"
+            "        if value < 1024 or unit == 'TB':\n"
+            "            break\n"
+            "        value /= 1024\n"
+            "    if unit == 'B':\n"
+            "        return f'{int(value)} B'\n"
+            "    return f'{value:.1f} {unit}'\n"
+        ),
+    },
+    "hint.l42t9": "n 为负数或 None 时返回 None；按 B/KB/MB/GB/TB 循环，每次除以 1024，直到数值小于 1024 或到达 TB。",
+    "task.l42t10": {
+        "title": "磁盘状态",
+        "statement": (
+            "实现 `disk_status(used, total)`。若 `total <= 0`、`used < 0`\n"
+            "或 `used > total`，返回 `None`。否则对占用百分比取整：\n"
+            "小于 70 为 `\"ok\"`，70 到 89 为 `\"warn\"`，大于等于 90 为 `\"critical\"`。\n\n"
+            "```python\n"
+            "disk_status(6, 10)     # 'ok'\n"
+            "disk_status(7, 10)     # 'warn'\n"
+            "disk_status(9, 10)     # 'critical'\n"
+            "disk_status(11, 10)    # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [6, 10], "expected": "ok"},
+            {"args": [69, 100], "expected": "ok"},
+            {"args": [7, 10], "expected": "warn"},
+            {"args": [89, 100], "expected": "warn"},
+            {"args": [9, 10], "expected": "critical"},
+            {"args": [11, 10], "expected": None},
+            {"args": [1, 0], "expected": None},
+        ],
+        "solution": (
+            "def disk_status(used, total):\n"
+            "    if total <= 0 or used < 0 or used > total:\n"
+            "        return None\n"
+            "    percent = round(used * 100 / total)\n"
+            "    if percent < 70:\n"
+            "        return 'ok'\n"
+            "    if percent < 90:\n"
+            "        return 'warn'\n"
+            "    return 'critical'\n"
+        ),
+    },
+    "hint.l42t10": "边界无效时返回 None；round(used*100/total)，再使用 70 和 90 两个阈值。",
+    "task.l42t11": {
+        "title": "温度标签",
+        "statement": (
+            "实现 `temperature_label(celsius)`，参数为摄氏温度。\n"
+            "低于绝对零度（-273.15 °C）时返回 `None`。\n"
+            "小于 40 为 `\"cool\"`，40 到 79（含）为 `\"warm\"`，80 及以上为 `\"hot\"`。\n\n"
+            "```python\n"
+            "temperature_label(35)    # 'cool'\n"
+            "temperature_label(40)    # 'warm'\n"
+            "temperature_label(80)    # 'hot'\n"
+            "temperature_label(-274)  # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [35], "expected": "cool"},
+            {"args": [39], "expected": "cool"},
+            {"args": [40], "expected": "warm"},
+            {"args": [79], "expected": "warm"},
+            {"args": [80], "expected": "hot"},
+            {"args": [-273.15], "expected": "cool"},
+            {"args": [-274], "expected": None},
+        ],
+        "solution": (
+            "def temperature_label(celsius):\n"
+            "    if celsius < -273.15:\n"
+            "        return None\n"
+            "    if celsius < 40:\n"
+            "        return 'cool'\n"
+            "    if celsius < 80:\n"
+            "        return 'warm'\n"
+            "    return 'hot'\n"
+        ),
+    },
+    "hint.l42t11": "低于 -273.15 返回 None；小于 40 为 cool，小于 80 为 warm，否则为 hot。",
+    "task.l42t12": {
+        "title": "美观的电池状态",
+        "statement": (
+            "实现 `battery_report(percent, charging)`。若百分比不在 0…100，返回 `None`。\n"
+            "正在充电时返回 `\"charging {percent}%\"`，否则返回 `\"battery {percent}%\"`。\n\n"
+            "```python\n"
+            "battery_report(42, False)  # 'battery 42%'\n"
+            "battery_report(42, True)   # 'charging 42%'\n"
+            "battery_report(101, True)  # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [42, False], "expected": "battery 42%"},
+            {"args": [42, True], "expected": "charging 42%"},
+            {"args": [0, False], "expected": "battery 0%"},
+            {"args": [100, True], "expected": "charging 100%"},
+            {"args": [-1, False], "expected": None},
+            {"args": [101, True], "expected": None},
+        ],
+        "solution": (
+            "def battery_report(percent, charging):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    state = 'charging' if charging else 'battery'\n"
+            "    return f'{state} {percent}%'\n"
+        ),
+    },
+    "hint.l42t12": "不在 0…100 时返回 None；按 charging 选择 'charging' 或 'battery'，再格式化。",
 }

@@ -5606,4 +5606,150 @@ TRANSLATIONS: Dict[str, Any] = {
         "filled = max(0, min(width, round(percent * width / 100))). "
         "The label after the bracket uses the same percent you passed in."
     ),
+    "task.l42t9": {
+        "title": "Nice byte size",
+        "statement": (
+            "Implement `human_bytes(n)` and format bytes with `B`, `KB`, `MB`,\n"
+            "`GB`, or `TB`. Divide by 1024 while the value is at least 1024\n"
+            "and the unit is not yet `TB`. For bytes return `123 B`; for\n"
+            "larger units use one decimal place. Negative `n` or `None` is `None`.\n\n"
+            "```python\n"
+            "human_bytes(1023)       # '1023 B'\n"
+            "human_bytes(1024)       # '1.0 KB'\n"
+            "human_bytes(1536)       # '1.5 KB'\n"
+            "human_bytes(-1)         # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [1023], "expected": "1023 B"},
+            {"args": [1024], "expected": "1.0 KB"},
+            {"args": [1536], "expected": "1.5 KB"},
+            {"args": [1048576], "expected": "1.0 MB"},
+            {"args": [1099511627776], "expected": "1.0 TB"},
+            {"args": [-1], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def human_bytes(n):\n"
+            "    if n is None or n < 0:\n"
+            "        return None\n"
+            "    units = ('B', 'KB', 'MB', 'GB', 'TB')\n"
+            "    value = float(n)\n"
+            "    for unit in units:\n"
+            "        if value < 1024 or unit == 'TB':\n"
+            "            break\n"
+            "        value /= 1024\n"
+            "    if unit == 'B':\n"
+            "        return f'{int(value)} B'\n"
+            "    return f'{value:.1f} {unit}'\n"
+        ),
+    },
+    "hint.l42t9": (
+        "For n < 0 or None return None. Loop through B/KB/MB/GB/TB "
+        "and divide by 1024 until value < 1024 or the unit is TB."
+    ),
+    "task.l42t10": {
+        "title": "Disk state",
+        "statement": (
+            "Implement `disk_status(used, total)`. If `total <= 0`, `used < 0`,\n"
+            "or `used > total`, return `None`. Otherwise round the occupied\n"
+            "percentage: below 70 is `\"ok\"`, 70–89 is `\"warn\"`, at least 90 is\n"
+            "`\"critical\"`.\n\n"
+            "```python\n"
+            "disk_status(6, 10)     # 'ok'\n"
+            "disk_status(7, 10)     # 'warn'\n"
+            "disk_status(9, 10)     # 'critical'\n"
+            "disk_status(11, 10)    # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [6, 10], "expected": "ok"},
+            {"args": [69, 100], "expected": "ok"},
+            {"args": [7, 10], "expected": "warn"},
+            {"args": [89, 100], "expected": "warn"},
+            {"args": [9, 10], "expected": "critical"},
+            {"args": [11, 10], "expected": None},
+            {"args": [1, 0], "expected": None},
+        ],
+        "solution": (
+            "def disk_status(used, total):\n"
+            "    if total <= 0 or used < 0 or used > total:\n"
+            "        return None\n"
+            "    percent = round(used * 100 / total)\n"
+            "    if percent < 70:\n"
+            "        return 'ok'\n"
+            "    if percent < 90:\n"
+            "        return 'warn'\n"
+            "    return 'critical'\n"
+        ),
+    },
+    "hint.l42t10": "Return None for invalid bounds, round used*100/total, then use thresholds 70 and 90.",
+    "task.l42t11": {
+        "title": "Temperature label",
+        "statement": (
+            "Implement `temperature_label(celsius)` for a Celsius sensor.\n"
+            "Below absolute zero (-273.15 °C) return `None`. Below 40 is\n"
+            '`"cool"`; 40 through 79 inclusive is `"warm"`; 80 and above is\n'
+            '`"hot"`.\n\n'
+            "```python\n"
+            "temperature_label(35)    # 'cool'\n"
+            "temperature_label(40)    # 'warm'\n"
+            "temperature_label(80)    # 'hot'\n"
+            "temperature_label(-274)  # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [35], "expected": "cool"},
+            {"args": [39], "expected": "cool"},
+            {"args": [40], "expected": "warm"},
+            {"args": [79], "expected": "warm"},
+            {"args": [80], "expected": "hot"},
+            {"args": [-273.15], "expected": "cool"},
+            {"args": [-274], "expected": None},
+        ],
+        "solution": (
+            "def temperature_label(celsius):\n"
+            "    if celsius < -273.15:\n"
+            "        return None\n"
+            "    if celsius < 40:\n"
+            "        return 'cool'\n"
+            "    if celsius < 80:\n"
+            "        return 'warm'\n"
+            "    return 'hot'\n"
+        ),
+    },
+    "hint.l42t11": "Below -273.15 return None; below 40 cool, below 80 warm, otherwise hot.",
+    "task.l42t12": {
+        "title": "Readable battery line",
+        "statement": (
+            "Implement `battery_report(percent, charging)`. If percent is outside\n"
+            "0…100, return `None`. With charging enabled return\n"
+            '`"charging {percent}%"`; otherwise `"battery {percent}%"`.\n\n'
+            "```python\n"
+            "battery_report(42, False)  # 'battery 42%'\n"
+            "battery_report(42, True)   # 'charging 42%'\n"
+            "battery_report(101, True)  # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [42, False], "expected": "battery 42%"},
+            {"args": [42, True], "expected": "charging 42%"},
+            {"args": [0, False], "expected": "battery 0%"},
+            {"args": [100, True], "expected": "charging 100%"},
+            {"args": [-1, False], "expected": None},
+            {"args": [101, True], "expected": None},
+        ],
+        "solution": (
+            "def battery_report(percent, charging):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    state = 'charging' if charging else 'battery'\n"
+            "    return f'{state} {percent}%'\n"
+        ),
+    },
+    "hint.l42t12": "Outside 0…100 return None; choose state = 'charging' if charging else 'battery', then format.",
 }
