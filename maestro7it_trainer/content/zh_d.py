@@ -1084,6 +1084,42 @@ TRANSLATIONS: Dict[str, Any] = {
             '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
         ),
     },
+    "task.l41t4": {
+        "title": "平均成绩最高者",
+        "statement": (
+            "实现 `top_student(records)`：在 `(姓名, 分数)` 列表中找出**平均**分最高的\n"
+            "学生。平局时返回按 `sorted` 字母顺序靠前的姓名。空列表为 `None`。\n\n"
+            "```python\n"
+            'top_student([("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)])\n'
+            "# '阿妮娅'\n"
+            'top_student([("鲍里斯", 5), ("阿妮娅", 4)])  # "鲍里斯"\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)]],
+                "expected": "阿妮娅",
+            },
+            {"args": [[("鲍里斯", 5), ("阿妮娅", 4)]], "expected": "鲍里斯"},
+            {"args": [[]], "expected": None},
+        ],
+        "solution": (
+            "def top_student(records):\n"
+            "    if not records:\n"
+            "        return None\n"
+            "    totals = {}\n"
+            "    counts = {}\n"
+            "    for name, grade in records:\n"
+            "        totals[name] = totals.get(name, 0) + grade\n"
+            "        counts[name] = counts.get(name, 0) + 1\n"
+            "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
+            "    winners = sorted(\n"
+            "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+            "    )\n"
+            "    return winners[0]\n"
+        ),
+    },
+    "hint.l41t4": "按姓名累加分数与次数，取最高平均分，平局用 sorted(names)[0]。",
     "hint.l41t1": "字典里列表：循环里 journal.setdefault(姓名, []).append(分数)。",
     "hint.l41t2": "用集合收集分数 >= min_grade 的姓名，再 sorted()。",
     "hint.l41t3": "f'{姓名},{分数}' 拼行，用 '\\n' 连接，非空时末尾加 '\\n'。",
@@ -1247,4 +1283,63 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t5": "把每对的第二个数相加；空列表得到 0。",
+    "task.l42t6": {
+        "title": "指标一行显示",
+        "statement": (
+            "实现 `metrics_line(readings)`：把 `(名称, 数值)` 列表变成监控面板用的\n"
+            "一行文字。按名称排序，格式 `名称=数值`，用 `\", \"` 连接。空列表返回 `\"\"`。\n\n"
+            "```python\n"
+            'metrics_line([("mem", 50), ("cpu", 20)])\n'
+            "# 'cpu=20, mem=50'\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("mem", 50), ("cpu", 20)]],
+                "expected": "cpu=20, mem=50",
+            },
+            {"args": [[("a", 1)]], "expected": "a=1"},
+            {"args": [[]], "expected": ""},
+        ],
+        "solution": (
+            "def metrics_line(readings):\n"
+            "    parts = [f'{name}={value}' for name, value in sorted(readings)]\n"
+            "    return ', '.join(parts)\n"
+        ),
+    },
+    "hint.l42t6": "sorted(readings) 后 f'{name}={value}'，用 ', ' 连接。",
+    "task.l42t7": {
+        "title": "总体健康状态",
+        "statement": (
+            "实现 `health_status(cpu, mem)`，快照值范围 0…100。越界返回 `None`。\n"
+            "否则：任意 ≥90 为 `\"critical\"`，否则任意 ≥70 为 `\"warn\"`，否则 `\"ok\"`。\n\n"
+            "```python\n"
+            "health_status(50, 50)    # 'ok'\n"
+            "health_status(70, 10)    # 'warn'\n"
+            "health_status(90, 10)    # 'critical'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [50, 50], "expected": "ok"},
+            {"args": [69, 69], "expected": "ok"},
+            {"args": [70, 0], "expected": "warn"},
+            {"args": [10, 89], "expected": "warn"},
+            {"args": [90, 10], "expected": "critical"},
+            {"args": [10, 95], "expected": "critical"},
+            {"args": [-1, 50], "expected": None},
+            {"args": [50, 101], "expected": None},
+        ],
+        "solution": (
+            "def health_status(cpu, mem):\n"
+            "    for value in (cpu, mem):\n"
+            "        if value < 0 or value > 100:\n"
+            "            return None\n"
+            "    if cpu >= 90 or mem >= 90:\n"
+            "        return 'critical'\n"
+            "    if cpu >= 70 or mem >= 70:\n"
+            "        return 'warn'\n"
+            "    return 'ok'\n"
+        ),
+    },
+    "hint.l42t7": "先校验 0…100；≥90 critical，否则 ≥70 warn，否则 ok。",
 }

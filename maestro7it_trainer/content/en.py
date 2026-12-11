@@ -5127,7 +5127,7 @@ TRANSLATIONS: Dict[str, Any] = {
     "lesson.l41": {
         "title": "Mini projects",
         "intro": (
-            "Three short integrative tasks: dictionaries, sorting, and strings.\n"
+            "Four short integrative tasks: dictionaries, sorting, and strings.\n"
             "Student names match the rest of the course.\n\n"
             "This is a **bonus** lesson: open from the start and not required\n"
             "for the certificate."
@@ -5211,6 +5211,44 @@ TRANSLATIONS: Dict[str, Any] = {
             '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
         ),
     },
+    "task.l41t4": {
+        "title": "Top average grade",
+        "statement": (
+            "Implement `top_student(records)`: from `(name, grade)` pairs find\n"
+            "the student with the highest **average** grade. On a tie return\n"
+            "the name that comes first alphabetically (`sorted`). Empty list —\n"
+            "`None`.\n\n"
+            "```python\n"
+            'top_student([("Anna", 5), ("Boris", 4), ("Anna", 3)])\n'
+            "# 'Anna'\n"
+            'top_student([("Boris", 5), ("Anna", 4)])  # "Boris"\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("Anna", 5), ("Boris", 4), ("Anna", 3)]],
+                "expected": "Anna",
+            },
+            {"args": [[("Boris", 5), ("Anna", 4)]], "expected": "Boris"},
+            {"args": [[]], "expected": None},
+        ],
+        "solution": (
+            "def top_student(records):\n"
+            "    if not records:\n"
+            "        return None\n"
+            "    totals = {}\n"
+            "    counts = {}\n"
+            "    for name, grade in records:\n"
+            "        totals[name] = totals.get(name, 0) + grade\n"
+            "        counts[name] = counts.get(name, 0) + 1\n"
+            "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
+            "    winners = sorted(\n"
+            "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+            "    )\n"
+            "    return winners[0]\n"
+        ),
+    },
+    "hint.l41t4": "Sum and count grades per name, max average, on tie sorted(names)[0].",
     "hint.l41t1": "Dict of lists: journal.setdefault(name, []).append(grade) in a loop.",
     "hint.l41t2": "Set of names with grade >= min_grade, then return sorted(names).",
     "hint.l41t3": "Lines f'{name},{grade}', join with '\\n', add trailing '\\n' if non-empty.",
@@ -5380,4 +5418,65 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t5": "Add the second item of each pair; an empty list is 0.",
+    "task.l42t6": {
+        "title": "Metrics line",
+        "statement": (
+            "Implement `metrics_line(readings)`: turn a list of `(name, value)`\n"
+            "pairs into one dashboard string. Sort by name and format as\n"
+            "`name=value`, joined with `\", \"`. An empty list is `\"\"`.\n\n"
+            "```python\n"
+            'metrics_line([("mem", 50), ("cpu", 20)])\n'
+            "# 'cpu=20, mem=50'\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("mem", 50), ("cpu", 20)]],
+                "expected": "cpu=20, mem=50",
+            },
+            {"args": [[("a", 1)]], "expected": "a=1"},
+            {"args": [[]], "expected": ""},
+        ],
+        "solution": (
+            "def metrics_line(readings):\n"
+            "    parts = [f'{name}={value}' for name, value in sorted(readings)]\n"
+            "    return ', '.join(parts)\n"
+        ),
+    },
+    "hint.l42t6": "sorted(readings) and f'{name}={value}', join with ', '.",
+    "task.l42t7": {
+        "title": "Overall health status",
+        "statement": (
+            "Implement `health_status(cpu, mem)` for snapshot loads 0…100.\n"
+            "Out of range — `None`. Otherwise `\"critical\"` if either ≥ 90,\n"
+            "else `\"warn\"` if either ≥ 70, else `\"ok\"`.\n\n"
+            "```python\n"
+            "health_status(50, 50)    # 'ok'\n"
+            "health_status(70, 10)    # 'warn'\n"
+            "health_status(90, 10)    # 'critical'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [50, 50], "expected": "ok"},
+            {"args": [69, 69], "expected": "ok"},
+            {"args": [70, 0], "expected": "warn"},
+            {"args": [10, 89], "expected": "warn"},
+            {"args": [90, 10], "expected": "critical"},
+            {"args": [10, 95], "expected": "critical"},
+            {"args": [-1, 50], "expected": None},
+            {"args": [50, 101], "expected": None},
+        ],
+        "solution": (
+            "def health_status(cpu, mem):\n"
+            "    for value in (cpu, mem):\n"
+            "        if value < 0 or value > 100:\n"
+            "            return None\n"
+            "    if cpu >= 90 or mem >= 90:\n"
+            "        return 'critical'\n"
+            "    if cpu >= 70 or mem >= 70:\n"
+            "        return 'warn'\n"
+            "    return 'ok'\n"
+        ),
+    },
+    "hint.l42t7": "Validate 0…100; ≥90 critical, else ≥70 warn, else ok.",
 }

@@ -219,6 +219,90 @@ LESSONS_42 = [
                     "    return total\n"
                 ),
             },
+            {
+                "id": "l42t6",
+                "title": "Строка показателей",
+                "statement": (
+                    "Реализуйте `metrics_line(readings)`: список пар\n"
+                    "`(имя, значение)` превратите в одну строку для панели\n"
+                    "мониторинга. Пары отсортируйте по имени и запишите как\n"
+                    "`имя=значение`, разделив запятой с пробелом. Пустой список —\n"
+                    "пустая строка.\n\n"
+                    "```python\n"
+                    'metrics_line([("mem", 50), ("cpu", 20)])\n'
+                    "# 'cpu=20, mem=50'\n"
+                    "metrics_line([])  # ''\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "metrics_line",
+                "xp": 40,
+                "starter": (
+                    "def metrics_line(readings):\n"
+                    "    # sorted по имени, f'{name}={value}'\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[("mem", 50), ("cpu", 20)]],
+                        "expected": "cpu=20, mem=50",
+                    },
+                    {"args": [[("a", 1)]], "expected": "a=1"},
+                    {"args": [[]], "expected": ""},
+                ],
+                "solution": (
+                    "def metrics_line(readings):\n"
+                    "    parts = [f'{name}={value}' for name, value in sorted(readings)]\n"
+                    "    return ', '.join(parts)\n"
+                ),
+            },
+            {
+                "id": "l42t7",
+                "title": "Сводный статус здоровья",
+                "statement": (
+                    "Реализуйте `health_status(cpu, mem)` по снимку загрузки CPU\n"
+                    "и памяти (каждый показатель 0…100). Если число вне диапазона —\n"
+                    "`None`. Иначе:\n\n"
+                    "- `\"critical\"`, если хотя бы один показатель ≥ 90;\n"
+                    "- иначе `\"warn\"`, если хотя бы один ≥ 70;\n"
+                    "- иначе `\"ok\"`.\n\n"
+                    "```python\n"
+                    "health_status(50, 50)    # 'ok'\n"
+                    "health_status(70, 10)    # 'warn'\n"
+                    "health_status(90, 10)    # 'critical'\n"
+                    "health_status(50, 101)   # None\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "health_status",
+                "xp": 40,
+                "starter": (
+                    "def health_status(cpu, mem):\n"
+                    "    # ok / warn / critical или None\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [50, 50], "expected": "ok"},
+                    {"args": [69, 69], "expected": "ok"},
+                    {"args": [70, 0], "expected": "warn"},
+                    {"args": [10, 89], "expected": "warn"},
+                    {"args": [90, 10], "expected": "critical"},
+                    {"args": [10, 95], "expected": "critical"},
+                    {"args": [-1, 50], "expected": None},
+                    {"args": [50, 101], "expected": None},
+                ],
+                "solution": (
+                    "def health_status(cpu, mem):\n"
+                    "    for value in (cpu, mem):\n"
+                    "        if value < 0 or value > 100:\n"
+                    "            return None\n"
+                    "    if cpu >= 90 or mem >= 90:\n"
+                    "        return 'critical'\n"
+                    "    if cpu >= 70 or mem >= 70:\n"
+                    "        return 'warn'\n"
+                    "    return 'ok'\n"
+                ),
+            },
         ],
     },
 ]

@@ -8,7 +8,7 @@ LESSONS_41 = [
         "id": "l41",
         "title": "Мини-проекты",
         "intro": (
-            "Три коротких задания, похожих на мини-проекты: вы собираете\n"
+            "Четыре коротких задания, похожих на мини-проекты: вы собираете\n"
             "несколько приёмов в одну функцию — словари, сортировку, строки.\n"
             "Имена учеников такие же, как в остальном курсе.\n\n"
             "Это **бонусный** урок: он открыт сразу и не обязателен для сертификата."
@@ -122,6 +122,53 @@ LESSONS_41 = [
                     "def export_grades(records):\n"
                     '    lines = [f"{name},{grade}" for name, grade in records]\n'
                     '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
+                ),
+            },
+            {
+                "id": "l41t4",
+                "title": "Лучший по среднему баллу",
+                "statement": (
+                    "Реализуйте `top_student(records)`: по списку `(имя, оценка)`\n"
+                    "найдите ученика с наибольшим **средним** баллом. При равенстве\n"
+                    "средних верните имя, которое идёт раньше в алфавитном\n"
+                    "порядке (`sorted`). Пустой список — `None`.\n\n"
+                    "```python\n"
+                    'top_student([("Аня", 5), ("Борис", 4), ("Аня", 3)])\n'
+                    "# 'Аня'  (средние 4.0 и 4.0, в алфавите Аня раньше)\n"
+                    'top_student([("Борис", 5), ("Аня", 4)])  # "Борис"\n'
+                    "top_student([])  # None\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "top_student",
+                "xp": 40,
+                "starter": (
+                    "def top_student(records):\n"
+                    "    # среднее по каждому имени, max, при ничьей sorted\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[("Аня", 5), ("Борис", 4), ("Аня", 3)]],
+                        "expected": "Аня",
+                    },
+                    {"args": [[("Борис", 5), ("Аня", 4)]], "expected": "Борис"},
+                    {"args": [[]], "expected": None},
+                ],
+                "solution": (
+                    "def top_student(records):\n"
+                    "    if not records:\n"
+                    "        return None\n"
+                    "    totals = {}\n"
+                    "    counts = {}\n"
+                    "    for name, grade in records:\n"
+                    "        totals[name] = totals.get(name, 0) + grade\n"
+                    "        counts[name] = counts.get(name, 0) + 1\n"
+                    "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
+                    "    winners = sorted(\n"
+                    "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+                    "    )\n"
+                    "    return winners[0]\n"
                 ),
             },
         ],
