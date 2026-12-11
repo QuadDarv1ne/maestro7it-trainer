@@ -5253,14 +5253,16 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l41t5": {
         "title": "Import from CSV",
         "statement": (
-            "Implement `parse_grades_csv(text)`: the reverse of export — a\n"
-            "headerless string (`name,grade` lines) becomes a list of\n"
-            "`(name, grade)` tuples. Keep line order; skip blank lines.\n"
-            "Empty input — empty list.\n\n"
+            "Implement `parse_grades_csv(text)`: the reverse of `export_grades` —\n"
+            "headerless text with exactly one comma per line (`name,grade`;\n"
+            "no commas in names). Returns `(name, grade)` tuples in line order.\n"
+            "Skip whitespace-only lines. Empty or all-whitespace input — `[]`.\n\n"
             "```python\n"
             'parse_grades_csv("Anna,5\\nBoris,4\\n")\n'
             "# [('Anna', 5), ('Boris', 4)]\n"
             'parse_grades_csv("")  # []\n'
+            'parse_grades_csv(" \\n ")  # []  (whitespace only)\n'
+            'parse_grades_csv("   ")    # []\n'
             "```\n\n"
             "**Libraries:** standard Python only (`str.split`).\n"
         ),
@@ -5271,11 +5273,13 @@ TRANSLATIONS: Dict[str, Any] = {
             },
             {"args": ["Vera,3\n"], "expected": [("Vera", 3)]},
             {"args": ["Anna,5\n\nBoris,4\n"], "expected": [("Anna", 5), ("Boris", 4)]},
+            {"args": [" \n "], "expected": []},
+            {"args": ["   "], "expected": []},
             {"args": [""], "expected": []},
         ],
         "solution": (
             "def parse_grades_csv(text):\n"
-            "    if not text:\n"
+            "    if not text or not text.strip():\n"
             "        return []\n"
             "    records = []\n"
             "    for line in text.splitlines():\n"
@@ -5287,8 +5291,8 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l41t5": (
-        "if not text: return []. Each non-empty line: split(',', 1), int(grade). "
-        "splitlines() keeps order."
+        "if not text or not text.strip(): return []. for line in splitlines(): "
+        "skip blank lines; split(',', 1), int(...). One comma per line like export_grades."
     ),
     "hint.l41t4": (
         "Empty list — None. Per-name totals/counts. Highest average wins; "
@@ -5318,7 +5322,11 @@ TRANSLATIONS: Dict[str, Any] = {
             "Here you only check a checksum of a short sample.\n\n"
             "If an `import` raises `ModuleNotFoundError`, the trainer\n"
             "suggests a `pip install` command for **this** Python.\n"
-            "In the terminal: `maestro7it-trainer --packages`."
+            "In the terminal: `maestro7it-trainer --packages`.\n\n"
+            'Install: `pip install "maestro7it-trainer[monitoring]"` — psutil;\n'
+            '`pip install "maestro7it-trainer[gpu]"` — NVIDIA GPU (pynvml).\n\n'
+            "Libraries are **not required** for checking: every answer is\n"
+            "computed from the numbers in the statement."
         ),
     },
     "task.l42t1": {
@@ -5332,11 +5340,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_percent(8, 16)   # 50\n"
             "memory_percent(1, 0)    # None\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** `import psutil` → "
-            "`psutil.virtual_memory()` (`used`, `total`, `percent`).\n"
-            "Install: `pip install \"maestro7it-trainer[monitoring]\"`; NVIDIA GPU — "
-            "`pynvml` via `[gpu]`. See `maestro7it-trainer --packages`. "
-            "Checking the task does not require imports.\n"
+            "**Libraries (optional):** `import psutil` →\n"
+            "`psutil.virtual_memory()` — fields `used`, `total`,\n"
+            "`percent` (bytes and %).\n"
         ),
         "tests": [
             {"args": [8, 16], "expected": 50},
@@ -5367,9 +5373,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "cpu_label(80)    # 'busy'\n"
             "cpu_label(120)   # None\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** `psutil.cpu_percent(interval=1)` "
-            "for CPU load in percent. Extras `[monitoring]` / `[gpu]`; "
-            "`maestro7it-trainer --packages`. Imports are not required to pass checks.\n"
+            "**Libraries (optional):** `psutil.cpu_percent(interval=1)` —\n"
+            "current CPU load in percent.\n"
         ),
         "tests": [
             {"args": [0], "expected": "idle"},
@@ -5405,7 +5410,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
             "memory_sample_ok([], 0)           # True\n"
             "```\n\n"
-            "**Libraries:** standard Python only (`list`, `%`); no third-party pip package.\n"
+            "**Libraries:** standard Python only; no third-party pip package.\n"
         ),
         "tests": [
             {"args": [[1, 2, 3], 6], "expected": True},
@@ -5434,9 +5439,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** `psutil.net_if_stats()` — `isup` and "
-            "`speed` (bits/s; divide by 1_000_000 for Mbit/s). Interface names vary by OS. "
-            "`[monitoring]` / `--packages`. Not required for checks.\n"
+            "**Libraries (optional):** `psutil.net_if_stats()` — fields `isup` and\n"
+            "`speed` (bits/s; divide by 1_000_000 for Mbit/s). Interface names\n"
+            "vary by OS.\n"
         ),
         "tests": [
             {"args": [False, 1000], "expected": "down"},
@@ -5463,9 +5468,8 @@ TRANSLATIONS: Dict[str, Any] = {
             'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
             "gpu_memory_total([])  # 0\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** `import pynvml` (extra `[gpu]`, NVIDIA "
-            "driver) for VRAM in MB; integrated GPUs in the task use hand-picked numbers. "
-            "`maestro7it-trainer --packages`.\n"
+            "**Libraries (optional):** `import pynvml` (NVIDIA driver) for VRAM in MB;\n"
+            "integrated GPUs in the task use hand-picked numbers.\n"
         ),
         "tests": [
             {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
@@ -5492,9 +5496,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "# 'cpu=20, mem=50'\n"
             "metrics_line([])  # ''\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** build readings from `psutil` "
-            "(`virtual_memory().percent`, `cpu_percent()`), then `metrics_line(...)`. "
-            "`[monitoring]` / `--packages`.\n"
+            "**Libraries (optional):** build readings from `psutil`\n"
+            "(`virtual_memory().percent`, `cpu_percent()`), then `metrics_line(...)`.\n"
         ),
         "tests": [
             {
@@ -5527,9 +5530,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "health_status(90, 10)    # 'critical'\n"
             "health_status(50, 101)   # None\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** "
-            "`cpu=psutil.cpu_percent()`, `mem=psutil.virtual_memory().percent`, "
-            "then `health_status(cpu, mem)`. `[monitoring]` / `--packages`.\n"
+            "**Libraries (optional):** `cpu=psutil.cpu_percent()` and\n"
+            "`mem=psutil.virtual_memory().percent`, then `health_status(cpu, mem)`.\n"
         ),
         "tests": [
             {"args": [50, 50], "expected": "ok"},
@@ -5563,27 +5565,33 @@ TRANSLATIONS: Dict[str, Any] = {
             "Implement `level_bar(percent, width=10)`: a tiny dashboard widget.\n"
             "Brackets, `#` for the filled share, `-` for the rest, then space\n"
             "and `percent%`. Use `round(percent * width / 100)` clamped to\n"
-            "0…`width`. If `percent` is outside 0…100 or `width` < 1 — `None`.\n\n"
+            "0…`width`. Integer args: `percent` in 0…100, `width` ≥ 1; else `None`\n"
+            "(including `percent is None`).\n\n"
             "```python\n"
             "level_bar(0)           # '[----------] 0%'\n"
             "level_bar(50, 10)      # '[#####-----] 50%'\n"
             "level_bar(100, 4)      # '[####] 100%'\n"
+            "level_bar(100, 10)     # '[##########] 100%'\n"
             "level_bar(101)         # None\n"
             "```\n\n"
-            "**Libraries (optional, for Run):** feed `percent` from `psutil` "
-            "(RAM/CPU) and print `level_bar(...)`. `[monitoring]` / `--packages`.\n"
+            "**Libraries (optional):** feed `percent` from `psutil`\n"
+            "(RAM/CPU) and print `level_bar(...)`.\n"
         ),
         "tests": [
             {"args": [0], "expected": "[----------] 0%"},
             {"args": [50, 10], "expected": "[#####-----] 50%"},
+            {"args": [100, 10], "expected": "[##########] 100%"},
             {"args": [100, 4], "expected": "[####] 100%"},
             {"args": [15, 5], "expected": "[#----] 15%"},
             {"args": [101], "expected": None},
             {"args": [-1], "expected": None},
             {"args": [50, 0], "expected": None},
+            {"args": [None], "expected": None},
         ],
         "solution": (
             "def level_bar(percent, width=10):\n"
+            "    if percent is None:\n"
+            "        return None\n"
             "    if percent < 0 or percent > 100:\n"
             "        return None\n"
             "    if width < 1:\n"
@@ -5594,8 +5602,8 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t8": (
+        "percent is None or outside 0…100, or width < 1 → None. "
         "filled = max(0, min(width, round(percent * width / 100))). "
-        "Build '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
-        "Bad percent or width < 1 → None."
+        "The label after the bracket uses the same percent you passed in."
     ),
 }

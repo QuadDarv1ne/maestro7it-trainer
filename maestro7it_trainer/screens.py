@@ -573,7 +573,13 @@ class TaskScreen(Screen):
         statement = task_statement(self.current_task)
         title = task_title(self.current_task)
         context = build_task_context(title=title, statement=statement, code=code)
-        self.app.push_screen(AIChatScreen(self.store, initial_context=context))
+        self.app.push_screen(
+            AIChatScreen(
+                self.store,
+                initial_context=context,
+                task_id=self.current_task["id"],
+            )
+        )
 
     def action_explain_error(self) -> None:
         """Открыть чат с наставником с контекстом ошибки проверки."""
@@ -585,7 +591,13 @@ class TaskScreen(Screen):
         context = build_failure_context(
             title=title, statement=statement, code=code, failure=self.last_failure
         )
-        self.app.push_screen(AIChatScreen(self.store, initial_context=context))
+        self.app.push_screen(
+            AIChatScreen(
+                self.store,
+                initial_context=context,
+                task_id=self.current_task["id"],
+            )
+        )
 
     @work(thread=True, exclusive=True, group="run")
     def _run_worker(self, code: str, stdin_text: str) -> None:

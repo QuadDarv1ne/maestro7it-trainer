@@ -4,6 +4,7 @@
 """
 
 import asyncio
+import io
 import json
 import os
 import sys
@@ -165,6 +166,33 @@ def test_chat_complete_no_key_is_error():
         assert "MAESTRO7IT_AI_API_KEY" in str(error)
     else:
         raise AssertionError("ожидалась RuntimeError без ключа")
+
+
+def test_chat_complete_streams_sse_chunks():
+    config = AIConfig()
+    chunks = []
+
+    class _SseResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+    body = (
+        'data: {"choices":[{"delta":{"content":"Привет"}}]}\n'
+        'data: {"choices":[{"delta":{"content":"!"}}]}\n'
+        "data: [DONE]\n"
+    ).encode()
+
+    with patch(
+        "maestro7it_trainer.ai_chat.urllib.request.urlopen",
+        lambda request, timeout: _SseResponse(body),
+    ):
+        reply = chat_complete(config, [ChatMessage(role="user", content="x")], on_chunk=chunks.append)
+
+    assert reply == "Привет!"
+    assert chunks == ["Привет", "!"]
 
 
 def test_chat_complete_anonymous_default_provider(monkeypatch):

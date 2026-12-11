@@ -18,7 +18,7 @@ from .i18n import DEFAULT_LANGUAGE, LANGUAGES, detect_system_language, t
 from .theme_mode import DEFAULT_DARK_FROM, DEFAULT_DARK_TO, MODE_MANUAL, parse_schedule
 
 #: Таблица уровней: (порог XP, ключ названия уровня в i18n).
-#: В курсе 4710 XP базовых (все 155 задачи) и бонус за первую попытку;
+#: В курсе 4700 XP базовых (все 155 задачи) и бонус за первую попытку;
 #: полное core-прохождение (142 задачи, 4270 XP) тоже достигает "Маэстро".
 LEVELS: List[Tuple[int, str]] = [
     (0, "level_novice"),
@@ -43,6 +43,9 @@ MAX_SESSION_SECONDS = 4 * 3600
 #: Потолок суммарного времени в прогрессе (2000 часов). Большие значения
 #: остаются от старого бага секундомера и подрезаются при чтении файла.
 MAX_TOTAL_SECONDS = 2000 * 3600
+
+#: Максимальное число сообщений ИИ-чата для одной задачи.
+MAX_AI_CHAT_MESSAGES = 20
 
 
 def clamp_time_spent(seconds: int) -> tuple[int, bool]:
@@ -193,6 +196,8 @@ class Progress:
     last_task_id: Optional[str] = None
     #: task_id -> {"due": "YYYY-MM-DD", "step": int} — очередь повторения
     reviews: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    #: task_id -> список {"role": "user"|"assistant", "content": str}
+    ai_chats: Dict[str, List[Dict[str, str]]] = field(default_factory=dict)
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -236,6 +241,27 @@ class ProgressStore:
             path = os.path.join(default_data_dir(), "progress.json")
         self.path = path
 
+    @staticmethod
+    def _load_ai_chats(raw: object) -> Dict[str, List[Dict[str, str]]]:
+        """Проверить и подрезать сохранённые диалоги при загрузке."""
+        if not isinstance(raw, dict):
+            return {}
+        result: Dict[str, List[Dict[str, str]]] = {}
+        for task_id, messages in raw.items():
+            if not isinstance(task_id, str) or not isinstance(messages, list):
+                continue
+            cleaned: List[Dict[str, str]] = []
+            for message in messages[-MAX_AI_CHAT_MESSAGES:]:
+                if not isinstance(message, dict):
+                    continue
+                role = message.get("role")
+                content = message.get("content")
+                if role in ("user", "assistant") and isinstance(content, str):
+                    cleaned.append({"role": role, "content": content})
+            if cleaned:
+                result[task_id] = cleaned
+        return result
+
     # ------------------------------------------------------------------ I/O
     def load(self) -> Progress:
         """Прочитать прогресс с диска; при ошибке вернуть свежий."""
@@ -262,6 +288,7 @@ class ProgressStore:
                 drafts=dict(raw.get("drafts", {})),
                 last_task_id=raw.get("last_task_id"),
                 reviews=dict(raw.get("reviews", {})),
+                ai_chats=self._load_ai_chats(raw.get("ai_chats", {})),
             )
             if repaired:
                 try:
@@ -309,6 +336,7 @@ class ProgressStore:
             "drafts": progress.drafts,
             "last_task_id": progress.last_task_id,
             "reviews": progress.reviews,
+            "ai_chats": progress.ai_chats,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -357,6 +385,7 @@ class ProgressStore:
                 "drafts": progress.drafts,
                 "last_task_id": progress.last_task_id,
                 "reviews": progress.reviews,
+                "ai_chats": progress.ai_chats,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -399,6 +428,7 @@ class ProgressStore:
             drafts=dict(data.get("drafts", {})),
             last_task_id=data.get("last_task_id"),
             reviews=dict(data.get("reviews", {})),
+            ai_chats=self._load_ai_chats(data.get("ai_chats", {})),
         )
         if merge:
             current = self.load()
@@ -428,6 +458,8 @@ class ProgressStore:
                 current.last_task_id = imported.last_task_id
             for task_id, review in imported.reviews.items():
                 current.reviews.setdefault(task_id, review)
+            for task_id, messages in imported.ai_chats.items():
+                current.ai_chats.setdefault(task_id, messages)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -485,6 +517,34 @@ class ProgressStore:
         if progress.last_task_id == task_id:
             return
         progress.last_task_id = task_id
+        self.save(progress)
+
+    def load_ai_chat(self, task_id: str) -> List[Dict[str, str]]:
+        """Вернуть сохранённый чат задачи или пустой список."""
+        messages = self.load().ai_chats.get(task_id, [])
+        return [dict(message) for message in messages]
+
+    def save_ai_chat(self, task_id: str, messages: List[Dict[str, str]]) -> None:
+        """Сохранить последние сообщения чата задачи."""
+        cleaned: List[Dict[str, str]] = []
+        for message in messages[-MAX_AI_CHAT_MESSAGES:]:
+            role = message.get("role")
+            content = message.get("content")
+            if role in ("user", "assistant") and isinstance(content, str):
+                cleaned.append({"role": role, "content": content})
+        progress = self.load()
+        if cleaned:
+            progress.ai_chats[task_id] = cleaned
+        else:
+            progress.ai_chats.pop(task_id, None)
+        self.save(progress)
+
+    def clear_ai_chat(self, task_id: str) -> None:
+        """Удалить сохранённый чат конкретной задачи."""
+        progress = self.load()
+        if task_id not in progress.ai_chats:
+            return
+        progress.ai_chats.pop(task_id, None)
         self.save(progress)
 
     def record_review(self, task_id: str) -> None:

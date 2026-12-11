@@ -88,7 +88,7 @@ def test_bonus_tracks_at_the_end():
     assert LESSONS[40]["id"] == "l41"
     assert LESSONS[41]["id"] == "l42"
     bonus_xp = sum(task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"])
-    assert bonus_xp == 2620
+    assert bonus_xp == 2610
 
 
 def test_hints_cover_all_tasks():

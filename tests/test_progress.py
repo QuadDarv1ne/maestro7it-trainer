@@ -24,11 +24,11 @@ def test_level_for_xp():
 
 
 def test_full_course_reaches_top_level():
-    """Базовых XP всего курса (4710) хватает на уровень "Маэстро"."""
+    """Базовых XP всего курса (4705) хватает на уровень "Маэстро"."""
     from maestro7it_trainer.content import LESSONS
 
     base_xp = sum(task["xp"] for lesson in LESSONS for task in lesson["tasks"])
-    assert base_xp == 4710
+    assert base_xp == 4700
     assert level_for_xp(base_xp)[0] == 9
 
 
@@ -255,6 +255,41 @@ def test_task_draft_save_load_and_clear(tmp_path):
     assert reloaded.task_draft("l01t1") == custom
     store.save_task_draft("l01t1", starter, starter)
     assert store.task_draft("l01t1") is None
+
+
+def test_ai_chat_save_load_clear_and_limit(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    messages = [
+        {"role": "user" if index % 2 == 0 else "assistant", "content": f"m{index}"}
+        for index in range(25)
+    ]
+    store.save_ai_chat("l01t1", messages)
+    saved = store.load_ai_chat("l01t1")
+    assert len(saved) == 20
+    assert saved[0]["content"] == "m5"
+    assert saved[-1]["content"] == "m24"
+
+    reloaded = ProgressStore(path=str(tmp_path / "progress.json"))
+    assert reloaded.load_ai_chat("l01t1") == saved
+    reloaded.clear_ai_chat("l01t1")
+    assert reloaded.load_ai_chat("l01t1") == []
+
+
+def test_ai_chat_export_import(tmp_path):
+    source = ProgressStore(path=str(tmp_path / "source.json"))
+    source.save_ai_chat(
+        "l01t1",
+        [
+            {"role": "user", "content": "Подскажи"},
+            {"role": "assistant", "content": "Подумай"},
+        ],
+    )
+    export_path = str(tmp_path / "export.json")
+    source.export_progress(export_path)
+
+    target = ProgressStore(path=str(tmp_path / "target.json"))
+    target.import_progress(export_path, merge=False)
+    assert target.load_ai_chat("l01t1")[-1]["content"] == "Подумай"
 
 
 def test_review_scheduled_on_solve_and_bumped(tmp_path):

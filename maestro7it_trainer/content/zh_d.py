@@ -1124,13 +1124,15 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l41t5": {
         "title": "从 CSV 导入",
         "statement": (
-            "实现 `parse_grades_csv(text)`：与导出相反，无表头字符串\n"
-            "（`姓名,分数` 行）变为 `(姓名, 分数)` 元组列表。保持行序，"
-            "跳过空行。空输入 — 空列表。\n\n"
+            "实现 `parse_grades_csv(text)`：与 `export_grades` 相反，\n"
+            "无表头文本，每行恰好一个逗号（`姓名,分数`，姓名中无逗号）。\n"
+            "按行顺序返回元组列表；跳过仅空白行。空或全空白 — `[]`。\n\n"
             "```python\n"
             'parse_grades_csv("阿妮娅,5\\n鲍里斯,4\\n")\n'
             "# [('阿妮娅', 5), ('鲍里斯', 4)]\n"
-            'parse_grades_csv("")  # []\n'
+            'parse_grades_csv("")      # []\n'
+            'parse_grades_csv(" \\n ")  # []  （仅空白）\n'
+            'parse_grades_csv("   ")   # []\n'
             "```\n\n"
             "**库：** 标准库即可（`str.split`）。\n"
         ),
@@ -1141,11 +1143,13 @@ TRANSLATIONS: Dict[str, Any] = {
             },
             {"args": ["薇拉,3\n"], "expected": [("薇拉", 3)]},
             {"args": ["阿妮娅,5\n\n鲍里斯,4\n"], "expected": [("阿妮娅", 5), ("鲍里斯", 4)]},
+            {"args": [" \n "], "expected": []},
+            {"args": ["   "], "expected": []},
             {"args": [""], "expected": []},
         ],
         "solution": (
             "def parse_grades_csv(text):\n"
-            "    if not text:\n"
+            "    if not text or not text.strip():\n"
             "        return []\n"
             "    records = []\n"
             "    for line in text.splitlines():\n"
@@ -1156,7 +1160,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return records\n"
         ),
     },
-    "hint.l41t5": "text 为空则 []。非空行 split(',', 1)，int(分数)；splitlines() 保留顺序。",
+    "hint.l41t5": (
+        "not text 或 not text.strip() 则 []。splitlines，跳过空行；"
+        "split(',', 1)，int。每行一个逗号，同 export_grades。"
+    ),
     "hint.l41t4": (
         "空列表为 None。按姓名累加分数与次数；最高平均分获胜，平局取字母序最前者，"
         "可用 min(names, key=lambda n: (-平均, n))。"
@@ -1180,9 +1187,12 @@ TRANSLATIONS: Dict[str, Any] = {
             "NVIDIA 显卡在安装了 `nvidia-ml-py` 后可以 `import pynvml`。\n"
             "完整内存测试会向全部内存写入图案，并且作为独立启动程序运行，\n"
             "而不是在训练器里 import。这里只校验一小段样本的校验和。\n\n"
-            "若 `import` 出现 `ModuleNotFoundError`，训练器会提示针对"
+            "若 `import` 出现 `ModuleNotFoundError`，训练器会提示针对\n"
             "**当前** Python 的 `pip install` 命令。\n"
-            "终端中可运行：`maestro7it-trainer --packages`。"
+            "终端中可运行：`maestro7it-trainer --packages`。\n\n"
+            '安装：`pip install "maestro7it-trainer[monitoring]"` — psutil；\n'
+            '`pip install "maestro7it-trainer[gpu]"` — NVIDIA 显卡（pynvml）。\n\n'
+            "**检查**任务不强制使用库：答案只由条件中的数字计算得出。"
         ),
     },
     "task.l42t1": {
@@ -1195,11 +1205,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_percent(8, 16)   # 50\n"
             "memory_percent(1, 0)    # None\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** `import psutil` → "
-            "`psutil.virtual_memory()`（`used`、`total`、`percent`）。\n"
-            "安装：`pip install \"maestro7it-trainer[monitoring]\"`；NVIDIA GPU — "
-            "extra `[gpu]` 的 `pynvml`。见 `maestro7it-trainer --packages`。"
-            "通过检查不强制 import。\n"
+            "**库（可选）：** `import psutil` →\n"
+            "`psutil.virtual_memory()`（字段 `used`、`total`、`percent`，\n"
+            "字节和 %）。\n"
         ),
         "tests": [
             {"args": [8, 16], "expected": 50},
@@ -1230,9 +1238,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "cpu_label(80)    # 'busy'\n"
             "cpu_label(120)   # None\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** `psutil.cpu_percent(interval=1)`。"
-            "extras `[monitoring]` / `[gpu]`；`maestro7it-trainer --packages`。"
-            "通过检查不需要 import。\n"
+            "**库（可选）：** `psutil.cpu_percent(interval=1)` —\n当前 CPU 负载（%）。\n"
         ),
         "tests": [
             {"args": [0], "expected": "idle"},
@@ -1268,7 +1274,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "memory_sample_ok([300], 44)       # True\n"
             "memory_sample_ok([], 0)           # True\n"
             "```\n\n"
-            "**库：** 标准库即可（`list`、`%`）；无需第三方 pip 包。\n"
+            "**库：** 标准库即可；无需第三方 pip 包。\n"
         ),
         "tests": [
             {"args": [[1, 2, 3], 6], "expected": True},
@@ -1296,9 +1302,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** `psutil.net_if_stats()` 的 `isup`、"
-            "`speed`（比特/秒，除以 1_000_000 得 Mbit/s）。网卡名因系统而异。"
-            "`[monitoring]` / `--packages`。检查不要求 import。\n"
+            "**库（可选）：** `psutil.net_if_stats()` 的 `isup`、\n"
+            "`speed`（比特/秒，除以 1_000_000 得 Mbit/s）。网卡名因系统而异。\n"
         ),
         "tests": [
             {"args": [False, 1000], "expected": "down"},
@@ -1324,8 +1329,8 @@ TRANSLATIONS: Dict[str, Any] = {
             'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
             "gpu_memory_total([])  # 0\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** `import pynvml`（extra `[gpu]`，NVIDIA 驱动）"
-            "读 VRAM（MB）；核显在题目里用手动数字。`maestro7it-trainer --packages`。\n"
+            "**库（可选）：** `import pynvml`（NVIDIA 驱动）读 VRAM（MB）；\n"
+            "核显在题目里用手动数字。\n"
         ),
         "tests": [
             {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
@@ -1351,9 +1356,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "# 'cpu=20, mem=50'\n"
             "metrics_line([])  # ''\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** 用 `psutil` 构造 readings "
-            "（`virtual_memory().percent`、`cpu_percent()`），再 `metrics_line(...)`。"
-            "`[monitoring]` / `--packages`。\n"
+            "**库（可选）：** 用 `psutil` 构造 readings\n"
+            "（`virtual_memory().percent`、`cpu_percent()`），再 `metrics_line(...)`。\n"
         ),
         "tests": [
             {
@@ -1385,9 +1389,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "health_status(90, 10)    # 'critical'\n"
             "health_status(50, 101)   # None\n"
             "```\n\n"
-            "**库（可选，用于「运行」）：** "
-            "`cpu=psutil.cpu_percent()`，`mem=psutil.virtual_memory().percent`，"
-            "再 `health_status(cpu, mem)`。`[monitoring]` / `--packages`。\n"
+            "**库（可选）：** `cpu=psutil.cpu_percent()`，\n"
+            "`mem=psutil.virtual_memory().percent`，再 `health_status(cpu, mem)`。\n"
         ),
         "tests": [
             {"args": [50, 50], "expected": "ok"},
@@ -1418,30 +1421,34 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l42t8": {
         "title": "负载条",
         "statement": (
-            "实现 `level_bar(percent, width=10)`：迷你仪表盘控件。"
-            "方括号内用 `#` 表示已占比例，`-` 为剩余，空格后是 `percent%`。"
-            "`filled = round(percent * width / 100)` 限制在 0…width。"
-            "percent 不在 0…100 或 width < 1 时返回 `None`。\n\n"
+            "实现 `level_bar(percent, width=10)`：迷你仪表盘控件。\n"
+            "方括号内用 `#` 表示已占比例，`-` 为剩余，空格后是 `percent%`。\n"
+            "`filled = round(percent * width / 100)` 限制在 0…width。\n"
+            "整数：percent 为 0…100，width ≥ 1，否则 `None`（含 percent 为 None）。\n\n"
             "```python\n"
             "level_bar(0)           # '[----------] 0%'\n"
             "level_bar(50, 10)      # '[#####-----] 50%'\n"
             "level_bar(100, 4)      # '[####] 100%'\n"
+            "level_bar(100, 10)     # '[##########] 100%'\n"
             "level_bar(101)         # None\n"
             "```\n\n"
-            "**库（可选，「运行」）：** 用 `psutil` 的 percent 调用 `level_bar`。"
-            "`[monitoring]` / `--packages`。\n"
+            "**库（可选）：** 用 `psutil` 的 percent 调用 `level_bar`。\n"
         ),
         "tests": [
             {"args": [0], "expected": "[----------] 0%"},
             {"args": [50, 10], "expected": "[#####-----] 50%"},
+            {"args": [100, 10], "expected": "[##########] 100%"},
             {"args": [100, 4], "expected": "[####] 100%"},
             {"args": [15, 5], "expected": "[#----] 15%"},
             {"args": [101], "expected": None},
             {"args": [-1], "expected": None},
             {"args": [50, 0], "expected": None},
+            {"args": [None], "expected": None},
         ],
         "solution": (
             "def level_bar(percent, width=10):\n"
+            "    if percent is None:\n"
+            "        return None\n"
             "    if percent < 0 or percent > 100:\n"
             "        return None\n"
             "    if width < 1:\n"
@@ -1452,8 +1459,8 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t8": (
+        "percent 为 None 或不在 0…100，或 width < 1 → None。"
         "filled = max(0, min(width, round(percent * width / 100)))；"
-        "拼 '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'。"
-        "percent 非法或 width < 1 → None。"
+        "右侧百分比与传入的 percent 相同。"
     ),
 }

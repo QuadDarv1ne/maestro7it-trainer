@@ -31,7 +31,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import ClassVar, List, Tuple
+from typing import Callable, ClassVar, List, Tuple
 
 from rich.syntax import Syntax
 from rich.text import Text
@@ -200,6 +200,7 @@ def chat_complete(
     config: AIConfig,
     messages: List[ChatMessage],
     timeout: int = REQUEST_TIMEOUT,
+    on_chunk: Callable[[str], None] | None = None,
 ) -> str:
     """Отправить запрос в чат-комплеш и вернуть текст ответа.
 
@@ -211,7 +212,7 @@ def chat_complete(
     payload = {
         "model": config.model,
         "messages": [{"role": m.role, "content": m.content} for m in messages],
-        "stream": False,
+        "stream": on_chunk is not None,
         "temperature": 0.7,
     }
     headers = {"Content-Type": "application/json"}
@@ -227,7 +228,33 @@ def chat_complete(
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8", errors="replace")
+            if on_chunk is None:
+                body = response.read().decode("utf-8", errors="replace")
+            else:
+                chunks: List[str] = []
+                body = ""
+                for raw_line in response:
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                    if not line.startswith("data:"):
+                        if line:
+                            body += line
+                        continue
+                    data = line[5:].strip()
+                    if not data or data == "[DONE]":
+                        continue
+                    try:
+                        event = json.loads(data)
+                        content = event["choices"][0].get("delta", {}).get("content")
+                        if content is None:
+                            content = event["choices"][0].get("message", {}).get("content")
+                        if isinstance(content, str) and content:
+                            chunks.append(content)
+                            on_chunk(content)
+                    except (KeyError, IndexError, TypeError, ValueError):
+                        continue
+                if chunks:
+                    return "".join(chunks)
+                body = ""
     except urllib.error.HTTPError as error:
         detail = ""
         try:
@@ -366,14 +393,22 @@ class AIChatScreen(Screen):
     }
     """
 
-    def __init__(self, store: ProgressStore, initial_context: str | None = None) -> None:
+    def __init__(
+        self,
+        store: ProgressStore,
+        initial_context: str | None = None,
+        task_id: str | None = None,
+    ) -> None:
         super().__init__()
         self.store = store
         self.config = AIConfig.from_env()
         self.history: List[ChatMessage] = []
         self.initial_context = initial_context
+        self.task_id = task_id
         self._busy = False
         self._last_request_ts: float | None = None
+        self._stream_widget: Static | None = None
+        self._stream_reply = ""
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
@@ -391,15 +426,46 @@ class AIChatScreen(Screen):
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
         self._append(t("ai_welcome", model=self.config.model), "dim")
+        self._restore_history()
         if self.initial_context:
             self._start_with_context()
         self.query_one("#chat_input", Input).focus()
+
+    def _restore_history(self) -> None:
+        """Восстановить сохранённый диалог для привязанной задачи."""
+        if not self.task_id:
+            return
+        saved = self.store.load_ai_chat(self.task_id)
+        for message in saved:
+            role = message.get("role")
+            content = message.get("content")
+            if role not in ("user", "assistant") or not isinstance(content, str):
+                continue
+            self.history.append(ChatMessage(role=role, content=content))
+            kind = "user" if role == "user" else ""
+            prefix = t("ai_you") if role == "user" else ""
+            self._append(f"{prefix} {content}".strip(), kind)
+
+    def _persist_history(self) -> None:
+        """Сохранить только данные привязанного к задаче диалога."""
+        if not self.task_id:
+            return
+        messages = [
+            {"role": message.role, "content": message.content}
+            for message in self.history
+            if message.role in ("user", "assistant")
+        ]
+        try:
+            self.store.save_ai_chat(self.task_id, messages)
+        except OSError:
+            pass
 
     def _start_with_context(self) -> None:
         """Отправить наставнику контекст задачи/ошибки без ввода пользователя."""
         assert self.initial_context is not None
         self._append(t("ai_context_attached"), "user")
         self.history.append(ChatMessage(role="user", content=self.initial_context))
+        self._persist_history()
         if not self.config.is_configured():
             self._append(t("ai_error_no_key"), "red")
             return
@@ -423,6 +489,7 @@ class AIChatScreen(Screen):
         event.input.value = ""
         self._append(f"{t('ai_you')} {text}", "user")
         self.history.append(ChatMessage(role="user", content=text))
+        self._persist_history()
         self._dispatch()
 
     def _dispatch(self) -> None:
@@ -468,6 +535,11 @@ class AIChatScreen(Screen):
         elif command == "/clear":
             # Очистить и историю для модели, и ленту переписки
             self.history.clear()
+            if self.task_id:
+                try:
+                    self.store.clear_ai_chat(self.task_id)
+                except OSError:
+                    pass
             self._clear_log()
             self._set_status("")
             self._append(t("ai_cmd_cleared"), "dim")
@@ -499,8 +571,20 @@ class AIChatScreen(Screen):
 
     def _ask(self) -> None:
         """Запрос к API из рабочего потока; результат пишет в ленту."""
+        self.app.call_from_thread(self._on_stream_begin)
         try:
-            reply = chat_complete(self.config, trimmed_history(self.history))
+            try:
+                reply = chat_complete(
+                    self.config,
+                    trimmed_history(self.history),
+                    on_chunk=lambda chunk: self.app.call_from_thread(
+                        self._on_stream_chunk, chunk
+                    ),
+                )
+            except TypeError:
+                # Совместимость с тестовыми заглушками chat_complete
+                # старого сигнатурного вида.
+                reply = chat_complete(self.config, trimmed_history(self.history))
         except RateLimitError as error:
             # Бесплатный провайдер просит подождать: ждём и повторяем сами
             wait = max(1.0, error.retry_after)
@@ -510,9 +594,26 @@ class AIChatScreen(Screen):
         else:
             self.app.call_from_thread(self._on_reply, reply)
 
+    def _on_stream_begin(self) -> None:
+        """Создать строку ответа и обновлять её по мере поступления чанков."""
+        self._stream_reply = ""
+        self._stream_widget = Static(Text("", style=""), classes="chat-line")
+        log = self.query_one("#chat_log", VerticalScroll)
+        log.mount(self._stream_widget)
+        self._scroll_to_bottom()
+
+    def _on_stream_chunk(self, chunk: str) -> None:
+        """Добавить очередную часть ответа в placeholder."""
+        if self._stream_widget is None:
+            return
+        self._stream_reply += chunk
+        self._stream_widget.update(Text(self._stream_reply))
+        self._scroll_to_bottom()
+
     def _on_rate_limited(self, seconds: int) -> None:
         """Провайдер просит паузу: показываем подсказку и повторяем после неё."""
         self._busy = True
+        self._remove_stream_placeholder()
         self._set_status(t("ai_rate_wait", seconds=seconds))
         self.set_timer(float(seconds), self._retry_after_limit)
 
@@ -525,13 +626,23 @@ class AIChatScreen(Screen):
         self._busy = False
         self._set_status("")
         self.history.append(ChatMessage(role="assistant", content=reply))
+        self._persist_history()
+        self._remove_stream_placeholder()
         self._write_reply(reply)
 
     def _on_error(self, message: str) -> None:
         """Ошибка запроса: показать в ленте красным."""
         self._busy = False
         self._set_status("")
+        self._remove_stream_placeholder()
         self._append(message, "red")
+
+    def _remove_stream_placeholder(self) -> None:
+        """Убрать временную строку потока перед форматированным выводом."""
+        if self._stream_widget is not None:
+            self._stream_widget.remove()
+            self._stream_widget = None
+        self._stream_reply = ""
 
     def _write_reply(self, reply: str) -> None:
         """Вывести ответ наставника: текст обычным, кодовые блоки — с подсветкой."""

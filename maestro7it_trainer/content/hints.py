@@ -201,8 +201,9 @@ HINTS: Dict[str, str] = {
         "удобно min(names, key=lambda n: (-среднее, n))."
     ),
     "l41t5": (
-        "if not text: return []. Для каждой непустой строки: name, grade = line.split(',', 1); "
-        "append (name, int(grade)). splitlines() сохраняет порядок."
+        "if not text or not text.strip(): return []. for line in text.splitlines(): "
+        "if not line.strip(): continue. name, t = line.split(',', 1); (name, int(t)). "
+        "Обратно к export_grades: одна запятая на строку."
     ),
     "l42t1": "Если total <= 0 или used < 0 — None, иначе round(used * 100 / total).",
     "l42t2": "Вне 0…100 — None; < 20 idle, < 80 normal, иначе busy.",
@@ -218,9 +219,10 @@ HINTS: Dict[str, str] = {
         "один ≥90 — critical; иначе если ≥70 — warn; иначе ok. 69 и 69 — ещё ok."
     ),
     "l42t8": (
+        "percent is None или вне 0…100, либо width < 1 → None. "
         "filled = max(0, min(width, round(percent * width / 100))). "
-        "Строка '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
-        "percent не в 0…100 или width < 1 — None."
+        "Склейка '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
+        "В подписи справа — тот же percent, что передали."
     ),
 }
 

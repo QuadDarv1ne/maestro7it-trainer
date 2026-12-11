@@ -8,21 +8,12 @@
 
 
 def _lib_note(*, detail: str) -> str:
-    """Хвост условия задачи: опциональные сторонние библиотеки."""
-    return (
-        f'\n\n**Библиотеки (по желанию, для "Запустить"):** {detail}\n'
-        "Пакеты: `psutil` — `pip install \"maestro7it-trainer[monitoring]\"`; "
-        "GPU NVIDIA — `import pynvml` — extra `[gpu]`. "
-        "Список и команды pip: `maestro7it-trainer --packages`. "
-        "Для **проверки** задачи библиотека не обязательна.\n"
-    )
+    """Хвост условия задачи: опциональные сторонние библиотеки (коротко)."""
+    return f"\n\n**Библиотеки (по желанию):** {detail}\n"
 
 
 def _lib_note_stdlib_only() -> str:
-    return (
-        "\n\n**Библиотеки:** достаточно стандартного Python; "
-        "сторонний pip-пакет для этой задачи не нужен.\n"
-    )
+    return "\n\n**Библиотеки:** достаточно стандартного Python.\n"
 
 
 LESSONS_42 = [
@@ -50,7 +41,11 @@ LESSONS_42 = [
             "сумма короткого образца.\n\n"
             "Если при `import` появится `ModuleNotFoundError`, тренажёр\n"
             "подскажет команду `pip install` для **этого** Python.\n"
-            "Список пакетов в терминале: `maestro7it-trainer --packages`."
+            "Список пакетов в терминале: `maestro7it-trainer --packages`.\n\n"
+            'Установка: `pip install "maestro7it-trainer[monitoring]"` — psutil;\n'
+            '`pip install "maestro7it-trainer[gpu]"` — видеокарта NVIDIA (pynvml).\n\n'
+            "Для **проверки** задач библиотеки не обязательны: ответ считается\n"
+            "по числам в условии."
         ),
         "tasks": [
             {
@@ -67,10 +62,10 @@ LESSONS_42 = [
                     "```"
                     + _lib_note(
                         detail=(
-                            "`import psutil` → `psutil.virtual_memory()` "
-                            "(`used`, `total`, `percent` в байтах и %)."
+                            "`import psutil` → `psutil.virtual_memory()` —\n"
+                            "поля `used`, `total`, `percent` (байты и %)."
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "memory_percent",
@@ -111,8 +106,11 @@ LESSONS_42 = [
                     "cpu_label(120)   # None\n"
                     "```"
                     + _lib_note(
-                        detail="`psutil.cpu_percent(interval=1)` — текущая загрузка CPU в %."
-                    ),
+                        detail=(
+                            "`psutil.cpu_percent(interval=1)` — текущая\n"
+                            "загрузка CPU в %."
+                        )
+                    )
                 ),
                 "kind": "func",
                 "target": "cpu_label",
@@ -158,7 +156,7 @@ LESSONS_42 = [
                     "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
                     "memory_sample_ok([], 0)           # True\n"
                     "```"
-                    + _lib_note_stdlib_only(),
+                    + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "memory_sample_ok",
@@ -197,10 +195,11 @@ LESSONS_42 = [
                     "```"
                     + _lib_note(
                         detail=(
-                            "`psutil.net_if_stats()` — у интерфейса (имя зависит от ОС) "
-                            "поля `isup` и `speed` (бит/с, делите на 1_000_000 для Mbit/s)."
+                            "`psutil.net_if_stats()` — у интерфейса поля\n"
+                            "`isup` и `speed` (бит/с; для Mbit/s делите\n"
+                            "на 1_000_000). Имя интерфейса зависит от ОС."
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "link_report",
@@ -237,10 +236,10 @@ LESSONS_42 = [
                     "```"
                     + _lib_note(
                         detail=(
-                            "`import pynvml` (extra `[gpu]`, драйвер NVIDIA) — "
-                            "объём VRAM в МБ; встроенные GPU в задаче задаются числами вручную."
+                            "`import pynvml` (драйвер NVIDIA) — объём VRAM\n"
+                            "в МБ; встроенные GPU в задаче задаются числами."
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "gpu_memory_total",
@@ -279,11 +278,11 @@ LESSONS_42 = [
                     "```"
                     + _lib_note(
                         detail=(
-                            "снимок из `psutil`: например "
-                            "`('mem', virtual_memory().percent)` и "
+                            "снимок из `psutil`: например\n"
+                            "`('mem', virtual_memory().percent)` и\n"
                             "`('cpu', cpu_percent())`, затем `metrics_line(...)`."
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "metrics_line",
@@ -327,11 +326,11 @@ LESSONS_42 = [
                     "```"
                     + _lib_note(
                         detail=(
-                            "`cpu=psutil.cpu_percent()`, "
-                            "`mem=psutil.virtual_memory().percent` — "
+                            "`cpu=psutil.cpu_percent()` и\n"
+                            "`mem=psutil.virtual_memory().percent` —\n"
                             "передайте оба в `health_status`."
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "health_status",
@@ -372,41 +371,47 @@ LESSONS_42 = [
                     "панели мониторинга: квадратные скобки, внутри `#` под долю\n"
                     "заполнения, остальное `-`, затем пробел и `процент%`.\n"
                     "Долю считайте как `round(percent * width / 100)` и обрежьте\n"
-                    "к диапазону 0…`width`. Если `percent` не от 0 до 100 включительно\n"
-                    "или `width` меньше 1 — `None`.\n\n"
+                    "к диапазону 0…`width`. Аргументы — целые: `percent` от 0 до 100\n"
+                    "включительно, `width` не меньше 1; иначе `None` — в том числе\n"
+                    "когда `percent` передан как `None`.\n\n"
                     "```python\n"
                     "level_bar(0)           # '[----------] 0%'\n"
                     "level_bar(50, 10)      # '[#####-----] 50%'\n"
                     "level_bar(100, 4)      # '[####] 100%'\n"
+                    "level_bar(100, 10)     # '[##########] 100%'\n"
                     "level_bar(101)         # None\n"
                     "```"
                     + _lib_note(
                         detail=(
-                            "подставьте `percent` из `psutil` "
-                            '(RAM, CPU) и напечатайте `level_bar(...)` в "Запустить".'
+                            "подставьте `percent` из `psutil` (RAM, CPU)\n"
+                            'и напечатайте `level_bar(...)` в "Запустить".'
                         )
-                    ),
+                    )
                 ),
                 "kind": "func",
                 "target": "level_bar",
-                "xp": 35,
+                "xp": 30,
                 "starter": (
                     "def level_bar(percent, width=10):\n"
-                    '    """Текстовая полоска [#---] N% для дашборда."""\n'
-                    "    # round, # и -, f'] {percent}%'\n"
+                    '    """Текстовая полоска загрузки или None, если аргументы неверны."""\n'
+                    "    # сначала проверка диапазона; filled = round(...); '#' и '-'\n"
                     "    pass\n"
                 ),
                 "tests": [
                     {"args": [0], "expected": "[----------] 0%"},
                     {"args": [50, 10], "expected": "[#####-----] 50%"},
+                    {"args": [100, 10], "expected": "[##########] 100%"},
                     {"args": [100, 4], "expected": "[####] 100%"},
                     {"args": [15, 5], "expected": "[#----] 15%"},
                     {"args": [101], "expected": None},
                     {"args": [-1], "expected": None},
                     {"args": [50, 0], "expected": None},
+                    {"args": [None], "expected": None},
                 ],
                 "solution": (
                     "def level_bar(percent, width=10):\n"
+                    "    if percent is None:\n"
+                    "        return None\n"
                     "    if percent < 0 or percent > 100:\n"
                     "        return None\n"
                     "    if width < 1:\n"
