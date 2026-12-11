@@ -34,6 +34,25 @@ LEVELS: List[Tuple[int, str]] = [
 #: Бонус XP за задачу, решённую с первой попытки.
 FIRST_TRY_BONUS = 10
 
+#: Максимальная длительность одной сессии задачи, секунд (4 часа).
+#: Сессии длиннее считаются артефактом (простой терминала на ночь,
+#: сон ОС) и не записываются в статистику времени.
+MAX_SESSION_SECONDS = 4 * 3600
+
+#: Потолок суммарного времени в прогрессе (2000 часов). Большие значения
+#: остаются от старого бага секундомера и подрезаются при чтении файла.
+MAX_TOTAL_SECONDS = 2000 * 3600
+
+
+def clamp_time_spent(seconds: int) -> tuple[int, bool]:
+    """Вернуть (секунды, нужно_ли_перезаписать_файл)."""
+    value = int(seconds)
+    if value < 0:
+        return 0, True
+    if value > MAX_TOTAL_SECONDS:
+        return MAX_TOTAL_SECONDS, True
+    return value, False
+
 
 def level_for_xp(xp: int) -> Tuple[int, str]:
     """Вернуть (номер уровня, локализованное название уровня) для XP."""
@@ -202,7 +221,8 @@ class ProgressStore:
         try:
             with open(self.path, encoding="utf-8") as fh:
                 raw = json.load(fh)
-            return Progress(
+            spent, repaired = clamp_time_spent(int(raw.get("time_spent_seconds", 0)))
+            progress = Progress(
                 xp=int(raw.get("xp", 0)),
                 solved=dict(raw.get("solved", {})),
                 attempts=dict(raw.get("attempts", {})),
@@ -217,17 +237,28 @@ class ProgressStore:
                 student_name=raw.get("student_name"),
                 language=raw.get("language") or DEFAULT_LANGUAGE,
                 daily_goal=int(raw.get("daily_goal", 0)),
-                time_spent_seconds=int(raw.get("time_spent_seconds", 0)),
+                time_spent_seconds=spent,
                 drafts=dict(raw.get("drafts", {})),
                 last_task_id=raw.get("last_task_id"),
                 reviews=dict(raw.get("reviews", {})),
             )
+            if repaired:
+                try:
+                    self.save(progress)
+                except OSError:
+                    pass
+            return progress
         except (OSError, ValueError, TypeError):
             return Progress()
 
     def add_time_spent(self, seconds: int) -> None:
-        """Добавить секунды, проведённые на текущей задаче (секундомер)."""
-        if seconds <= 0:
+        """Добавить секунды, проведённые на текущей задаче (секундомер).
+
+        Сессии длиннее MAX_SESSION_SECONDS отбрасываются: терминал мог
+        простоять открытым на ночь (сон ОС, зависание) — такое время
+        искажает статистику до абсурдных значений.
+        """
+        if seconds <= 0 or seconds > MAX_SESSION_SECONDS:
             return
         progress = self.load()
         progress.time_spent_seconds += int(seconds)

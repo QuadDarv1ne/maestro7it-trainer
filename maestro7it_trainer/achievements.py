@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set
 
-from .content import TOTAL_TASKS, course_completed
+from .content import CORE_TOTAL_TASKS, TOTAL_TASKS, course_completed
 
 #: Идентификаторы уроков дополнительных модулей.
 SQL_LESSON_IDS = {"l26", "l27", "l28"}
@@ -177,12 +177,12 @@ def achievement_title(achievement: Dict[str, Any]) -> str:
 def achievement_description(achievement: Dict[str, Any]) -> str:
     """Локализованное описание достижения.
 
-    Плейсхолдер ``{total}`` подставляется автоматически — общее число
-    задач курса (используется в описании достижения "course_done").
+    Плейсхолдер ``{total}`` подставляется автоматически — число задач
+    основного курса (бонусный урок для достижения "course_done" не нужен).
     """
     from .i18n import t
 
-    return t(achievement.get("description_key", achievement["id"]), total=TOTAL_TASKS)
+    return t(achievement.get("description_key", achievement["id"]), total=CORE_TOTAL_TASKS)
 
 
 def evaluate_achievements(solved_ids: List[str], xp: int, streak_days: int) -> List[Dict[str, Any]]:
