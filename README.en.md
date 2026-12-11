@@ -155,6 +155,7 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+S` | check task ("Check" button) |
 | `Ctrl+H` | task hint ("Hint" button) |
 | `Ctrl+O` | reset the task code to the starter |
+| `Alt+←` / `Alt+→` | previous / next task |
 | `Ctrl+P` | random task (from unlocked lessons) |
 | `Ctrl+G` | AI mentor chat |
 | `Ctrl+T` | pick color theme |

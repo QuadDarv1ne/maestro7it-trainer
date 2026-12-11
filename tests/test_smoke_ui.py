@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from nav_helpers import open_lesson_from_menu
-from textual.widgets import ListView
+from textual.widgets import Button, ListView
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.content import LESSONS
@@ -110,6 +110,35 @@ def test_smoke_menu_lesson_task_and_back():
             await pilot.press("escape")
             await pilot.pause()
             assert isinstance(app.screen, MainMenuScreen)
+
+
+def test_smoke_task_previous_next_navigation():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_task_nav_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+
+    async def _run() -> None:
+        async with app.run_test(size=(140, 45)) as pilot:
+            await pilot.pause()
+            app.push_screen(LessonScreen(store, 0))
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+
+            previous = app.screen.query_one("#btn_previous", Button)
+            assert previous.disabled
+            assert app.screen.current_task["id"] == "l01t1"
+
+            await pilot.press("alt+right")
+            await pilot.pause()
+            assert app.screen.current_task["id"] == "l01t2"
+            assert not app.screen.query_one("#btn_previous", Button).disabled
+
+            await pilot.press("alt+left")
+            await pilot.pause()
+            assert app.screen.current_task["id"] == "l01t1"
+            assert app.screen.query_one("#btn_previous", Button).disabled
 
     asyncio.run(_run())
 

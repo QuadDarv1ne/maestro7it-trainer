@@ -231,6 +231,8 @@ class TaskScreen(Screen):
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
         Binding("f1", "help", "binding_help", id="binding_help"),
+        Binding("alt+left", "previous_task", "binding_previous", id="binding_previous"),
+        Binding("alt+right", "next_task", "binding_next", id="binding_next"),
         Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
     ]
 
@@ -262,12 +264,15 @@ class TaskScreen(Screen):
         margin: 0 1;
     }
     #buttons {
-        height: auto;
+        layout: grid;
+        grid-size: 3;
+        grid-columns: 1fr 1fr 1fr;
+        height: 6;
         padding: 0 1;
         align: left middle;
     }
     #buttons Button {
-        margin: 0 1 0 0;
+        margin: 0 0 0 1;
     }
     #attempts_info {
         height: auto;
@@ -308,6 +313,7 @@ class TaskScreen(Screen):
                 yield CompletionEditor(id="code")
                 yield TextArea(id="stdin_area")
                 with Horizontal(id="buttons"):
+                    yield Button(t("previous"), id="btn_previous", variant="default", disabled=True)
                     yield Button(t("run"), id="btn_run", variant="default")
                     yield Button(t("check"), id="btn_check", variant="success")
                     yield Button(t("hint"), id="btn_hint", variant="warning")
@@ -358,6 +364,7 @@ class TaskScreen(Screen):
             self.call_after_refresh(self._sync_draft_editor, editor, code)
         else:
             self._code_snapshot = editor.text
+        self.call_after_refresh(editor.focus)
         if isinstance(editor, CompletionEditor):
             editor.set_task_context(self.current_task)
 
@@ -415,6 +422,8 @@ class TaskScreen(Screen):
 
     def _update_buttons(self) -> None:
         """Обновить доступность кнопки "Далее"."""
+        previous_button = self.query_one("#btn_previous", Button)
+        previous_button.disabled = self.task_index <= 0
         next_button = self.query_one("#btn_next", Button)
         next_button.disabled = self.task_index + 1 >= len(self.lesson["tasks"])
         self._update_explain_button()
@@ -513,6 +522,8 @@ class TaskScreen(Screen):
             self.action_hint()
         elif event.button.id == "btn_explain":
             self.action_explain_error()
+        elif event.button.id == "btn_previous":
+            self.action_previous_task()
         elif event.button.id == "btn_next":
             self.action_next_task()
 
@@ -537,6 +548,13 @@ class TaskScreen(Screen):
             self._save_code_draft()
             self._flush_task_time()
             self.task_index += 1
+            self._load_task()
+
+    def action_previous_task(self) -> None:
+        if self.task_index > 0:
+            self._save_code_draft()
+            self._flush_task_time()
+            self.task_index -= 1
             self._load_task()
 
     def action_reset_code(self) -> None:

@@ -347,6 +347,8 @@ class HelpScreen(Screen):
         t_reset_code = t("binding_reset_code")
         t_ai_chat = t("binding_ai_chat")
         t_ask_mentor = t("binding_ask_mentor")
+        t_previous = t("binding_previous")
+        t_next = t("binding_next")
         t_quit = t("binding_quit")
         t_help = t("help_help")
         keys.update(
@@ -355,6 +357,8 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+S[/]  {escape_markup(t_check)}\n"
             f"  [b]Ctrl+H[/]  {escape_markup(t_hint)}\n"
             f"  [b]Ctrl+O[/]  {escape_markup(t_reset_code)}\n"
+            f"  [b]Alt+←[/]   {escape_markup(t_previous)}\n"
+            f"  [b]Alt+→[/]   {escape_markup(t_next)}\n"
             f"  [b]Ctrl+P[/]  {escape_markup(t_random)}\n"
             f"  [b]Ctrl+U[/]  {escape_markup(t_continue)}\n"
             f"  [b]Ctrl+G[/]  {escape_markup(t_ai_chat)} ({escape_markup(t_ask_mentor)})\n"
