@@ -1091,9 +1091,18 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "监控：内存、CPU、网络与 GPU",
         "intro": (
             "监控看的是一份**快照**：已用内存、CPU 负载、以太网是否连通、\n"
-            "显卡报告的显存。这些函数接收已经测好的数字，因此检查不依赖你的电脑。\n\n"
-            "完整的内存测试会向全部内存写入图案，并且作为独立的启动程序运行。\n"
-            "这里只校验一小段样本的校验和。"
+            "显卡报告的显存。题目根据传入的数字计算答案，因此检查不依赖你的电脑。\n"
+            "在编辑器里可以导入已安装的库，用「运行」读取自己的快照：\n\n"
+            "```python\n"
+            "import psutil  # pip install psutil\n"
+            "\n"
+            "mem = psutil.virtual_memory()\n"
+            "print(mem.percent)          # RAM, %\n"
+            "print(psutil.cpu_count())\n"
+            "```\n\n"
+            "NVIDIA 显卡在安装了 `nvidia-ml-py` 后可以 `import pynvml`。\n"
+            "完整内存测试会向全部内存写入图案，并且作为独立启动程序运行，\n"
+            "而不是在训练器里 import。这里只校验一小段样本的校验和。"
         ),
     },
     "task.l42t1": {

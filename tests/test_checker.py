@@ -169,3 +169,13 @@ def test_run_snippet():
 
     result = run_snippet("print('ждём'); import time; time.sleep(30)")
     assert result.timed_out
+
+
+def test_student_process_can_import_installed_packages():
+    """Без python -I видны пакеты из site-packages того же интерпретатора."""
+    result = run_snippet("import sys\nprint(sys.flags.isolated)\n")
+    assert result.returncode == 0
+    assert result.stdout.strip() == "0"
+    result = run_snippet("import json\nprint(json.dumps({'ok': True}))\n")
+    assert result.returncode == 0
+    assert "true" in result.stdout.lower()

@@ -5219,11 +5219,20 @@ TRANSLATIONS: Dict[str, Any] = {
         "intro": (
             "Monitoring looks at a **snapshot**: memory in use, CPU load,\n"
             "whether Ethernet is up, and how much VRAM the adapters report.\n"
-            "These functions receive numbers that were already measured, so\n"
-            "the check does not depend on your computer.\n\n"
+            "The tasks compute an answer from numbers you pass in, so the\n"
+            "check does not depend on your computer. In the editor you can\n"
+            "import installed libraries and take your own snapshot with Run:\n\n"
+            "```python\n"
+            "import psutil  # pip install psutil\n"
+            "\n"
+            "mem = psutil.virtual_memory()\n"
+            "print(mem.percent)          # RAM, %\n"
+            "print(psutil.cpu_count())   # logical CPU cores\n"
+            "```\n\n"
+            "For an NVIDIA GPU, if `nvidia-ml-py` is installed: `import pynvml`.\n"
             "A full memory test writes patterns across all RAM and runs as a\n"
-            "separate boot program. Here you only check a checksum of a short\n"
-            "sample."
+            "separate boot program, not as an import inside the trainer.\n"
+            "Here you only check a checksum of a short sample."
         ),
     },
     "task.l42t1": {

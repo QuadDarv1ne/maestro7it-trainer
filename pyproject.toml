@@ -50,6 +50,9 @@ syntax = [
     "tree-sitter>=0.21.0",
     "tree-sitter-python>=0.21.0",
 ]
+monitoring = [
+    "psutil>=5.9",
+]
 dev = [
     "pytest>=7.0",
     "build>=1.0",
