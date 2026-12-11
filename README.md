@@ -403,6 +403,8 @@ pip install -e ".[dev,syntax]"
 pytest                # все тесты, включая headless-запуск интерфейса
 ```
 
+Подробнее для разработчиков: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Качество кода (pre-commit: ruff, ruff-format, mypy):
 
 ```bash

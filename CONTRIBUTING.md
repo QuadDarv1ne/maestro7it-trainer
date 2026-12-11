@@ -1,0 +1,120 @@
+# Участие в разработке Maestro7IT Code Coach
+
+Спасибо, что хотите помочь тренажёру! Проект ведётся в ветке **`main`**:
+отдельные feature-ветки не обязательны, если вы согласовали изменения
+с автором школы.
+
+Документация для пользователей: [README.md](README.md) (RU),
+[README.en.md](README.en.md) (EN).
+
+## Требования
+
+- Python **3.9+** (в CI проверяются 3.9–3.14 на Windows, macOS, Linux).
+- Git.
+
+## Быстрый старт
+
+```bash
+git clone https://github.com/QuadDarv1ne/maestro7it-trainer.git
+cd maestro7it-trainer
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev,syntax]"
+pytest
+```
+
+На Windows пути с пробелами и длинные каталоги иногда мешают venv —
+удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.
+
+## Проверки перед отправкой
+
+```bash
+ruff check .
+ruff format --check .
+mypy maestro7it_trainer
+pytest
+```
+
+Рекомендуется **pre-commit** (те же правила, что в CI):
+
+```bash
+pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+запускает ruff, mypy и pytest при каждом push/PR в `main`.
+
+## Контент курса (задачи и переводы)
+
+- Уроки и задачи: `maestro7it_trainer/content/*.py`, сборка списка в
+  `content/__init__.py`.
+- Подсказки: `maestro7it_trainer/content/hints.py` (ключ = id задачи,
+  например `l14t2`).
+- Переводы: `content/en.py`, `content/zh*.py`; структура как в
+  `content/localized.py`. Любое изменение **тестов или ожидаемого вывода**
+  в переводе должно проходить `pytest tests/test_content.py tests/test_content_i18n.py`.
+- Имена учеников в русских примерах: пул в
+  [`content/names.py`](maestro7it_trainer/content/names.py). Скрипт
+  [`scripts/redistribute_names.py`](scripts/redistribute_names.py) гоняют
+  **один раз** от чистого контента; часть задач после него правят вручную
+  (см. комментарий в скрипте).
+
+Новая задача: эталонное `solution` обязано проходить все `tests` —
+проверка в `tests/test_content.py::test_reference_solutions_pass`.
+
+## Стиль кода
+
+- Форматирование и линт: **ruff** (длина строки 100, см. `pyproject.toml`).
+- Типы: **mypy** для пакета `maestro7it_trainer`.
+- Минимальный diff: не смешивайте несвязанные правки в одном коммите.
+- Комментарии — только там, где логика неочевидна.
+
+## Сообщения коммитов
+
+Кратко, на русском или английском, в духе истории репозитория:
+
+- `fix(ui): …` — исправление интерфейса или CLI;
+- `content: …` — задачи, подсказки, переводы;
+- `docs: …` / `docs(todo): …` — документация;
+- `ci: …` — GitHub Actions.
+
+## Релизы и PyPI (для сопровождающих)
+
+Версия в `pyproject.toml`, `maestro7it_trainer/__init__.py` и `.bumpversion.cfg`
+синхронизируется через **bump2version**:
+
+```bash
+pip install bump2version
+bump2version patch   # или minor / major
+git push origin main --tags
+```
+
+Тег `v*` запускает [`.github/workflows/release.yml`](.github/workflows/release.yml):
+
+1. Сборка sdist и wheel.
+2. **SLSA provenance** — attestations артефактов сборки (GitHub).
+3. Smoke-тест колеса на нескольких ОС/Python.
+4. Публикация на PyPI с **Trusted Publishing** (OIDC) и attestations PyPI.
+5. Прикрепление `dist/*` к **GitHub Release**.
+
+Проверка provenance (после релиза):
+
+```bash
+pip install maestro7it-trainer
+# attestations PyPI см. документацию PyPI / gh attestation verify (GitHub CLI)
+```
+
+Локальные каталоги `dist/` и `build/` в git не коммитятся (см. `.gitignore`).
+
+## Безопасность
+
+Не открывайте issue с API-ключами. Настройки ИИ-чата хранятся локально в
+`ai_config.json` в каталоге данных приложения, не в репозитории.
+
+## Вопросы
+
+Школа Maestro7IT: [school-maestro7it.ru](https://school-maestro7it.ru/),
+репозиторий: [github.com/QuadDarv1ne/maestro7it-trainer](https://github.com/QuadDarv1ne/maestro7it-trainer).

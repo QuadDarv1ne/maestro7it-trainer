@@ -386,6 +386,8 @@ pip install -e ".[dev,syntax]"
 pytest                # all tests, including headless UI runs
 ```
 
+Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md) (Russian).
+
 Code quality (pre-commit: ruff, ruff-format, mypy):
 
 ```bash

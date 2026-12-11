@@ -10,6 +10,10 @@
 
 ## Не выпущено
 
+- **CI и релиз**: кэш `pip` в GitHub Actions; при теге `v*` — SLSA
+  provenance (`attest-build-provenance`) для `dist/*`, вложения в GitHub
+  Release; [CONTRIBUTING.md](CONTRIBUTING.md) для участников; `dist/` в
+  `.gitignore`.
 - **Черновик кода в редакторе**: написанный код задачи автоматически
   сохраняется в `progress.json` (поле `drafts`) при уходе с экрана, переключении
   «Далее» и с небольшой задержкой при наборе; при возврате к задаче редактор

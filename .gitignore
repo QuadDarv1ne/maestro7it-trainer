@@ -27,7 +27,8 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Сборка пакетов (dist/ хранится в репозитории как готовый артефакт)
+# Сборка пакетов (артефакты — в CI / GitHub Release, не в git)
+dist/
 
 # Редакторы и ОС
 .idea/

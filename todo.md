@@ -21,9 +21,9 @@
   (1.4.0: CI, PyPI, Python-версии, лицензия, документация)
 * [x] mypy без ошибок в CI
   (1.4.1: исправлены типы, задача types зелёная)
-* [ ] SLSA/sigstore подпись релизов
-  (1.4.0: частично — PyPI attestations в release-workflow; полная
-  SLSA-совместимость требует отдельных настроек)
+* [x] SLSA/sigstore подпись релизов
+  (PyPI attestations + `attest-build-provenance` для `dist/*`, assets в
+  GitHub Release; полный SLSA L3 build track — по желанию позже)
 
 ## Релиз и дистрибуция
 
@@ -121,10 +121,10 @@
 
 * [ ] **Выпуск 1.7.8+** — сверить блок «Не выпущено» в `CHANGELOG.md`
   с фактическим `main`, обновить версию (`bump2version`), тег, PyPI.
-* [ ] **`.gitignore` для `dist/`** — локальные `.whl`/`.tar.gz` не
+* [x] **`.gitignore` для `dist/`** — локальные `.whl`/`.tar.gz` не
   попадают в статус git (сборка остаётся в CI/release-workflow).
-* [ ] **SLSA / sigstore** — довести подпись артефактов до выбранного
-  уровня (сейчас частично через PyPI attestations).
+* [x] **SLSA / sigstore** — provenance attestations в release-workflow +
+  PyPI attestations (см. CONTRIBUTING.md).
 
 ### Контент и локализация
 
@@ -195,9 +195,9 @@
 
 ### Инфраструктура
 
-* [ ] **Документация для контрибьюторов** — `CONTRIBUTING.md`: ветка
+* [x] **Документация для контрибьюторов** — `CONTRIBUTING.md`: ветка
   `main`, pre-commit, как гонять тесты на Windows.
-* [ ] **Кэш PyPI в CI** — ускорить установку зависимостей в Actions.
+* [x] **Кэш PyPI в CI** — `cache: pip` в `ci.yml` и `release.yml`.
 
 ## Поддержка автора
 
