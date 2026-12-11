@@ -96,9 +96,9 @@ LESSONS_42 = [
                 "statement": (
                     "Реализуйте `cpu_label(percent)` по загрузке процессора\n"
                     "от 0 до 100:\n\n"
-                    "- меньше 20 — `\"idle\"`\n"
-                    "- от 20 включительно до 80 не включая — `\"normal\"`\n"
-                    "- 80 и выше — `\"busy\"`\n\n"
+                    '- меньше 20 — `"idle"`\n'
+                    '- от 20 включительно до 80 не включая — `"normal"`\n'
+                    '- 80 и выше — `"busy"`\n\n'
                     "Число вне диапазона 0…100 — `None`.\n\n"
                     "```python\n"
                     "cpu_label(5)     # 'idle'\n"
@@ -106,19 +106,14 @@ LESSONS_42 = [
                     "cpu_label(120)   # None\n"
                     "```"
                     + _lib_note(
-                        detail=(
-                            "`psutil.cpu_percent(interval=1)` — текущая\n"
-                            "загрузка CPU в %."
-                        )
+                        detail="`psutil.cpu_percent(interval=1)` — текущая загрузка CPU в %."
                     )
                 ),
                 "kind": "func",
                 "target": "cpu_label",
                 "xp": 30,
                 "starter": (
-                    "def cpu_label(percent):\n"
-                    "    # idle / normal / busy или None\n"
-                    "    pass\n"
+                    "def cpu_label(percent):\n    # idle / normal / busy или None\n    pass\n"
                 ),
                 "tests": [
                     {"args": [0], "expected": "idle"},
@@ -155,8 +150,7 @@ LESSONS_42 = [
                     "memory_sample_ok([1, 2, 3], 6)    # True\n"
                     "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
                     "memory_sample_ok([], 0)           # True\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "memory_sample_ok",
@@ -187,8 +181,8 @@ LESSONS_42 = [
                 "title": "Состояние Ethernet",
                 "statement": (
                     "Реализуйте `link_report(up, speed_mbps)`.\n"
-                    "Если линк не поднят (`up` ложно), верните `\"down\"`.\n"
-                    "Иначе верните строку `\"up {speed} Mbit/s\"`.\n\n"
+                    'Если линк не поднят (`up` ложно), верните `"down"`.\n'
+                    'Иначе верните строку `"up {speed} Mbit/s"`.\n\n'
                     "```python\n"
                     "link_report(False, 1000)   # 'down'\n"
                     "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"

@@ -1229,9 +1229,9 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "CPU 负载标签",
         "statement": (
             "实现 `cpu_label(percent)`，负载从 0 到 100：\n\n"
-            "- 小于 20 — `\"idle\"`\n"
-            "- 从 20（含）到 80（不含）— `\"normal\"`\n"
-            "- 80 及以上 — `\"busy\"`\n\n"
+            '- 小于 20 — `"idle"`\n'
+            '- 从 20（含）到 80（不含）— `"normal"`\n'
+            '- 80 及以上 — `"busy"`\n\n'
             "超出 0…100 返回 `None`。\n\n"
             "```python\n"
             "cpu_label(5)     # 'idle'\n"
@@ -1297,7 +1297,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "以太网链路",
         "statement": (
             "实现 `link_report(up, speed_mbps)`。\n"
-            "链路未连通时返回 `\"down\"`，否则返回 `\"up {speed} Mbit/s\"`。\n\n"
+            '链路未连通时返回 `"down"`，否则返回 `"up {speed} Mbit/s"`。\n\n'
             "```python\n"
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
@@ -1350,7 +1350,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "指标一行显示",
         "statement": (
             "实现 `metrics_line(readings)`：把 `(名称, 数值)` 列表变成监控面板用的\n"
-            "一行文字。按名称排序，格式 `名称=数值`，用 `\", \"` 连接。空列表返回 `\"\"`。\n\n"
+            '一行文字。按名称排序，格式 `名称=数值`，用 `", "` 连接。空列表返回 `""`。\n\n'
             "```python\n"
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
@@ -1381,7 +1381,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "总体健康状态",
         "statement": (
             "实现 `health_status(cpu, mem)`，快照值范围 0…100。越界返回 `None`。\n"
-            "否则：任意 ≥90 为 `\"critical\"`，否则任意 ≥70 为 `\"warn\"`，否则 `\"ok\"`。\n\n"
+            '否则：任意 ≥90 为 `"critical"`，否则任意 ≥70 为 `"warn"`，否则 `"ok"`。\n\n'
             "```python\n"
             "health_status(50, 50)    # 'ok'\n"
             "health_status(69, 69)    # 'ok'  （warn 从 70 起）\n"

@@ -152,16 +152,27 @@ class Completion:
     insert: str
     #: Краткое описание
     hint: str = ""
+    #: Приоритет источника: имена задачи важнее общих вариантов.
+    priority: int = 0
 
 
 def task_context_names(task: dict) -> List[str]:
-    """Имена из задачи для приоритетного автодополнения (функция, starter, условие)."""
+    """Имена из задачи для приоритетного автодополнения.
+
+    Собираем target, определения и импорты из starter, имена в обратных
+    кавычках условия и имена методов из тестов. Это даёт подсказки именно
+    для текущей задачи и не перегружает общий список встроенными функциями.
+    """
     names: List[str] = []
     target = task.get("target")
     if isinstance(target, str) and target.isidentifier():
         names.append(target)
     starter = task.get("starter") or ""
     for match in re.finditer(r"\b(?:def|class)\s+([A-Za-z_]\w*)", starter):
+        names.append(match.group(1))
+    for match in re.finditer(r"^\s*([A-Za-z_]\w*)\s*(?:=|:=)", starter, re.M):
+        names.append(match.group(1))
+    for match in re.finditer(r"\b(?:for|with|except)\s+([A-Za-z_]\w*)", starter):
         names.append(match.group(1))
     for match in re.finditer(
         r"^\s*(?:from\s+\S+\s+import|import)\s+([^\n#]+)", starter, re.M
@@ -174,6 +185,18 @@ def task_context_names(task: dict) -> List[str]:
     statement = task.get("statement") or ""
     for match in re.finditer(r"`([A-Za-z_]\w*)`", statement):
         names.append(match.group(1))
+    for match in re.finditer(r"\b([A-Za-z_]\w*)\s*\(", statement):
+        names.append(match.group(1))
+
+    tests = task.get("tests")
+    if isinstance(tests, list):
+        for test in tests:
+            if not isinstance(test, dict):
+                continue
+            for key in ("method", "target", "name", "column"):
+                value = test.get(key)
+                if isinstance(value, str) and value.isidentifier():
+                    names.append(value)
     seen: set[str] = set()
     out: List[str] = []
     for name in names:
@@ -204,7 +227,11 @@ def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Com
         for name in task_names:
             if name.lower().startswith(prefix_lower):
                 results.append(
-                    Completion(insert=name, hint=t("editor_hint_task_context"))
+                    Completion(
+                        insert=name,
+                        hint=t("editor_hint_task_context"),
+                        priority=2,
+                    )
                 )
                 seen_lower.add(name.lower())
     if "." in prefix:
@@ -236,8 +263,16 @@ def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Com
         # Методы (.append, .sort, …) предлагаются только после точки,
         # иначе короткий префикс забивается десятками нерелевантных вариантов.
 
-    # Сначала совпадения с начала слова в исходном регистре, затем по алфавиту
-    results.sort(key=lambda c: (not c.insert.startswith(prefix), c.insert.lower()))
+    # Сначала точные совпадения, затем имена задачи, затем общие варианты.
+    # Внутри каждой группы сохраняется приоритет начала слова и алфавит.
+    results.sort(
+        key=lambda c: (
+            c.insert.lower() != prefix.lower(),
+            -c.priority,
+            not c.insert.startswith(prefix),
+            c.insert.lower(),
+        )
+    )
     return results[:_MAX_ITEMS]
 
 

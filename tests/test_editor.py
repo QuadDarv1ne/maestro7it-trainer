@@ -65,6 +65,22 @@ def test_candidates_limit():
     assert len(_candidates("s")) <= 12
 
 
+def test_task_names_rank_above_builtin_matches():
+    names = ["print_report", "target_value"]
+    inserts = [c.insert for c in _candidates("pri", task_names=["priority"])]
+    assert inserts[0] == "priority"
+    assert "print" in inserts
+    ranked = [c.insert for c in _candidates("pri", task_names=names)]
+    assert ranked[0] == "print_report"
+    assert "print" in ranked
+
+
+def test_exact_context_name_is_first():
+    names = ["memory_percent", "memory"]
+    inserts = [c.insert for c in _candidates("memory", task_names=names)]
+    assert inserts[0] == "memory"
+
+
 def test_candidates_unknown_prefix():
     assert _candidates("zzzz") == []
 
@@ -72,12 +88,18 @@ def test_candidates_unknown_prefix():
 def test_task_context_names_from_statement_and_starter():
     task = {
         "target": "memory_percent",
-        "starter": "import psutil\n\ndef memory_percent(used, total):\n    ...\n",
+        "starter": (
+            "import psutil\n\nresult = {}\n"
+            "def memory_percent(used, total):\n    ...\n"
+        ),
         "statement": "Implement `memory_percent(used, total)`",
+        "tests": [{"method": "fetchall"}],
     }
     names = task_context_names(task)
     assert names[0] == "memory_percent"
     assert "psutil" in names
+    assert "result" in names
+    assert "fetchall" in names
     inserts = [c.insert for c in _candidates("mem", task_names=names)]
     assert inserts[0] == "memory_percent"
 

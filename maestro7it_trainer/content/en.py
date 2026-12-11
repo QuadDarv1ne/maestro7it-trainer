@@ -5364,9 +5364,9 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "CPU load label",
         "statement": (
             "Implement `cpu_label(percent)` for a processor load from 0 to 100:\n\n"
-            "- below 20 — `\"idle\"`\n"
-            "- from 20 inclusive up to but not including 80 — `\"normal\"`\n"
-            "- 80 and above — `\"busy\"`\n\n"
+            '- below 20 — `"idle"`\n'
+            '- from 20 inclusive up to but not including 80 — `"normal"`\n'
+            '- 80 and above — `"busy"`\n\n'
             "A number outside 0…100 is `None`.\n\n"
             "```python\n"
             "cpu_label(5)     # 'idle'\n"
@@ -5433,8 +5433,8 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "Ethernet link",
         "statement": (
             "Implement `link_report(up, speed_mbps)`.\n"
-            "If the link is down, return `\"down\"`.\n"
-            "Otherwise return `\"up {speed} Mbit/s\"`.\n\n"
+            'If the link is down, return `"down"`.\n'
+            'Otherwise return `"up {speed} Mbit/s"`.\n\n'
             "```python\n"
             "link_report(False, 1000)   # 'down'\n"
             "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
@@ -5490,7 +5490,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "Implement `metrics_line(readings)`: turn a list of `(name, value)`\n"
             "pairs into one dashboard string. Sort by name and format as\n"
-            "`name=value`, joined with `\", \"`. An empty list is `\"\"`.\n\n"
+            '`name=value`, joined with `", "`. An empty list is `""`.\n\n'
             "```python\n"
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
@@ -5521,8 +5521,8 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "Overall health status",
         "statement": (
             "Implement `health_status(cpu, mem)` for snapshot loads 0…100.\n"
-            "Out of range — `None`. Otherwise `\"critical\"` if either ≥ 90,\n"
-            "else `\"warn\"` if either ≥ 70, else `\"ok\"`.\n\n"
+            'Out of range — `None`. Otherwise `"critical"` if either ≥ 90,\n'
+            'else `"warn"` if either ≥ 70, else `"ok"`.\n\n'
             "```python\n"
             "health_status(50, 50)    # 'ok'\n"
             "health_status(69, 69)    # 'ok'  (warn starts at 70)\n"
