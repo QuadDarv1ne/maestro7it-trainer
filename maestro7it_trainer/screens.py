@@ -33,7 +33,7 @@ from textual.widgets import (
 
 from .achievements import achievement_description, achievement_title
 from .ai_chat import AIChatScreen, build_failure_context, build_task_context
-from .checker import TIME_LIMIT, check_task, run_snippet
+from .checker import TIME_LIMIT, check_task, format_stderr_for_student, run_snippet
 from .content import LESSONS, lesson_solved_count
 from .content.localized import (
     hint_text,
@@ -703,7 +703,7 @@ class TaskScreen(Screen):
             output.write(f"[dim]{t('program_no_output')}[/]")
         if result.returncode != 0:
             output.write(f"[red]{t('program_error')}[/]")
-            output.write(escape_markup(result.stderr.rstrip("\n")))
+            output.write(escape_markup(format_stderr_for_student(result.stderr)))
 
     def _show_check_result(self, result: Any, task: Dict[str, Any]) -> None:
         output = self.query_one("#output", RichLog)

@@ -93,6 +93,16 @@ Optional: Python syntax highlighting in the code editor:
 pip install "maestro7it-trainer[syntax]"
 ```
 
+For the monitoring lesson and `psutil` in the editor:
+
+```bash
+pip install "maestro7it-trainer[monitoring]"
+# or: pip install "maestro7it-trainer[full]"
+```
+
+Student code runs under the same Python as the trainer. On `ModuleNotFoundError`,
+the UI suggests a `pip install` command for that interpreter.
+
 ## Running
 
 ```bash

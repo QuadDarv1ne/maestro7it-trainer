@@ -221,6 +221,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_run_error": "Ошибка при запуске кода:\n{error}",
         "checker_check_failed": "Не удалось выполнить проверку.",
         "checker_tests_failed": "Ошибка автотестов.",
+        "checker_pip_install_hint": (
+            "Модуль «{module}» не найден в этом Python ({command}). "
+            "Пакеты ставьте в тот же интерпретатор, которым запущен тренажёр."
+        ),
+        "help_pip_libs": (
+            "Сторонние библиотеки (psutil и др.): {python} -m pip install … "
+            "или pip install \"maestro7it-trainer[monitoring]\"."
+        ),
         # Экран языка
         "language_title": "Язык интерфейса",
         "language_saved": "Язык интерфейса: {name}",
@@ -733,6 +741,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_run_error": "Error while running the code:\n{error}",
         "checker_check_failed": "Failed to run the check.",
         "checker_tests_failed": "Autotest error.",
+        "checker_pip_install_hint": (
+            "Module '{module}' is not installed in this Python ({command}). "
+            "Install packages into the same interpreter that runs the trainer."
+        ),
+        "help_pip_libs": (
+            "Third-party libraries (psutil, etc.): {python} -m pip install … "
+            'or pip install "maestro7it-trainer[monitoring]".'
+        ),
         "language_title": "Interface language",
         "language_saved": "Interface language: {name}",
         "language_hint": "Arrows — select · Enter — apply · Esc — cancel",
@@ -1211,6 +1227,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_run_error": "运行代码时出错：\n{error}",
         "checker_check_failed": "无法完成检查。",
         "checker_tests_failed": "自动测试错误。",
+        "checker_pip_install_hint": (
+            "此 Python 中未找到模块「{module}」（{command}）。"
+            "请在运行训练器的同一解释器中安装包。"
+        ),
+        "help_pip_libs": (
+            "第三方库（如 psutil）：{python} -m pip install … "
+            "或 pip install \"maestro7it-trainer[monitoring]\"。"
+        ),
         "language_title": "界面语言",
         "language_saved": "界面语言：{name}",
         "language_hint": "箭头键选择 · Enter 应用 · Esc 取消",

@@ -207,6 +207,52 @@ def _short_error(stderr: str, limit: int = 6) -> str:
     return "\n".join(tail)
 
 
+#: Известные модули → extra для pip (остальные ставятся по имени пакета).
+_PIP_EXTRA_BY_MODULE: dict[str, str] = {
+    "psutil": "maestro7it-trainer[monitoring]",
+}
+
+_MISSING_MODULE_RE = re.compile(
+    r"ModuleNotFoundError: No module named ['\"]([^'\"]+)['\"]"
+)
+
+
+def student_python_executable() -> str:
+    """Интерпретатор, в котором выполняется код ученика."""
+    return sys.executable
+
+
+def pip_install_command(top_level_module: str) -> str:
+    """Команда pip для установки модуля в тот же Python, что и тренажёр."""
+    extra = _PIP_EXTRA_BY_MODULE.get(top_level_module)
+    package = extra if extra is not None else top_level_module
+    return f'"{sys.executable}" -m pip install {package}'
+
+
+def _import_install_hint(stderr: str) -> Optional[str]:
+    """Подсказка pip, если в трассировке есть ModuleNotFoundError."""
+    match = _MISSING_MODULE_RE.search(_strip_ansi(stderr or ""))
+    if not match:
+        return None
+    from .i18n import t
+
+    top = match.group(1).split(".", 1)[0]
+    return t(
+        "checker_pip_install_hint",
+        module=top,
+        command=pip_install_command(top),
+    )
+
+
+def format_stderr_for_student(stderr: str) -> str:
+    """Трассировка для ученика; при отсутствии модуля добавляет подсказку pip."""
+    body = _short_error(stderr)
+    hint = _import_install_hint(stderr)
+    if hint:
+        return f"{body}\n\n{hint}" if body else hint
+    return body
+
+
 # --------------------------------------------------------------------- func
 HARNESS = """
 # ==== Maestro7IT Code Coach: автотесты ====
@@ -323,7 +369,7 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
         if "NameError" in result.stderr:
             error = t("checker_name_not_found", name=task["target"])
         elif result.returncode != 0:
-            error = t("checker_run_error", error=_short_error(result.stderr))
+            error = t("checker_run_error", error=format_stderr_for_student(result.stderr))
         else:
             error = t("checker_check_failed")
         user_code = task.get("code") or task.get("starter") or ""
@@ -377,7 +423,7 @@ def check_io_task(task: Dict[str, Any]) -> CheckResult:
                 CaseResult(
                     name=name,
                     ok=False,
-                    error=_short_error(run.stderr),
+                    error=format_stderr_for_student(run.stderr),
                     line=_traceback_line(run.stderr, _code_line_count(code)),
                 )
             )

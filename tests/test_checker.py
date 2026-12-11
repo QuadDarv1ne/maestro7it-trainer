@@ -11,6 +11,8 @@ from maestro7it_trainer.checker import (
     _traceback_line,
     check_func_task,
     check_io_task,
+    format_stderr_for_student,
+    pip_install_command,
     run_snippet,
 )
 
@@ -178,6 +180,24 @@ def test_run_snippet():
 
     result = run_snippet("print('ждём'); import time; time.sleep(30)")
     assert result.timed_out
+
+
+def test_format_stderr_adds_pip_hint_on_missing_module():
+    stderr = (
+        "Traceback (most recent call last):\n"
+        "  File \"<string>\", line 1, in <module>\n"
+        "ModuleNotFoundError: No module named 'psutil'\n"
+    )
+    text = format_stderr_for_student(stderr)
+    assert "ModuleNotFoundError" in text
+    assert "psutil" in text
+    assert "pip install" in text
+    assert pip_install_command("psutil").endswith("[monitoring]")
+
+
+def test_format_stderr_plain_for_other_errors():
+    stderr = "ValueError: bad\n"
+    assert format_stderr_for_student(stderr) == "ValueError: bad"
 
 
 def test_student_process_can_import_installed_packages():

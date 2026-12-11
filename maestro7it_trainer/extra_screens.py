@@ -325,7 +325,7 @@ class HelpScreen(Screen):
 
     def _refresh(self) -> None:
         from . import __author__, __email__, __school__, __site__, __title__, __version__
-        from .checker import TIME_LIMIT
+        from .checker import TIME_LIMIT, student_python_executable
 
         header = self.query_one("#help_header", Static)
         header.update(
@@ -369,7 +369,8 @@ class HelpScreen(Screen):
             f"  {escape_markup(__title__)} v{__version__}\n"
             f"  {t('help_author')}: {escape_markup(__author__)} · {escape_markup(__school__)}\n"
             f"  {escape_markup(__site__)} · {escape_markup(__email__)}\n"
-            f"  {escape_markup(t('help_time_limit', limit=TIME_LIMIT))}"
+            f"  {escape_markup(t('help_time_limit', limit=TIME_LIMIT))}\n"
+            f"  {escape_markup(t('help_pip_libs', python=student_python_executable()))}"
         )
         hint = self.query_one("#help_hint", Static)
         hint.update(t("help_esc"))

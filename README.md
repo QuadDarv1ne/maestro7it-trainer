@@ -105,6 +105,16 @@ pip install maestro7it-trainer
 pip install "maestro7it-trainer[syntax]"
 ```
 
+Урок мониторинга и эксперименты с `psutil` в редакторе:
+
+```bash
+pip install "maestro7it-trainer[monitoring]"
+# или всё сразу: pip install "maestro7it-trainer[full]"
+```
+
+Код ученика выполняется тем же Python, что и тренажёр. При `ModuleNotFoundError`
+интерфейс подскажет команду `pip install` с путём к этому интерпретатору.
+
 ## Запуск
 
 ```bash
