@@ -191,6 +191,10 @@ HINTS: Dict[str, str] = {
     "l40t2": "add возвращает False при not self.active; __enter__ ставит active = True, __exit__ — False и items = []. collect_two вернёт [inside, collector.add(b)] после блока.",
     "l40t3": "try: yield except Exception: pass под @contextmanager. safe_divide: with suppress_errors(): return a / b; после блока return 'ошибка'.",
     "l40t4": "json.loads в try/except ValueError; sorted(scores, reverse=True)[:3]; пусто или битый JSON — 'Топ-3: -', иначе 'Топ-3: ' + ', '.join(str(s) ...).",
+    # ----------------------------------------------------------- урок 41
+    "l41t1": "Словарь списков: journal.setdefault(name, []).append(grade) в цикле по records.",
+    "l41t2": "Множество имён с grade >= min_grade, затем return sorted(names).",
+    "l41t3": "Строки f'{name},{grade}', join через '\\n' и добавьте '\\n' в конце, если список не пуст.",
 }
 
 

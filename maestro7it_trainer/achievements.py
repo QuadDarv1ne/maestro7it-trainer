@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set
 
-from .content import TOTAL_TASKS
+from .content import CORE_TOTAL_TASKS, TOTAL_TASKS, course_completed
 
 #: Идентификаторы уроков дополнительных модулей.
 SQL_LESSON_IDS = {"l26", "l27", "l28"}
@@ -58,7 +58,7 @@ def _build_stats(solved_ids: List[str], xp: int, streak_days: int) -> Dict[str, 
         "files_done": FILES_TASK_IDS.issubset(solved_set),
         "advanced_done": ADVANCED_TASK_IDS.issubset(solved_set),
         "half_course": len(solved_ids) >= half_course,
-        "course_done": len(solved_ids) >= TOTAL_TASKS,
+        "course_done": course_completed(solved_ids),
     }
 
 

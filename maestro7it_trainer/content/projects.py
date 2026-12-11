@@ -1,0 +1,132 @@
+"""Бонусный урок: мини-проекты — склейка словарей, списков и простого CSV.
+
+Открывается после модуля «Продвинутый Python» (урок l40).
+"""
+
+LESSONS_41 = [
+    {
+        "id": "l41",
+        "title": "Мини-проекты",
+        "intro": (
+            "Три коротких задания, похожих на мини-проекты: вы собираете\n"
+            "несколько приёмов в одну функцию — словари, сортировку, строки.\n"
+            "Имена учеников такие же, как в остальном курсе.\n\n"
+            "Это **бонусный** урок: он не обязателен для сертификата, но\n"
+            "полезен для закрепления перед своими проектами."
+        ),
+        "tasks": [
+            {
+                "id": "l41t1",
+                "title": "Классный журнал",
+                "statement": (
+                    "Реализуйте функцию `class_journal(records)`, где `records` —\n"
+                    "список кортежей `(имя, оценка)`. Верните словарь: имя →\n"
+                    "список всех оценок этого ученика (в порядке появления).\n\n"
+                    "```python\n"
+                    'class_journal([("Аня", 5), ("Борис", 4), ("Аня", 3)])\n'
+                    '# {"Аня": [5, 3], "Борис": [4]}\n'
+                    "```"
+                ),
+                "kind": "func",
+                "target": "class_journal",
+                "xp": 30,
+                "starter": (
+                    "def class_journal(records):\n"
+                    "    # накопите оценки в словаре списков\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[("Аня", 5), ("Борис", 4), ("Аня", 3)]],
+                        "expected": {"Аня": [5, 3], "Борис": [4]},
+                    },
+                    {"args": [[("Влад", 5)]], "expected": {"Влад": [5]}},
+                    {"args": [[]], "expected": {}},
+                ],
+                "solution": (
+                    "def class_journal(records):\n"
+                    "    journal = {}\n"
+                    "    for name, grade in records:\n"
+                    "        journal.setdefault(name, []).append(grade)\n"
+                    "    return journal\n"
+                ),
+            },
+            {
+                "id": "l41t2",
+                "title": "Отличники",
+                "statement": (
+                    "Реализуйте функцию `honor_roll(records, min_grade)`: на входе\n"
+                    "список `(имя, оценка)`, верните **отсортированный** список имён\n"
+                    "учеников с оценкой **не ниже** `min_grade` (каждое имя не более\n"
+                    "одного раза).\n\n"
+                    "```python\n"
+                    'honor_roll([("Даша", 5), ("Коля", 3), ("Даша", 4)], 4)\n'
+                    "# ['Даша']\n"
+                    'honor_roll([("Оля", 4), ("Гриша", 5)], 4)  # [\'Гриша\', \'Оля\']\n'
+                    "```"
+                ),
+                "kind": "func",
+                "target": "honor_roll",
+                "xp": 30,
+                "starter": (
+                    "def honor_roll(records, min_grade):\n"
+                    "  # множество имён, подходящих по порогу, потом sorted()\n"
+                    "  pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[("Даша", 5), ("Коля", 3), ("Даша", 4)], 4],
+                        "expected": ["Даша"],
+                    },
+                    {
+                        "args": [[("Оля", 4), ("Гриша", 5)], 4],
+                        "expected": ["Гриша", "Оля"],
+                    },
+                    {"args": [[("Соня", 2)], 5], "expected": []},
+                ],
+                "solution": (
+                    "def honor_roll(records, min_grade):\n"
+                    "    names = {name for name, grade in records if grade >= min_grade}\n"
+                    "    return sorted(names)\n"
+                ),
+            },
+            {
+                "id": "l41t3",
+                "title": "Экспорт в CSV",
+                "statement": (
+                    "Реализуйте функцию `export_grades(records)`: список кортежей\n"
+                    "`(имя, оценка)` превратите в одну строку CSV **без заголовка**:\n"
+                    "строки `имя,оценка`, разделённые переводом строки `\\n`.\n"
+                    "Имена идут в порядке первого появления в `records`.\n\n"
+                    "```python\n"
+                    'export_grades([("Илья", 5), ("Вера", 4)])\n'
+                    "# 'Илья,5\\nВера,4\\n'\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "export_grades",
+                "xp": 40,
+                "starter": (
+                    "def export_grades(records):\n"
+                    "    # соберите строки name + ',' + str(grade)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {
+                        "args": [[("Илья", 5), ("Вера", 4)]],
+                        "expected": "Илья,5\nВера,4\n",
+                    },
+                    {"args": [[("Аня", 3)]], "expected": "Аня,3\n"},
+                    {"args": [[]], "expected": ""},
+                ],
+                "solution": (
+                    "def export_grades(records):\n"
+                    "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
+                    "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+                ),
+            },
+        ],
+    },
+]
+
+__all__ = ["LESSONS_41"]

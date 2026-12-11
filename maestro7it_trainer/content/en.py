@@ -75,7 +75,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "A variable is a name bound to a value. The `=` sign assigns a\n"
             "value: the name goes on the left, the value on the right.\n\n"
             "```python\n"
-            'name = "Max"\n'
+            'name = "Dasha"\n'
             "age = 17\n"
             "print(name)\n"
             "```\n\n"
@@ -106,13 +106,13 @@ TRANSLATIONS: Dict[str, Any] = {
             "The variables `name` and `age` are already created. Print a line\n"
             "of the form:\n\n"
             "```\n"
-            "My name is Max, I am 17 years old\n"
+            "My name is Boris, I am 17 years old\n"
             "```\n\n"
             "Use the variables in the output instead of typing the name and age."
         ),
-        "tests": [{"stdout": "My name is Max, I am 17 years old\n"}],
+        "tests": [{"stdout": "My name is Boris, I am 17 years old\n"}],
         "solution": (
-            'name = "Max"\nage = 17\nprint("My name is", name + ", I am", age, "years old")\n'
+            'name = "Boris"\nage = 17\nprint("My name is", name + ", I am", age, "years old")\n'
         ),
     },
     "hint.l02t2": 'Build an f-string: f"My name is {name}, I am {age} years old".',
@@ -328,13 +328,13 @@ TRANSLATIONS: Dict[str, Any] = {
             "A name (a string) and an age (a number) are entered. Print the\n"
             "phrase:\n\n"
             "```\n"
-            "Hi, Max! In a year you will be 18.\n"
+            "Hi, Grisha! In a year you will be 18.\n"
             "```\n\n"
             "Pay attention to the exclamation mark and the period at the end."
         ),
         "tests": [
-            {"stdin": "Max\n17\n", "stdout": "Hi, Max! In a year you will be 18.\n"},
-            {"stdin": "Anna\n14\n", "stdout": "Hi, Anna! In a year you will be 15.\n"},
+            {"stdin": "Grisha\n17\n", "stdout": "Hi, Grisha! In a year you will be 18.\n"},
+            {"stdin": "Sonyaa\n14\n", "stdout": "Hi, Sonyaa! In a year you will be 15.\n"},
         ],
         "solution": (
             "name = input()\n"
@@ -399,7 +399,7 @@ TRANSLATIONS: Dict[str, Any] = {
     },
     "hint.l06t2": "Equality comparison: if code == 777: ... else: ...",
     "task.l06t3": {
-        "title": "Maximum of three",
+        "title": "Vladum of three",
         "statement": (
             "Three integers are entered (each on its own line).\n"
             "Print the largest of them.\n\n"
@@ -741,14 +741,14 @@ TRANSLATIONS: Dict[str, Any] = {
             "The list `names` is already created. A name is given on input.\n"
             "If it is in the list, print `School student`, otherwise print\n"
             "`New student`.\n\n"
-            "Example: input `Anna` - output `School student`."
+            "Example: input `Annaa` - output `School student`."
         ),
         "tests": [
-            {"stdin": "Anna\n", "stdout": "School student\n"},
-            {"stdin": "Peter\n", "stdout": "New student\n"},
+            {"stdin": "Annaa\n", "stdout": "School student\n"},
+            {"stdin": "Dasha\n", "stdout": "New student\n"},
         ],
         "solution": (
-            'names = ["Maxim", "Anna", "Ilya"]\n'
+            'names = ["Vlad", "Annaa", "Sonya"]\n'
             "name = input()\n"
             "if name in names:\n"
             '    print("School student")\n'
@@ -934,12 +934,12 @@ TRANSLATIONS: Dict[str, Any] = {
             "the minimum and the maximum value:\n\n"
             "```\n"
             "Min: 5\n"
-            "Max: 28\n"
+            "Olya: 28\n"
             "```"
         ),
-        "tests": [{"stdout": "Min: 5\nMax: 28\n"}],
+        "tests": [{"stdout": "Min: 5\nOlya: 28\n"}],
         "solution": (
-            'temps = (12, 21, 5, 28, 17)\nprint("Min:", min(temps))\nprint("Max:", max(temps))\n'
+            'temps = (12, 21, 5, 28, 17)\nprint("Min:", min(temps))\nprint("Olya:", max(temps))\n'
         ),
     },
     "hint.l13t3": "min(temps) and max(temps) return the minimum and the maximum.",
@@ -950,8 +950,8 @@ TRANSLATIONS: Dict[str, Any] = {
             'A dict stores "key - value" pairs. A value is retrieved by key,\n'
             "and the `in` operator checks whether a key exists:\n\n"
             "```python\n"
-            'student = {"name": "Anna", "age": 15}\n'
-            'print(student["name"])       # Anna\n'
+            'student = {"name": "Annaa", "age": 15}\n'
+            'print(student["name"])       # Annaa\n'
             'student["city"] = "Moscow"   # added a pair\n'
             "```"
         ),
@@ -962,16 +962,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "The dict `phones` is already created. A name is given on input.\n"
             "If the name is in the dict, print its number, otherwise print\n"
             "`No contact`.\n\n"
-            "Example: input `Maxim` - output `101`, input `Olga` - output\n"
+            "Example: input `Vlad` - output `101`, input `Anna` - output\n"
             "`No contact`."
         ),
         "tests": [
-            {"stdin": "Maxim\n", "stdout": "101\n"},
-            {"stdin": "Anna\n", "stdout": "202\n"},
-            {"stdin": "Olga\n", "stdout": "No contact\n"},
+            {"stdin": "Vlad\n", "stdout": "101\n"},
+            {"stdin": "Annaa\n", "stdout": "202\n"},
+            {"stdin": "Boris\n", "stdout": "No contact\n"},
         ],
         "solution": (
-            'phones = {"Maxim": "101", "Anna": "202"}\n'
+            'phones = {"Vlad": "101", "Annaa": "202"}\n'
             "name = input()\n"
             "if name in phones:\n"
             "    print(phones[name])\n"
@@ -983,19 +983,19 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l14t2": {
         "title": "A new contact",
         "statement": (
-            'The dict `phones` is already created. Add the contact `"Ilya"`\n'
+            'The dict `phones` is already created. Add the contact `"Anna"`\n'
             'with the number `"303"` and print the whole dict.\n\n'
             "Expected output:\n\n"
             "```\n"
-            "{'Maxim': '101', 'Anna': '202', 'Ilya': '303'}\n"
+            "{'Boris': '101', 'Grishaa': '202', 'Anna': '303'}\n"
             "```"
         ),
-        "tests": [{"stdout": "{'Maxim': '101', 'Anna': '202', 'Ilya': '303'}\n"}],
+        "tests": [{"stdout": "{'Boris': '101', 'Grishaa': '202', 'Anna': '303'}\n"}],
         "solution": (
-            'phones = {"Maxim": "101", "Anna": "202"}\nphones["Ilya"] = "303"\nprint(phones)\n'
+            'phones = {"Boris": "101", "Grishaa": "202"}\nphones["Anna"] = "303"\nprint(phones)\n'
         ),
     },
-    "hint.l14t2": 'A new contact is an assignment: phones["Ilya"] = "303".',
+    "hint.l14t2": 'A new contact is an assignment: phones["Anna"] = "303".',
     "task.l14t3": {
         "title": "Student grades",
         "statement": (
@@ -1053,14 +1053,14 @@ TRANSLATIONS: Dict[str, Any] = {
             "first the sorted list of common students (the intersection), then\n"
             "their count:\n\n"
             "```\n"
-            "['Anna', 'Maxim']\n"
+            "['Kolya', 'Vlad']\n"
             "Common: 2\n"
             "```"
         ),
-        "tests": [{"stdout": "['Anna', 'Maxim']\nCommon: 2\n"}],
+        "tests": [{"stdout": "['Kolya', 'Vlad']\nCommon: 2\n"}],
         "solution": (
-            'group_a = {"Anna", "Maxim", "Ilya"}\n'
-            'group_b = {"Olga", "Maxim", "Anna"}\n'
+            'group_a = {"Kolya", "Vlad", "Sonya"}\n'
+            'group_b = {"Vlad", "Kolya", "Boris"}\n'
             "common = group_a & group_b\n"
             "print(sorted(common))\n"
             'print("Common:", len(common))\n'
@@ -1108,13 +1108,13 @@ TRANSLATIONS: Dict[str, Any] = {
             "Implement a function `greet(name)` that returns a greeting\n"
             "string:\n\n"
             "```python\n"
-            'greet("Max")  # "Hi, Max!"\n'
-            'greet("Ann")  # "Hi, Ann!"\n'
+            'greet("Grisha")  # "Hi, Grisha!"\n'
+            'greet("Kolya")  # "Hi, Kolya!"\n'
             "```"
         ),
         "tests": [
-            {"args": ["Max"], "expected": "Hi, Max!"},
-            {"args": ["Ann"], "expected": "Hi, Ann!"},
+            {"args": ["Grisha"], "expected": "Hi, Grisha!"},
+            {"args": ["Kolya"], "expected": "Hi, Kolya!"},
         ],
         "solution": 'def greet(name):\n    return f"Hi, {name}!"\n',
     },
@@ -2004,8 +2004,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "A gradebook is a dict like:\n\n"
             "```python\n"
             "journal = {\n"
-            '    "Ann": [5, 4, 5],\n'
-            '    "Boris": [3, 4, 3],\n'
+            '    "Boris": [5, 4, 5],\n'
+            '    "Vera": [3, 4, 3],\n'
             "}\n"
             "```\n\n"
             "The key is the student's name, the value is the list of their\n"
@@ -2040,19 +2040,19 @@ TRANSLATIONS: Dict[str, Any] = {
             "name of the student with the highest average grade. With equal\n"
             "averages return the student who appears in the gradebook earlier.\n\n"
             "```python\n"
-            'best_student({"Ann": [5, 5, 4], "Boris": [3, 3, 4]})  # \'Ann\'\n'
+            'best_student({"Grisha": [5, 5, 4], "Kolya": [3, 3, 4]})  # \'Grisha\'\n'
             "```"
         ),
         "tests": [
             {
-                "args": [{"Ann": [5, 5, 4], "Boris": [3, 3, 4]}],
-                "expected": "Ann",
+                "args": [{"Grisha": [5, 5, 4], "Kolya": [3, 3, 4]}],
+                "expected": "Grisha",
             },
             {
-                "args": [{"Ann": [4], "Boris": [4], "Vera": [3]}],
-                "expected": "Ann",
+                "args": [{"Grisha": [4], "Kolya": [4], "Boris": [3]}],
+                "expected": "Grisha",
             },
-            {"args": [{"Olga": [5], "Nick": [4]}], "expected": "Olga"},
+            {"args": [{"Olya": [5], "Nick": [4]}], "expected": "Olya"},
         ],
         "solution": (
             "def best_student(journal):\n"
@@ -2071,20 +2071,20 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "A report for the teacher",
         "statement": (
             "Implement a function `report(journal)` that returns a list of\n"
-            "strings like `Ann: 4.5` - one line per student, sorted by name\n"
+            "strings like `Boris: 4.5` - one line per student, sorted by name\n"
             "(alphabetical order). Round the average grade to one decimal\n"
             "place.\n\n"
             "```python\n"
-            'report({"Ann": [5, 4], "Boris": [3, 4]})\n'
-            "# ['Ann: 4.5', 'Boris: 3.5']\n"
+            'report({"Boris": [5, 4], "Grisha": [3, 4]})\n'
+            "# ['Boris: 4.5', 'Grisha: 3.5']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [{"Ann": [5, 4], "Boris": [3, 4]}],
-                "expected": ["Ann: 4.5", "Boris: 3.5"],
+                "args": [{"Boris": [5, 4], "Grisha": [3, 4]}],
+                "expected": ["Boris: 4.5", "Grisha: 3.5"],
             },
-            {"args": [{"Vera": [5, 5]}], "expected": ["Vera: 5.0"]},
+            {"args": [{"Vlad": [5, 5]}], "expected": ["Vlad: 5.0"]},
         ],
         "solution": (
             "def report(journal):\n"
@@ -2111,7 +2111,7 @@ TRANSLATIONS: Dict[str, Any] = {
             'conn = sqlite3.connect(":memory:")  # a database right in memory\n'
             'cur = conn.cursor()                 # the "hands" for SQL commands\n'
             'cur.execute("CREATE TABLE students (name TEXT, grade INTEGER)")\n'
-            'cur.execute("INSERT INTO students VALUES (?, ?)", ("Ann", 5))\n'
+            'cur.execute("INSERT INTO students VALUES (?, ?)", ("Boris", 5))\n'
             "conn.commit()                       # save the changes\n"
             "```\n\n"
             "The `?` signs are value placeholders: the database substitutes\n"
@@ -2130,16 +2130,16 @@ TRANSLATIONS: Dict[str, Any] = {
             '  "name, grade");\n'
             "- returns the number of records in the table.\n\n"
             "```python\n"
-            'create_table([["Ann", 5], ["Boris", 4]])  # 2\n'
+            'create_table([["Grisha", 5], ["Boris", 4]])  # 2\n'
             "create_table([])                           # 0\n"
             "```\n\n"
             "The number of records is easy to get with the query\n"
             "`SELECT COUNT(*) FROM students`."
         ),
         "tests": [
-            {"args": [[["Ann", 5], ["Boris", 4]]], "expected": 2},
+            {"args": [[["Grisha", 5], ["Boris", 4]]], "expected": 2},
             {"args": [[]], "expected": 0},
-            {"args": [[["Vera", 5], ["Grisha", 3], ["Dasha", 4]]], "expected": 3},
+            {"args": [[["Sonya", 5], ["Vlad", 3], ["Ilya", 4]]], "expected": 3},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2171,16 +2171,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "`rows` and return the grade of the student named `name`. If that\n"
             "name is not in the table - return `None`.\n\n"
             "```python\n"
-            'find_grade([["Ann", 5], ["Boris", 4]], "Boris")  # 4\n'
-            'find_grade([["Ann", 5]], "Olga")                  # None\n'
+            'find_grade([["Kolya", 5], ["Sonya", 4]], "Sonya")  # 4\n'
+            'find_grade([["Kolya", 5]], "Vera")                  # None\n'
             "```\n\n"
             "You will need `WHERE name = ?` and the `fetchone()` method, which\n"
             "returns the first found row or `None`."
         ),
         "tests": [
-            {"args": [[["Ann", 5], ["Boris", 4]], "Boris"], "expected": 4},
-            {"args": [[["Ann", 5]], "Olga"], "expected": None},
-            {"args": [[["Dasha", 3]], "Dasha"], "expected": 3},
+            {"args": [[["Kolya", 5], ["Sonya", 4]], "Sonya"], "expected": 4},
+            {"args": [[["Kolya", 5]], "Vera"], "expected": None},
+            {"args": [[["Ilya", 3]], "Ilya"], "expected": 3},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2212,8 +2212,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "and return the list of names starting with the letter `letter`,\n"
             "sorted alphabetically.\n\n"
             "```python\n"
-            'names_starting([["Ann", 5], ["Boris", 4], ["Adam", 3]], "A")\n'
-            "# ['Adam', 'Ann']\n"
+            'names_starting([["Vera", 5], ["Boris", 4], ["Vlad", 3]], "V")\n'
+            "# ['Vera', 'Vlad']\n"
             "```\n\n"
             "Build the pattern for `LIKE` from the letter and a percent sign:\n"
             '`letter + "%"` means "starts with this letter". The order is set\n'
@@ -2221,11 +2221,11 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Adam", 3]], "A"],
-                "expected": ["Adam", "Ann"],
+                "args": [[["Vera", 5], ["Boris", 4], ["Vlad", 3]], "V"],
+                "expected": ["Vera", "Vlad"],
             },
-            {"args": [[["Ann", 5], ["Boris", 4]], "B"], "expected": ["Boris"]},
-            {"args": [[["Ann", 5]], "C"], "expected": []},
+            {"args": [[["Vera", 5], ["Boris", 4]], "B"], "expected": ["Boris"]},
+            {"args": [[["Vera", 5]], "K"], "expected": []},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2260,8 +2260,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "return the grade that occurs most often. If frequencies are\n"
             "equal, return the smaller grade.\n\n"
             "```python\n"
-            'most_common_grade([["Ann", 5], ["Boris", 4], ["Vera", 5]])  # 5\n'
-            'most_common_grade([["Ann", 3], ["Boris", 4]])                # 3\n'
+            'most_common_grade([["Boris", 5], ["Ilya", 4], ["Sonya", 5]])  # 5\n'
+            'most_common_grade([["Boris", 3], ["Ilya", 4]])                # 3\n'
             "```\n\n"
             "Group the rows by grade: `GROUP BY grade`, count each group with\n"
             "`COUNT(*)`, sort by frequency descending and by the grade itself\n"
@@ -2269,12 +2269,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 5]]],
+                "args": [[["Boris", 5], ["Ilya", 4], ["Sonya", 5]]],
                 "expected": 5,
             },
-            {"args": [[["Ann", 3], ["Boris", 4]]], "expected": 3},
+            {"args": [[["Boris", 3], ["Ilya", 4]]], "expected": 3},
             {
-                "args": [[["Ann", 4], ["Boris", 3], ["Vera", 4], ["Grisha", 3]]],
+                "args": [[["Boris", 4], ["Ilya", 3], ["Sonya", 4], ["Kolya", 3]]],
                 "expected": 3,
             },
         ],
@@ -2311,7 +2311,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`, insert the records and\n"
             "return the sum of all grades.\n\n"
             "```python\n"
-            'sum_grades([["Ann", 5], ["Boris", 4]])  # 9\n'
+            'sum_grades([["Ilya", 5], ["Dasha", 4]])  # 9\n'
             "sum_grades([])                           # 0\n"
             "```\n\n"
             "The aggregate `SUM(grade)` adds up all the values of the column.\n"
@@ -2319,8 +2319,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "return that case as `0`."
         ),
         "tests": [
-            {"args": [[["Ann", 5], ["Boris", 4]]], "expected": 9},
-            {"args": [[["Ann", 5], ["Boris", 4], ["Vera", 3]]], "expected": 12},
+            {"args": [[["Ilya", 5], ["Dasha", 4]]], "expected": 9},
+            {"args": [[["Ilya", 5], ["Dasha", 4], ["Sonya", 3]]], "expected": 12},
             {"args": [[]], "expected": 0},
         ],
         "solution": (
@@ -2355,19 +2355,19 @@ TRANSLATIONS: Dict[str, Any] = {
             "records and return the number of names starting with the\n"
             "letter `letter`.\n\n"
             "```python\n"
-            'count_names([["Ann", 5], ["Boris", 4], ["Arkady", 3]], "A")\n'
+            'count_names([["Vera", 5], ["Boris", 4], ["Vlad", 3]], "V")\n'
             "# 2\n"
-            'count_names([["Ann", 5]], "B")  # 0\n'
+            'count_names([["Anna", 5]], "B")  # 0\n'
             "```\n\n"
             'The pattern `letter + "%"` is substituted into `LIKE ?`, and\n'
             "`COUNT(*)` helps count the matching rows."
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Arkady", 3]], "A"],
+                "args": [[["Vera", 5], ["Boris", 4], ["Vlad", 3]], "V"],
                 "expected": 2,
             },
-            {"args": [[["Ann", 5]], "B"], "expected": 0},
+            {"args": [[["Anna", 5]], "B"], "expected": 0},
             {"args": [[["Boris", 3], ["Vera", 4]], "B"], "expected": 1},
         ],
         "solution": (
@@ -2423,18 +2423,18 @@ TRANSLATIONS: Dict[str, Any] = {
             "highest score to the lowest. If there are fewer than `n`\n"
             "students, return them all.\n\n"
             "```python\n"
-            'top_names([["Ann", 4], ["Boris", 5], ["Vera", 3]], 2)\n'
-            "# ['Boris', 'Ann']\n"
+            'top_names([["Vlad", 4], ["Sonya", 5], ["Vlad", 3]], 2)\n'
+            "# ['Sonya', 'Vlad']\n"
             "```\n\n"
             "You need `ORDER BY grade DESC` and `LIMIT ?`."
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5], ["Vera", 3]], 2],
-                "expected": ["Boris", "Ann"],
+                "args": [[["Vlad", 4], ["Sonya", 5], ["Vlad", 3]], 2],
+                "expected": ["Sonya", "Vlad"],
             },
-            {"args": [[["Ann", 5]], 3], "expected": ["Ann"]},
-            {"args": [[["Ann", 4], ["Boris", 5]], 0], "expected": []},
+            {"args": [[["Vlad", 5]], 3], "expected": ["Vlad"]},
+            {"args": [[["Vlad", 4], ["Sonya", 5]], 0], "expected": []},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2469,15 +2469,15 @@ TRANSLATIONS: Dict[str, Any] = {
             "return the class average score, rounded to one decimal place\n"
             "(`round(x, 1)`). If the table is empty - return `0`.\n\n"
             "```python\n"
-            'average_grade([["Ann", 5], ["Boris", 4]])  # 4.5\n'
+            'average_grade([["Anna", 5], ["Olya", 4]])  # 4.5\n'
             "average_grade([])                           # 0\n"
             "```\n\n"
             "Note: `AVG` over an empty table returns `NULL`, which becomes\n"
             "`None` in Python - this case must be handled."
         ),
         "tests": [
-            {"args": [[["Ann", 5], ["Boris", 4]]], "expected": 4.5},
-            {"args": [[["Ann", 5], ["Boris", 4], ["Vera", 5]]], "expected": 4.7},
+            {"args": [[["Anna", 5], ["Olya", 4]]], "expected": 4.5},
+            {"args": [[["Anna", 5], ["Olya", 4], ["Ilya", 5]]], "expected": 4.7},
             {"args": [[]], "expected": 0},
         ],
         "solution": (
@@ -2512,19 +2512,19 @@ TRANSLATIONS: Dict[str, Any] = {
             "and return the number of students whose score is not less than\n"
             "`min_grade`.\n\n"
             "```python\n"
-            'count_above([["Ann", 5], ["Boris", 4], ["Vera", 3]], 4)  # 2\n'
-            'count_above([["Ann", 2]], 5)                              # 0\n'
+            'count_above([["Vlad", 5], ["Dasha", 4], ["Kolya", 3]], 4)  # 2\n'
+            'count_above([["Vlad", 2]], 5)                              # 0\n'
             "```\n\n"
             'The condition "not less" is written in SQL as `>=`, and `COUNT(*)`\n'
             "helps count the rows."
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 3]], 4],
+                "args": [[["Vlad", 5], ["Dasha", 4], ["Kolya", 3]], 4],
                 "expected": 2,
             },
-            {"args": [[["Ann", 2]], 5], "expected": 0},
-            {"args": [[["Ann", 5], ["Boris", 5]], 5], "expected": 2},
+            {"args": [[["Vlad", 2]], 5], "expected": 0},
+            {"args": [[["Vlad", 5], ["Dasha", 5]], 5], "expected": 2},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2555,8 +2555,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`, insert the records and\n"
             "return the tuple `(minimum grade, maximum grade)`.\n\n"
             "```python\n"
-            'grade_range([["Ann", 4], ["Boris", 5], ["Vera", 3]])  # (3, 5)\n'
-            'grade_range([["Ann", 4]])                              # (4, 4)\n'
+            'grade_range([["Ilya", 4], ["Boris", 5], ["Vlad", 3]])  # (3, 5)\n'
+            'grade_range([["Ilya", 4]])                              # (4, 4)\n'
             "```\n\n"
             "Both values can be fetched with one query:\n"
             "`SELECT MIN(grade), MAX(grade) FROM students` returns a row with\n"
@@ -2564,12 +2564,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5], ["Vera", 3]]],
+                "args": [[["Ilya", 4], ["Boris", 5], ["Vlad", 3]]],
                 "expected": (3, 5),
             },
-            {"args": [[["Ann", 4]]], "expected": (4, 4)},
+            {"args": [[["Ilya", 4]]], "expected": (4, 4)},
             {
-                "args": [[["Ann", 2], ["Boris", 2]]],
+                "args": [[["Ilya", 2], ["Boris", 2]]],
                 "expected": (2, 2),
             },
         ],
@@ -2605,9 +2605,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`, insert the records and\n"
             "return the list of distinct grades - from highest to lowest.\n\n"
             "```python\n"
-            'unique_grades([["Ann", 5], ["Boris", 4], ["Vera", 5]])\n'
+            'unique_grades([["Dasha", 5], ["Dasha", 4], ["Grisha", 5]])\n'
             "# [5, 4]\n"
-            'unique_grades([["Ann", 3]])  # [3]\n'
+            'unique_grades([["Dasha", 3]])  # [3]\n'
             "```\n\n"
             "Duplicates are removed by `DISTINCT`: the query\n"
             "`SELECT DISTINCT grade FROM students ORDER BY grade DESC`\n"
@@ -2615,12 +2615,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 5]]],
+                "args": [[["Dasha", 5], ["Dasha", 4], ["Grisha", 5]]],
                 "expected": [5, 4],
             },
-            {"args": [[["Ann", 3]]], "expected": [3]},
+            {"args": [[["Dasha", 3]]], "expected": [3]},
             {
-                "args": [[["Ann", 4], ["Boris", 3], ["Vera", 4], ["Grisha", 5]]],
+                "args": [[["Dasha", 4], ["Dasha", 3], ["Grisha", 4], ["Olya", 5]]],
                 "expected": [5, 4, 3],
             },
         ],
@@ -2656,8 +2656,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "return the number of students whose grade is strictly greater\n"
             "than the class average.\n\n"
             "```python\n"
-            'grades_above_avg([["Ann", 5], ["Boris", 4], ["Vera", 3]])  # 1\n'
-            'grades_above_avg([["Ann", 4], ["Boris", 4]])                # 0\n'
+            'grades_above_avg([["Ilya", 5], ["Grisha", 4], ["Grisha", 3]])  # 1\n'
+            'grades_above_avg([["Ilya", 4], ["Grisha", 4]])                # 0\n'
             "```\n\n"
             "The average can be used right in the condition: the subquery\n"
             "`WHERE grade > (SELECT AVG(grade) FROM students)` compares each\n"
@@ -2665,12 +2665,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 4], ["Vera", 3]]],
+                "args": [[["Ilya", 5], ["Grisha", 4], ["Grisha", 3]]],
                 "expected": 1,
             },
-            {"args": [[["Ann", 4], ["Boris", 4]]], "expected": 0},
+            {"args": [[["Ilya", 4], ["Grisha", 4]]], "expected": 0},
             {
-                "args": [[["Ann", 5], ["Boris", 3], ["Vera", 3], ["Grisha", 5]]],
+                "args": [[["Ilya", 5], ["Grisha", 3], ["Grisha", 3], ["Olya", 5]]],
                 "expected": 2,
             },
         ],
@@ -2704,13 +2704,13 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "Changing data: UPDATE and DELETE",
         "intro": (
             "Data in a database is not only added but also changed:\n\n"
-            '- `UPDATE students SET grade = 5 WHERE name = "Ann"` -\n'
+            '- `UPDATE students SET grade = 5 WHERE name = "Ilya"` -\n'
             "  change fields of the rows matching the condition;\n"
             "- `DELETE FROM students WHERE grade < 3` - remove rows.\n\n"
             "```python\n"
             "cur.execute(\n"
             '    "UPDATE students SET grade = grade + ? WHERE name = ?",\n'
-            '    (1, "Ann"),\n'
+            '    (1, "Ilya"),\n'
             ")\n"
             "conn.commit()  # changes are committed only after commit\n"
             "```\n\n"
@@ -2729,7 +2729,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "the student named `name` (write it via `UPDATE`) and return the\n"
             "list of grades in insertion order (`ORDER BY id`).\n\n"
             "```python\n"
-            'give_bonus([["Ann", 4], ["Boris", 5]], "Ann", 1)\n'
+            'give_bonus([["Sonya", 4], ["Ilya", 5]], "Sonya", 1)\n'
             "# [5, 5]\n"
             "```\n\n"
             "If the name is not in the table, `UPDATE` changes no rows - this\n"
@@ -2737,14 +2737,14 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5]], "Ann", 1],
+                "args": [[["Sonya", 4], ["Ilya", 5]], "Sonya", 1],
                 "expected": [5, 5],
             },
             {
-                "args": [[["Ann", 4], ["Boris", 4]], "Sonia", 2],
+                "args": [[["Sonya", 4], ["Ilya", 4]], "Sonia", 2],
                 "expected": [4, 4],
             },
-            {"args": [[["Ann", 3]], "Ann", 2], "expected": [5]},
+            {"args": [[["Sonya", 3]], "Sonya", 2], "expected": [5]},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2782,17 +2782,17 @@ TRANSLATIONS: Dict[str, Any] = {
             "score lower than `min_grade` (write it via `DELETE`) and return\n"
             "the list of the remaining names in insertion order.\n\n"
             "```python\n"
-            'remove_weak([["Ann", 5], ["Boris", 3], ["Vera", 4]], 4)\n'
-            "# ['Ann', 'Vera']\n"
+            'remove_weak([["Anna", 5], ["Kolya", 3], ["Anna", 4]], 4)\n'
+            "# ['Anna', 'Anna']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 3], ["Vera", 4]], 4],
-                "expected": ["Ann", "Vera"],
+                "args": [[["Anna", 5], ["Kolya", 3], ["Anna", 4]], 4],
+                "expected": ["Anna", "Anna"],
             },
-            {"args": [[["Ann", 2], ["Boris", 1]], 5], "expected": []},
-            {"args": [[["Ann", 5]], 1], "expected": ["Ann"]},
+            {"args": [[["Anna", 2], ["Kolya", 1]], 5], "expected": []},
+            {"args": [[["Anna", 5]], 1], "expected": ["Anna"]},
         ],
         "solution": (
             "import sqlite3\n"
@@ -2827,21 +2827,21 @@ TRANSLATIONS: Dict[str, Any] = {
             "`new_grade` for the student `name` and return the full list of\n"
             '"name, grade" pairs in insertion order.\n\n'
             "```python\n"
-            'fix_grade([["Ann", 4], ["Boris", 5]], "Ann", 5)\n'
-            "# [('Ann', 5), ('Boris', 5)]\n"
+            'fix_grade([["Dasha", 4], ["Kolya", 5]], "Dasha", 5)\n'
+            "# [('Dasha', 5), ('Kolya', 5)]\n"
             "```\n\n"
             "To get two columns at once, list them in\n"
             "`SELECT name, grade FROM ...`."
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5]], "Ann", 5],
-                "expected": [("Ann", 5), ("Boris", 5)],
+                "args": [[["Dasha", 4], ["Kolya", 5]], "Dasha", 5],
+                "expected": [("Dasha", 5), ("Kolya", 5)],
             },
-            {"args": [[["Ann", 4]], "Olga", 3], "expected": [("Ann", 4)]},
+            {"args": [[["Dasha", 4]], "Anna", 3], "expected": [("Dasha", 4)]},
             {
-                "args": [[["Ann", 3], ["Boris", 2]], "Boris", 4],
-                "expected": [("Ann", 3), ("Boris", 4)],
+                "args": [[["Dasha", 3], ["Kolya", 2]], "Kolya", 4],
+                "expected": [("Dasha", 3), ("Kolya", 4)],
             },
         ],
         "solution": (
@@ -2883,8 +2883,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "at once (one `UPDATE` without `WHERE`), but not above 5: a grade\n"
             "of 5 must stay 5. Return the list of grades in insertion order.\n\n"
             "```python\n"
-            'curve_grades([["Ann", 4], ["Boris", 5]], 1)  # [5, 5]\n'
-            'curve_grades([["Ann", 3]], 2)                 # [5]\n'
+            'curve_grades([["Vlad", 4], ["Vlad", 5]], 1)  # [5, 5]\n'
+            'curve_grades([["Vlad", 3]], 2)                 # [5]\n'
             "```\n\n"
             "The upper limit is provided by the SQL function `MIN`: the entry\n"
             "`SET grade = MIN(grade + ?, 5)` returns the smaller of the two\n"
@@ -2893,12 +2893,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5]], 1],
+                "args": [[["Vlad", 4], ["Vlad", 5]], 1],
                 "expected": [5, 5],
             },
-            {"args": [[["Ann", 3]], 2], "expected": [5]},
+            {"args": [[["Vlad", 3]], 2], "expected": [5]},
             {
-                "args": [[["Ann", 2], ["Boris", 3], ["Vera", 4]], 1],
+                "args": [[["Vlad", 2], ["Vlad", 3], ["Kolya", 4]], 1],
                 "expected": [3, 4, 5],
             },
         ],
@@ -2939,22 +2939,22 @@ TRANSLATIONS: Dict[str, Any] = {
             "name `old` with `new` and return the list of names in insertion\n"
             "order.\n\n"
             "```python\n"
-            'rename_student([["Ann", 4], ["Boris", 5]], "Ann", "Anna")\n'
-            "# ['Anna', 'Boris']\n"
-            'rename_student([["Ann", 4]], "Olga", "Oksana")  # [\'Ann\']\n'
+            'rename_student([["Ilya", 4], ["Vera", 5]], "Ilya", "Ilyaa")\n'
+            "# ['Ilyaa', 'Vera']\n"
+            'rename_student([["Ilya", 4]], "Olya", "Grisha")  # [\'Ilya\']\n'
             "```\n\n"
             "If the name `old` is not in the table, `UPDATE` changes no\n"
             "rows - no error is raised."
         ),
         "tests": [
             {
-                "args": [[["Ann", 4], ["Boris", 5]], "Ann", "Anna"],
-                "expected": ["Anna", "Boris"],
+                "args": [[["Ilya", 4], ["Vera", 5]], "Ilya", "Ilyaa"],
+                "expected": ["Ilyaa", "Vera"],
             },
-            {"args": [[["Ann", 4]], "Olga", "Oksana"], "expected": ["Ann"]},
+            {"args": [[["Ilya", 4]], "Olya", "Grisha"], "expected": ["Ilya"]},
             {
-                "args": [[["Ann", 3], ["Boris", 2]], "Boris", "Vlad"],
-                "expected": ["Ann", "Vlad"],
+                "args": [[["Ilya", 3], ["Vera", 2]], "Vera", "Boris"],
+                "expected": ["Ilya", "Boris"],
             },
         ],
         "solution": (
@@ -2993,8 +2993,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "whose name is in the list `names`. Return the names of the\n"
             "remaining students in insertion order.\n\n"
             "```python\n"
-            'remove_named([["Ann", 5], ["Boris", 3], ["Vera", 4]],\n'
-            "             [\"Boris\"])  # ['Ann', 'Vera']\n"
+            'remove_named([["Anna", 5], ["Boris", 3], ["Dasha", 4]],\n'
+            "             [\"Boris\"])  # ['Anna', 'Dasha']\n"
             "```\n\n"
             'The condition "name in a list" in SQL is `IN`: the query\n'
             "`DELETE FROM students WHERE name IN (?, ?)` deletes both rows.\n"
@@ -3004,14 +3004,14 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["Ann", 5], ["Boris", 3], ["Vera", 4]], ["Boris"]],
-                "expected": ["Ann", "Vera"],
+                "args": [[["Anna", 5], ["Boris", 3], ["Dasha", 4]], ["Boris"]],
+                "expected": ["Anna", "Dasha"],
             },
             {
-                "args": [[["Ann", 5], ["Boris", 3], ["Vera", 4]], ["Ann", "Vera"]],
+                "args": [[["Anna", 5], ["Boris", 3], ["Dasha", 4]], ["Anna", "Dasha"]],
                 "expected": ["Boris"],
             },
-            {"args": [[["Ann", 5]], ["Olga"]], "expected": ["Ann"]},
+            {"args": [[["Anna", 5]], ["Sonya"]], "expected": ["Anna"]},
         ],
         "solution": (
             "import sqlite3\n"
@@ -4131,8 +4131,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             "import json\n"
             "\n"
-            'text = json.dumps({"name": "Ann", "age": 13})\n'
-            '# \'{"name": "Ann", "age": 13}\'\n'
+            'text = json.dumps({"name": "Sonya", "age": 13})\n'
+            '# \'{"name": "Sonya", "age": 13}\'\n'
             "data = json.loads(text)   # a dict again\n"
             "```\n\n"
             '`dumps` ("dump string") turns a Python object into a string,\n'
@@ -4385,18 +4385,18 @@ TRANSLATIONS: Dict[str, Any] = {
             'with open("marks.csv", "w", encoding="utf-8", newline="") as f:\n'
             "    writer = csv.writer(f)\n"
             '    writer.writerow(["Name", "Score"])\n'
-            '    writer.writerow(["Ann", 5])\n'
+            '    writer.writerow(["Anna", 5])\n'
             "\n"
             'with open("marks.csv", "r", encoding="utf-8", newline="") as f:\n'
             "    for row in csv.reader(f):\n"
-            "        print(row)   # ['Name', 'Score'], ['Ann', '5']\n"
+            "        print(row)   # ['Name', 'Score'], ['Anna', '5']\n"
             "```\n\n"
             'Important: open CSV files with `newline=""`, otherwise on Windows\n'
             "empty lines appear between rows. `csv.writer` writes lists,\n"
             "`csv.reader` reads lists of strings (numbers arrive as strings!\n"
             "convert them with `int(row[1])`). For tables with a header,\n"
             "`csv.DictReader` is more convenient - rows become dicts like\n"
-            '`{"Name": "Ann", "Score": "5"}`.\n\n'
+            '`{"Name": "Anna", "Score": "5"}`.\n\n'
             "Let us parse and build CSV strings: the same module works with\n"
             "strings via `io.StringIO`."
         ),
@@ -4409,7 +4409,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "the end. Convert values to strings (`str`).\n\n"
             "```python\n"
             'to_csv_row(["Name", "Score"])   # \'Name,Score\\n\'\n'
-            "to_csv_row([\"Ann\", 5])          # 'Ann,5\\n'\n"
+            "to_csv_row([\"Vlad\", 5])          # 'Vlad,5\\n'\n"
             "to_csv_row([])                  # '\\n'\n"
             "```"
         ),
@@ -4418,7 +4418,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"args": [["Name", "Score"]], "expected": "Name,Score\n"},
-            {"args": [["Ann", 5]], "expected": "Ann,5\n"},
+            {"args": [["Vlad", 5]], "expected": "Vlad,5\n"},
             {"args": [[]], "expected": "\n"},
         ],
     },
@@ -4430,7 +4430,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "separator is a comma; strip whitespace from each value (`strip`).\n\n"
             "```python\n"
             "parse_csv_line(\"Name,Score\")      # ['Name', 'Score']\n"
-            "parse_csv_line(\"Ann , 5\")         # ['Ann', '5']\n"
+            "parse_csv_line(\"Grisha , 5\")         # ['Grisha', '5']\n"
             "parse_csv_line(\"\")                # ['']\n"
             "```\n\n"
             "An empty string gives a list of one empty value - that is how\n"
@@ -4441,7 +4441,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"args": ["Name,Score"], "expected": ["Name", "Score"]},
-            {"args": ["Ann , 5"], "expected": ["Ann", "5"]},
+            {"args": ["Grisha , 5"], "expected": ["Grisha", "5"]},
             {"args": [""], "expected": [""]},
             {"args": ["a,b,c"], "expected": ["a", "b", "c"]},
         ],
@@ -4479,22 +4479,22 @@ TRANSLATIONS: Dict[str, Any] = {
             "convert them (`float`); skip an empty value; skip a non-numeric\n"
             'one (`"n/a"`) too (catch `ValueError`).\n\n'
             "```python\n"
-            'column_sum([["Ann", "5"], ["Bob", "4"]], 1)   # 9.0\n'
-            'column_sum([["Ann", "5"], ["Bob", "n/a"]], 1) # 5.0\n'
+            'column_sum([["Anna", "5"], ["Bob", "4"]], 1)   # 9.0\n'
+            'column_sum([["Anna", "5"], ["Bob", "n/a"]], 1) # 5.0\n'
             "column_sum([], 0)                              # 0.0\n"
             "```"
         ),
         "tests": [
             {
-                "args": [[["Ann", "5"], ["Bob", "4"]], 1],
+                "args": [[["Anna", "5"], ["Bob", "4"]], 1],
                 "expected": 9.0,
             },
             {
-                "args": [[["Ann", "5"], ["Bob", "n/a"]], 1],
+                "args": [[["Anna", "5"], ["Bob", "n/a"]], 1],
                 "expected": 5.0,
             },
             {
-                "args": [[["Ann", ""], ["Bob", "2.5"]], 1],
+                "args": [[["Anna", ""], ["Bob", "2.5"]], 1],
                 "expected": 2.5,
             },
             {"args": [[], 0], "expected": 0.0},
@@ -4538,7 +4538,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "def greet(name):\n"
             '    return "Hello, " + name\n'
             "\n"
-            "greet(\"Ann\")   # 'HELLO, ANN'\n"
+            "greet(\"Anna\")   # 'HELLO, ANN'\n"
             "```\n\n"
             "The syntax `@shout` is the same as `greet = shout(greet)`. The\n"
             "wrapper takes `*args, **kwargs` and forwards them - so the\n"
@@ -4597,7 +4597,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "def greet(name):\n"
             '    return "Hello, " + name\n'
             "\n"
-            "greet(\"Ann\")     # 'HELLO, ANN'\n"
+            "greet(\"Sonya\")     # 'HELLO, SONYA'\n"
             "@uppercase_result\n"
             "def square(n):\n"
             "    return n * n\n"
@@ -4606,7 +4606,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "Type check: `isinstance(result, str)`."
         ),
         "tests": [
-            {"args": ["Ann"], "expected": "HELLO, ANN"},
+            {"args": ["Sonya"], "expected": "HELLO, SONYA"},
             {"args": ["bob"], "expected": "HELLO, BOB"},
         ],
         "solution": (
@@ -5123,4 +5123,95 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l40t2": "add returns False when not self.active; __enter__ sets active = True, __exit__ - False and items = []. collect_two returns [inside, collector.add(b)] after the block.",
     "hint.l40t3": "try: yield except Exception: pass under @contextmanager. safe_divide: with suppress_errors(): return a / b; after the block return 'error'.",
     "hint.l40t4": "json.loads in try/except ValueError; sorted(scores, reverse=True)[:3]; empty or broken JSON - 'Top-3: -', else 'Top-3: ' + ', '.join(str(s) ...).",
+    # ---------------------------------------------------------------- lesson 41
+    "lesson.l41": {
+        "title": "Mini projects",
+        "intro": (
+            "Three short integrative tasks: dictionaries, sorting, and strings.\n"
+            "Student names match the rest of the course.\n\n"
+            "This is a **bonus** lesson: not required for the certificate, but\n"
+            "useful before your own projects."
+        ),
+    },
+    "task.l41t1": {
+        "title": "Class journal",
+        "statement": (
+            "Implement `class_journal(records)` where `records` is a list of\n"
+            "tuples `(name, grade)`. Return a dict mapping each name to the\n"
+            "list of that student's grades (in order of appearance).\n\n"
+            "```python\n"
+            'class_journal([("Anna", 5), ("Boris", 4), ("Anna", 3)])\n'
+            '# {"Anna": [5, 3], "Boris": [4]}\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("Anna", 5), ("Boris", 4), ("Anna", 3)]],
+                "expected": {"Anna": [5, 3], "Boris": [4]},
+            },
+            {"args": [[("Vlad", 5)]], "expected": {"Vlad": [5]}},
+            {"args": [[]], "expected": {}},
+        ],
+        "solution": (
+            "def class_journal(records):\n"
+            "    journal = {}\n"
+            "    for name, grade in records:\n"
+            "        journal.setdefault(name, []).append(grade)\n"
+            "    return journal\n"
+        ),
+    },
+    "task.l41t2": {
+        "title": "Honor roll",
+        "statement": (
+            "Implement `honor_roll(records, min_grade)`. Given `(name, grade)`\n"
+            "tuples, return a **sorted** list of names with grade **at least**\n"
+            "`min_grade` (each name at most once).\n\n"
+            "```python\n"
+            'honor_roll([("Vlad", 5), ("Ilya", 3), ("Vlad", 4)], 4)\n'
+            "# ['Vlad']\n"
+            'honor_roll([("Kolya", 4), ("Vlad", 5)], 4)  # [\'Kolya\', \'Vlad\']\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("Vlad", 5), ("Ilya", 3), ("Vlad", 4)], 4],
+                "expected": ["Vlad"],
+            },
+            {
+                "args": [[("Kolya", 4), ("Vlad", 5)], 4],
+                "expected": ["Kolya", "Vlad"],
+            },
+            {"args": [[("Vera", 2)], 5], "expected": []},
+        ],
+        "solution": (
+            "def honor_roll(records, min_grade):\n"
+            "    names = {name for name, grade in records if grade >= min_grade}\n"
+            "    return sorted(names)\n"
+        ),
+    },
+    "task.l41t3": {
+        "title": "Export to CSV",
+        "statement": (
+            "Implement `export_grades(records)`: turn a list of `(name, grade)`\n"
+            "into one CSV string **without a header**: lines `name,grade`\n"
+            "separated by `\\n`. Names follow first appearance in `records`.\n\n"
+            "```python\n"
+            'export_grades([("Vlad", 5), ("Kolya", 4)])\n'
+            "# 'Vlad,5\\nKolya,4\\n'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[("Vlad", 5), ("Kolya", 4)]], "expected": "Vlad,5\nKolya,4\n"},
+            {"args": [[("Dashaa", 3)]], "expected": "Dashaa,3\n"},
+            {"args": [[]], "expected": ""},
+        ],
+        "solution": (
+            "def export_grades(records):\n"
+            "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
+            "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+        ),
+    },
+    "hint.l41t1": "Dict of lists: journal.setdefault(name, []).append(grade) in a loop.",
+    "hint.l41t2": "Set of names with grade >= min_grade, then return sorted(names).",
+    "hint.l41t3": "Lines f'{name},{grade}', join with '\\n', add trailing '\\n' if non-empty.",
 }

@@ -22,6 +22,7 @@ from .functions import LESSONS_16_21
 from .loops_collections import LESSONS_8_15
 from .network_os import LESSONS_32_34
 from .oop import LESSONS_22_25
+from .projects import LESSONS_41
 from .sql import LESSONS_26_28
 
 #: Все уроки курса по порядку.
@@ -35,10 +36,22 @@ LESSONS: List[Dict[str, Any]] = (
     + LESSONS_32_34
     + LESSONS_35_37
     + LESSONS_38_40
+    + LESSONS_41
 )
 
-#: Общее количество задач в курсе.
+#: Бонусные задачи (не нужны для сертификата).
+BONUS_LESSON_IDS = frozenset({"l41"})
+BONUS_TASK_IDS = frozenset(
+    task["id"]
+    for lesson in LESSONS
+    if lesson["id"] in BONUS_LESSON_IDS
+    for task in lesson["tasks"]
+)
+
+#: Общее количество задач (включая бонус).
 TOTAL_TASKS = sum(len(lesson["tasks"]) for lesson in LESSONS)
+#: Задачи основного курса — для сертификата и достижения «курс пройден».
+CORE_TOTAL_TASKS = TOTAL_TASKS - len(BONUS_TASK_IDS)
 
 
 def task_by_id(task_id: str) -> Optional[Dict[str, Any]]:
@@ -70,8 +83,9 @@ def lesson_unlocked(lesson: Dict[str, Any], lesson_index: int, solved_ids: List[
 
 
 def course_completed(solved_ids: List[str]) -> bool:
-    """Пройден ли весь курс."""
-    return len(solved_ids) >= TOTAL_TASKS
+    """Пройден ли основной курс (бонусный урок l41 не обязателен)."""
+    core_solved = sum(1 for task_id in solved_ids if task_id not in BONUS_TASK_IDS)
+    return core_solved >= CORE_TOTAL_TASKS
 
 
 def next_unsolved_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
@@ -115,6 +129,9 @@ def random_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
 
 
 __all__ = [
+    "BONUS_LESSON_IDS",
+    "BONUS_TASK_IDS",
+    "CORE_TOTAL_TASKS",
     "LESSONS",
     "TOTAL_TASKS",
     "course_completed",

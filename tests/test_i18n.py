@@ -230,13 +230,13 @@ def test_cli_language_flag_changes_output():
     with redirect_stdout(buffer):
         cli.main(["--lessons", "--language", "en"])
     text_en = buffer.getvalue()
-    assert "Lessons: 40" in text_en
+    assert "Lessons: 41" in text_en
 
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         cli.main(["--lessons", "--language", "ru"])
     text_ru = buffer.getvalue()
-    assert "Уроков: 40" in text_ru
+    assert "Уроков: 41" in text_ru
 
     buffer = io.StringIO()
     with redirect_stdout(buffer):

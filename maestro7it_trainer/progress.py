@@ -17,8 +17,8 @@ from .i18n import DEFAULT_LANGUAGE, LANGUAGES, detect_system_language, t
 from .theme_mode import DEFAULT_DARK_FROM, DEFAULT_DARK_TO, MODE_MANUAL, parse_schedule
 
 #: Таблица уровней: (порог XP, ключ названия уровня в i18n).
-#: В курсе 4270 XP базовых и до 7110 XP с бонусами за первую попытку:
-#: полное прохождение курса (4270 XP) достигает уровня "Маэстро".
+#: В курсе 4370 XP базовых (все 145 задач) и бонус за первую попытку;
+#: полное core-прохождение (142 задачи, 4270 XP) тоже достигает "Маэстро".
 LEVELS: List[Tuple[int, str]] = [
     (0, "level_novice"),
     (100, "level_student"),

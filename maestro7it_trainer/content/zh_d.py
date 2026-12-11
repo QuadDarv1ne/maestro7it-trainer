@@ -297,7 +297,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "\n"
             "```python\n"
             "to_csv_row(['姓名', '分数'])   # '姓名,分数\\n'\n"
-            "to_csv_row(['安雅', 5])        # '安雅,5\\n'\n"
+            "to_csv_row(['弗拉德', 5])        # '弗拉德,5\\n'\n"
             "to_csv_row([])                # '\\n'\n"
             "```"
         ),
@@ -306,7 +306,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"args": [["姓名", "分数"]], "expected": "姓名,分数\n"},
-            {"args": [["安雅", 5]], "expected": "安雅,5\n"},
+            {"args": [["弗拉德", 5]], "expected": "弗拉德,5\n"},
             {"args": [[]], "expected": "\n"},
         ],
     },
@@ -318,7 +318,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "\n"
             "```python\n"
             "parse_csv_line('姓名,分数')      # ['姓名', '分数']\n"
-            "parse_csv_line('安雅 , 5')       # ['安雅', '5']\n"
+            "parse_csv_line('格里沙 , 5')       # ['格里沙', '5']\n"
             "parse_csv_line('')              # ['']\n"
             "```\n"
             "\n"
@@ -329,7 +329,7 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {"args": ["姓名,分数"], "expected": ["姓名", "分数"]},
-            {"args": ["安雅 , 5"], "expected": ["安雅", "5"]},
+            {"args": ["格里沙 , 5"], "expected": ["格里沙", "5"]},
             {"args": [""], "expected": [""]},
             {"args": ["a,b,c"], "expected": ["a", "b", "c"]},
         ],
@@ -366,22 +366,22 @@ TRANSLATIONS: Dict[str, Any] = {
             "也跳过（捕获 `ValueError`）。\n"
             "\n"
             "```python\n"
-            "column_sum([['安雅', '5'], ['鲍里斯', '4']], 1)   # 9.0\n"
-            "column_sum([['安雅', '5'], ['鲍里斯', '不适用']], 1) # 5.0\n"
+            "column_sum([['安雅', '5'], ['薇拉', '4']], 1)   # 9.0\n"
+            "column_sum([['安雅', '5'], ['薇拉', '不适用']], 1) # 5.0\n"
             "column_sum([], 0)                              # 0.0\n"
             "```"
         ),
         "tests": [
             {
-                "args": [[["安雅", "5"], ["鲍里斯", "4"]], 1],
+                "args": [[["安雅", "5"], ["薇拉", "4"]], 1],
                 "expected": 9.0,
             },
             {
-                "args": [[["安雅", "5"], ["鲍里斯", "不适用"]], 1],
+                "args": [[["安雅", "5"], ["薇拉", "不适用"]], 1],
                 "expected": 5.0,
             },
             {
-                "args": [[["安雅", ""], ["鲍里斯", "2.5"]], 1],
+                "args": [[["安雅", ""], ["薇拉", "2.5"]], 1],
                 "expected": 2.5,
             },
             {"args": [[], 0], "expected": 0.0},
@@ -425,7 +425,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "def greet(name):\n"
             "    return '你好, ' + name\n"
             "\n"
-            "greet('安娜')   # '你好, 安娜'.upper()\n"
+            "greet('安雅')   # '你好, 安雅'.upper()\n"
             "```\n"
             "\n"
             "写法 `@shout` 等价于 `greet = shout(greet)`。包装函数接受 `*args, **kwargs`\n"
@@ -483,7 +483,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "def greet(name):\n"
             "    return '你好, ' + name\n"
             "\n"
-            "greet('安娜')     # '你好, 安娜'.upper()\n"
+            "greet('奥莉')     # '你好, 奥莉'.upper()\n"
             "@uppercase_result\n"
             "def square(n):\n"
             "    return n * n\n"
@@ -493,7 +493,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "类型检查用：`isinstance(result, str)`。"
         ),
         "tests": [
-            {"args": ["安娜"], "expected": "你好, 安娜".upper()},
+            {"args": ["奥莉"], "expected": "你好, 奥莉".upper()},
             {"args": ["鲍勃"], "expected": "你好, 鲍勃".upper()},
         ],
         "solution": (
@@ -1003,4 +1003,88 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l40t2": "not self.active 时 add 返回 False；__enter__ 设 active = True，__exit__ 设 False 并清空 items = []。collect_two 在块外返回 [inside, collector.add(b)]。",
     "hint.l40t3": "@contextmanager 下面写 try: yield except Exception: pass。safe_divide：with suppress_errors(): return a / b；块后 return '错误'。",
     "hint.l40t4": "json.loads 放在 try/except ValueError 里；sorted(scores, reverse=True)[:3]；空或坏 JSON——'前3: -'，否则 '前3: ' + ', '.join(str(s) ...)。",
+    "lesson.l41": {
+        "title": "小项目",
+        "intro": (
+            "三道综合小题：字典、排序和字符串。学生姓名与课程其他部分一致。\n\n"
+            "这是**Bonus**课：证书不强制要求，但有助于巩固所学。"
+        ),
+    },
+    "task.l41t1": {
+        "title": "班级花名册",
+        "statement": (
+            "实现 `class_journal(records)`，`records` 是 `(姓名, 分数)` 元组列表。\n"
+            "返回字典：姓名 → 该生所有分数的列表（按出现顺序）。\n\n"
+            "```python\n"
+            'class_journal([("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)])\n'
+            '# {"阿妮娅": [5, 3], "鲍里斯": [4]}\n'
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)]],
+                "expected": {"阿妮娅": [5, 3], "鲍里斯": [4]},
+            },
+            {"args": [[("弗拉德", 5)]], "expected": {"弗拉德": [5]}},
+            {"args": [[]], "expected": {}},
+        ],
+        "solution": (
+            "def class_journal(records):\n"
+            "    journal = {}\n"
+            "    for name, grade in records:\n"
+            "        journal.setdefault(name, []).append(grade)\n"
+            "    return journal\n"
+        ),
+    },
+    "task.l41t2": {
+        "title": "优等生名单",
+        "statement": (
+            "实现 `honor_roll(records, min_grade)`：返回分数 **不低于** `min_grade`\n"
+            "的学生姓名的**排序**列表（每个姓名至多一次）。\n\n"
+            "```python\n"
+            'honor_roll([("弗拉德", 5), ("伊利亚", 3), ("弗拉德", 4)], 4)\n'
+            "# ['弗拉德']\n"
+            "```"
+        ),
+        "tests": [
+            {
+                "args": [[("弗拉德", 5), ("伊利亚", 3), ("弗拉德", 4)], 4],
+                "expected": ["弗拉德"],
+            },
+            {
+                "args": [[("科利亚", 4), ("弗拉德", 5)], 4],
+                "expected": ["弗拉德", "科利亚"],
+            },
+            {"args": [[("薇拉", 2)], 5], "expected": []},
+        ],
+        "solution": (
+            "def honor_roll(records, min_grade):\n"
+            "    names = {name for name, grade in records if grade >= min_grade}\n"
+            "    return sorted(names)\n"
+        ),
+    },
+    "task.l41t3": {
+        "title": "导出 CSV",
+        "statement": (
+            "实现 `export_grades(records)`：把 `(姓名, 分数)` 列表变成一行行 CSV\n"
+            "字符串（无表头），格式 `姓名,分数`，用 `\\n` 分隔，保留首次出现顺序。\n\n"
+            "```python\n"
+            'export_grades([("弗拉德", 5), ("科利亚", 4)])\n'
+            "# '弗拉德,5\\n科利亚,4\\n'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[("弗拉德", 5), ("科利亚", 4)]], "expected": "弗拉德,5\n科利亚,4\n"},
+            {"args": [[("达莎", 3)]], "expected": "达莎,3\n"},
+            {"args": [[]], "expected": ""},
+        ],
+        "solution": (
+            "def export_grades(records):\n"
+            "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
+            "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+        ),
+    },
+    "hint.l41t1": "字典里列表：循环里 journal.setdefault(姓名, []).append(分数)。",
+    "hint.l41t2": "用集合收集分数 >= min_grade 的姓名，再 sorted()。",
+    "hint.l41t3": "f'{姓名},{分数}' 拼行，用 '\\n' 连接，非空时末尾加 '\\n'。",
 }

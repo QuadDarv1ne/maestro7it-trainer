@@ -18,7 +18,7 @@ from typing import List, Optional
 from rich.cells import cell_len
 
 from . import __author__, __school__, __site__, __title__, __version__
-from .content import LESSONS, TOTAL_TASKS
+from .content import LESSONS, TOTAL_TASKS, course_completed as core_course_completed
 from .i18n import get_language, t
 from .progress import Progress, ProgressStore
 
@@ -47,8 +47,8 @@ def _student_name(store: ProgressStore, name: Optional[str]) -> str:
 
 
 def course_completed(progress: Progress) -> bool:
-    """True, если решены все задачи курса."""
-    return len(progress.solved) >= TOTAL_TASKS
+    """True, если решены все задачи основного курса (бонус l41 не обязателен)."""
+    return core_course_completed(list(progress.solved))
 
 
 def certificate_text(

@@ -32,7 +32,7 @@ import sys
 from typing import List, Optional, Tuple, cast
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
-from .content import LESSONS, TOTAL_TASKS, next_unsolved_task
+from .content import CORE_TOTAL_TASKS, LESSONS, TOTAL_TASKS, next_unsolved_task
 from .content.localized import lesson_title, task_title
 from .difficulty import difficulty_stars
 from .i18n import LANGUAGES, set_language, t
@@ -203,11 +203,18 @@ def _issue_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
 
     progress = store.load()
     if not course_completed(progress):
-        solved = len(progress.solved)
-        remaining = TOTAL_TASKS - solved
+        from .content import BONUS_TASK_IDS
+
+        core_solved = sum(1 for tid in progress.solved if tid not in BONUS_TASK_IDS)
+        remaining = CORE_TOTAL_TASKS - core_solved
         print(t("cli_certificate_not_ready"), file=sys.stderr)
         print(
-            t("cli_certificate_remaining", solved=solved, total=TOTAL_TASKS, remaining=remaining),
+            t(
+                "cli_certificate_remaining",
+                solved=core_solved,
+                total=CORE_TOTAL_TASKS,
+                remaining=remaining,
+            ),
             file=sys.stderr,
         )
         return 1

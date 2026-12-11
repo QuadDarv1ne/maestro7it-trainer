@@ -59,7 +59,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "变量是一个与值关联的名字。符号 `=` 执行赋值：\n"
             "左边是名字，右边是值。\n\n"
             "```python\n"
-            'name = "马克西姆"\n'
+            'name = "达莎"\n'
             "age = 17\n"
             "print(name)\n"
             "```\n\n"
@@ -88,12 +88,12 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "变量 `name` 和 `age` 已经创建。请输出如下形式的字符串：\n\n"
             "```\n"
-            "我叫马克西姆，今年 17 岁\n"
+            "我叫鲍里斯，今年 17 岁\n"
             "```\n\n"
             "要在输出中使用变量，而不是把名字和年龄直接写成文字。"
         ),
-        "tests": [{"stdout": "我叫马克西姆，今年 17 岁\n"}],
-        "solution": ('name = "马克西姆"\nage = 17\nprint("我叫" + name + "，今年", age, "岁")\n'),
+        "tests": [{"stdout": "我叫鲍里斯，今年 17 岁\n"}],
+        "solution": ('name = "鲍里斯"\nage = 17\nprint("我叫" + name + "，今年", age, "岁")\n'),
     },
     "hint.l02t2": '用 f 字符串拼接：f"我叫 {name}，今年 {age} 岁"。',
     "task.l02t3": {
@@ -299,13 +299,13 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "输入名字（字符串）和年龄（数字）。输出一句话：\n\n"
             "```\n"
-            "你好，马克斯！一年后你就 18 岁了。\n"
+            "你好，格里沙！一年后你就 18 岁了。\n"
             "```\n\n"
             "注意结尾的感叹号和句号。"
         ),
         "tests": [
-            {"stdin": "马克斯\n17\n", "stdout": "你好，马克斯！一年后你就 18 岁了。\n"},
-            {"stdin": "安雅\n14\n", "stdout": "你好，安雅！一年后你就 15 岁了。\n"},
+            {"stdin": "格里沙\n17\n", "stdout": "你好，格里沙！一年后你就 18 岁了。\n"},
+            {"stdin": "索妮娅\n14\n", "stdout": "你好，索妮娅！一年后你就 15 岁了。\n"},
         ],
         "solution": (
             "name = input()\n"
@@ -696,14 +696,14 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "列表 `names` 已经创建。输入一个名字。如果它在列表中，\n"
             "输出 `学校学生`，否则输出 `新学生`。\n\n"
-            "示例：输入 `安娜` — 输出 `学校学生`。"
+            "示例：输入 `安雅` — 输出 `学校学生`。"
         ),
         "tests": [
-            {"stdin": "安娜\n", "stdout": "学校学生\n"},
+            {"stdin": "安雅\n", "stdout": "学校学生\n"},
             {"stdin": "彼得\n", "stdout": "新学生\n"},
         ],
         "solution": (
-            'names = ["马克西姆", "安娜", "伊利亚"]\n'
+            'names = ["弗拉德", "安雅", "索妮娅"]\n'
             "name = input()\n"
             "if name in names:\n"
             '    print("学校学生")\n'
@@ -895,8 +895,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "字典（dict）保存“键—值”对。值按键取出，运算符 `in`\n"
             "检查键是否存在：\n\n"
             "```python\n"
-            'student = {"名字": "安娜", "年龄": 15}\n'
-            'print(student["名字"])       # 安娜\n'
+            'student = {"名字": "安雅", "年龄": 15}\n'
+            'print(student["名字"])       # 安雅\n'
             'student["城市"] = "莫斯科"  # 添加了一对\n'
             "```"
         ),
@@ -906,16 +906,16 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "字典 `phones` 已经创建。输入一个名字。如果名字在字典中，\n"
             "输出它的号码，否则输出 `没有该联系人`。\n\n"
-            "示例：输入 `马克西姆` — 输出 `101`，输入 `奥尔加` — 输出\n"
+            "示例：输入 `弗拉德` — 输出 `101`，输入 `奥尔加` — 输出\n"
             "`没有该联系人`。"
         ),
         "tests": [
-            {"stdin": "马克西姆\n", "stdout": "101\n"},
-            {"stdin": "安娜\n", "stdout": "202\n"},
+            {"stdin": "弗拉德\n", "stdout": "101\n"},
+            {"stdin": "奥莉\n", "stdout": "202\n"},
             {"stdin": "奥尔加\n", "stdout": "没有该联系人\n"},
         ],
         "solution": (
-            'phones = {"马克西姆": "101", "安娜": "202"}\n'
+            'phones = {"弗拉德": "101", "奥莉": "202"}\n'
             "name = input()\n"
             "if name in phones:\n"
             "    print(phones[name])\n"
@@ -927,19 +927,19 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l14t2": {
         "title": "新联系人",
         "statement": (
-            '字典 `phones` 已经创建。添加联系人 `"伊利亚"`\n'
+            '字典 `phones` 已经创建。添加联系人 `"格里沙"`\n'
             '（号码 `"303"`），然后输出整个字典。\n\n'
             "期望输出：\n\n"
             "```\n"
-            "{'马克西姆': '101', '安娜': '202', '伊利亚': '303'}\n"
+            "{'鲍里斯': '101', '薇拉': '202', '格里沙': '303'}\n"
             "```"
         ),
-        "tests": [{"stdout": "{'马克西姆': '101', '安娜': '202', '伊利亚': '303'}\n"}],
+        "tests": [{"stdout": "{'鲍里斯': '101', '薇拉': '202', '格里沙': '303'}\n"}],
         "solution": (
-            'phones = {"马克西姆": "101", "安娜": "202"}\nphones["伊利亚"] = "303"\nprint(phones)\n'
+            'phones = {"鲍里斯": "101", "薇拉": "202"}\nphones["格里沙"] = "303"\nprint(phones)\n'
         ),
     },
-    "hint.l14t2": '新联系人就是一次赋值：phones["伊利亚"] = "303"。',
+    "hint.l14t2": '新联系人就是一次赋值：phones["格里沙"] = "303"。',
     "task.l14t3": {
         "title": "学生的成绩",
         "statement": (
@@ -995,14 +995,14 @@ TRANSLATIONS: Dict[str, Any] = {
             "两个集合已经创建。输出两条信息：先输出排序后的共同学生列表\n"
             "（交集），再输出他们的人数：\n\n"
             "```\n"
-            "['安娜', '马克西姆']\n"
+            "['弗拉德', '科利亚']\n"
             "共同人数: 2\n"
             "```"
         ),
-        "tests": [{"stdout": "['安娜', '马克西姆']\n共同人数: 2\n"}],
+        "tests": [{"stdout": "['弗拉德', '科利亚']\n共同人数: 2\n"}],
         "solution": (
-            'group_a = {"安娜", "马克西姆", "伊利亚"}\n'
-            'group_b = {"奥尔加", "马克西姆", "安娜"}\n'
+            'group_a = {"科利亚", "弗拉德", "索妮娅"}\n'
+            'group_b = {"弗拉德", "科利亚", "鲍里斯"}\n'
             "common = group_a & group_b\n"
             "print(sorted(common))\n"
             'print("共同人数:", len(common))\n'

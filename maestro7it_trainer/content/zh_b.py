@@ -32,13 +32,13 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "实现函数 `greet(name)`，它返回问候字符串：\n\n"
             "```python\n"
-            'greet("马克斯")   # "你好，马克斯！"\n'
-            'greet("安娜")   # "你好，安娜！"\n'
+            'greet("格里沙")   # "你好，格里沙！"\n'
+            'greet("科利亚")   # "你好，科利亚！"\n'
             "```"
         ),
         "tests": [
-            {"args": ["马克斯"], "expected": "你好，马克斯！"},
-            {"args": ["安娜"], "expected": "你好，安娜！"},
+            {"args": ["格里沙"], "expected": "你好，格里沙！"},
+            {"args": ["科利亚"], "expected": "你好，科利亚！"},
         ],
         "solution": 'def greet(name):\n    return f"你好，{name}！"\n',
     },
@@ -861,8 +861,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "日志是如下形式的字典：\n\n"
             "```python\n"
             "journal = {\n"
-            '    "安雅": [5, 4, 5],\n'
-            '    "鲍里斯": [3, 4, 3],\n'
+            '    "鲍里斯": [5, 4, 5],\n'
+            '    "薇拉": [3, 4, 3],\n'
             "}\n"
             "```\n\n"
             "键是学生的名字，值是成绩列表。"
@@ -894,19 +894,19 @@ TRANSLATIONS: Dict[str, Any] = {
             "实现函数 `best_student(journal)`，它返回平均分最高的学生名字。\n"
             "平均分相同时，返回日志中排在前面的学生。\n\n"
             "```python\n"
-            'best_student({"安雅": [5, 5, 4], "鲍里斯": [3, 3, 4]})  # \'安雅\'\n'
+            'best_student({"格里沙": [5, 5, 4], "弗拉德": [3, 3, 4]})  # \'格里沙\'\n'
             "```"
         ),
         "tests": [
             {
-                "args": [{"安雅": [5, 5, 4], "鲍里斯": [3, 3, 4]}],
-                "expected": "安雅",
+                "args": [{"格里沙": [5, 5, 4], "弗拉德": [3, 3, 4]}],
+                "expected": "格里沙",
             },
             {
-                "args": [{"安雅": [4], "鲍里斯": [4], "薇拉": [3]}],
-                "expected": "安雅",
+                "args": [{"格里沙": [4], "弗拉德": [4], "鲍里斯": [3]}],
+                "expected": "格里沙",
             },
-            {"args": [{"奥利亚": [5], "科利亚": [4]}], "expected": "奥利亚"},
+            {"args": [{"奥利亚": [5], "弗拉德": [4]}], "expected": "奥利亚"},
         ],
         "solution": (
             "def best_student(journal):\n"
@@ -924,20 +924,20 @@ TRANSLATIONS: Dict[str, Any] = {
     "task.l25t3": {
         "title": "给老师的报告",
         "statement": (
-            "实现函数 `report(journal)`，它返回形如 `安雅: 4.5` 的字符串列表\n"
+            "实现函数 `report(journal)`，它返回形如 `鲍里斯: 4.5` 的字符串列表\n"
             "——每个学生一行，按名字排序（字母顺序）。平均分四舍五入到\n"
             "一位小数。\n\n"
             "```python\n"
-            'report({"安雅": [5, 4], "鲍里斯": [3, 4]})\n'
-            "# ['安雅: 4.5', '鲍里斯: 3.5']\n"
+            'report({"鲍里斯": [5, 4], "格里沙": [3, 4]})\n'
+            "# ['格里沙: 3.5', '鲍里斯: 4.5']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [{"安雅": [5, 4], "鲍里斯": [3, 4]}],
-                "expected": ["安雅: 4.5", "鲍里斯: 3.5"],
+                "args": [{"鲍里斯": [5, 4], "格里沙": [3, 4]}],
+                "expected": ["格里沙: 3.5", "鲍里斯: 4.5"],
             },
-            {"args": [{"薇拉": [5, 5]}], "expected": ["薇拉: 5.0"]},
+            {"args": [{"弗拉德": [5, 5]}], "expected": ["弗拉德: 5.0"]},
         ],
         "solution": (
             "def report(journal):\n"
@@ -963,7 +963,7 @@ TRANSLATIONS: Dict[str, Any] = {
             'conn = sqlite3.connect(":memory:")  # 直接在内存里的数据库\n'
             "cur = conn.cursor()                 # 执行 SQL 命令的“手”\n"
             'cur.execute("CREATE TABLE students (name TEXT, grade INTEGER)")\n'
-            'cur.execute("INSERT INTO students VALUES (?, ?)", ("安雅", 5))\n'
+            'cur.execute("INSERT INTO students VALUES (?, ?)", ("鲍里斯", 5))\n'
             "conn.commit()                       # 保存更改\n"
             "```\n\n"
             "`?` 符号是值的占位符：数据库会自己安全地填入数据，\n"
@@ -980,16 +980,16 @@ TRANSLATIONS: Dict[str, Any] = {
             '- 插入列表 `rows` 中的所有记录（"名字, 成绩"成对）；\n'
             "- 返回表中的记录数。\n\n"
             "```python\n"
-            'create_table([["安雅", 5], ["鲍里斯", 4]])  # 2\n'
+            'create_table([["格里沙", 5], ["鲍里斯", 4]])  # 2\n'
             "create_table([])                           # 0\n"
             "```\n\n"
             "用查询 `SELECT COUNT(*) FROM students` 可以方便地\n"
             "得到记录数。"
         ),
         "tests": [
-            {"args": [[["安雅", 5], ["鲍里斯", 4]]], "expected": 2},
+            {"args": [[["格里沙", 5], ["鲍里斯", 4]]], "expected": 2},
             {"args": [[]], "expected": 0},
-            {"args": [[["薇拉", 5], ["格里沙", 3], ["达莎", 4]]], "expected": 3},
+            {"args": [[["索妮娅", 5], ["弗拉德", 3], ["伊利亚", 4]]], "expected": 3},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1018,16 +1018,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "中的记录，返回名字为 `name` 的学生的成绩。\n"
             "如果表中没有这个名字——返回 `None`。\n\n"
             "```python\n"
-            'find_grade([["安雅", 5], ["鲍里斯", 4]], "鲍里斯")  # 4\n'
-            'find_grade([["安雅", 5]], "奥利亚")                  # None\n'
+            'find_grade([["科利亚", 5], ["索妮娅", 4]], "索妮娅")  # 4\n'
+            'find_grade([["科利亚", 5]], "奥利亚")                  # None\n'
             "```\n\n"
             "会用到 `WHERE name = ?` 和方法 `fetchone()`，后者返回\n"
             "找到的第一行或 `None`。"
         ),
         "tests": [
-            {"args": [[["安雅", 5], ["鲍里斯", 4]], "鲍里斯"], "expected": 4},
-            {"args": [[["安雅", 5]], "奥利亚"], "expected": None},
-            {"args": [[["达莎", 3]], "达莎"], "expected": 3},
+            {"args": [[["科利亚", 5], ["索妮娅", 4]], "索妮娅"], "expected": 4},
+            {"args": [[["科利亚", 5]], "奥利亚"], "expected": None},
+            {"args": [[["伊利亚", 3]], "伊利亚"], "expected": 3},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1058,8 +1058,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回以字母 `letter` 开头的名字列表，按字母顺序排序。\n\n"
             "```python\n"
-            'names_starting([["安娜", 5], ["鲍里斯", 4], ["安德烈", 3]], "安")\n'
-            "# ['安娜', '安德烈']\n"
+            'names_starting([["伊利亚", 5], ["伊利亚", 4], ["鲍里斯", 3]], "伊")\n'
+            "# ['伊利亚', '伊利亚']\n"
             "```\n\n"
             "`LIKE` 的模式由字母和百分号组成：\n"
             '`letter + "%"` 表示“以这个字母开头”。排序用\n'
@@ -1067,11 +1067,11 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安娜", 5], ["鲍里斯", 4], ["安德烈", 3]], "安"],
-                "expected": ["安娜", "安德烈"],
+                "args": [[["伊利亚", 5], ["伊利亚", 4], ["鲍里斯", 3]], "伊"],
+                "expected": ["伊利亚", "伊利亚"],
             },
-            {"args": [[["安娜", 5], ["鲍里斯", 4]], "鲍"], "expected": ["鲍里斯"]},
-            {"args": [[["安娜", 5]], "奥"], "expected": []},
+            {"args": [[["伊利亚", 5], ["鲍里斯", 4]], "鲍"], "expected": ["鲍里斯"]},
+            {"args": [[["伊利亚", 5]], "Z"], "expected": []},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1103,20 +1103,20 @@ TRANSLATIONS: Dict[str, Any] = {
             "返回出现次数最多的成绩。\n"
             "频率相同时返回较小的成绩。\n\n"
             "```python\n"
-            'most_common_grade([["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]])  # 5\n'
-            'most_common_grade([["安雅", 3], ["鲍里斯", 4]])                # 3\n'
+            'most_common_grade([["鲍里斯", 5], ["伊利亚", 4], ["索妮娅", 5]])  # 5\n'
+            'most_common_grade([["鲍里斯", 3], ["伊利亚", 4]])                # 3\n'
             "```\n\n"
             "按成绩分组：`GROUP BY grade`，用 `COUNT(*)` 统计每组，\n"
             "按频率降序、按成绩本身升序排序，然后取第一行（`LIMIT 1`）。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]]],
+                "args": [[["鲍里斯", 5], ["伊利亚", 4], ["索妮娅", 5]]],
                 "expected": 5,
             },
-            {"args": [[["安雅", 3], ["鲍里斯", 4]]], "expected": 3},
+            {"args": [[["鲍里斯", 3], ["伊利亚", 4]]], "expected": 3},
             {
-                "args": [[["安雅", 4], ["鲍里斯", 3], ["薇拉", 4], ["格里沙", 3]]],
+                "args": [[["鲍里斯", 4], ["伊利亚", 3], ["索妮娅", 4], ["科利亚", 3]]],
                 "expected": 3,
             },
         ],
@@ -1149,7 +1149,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回所有成绩的总和。\n\n"
             "```python\n"
-            'sum_grades([["安雅", 5], ["鲍里斯", 4]])  # 9\n'
+            'sum_grades([["伊利亚", 5], ["达莎", 4]])  # 9\n'
             "sum_grades([])                           # 0\n"
             "```\n\n"
             "聚合函数 `SUM(grade)` 把列中的所有值相加。\n"
@@ -1157,8 +1157,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "这种情况要返回 `0`。"
         ),
         "tests": [
-            {"args": [[["安雅", 5], ["鲍里斯", 4]]], "expected": 9},
-            {"args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]]], "expected": 12},
+            {"args": [[["伊利亚", 5], ["达莎", 4]]], "expected": 9},
+            {"args": [[["伊利亚", 5], ["达莎", 4], ["索妮娅", 3]]], "expected": 12},
             {"args": [[]], "expected": 0},
         ],
         "solution": (
@@ -1190,19 +1190,19 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回以字母 `letter` 开头的名字数量。\n\n"
             "```python\n"
-            'count_names([["安雅", 5], ["鲍里斯", 4], ["安德烈", 3]], "安")\n'
+            'count_names([["伊利亚", 5], ["伊利亚", 4], ["鲍里斯", 3]], "伊")\n'
             "# 2\n"
-            'count_names([["安雅", 5]], "鲍")  # 0\n'
+            'count_names([["阿妮娅", 5]], "鲍")  # 0\n'
             "```\n\n"
             '模式 `letter + "%"` 代入 `LIKE ?`，而统计满足条件的行\n'
             "用 `COUNT(*)`。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 4], ["安德烈", 3]], "安"],
+                "args": [[["伊利亚", 5], ["伊利亚", 4], ["鲍里斯", 3]], "伊"],
                 "expected": 2,
             },
-            {"args": [[["安雅", 5]], "鲍"], "expected": 0},
+            {"args": [[["阿妮娅", 5]], "鲍"], "expected": 0},
             {"args": [[["鲍里斯", 3], ["薇拉", 4]], "鲍"], "expected": 1},
         ],
         "solution": (
@@ -1253,18 +1253,18 @@ TRANSLATIONS: Dict[str, Any] = {
             "返回 `n` 名最好学生的名字列表——分数从高到低。\n"
             "如果学生少于 `n`，返回所有人。\n\n"
             "```python\n"
-            'top_names([["安雅", 4], ["鲍里斯", 5], ["薇拉", 3]], 2)\n'
-            "# ['鲍里斯', '安雅']\n"
+            'top_names([["弗拉德", 4], ["索妮娅", 5], ["弗拉德", 3]], 2)\n'
+            "# ['索妮娅', '弗拉德']\n"
             "```\n\n"
             "需要 `ORDER BY grade DESC` 和 `LIMIT ?`。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5], ["薇拉", 3]], 2],
-                "expected": ["鲍里斯", "安雅"],
+                "args": [[["弗拉德", 4], ["索妮娅", 5], ["弗拉德", 3]], 2],
+                "expected": ["索妮娅", "弗拉德"],
             },
-            {"args": [[["安雅", 5]], 3], "expected": ["安雅"]},
-            {"args": [[["安雅", 4], ["鲍里斯", 5]], 0], "expected": []},
+            {"args": [[["弗拉德", 5]], 3], "expected": ["弗拉德"]},
+            {"args": [[["弗拉德", 4], ["索妮娅", 5]], 0], "expected": []},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1296,15 +1296,15 @@ TRANSLATIONS: Dict[str, Any] = {
             "返回班级平均分，四舍五入到一位小数（`round(x, 1)`）。\n"
             "如果表为空——返回 `0`。\n\n"
             "```python\n"
-            'average_grade([["安雅", 5], ["鲍里斯", 4]])  # 4.5\n'
+            'average_grade([["安雅", 5], ["奥莉", 4]])  # 4.5\n'
             "average_grade([])                           # 0\n"
             "```\n\n"
             "注意：对空表 `AVG` 返回 `NULL`，在 Python 里变成 `None`——\n"
             "这种情况需要处理。"
         ),
         "tests": [
-            {"args": [[["安雅", 5], ["鲍里斯", 4]]], "expected": 4.5},
-            {"args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]]], "expected": 4.7},
+            {"args": [[["安雅", 5], ["奥莉", 4]]], "expected": 4.5},
+            {"args": [[["安雅", 5], ["奥莉", 4], ["伊利亚", 5]]], "expected": 4.7},
             {"args": [[]], "expected": 0},
         ],
         "solution": (
@@ -1336,18 +1336,18 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回分数不小于 `min_grade` 的学生人数。\n\n"
             "```python\n"
-            'count_above([["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]], 4)  # 2\n'
-            'count_above([["安雅", 2]], 5)                              # 0\n'
+            'count_above([["弗拉德", 5], ["达莎", 4], ["科利亚", 3]], 4)  # 2\n'
+            'count_above([["弗拉德", 2]], 5)                              # 0\n'
             "```\n\n"
             "SQL 里“不小于”写成 `>=`，统计行数用 `COUNT(*)`。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]], 4],
+                "args": [[["弗拉德", 5], ["达莎", 4], ["科利亚", 3]], 4],
                 "expected": 2,
             },
-            {"args": [[["安雅", 2]], 5], "expected": 0},
-            {"args": [[["安雅", 5], ["鲍里斯", 5]], 5], "expected": 2},
+            {"args": [[["弗拉德", 2]], 5], "expected": 0},
+            {"args": [[["弗拉德", 5], ["达莎", 5]], 5], "expected": 2},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1378,8 +1378,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回元组 `(最低成绩, 最高成绩)`。\n\n"
             "```python\n"
-            'grade_range([["安雅", 4], ["鲍里斯", 5], ["薇拉", 3]])  # (3, 5)\n'
-            'grade_range([["安雅", 4]])                              # (4, 4)\n'
+            'grade_range([["伊利亚", 4], ["鲍里斯", 5], ["弗拉德", 3]])  # (3, 5)\n'
+            'grade_range([["伊利亚", 4]])                              # (4, 4)\n'
             "```\n\n"
             "两个值可以用一条查询获得：\n"
             "`SELECT MIN(grade), MAX(grade) FROM students` 会一次返回\n"
@@ -1387,12 +1387,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5], ["薇拉", 3]]],
+                "args": [[["伊利亚", 4], ["鲍里斯", 5], ["弗拉德", 3]]],
                 "expected": (3, 5),
             },
-            {"args": [[["安雅", 4]]], "expected": (4, 4)},
+            {"args": [[["伊利亚", 4]]], "expected": (4, 4)},
             {
-                "args": [[["安雅", 2], ["鲍里斯", 2]]],
+                "args": [[["伊利亚", 2], ["鲍里斯", 2]]],
                 "expected": (2, 2),
             },
         ],
@@ -1425,9 +1425,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回不同成绩的列表——从大到小。\n\n"
             "```python\n"
-            'unique_grades([["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]])\n'
+            'unique_grades([["达莎", 5], ["达莎", 4], ["格里沙", 5]])\n'
             "# [5, 4]\n"
-            'unique_grades([["安雅", 3]])  # [3]\n'
+            'unique_grades([["达莎", 3]])  # [3]\n'
             "```\n\n"
             "重复值由 `DISTINCT` 去除：查询\n"
             "`SELECT DISTINCT grade FROM students ORDER BY grade DESC`\n"
@@ -1435,12 +1435,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 5]]],
+                "args": [[["达莎", 5], ["达莎", 4], ["格里沙", 5]]],
                 "expected": [5, 4],
             },
-            {"args": [[["安雅", 3]]], "expected": [3]},
+            {"args": [[["达莎", 3]]], "expected": [3]},
             {
-                "args": [[["安雅", 4], ["鲍里斯", 3], ["薇拉", 4], ["格里沙", 5]]],
+                "args": [[["达莎", 4], ["达莎", 3], ["格里沙", 4], ["奥莉", 5]]],
                 "expected": [5, 4, 3],
             },
         ],
@@ -1472,8 +1472,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "`students (name TEXT, grade INTEGER)`，插入记录，\n"
             "返回成绩严格大于班级平均分的学生数量。\n\n"
             "```python\n"
-            'grades_above_avg([["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]])  # 1\n'
-            'grades_above_avg([["安雅", 4], ["鲍里斯", 4]])                # 0\n'
+            'grades_above_avg([["伊利亚", 5], ["格里沙", 4], ["格里沙", 3]])  # 1\n'
+            'grades_above_avg([["伊利亚", 4], ["格里沙", 4]])                # 0\n'
             "```\n\n"
             "平均值可以直接用在条件里：子查询\n"
             "`WHERE grade > (SELECT AVG(grade) FROM students)` 会把每行\n"
@@ -1481,12 +1481,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 4], ["薇拉", 3]]],
+                "args": [[["伊利亚", 5], ["格里沙", 4], ["格里沙", 3]]],
                 "expected": 1,
             },
-            {"args": [[["安雅", 4], ["鲍里斯", 4]]], "expected": 0},
+            {"args": [[["伊利亚", 4], ["格里沙", 4]]], "expected": 0},
             {
-                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 3], ["格里沙", 5]]],
+                "args": [[["伊利亚", 5], ["格里沙", 3], ["格里沙", 3], ["奥莉", 5]]],
                 "expected": 2,
             },
         ],
@@ -1517,13 +1517,13 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "修改数据：UPDATE 和 DELETE",
         "intro": (
             "数据库里的数据不仅可以添加，还可以修改：\n\n"
-            '- `UPDATE students SET grade = 5 WHERE name = "安雅"` —\n'
+            '- `UPDATE students SET grade = 5 WHERE name = "伊利亚"` —\n'
             "  修改满足条件的行的字段；\n"
             "- `DELETE FROM students WHERE grade < 3` — 删除行。\n\n"
             "```python\n"
             "cur.execute(\n"
             '    "UPDATE students SET grade = grade + ? WHERE name = ?",\n'
-            '    (1, "安雅"),\n'
+            '    (1, "伊利亚"),\n'
             ")\n"
             "conn.commit()  # 更改只有在 commit 之后才会生效\n"
             "```\n\n"
@@ -1541,21 +1541,21 @@ TRANSLATIONS: Dict[str, Any] = {
             "`bonus`（用 `UPDATE`），并按插入顺序（`ORDER BY id`）返回\n"
             "成绩列表。\n\n"
             "```python\n"
-            'give_bonus([["安雅", 4], ["鲍里斯", 5]], "安雅", 1)\n'
+            'give_bonus([["索妮娅", 4], ["伊利亚", 5]], "索妮娅", 1)\n'
             "# [5, 5]\n"
             "```\n\n"
             "如果表中没有这个名字，`UPDATE` 不会改变任何行——也不会报错。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5]], "安雅", 1],
+                "args": [[["索妮娅", 4], ["伊利亚", 5]], "索妮娅", 1],
                 "expected": [5, 5],
             },
             {
-                "args": [[["安雅", 4], ["鲍里斯", 4]], "索尼娅", 2],
+                "args": [[["索妮娅", 4], ["伊利亚", 4]], "索尼娅", 2],
                 "expected": [4, 4],
             },
-            {"args": [[["安雅", 3]], "安雅", 2], "expected": [5]},
+            {"args": [[["索妮娅", 3]], "索妮娅", 2], "expected": [5]},
         ],
         "solution": (
             "import sqlite3\n"
@@ -1590,16 +1590,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "grade INTEGER)`，插入记录，删除分数低于 `min_grade`\n"
             "的学生（用 `DELETE`），并按插入顺序返回剩下学生的名字列表。\n\n"
             "```python\n"
-            'remove_weak([["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], 4)\n'
-            "# ['安雅', '薇拉']\n"
+            'remove_weak([["安雅", 5], ["科利亚", 3], ["安雅", 4]], 4)\n'
+            "# ['安雅', '安雅']\n"
             "```"
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], 4],
-                "expected": ["安雅", "薇拉"],
+                "args": [[["安雅", 5], ["科利亚", 3], ["安雅", 4]], 4],
+                "expected": ["安雅", "安雅"],
             },
-            {"args": [[["安雅", 2], ["鲍里斯", 1]], 5], "expected": []},
+            {"args": [[["安雅", 2], ["科利亚", 1]], 5], "expected": []},
             {"args": [[["安雅", 5]], 1], "expected": ["安雅"]},
         ],
         "solution": (
@@ -1635,21 +1635,21 @@ TRANSLATIONS: Dict[str, Any] = {
             "的成绩设为 `new_grade`，并按插入顺序返回完整的\n"
             '"名字, 成绩"对列表。\n\n'
             "```python\n"
-            'fix_grade([["安雅", 4], ["鲍里斯", 5]], "安雅", 5)\n'
-            "# [('安雅', 5), ('鲍里斯', 5)]\n"
+            'fix_grade([["达莎", 4], ["科利亚", 5]], "达莎", 5)\n'
+            "# [('达莎', 5), ('科利亚', 5)]\n"
             "```\n\n"
             "要一次得到两列，把它们在\n"
             "`SELECT name, grade FROM ...` 中列出。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5]], "安雅", 5],
-                "expected": [("安雅", 5), ("鲍里斯", 5)],
+                "args": [[["达莎", 4], ["科利亚", 5]], "达莎", 5],
+                "expected": [("达莎", 5), ("科利亚", 5)],
             },
-            {"args": [[["安雅", 4]], "奥利亚", 3], "expected": [("安雅", 4)]},
+            {"args": [[["达莎", 4]], "奥利亚", 3], "expected": [("达莎", 4)]},
             {
-                "args": [[["安雅", 3], ["鲍里斯", 2]], "鲍里斯", 4],
-                "expected": [("安雅", 3), ("鲍里斯", 4)],
+                "args": [[["达莎", 3], ["科利亚", 2]], "科利亚", 4],
+                "expected": [("达莎", 3), ("科利亚", 4)],
             },
         ],
         "solution": (
@@ -1688,8 +1688,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "（一条不带 `WHERE` 的 `UPDATE`），但不能超过 5：\n"
             "成绩 5 必须保持 5。按插入顺序返回成绩列表。\n\n"
             "```python\n"
-            'curve_grades([["安雅", 4], ["鲍里斯", 5]], 1)  # [5, 5]\n'
-            'curve_grades([["安雅", 3]], 2)                 # [5]\n'
+            'curve_grades([["弗拉德", 4], ["弗拉德", 5]], 1)  # [5, 5]\n'
+            'curve_grades([["弗拉德", 3]], 2)                 # [5]\n'
             "```\n\n"
             "上限由 SQL 函数 `MIN` 给出：写法\n"
             "`SET grade = MIN(grade + ?, 5)` 会返回两个值中较小的那个。\n"
@@ -1697,12 +1697,12 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5]], 1],
+                "args": [[["弗拉德", 4], ["弗拉德", 5]], 1],
                 "expected": [5, 5],
             },
-            {"args": [[["安雅", 3]], 2], "expected": [5]},
+            {"args": [[["弗拉德", 3]], 2], "expected": [5]},
             {
-                "args": [[["安雅", 2], ["鲍里斯", 3], ["薇拉", 4]], 1],
+                "args": [[["弗拉德", 2], ["弗拉德", 3], ["科利亚", 4]], 1],
                 "expected": [3, 4, 5],
             },
         ],
@@ -1739,22 +1739,22 @@ TRANSLATIONS: Dict[str, Any] = {
             "name TEXT, grade INTEGER)`，插入记录，把名字 `old`\n"
             "改为 `new`，并按插入顺序返回名字列表。\n\n"
             "```python\n"
-            'rename_student([["安雅", 4], ["鲍里斯", 5]], "安雅", "安娜")\n'
-            "# ['安娜', '鲍里斯']\n"
-            'rename_student([["安雅", 4]], "奥利亚", "克谢尼娅")  # [\'安雅\']\n'
+            'rename_student([["伊利亚", 4], ["薇拉", 5]], "伊利亚", "伊利亚")\n'
+            "# ['伊利亚', '薇拉']\n"
+            'rename_student([["伊利亚", 4]], "奥利亚", "克谢尼娅")  # [\'伊利亚\']\n'
             "```\n\n"
             "如果表中没有名字 `old`，`UPDATE` 不会修改任何行——\n"
             "不会引发错误。"
         ),
         "tests": [
             {
-                "args": [[["安雅", 4], ["鲍里斯", 5]], "安雅", "安娜"],
-                "expected": ["安娜", "鲍里斯"],
+                "args": [[["伊利亚", 4], ["薇拉", 5]], "伊利亚", "伊利亚"],
+                "expected": ["伊利亚", "薇拉"],
             },
-            {"args": [[["安雅", 4]], "奥利亚", "克谢尼娅"], "expected": ["安雅"]},
+            {"args": [[["伊利亚", 4]], "奥利亚", "克谢尼娅"], "expected": ["伊利亚"]},
             {
-                "args": [[["安雅", 3], ["鲍里斯", 2]], "鲍里斯", "弗拉德"],
-                "expected": ["安雅", "弗拉德"],
+                "args": [[["伊利亚", 3], ["薇拉", 2]], "薇拉", "鲍里斯"],
+                "expected": ["伊利亚", "鲍里斯"],
             },
         ],
         "solution": (
@@ -1790,8 +1790,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "grade INTEGER)`，插入记录，删除名字在列表 `names`\n"
             "中的所有学生。按插入顺序返回剩余学生的名字。\n\n"
             "```python\n"
-            'remove_named([["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]],\n'
-            "             [\"鲍里斯\"])  # ['安雅', '薇拉']\n"
+            'remove_named([["阿妮娅", 5], ["鲍里斯", 3], ["达莎", 4]],\n'
+            "             [\"鲍里斯\"])  # ['阿妮娅', '达莎']\n"
             "```\n\n"
             "SQL 中“名字在列表里”的条件是 `IN`：查询\n"
             "`DELETE FROM students WHERE name IN (?, ?)` 会删除这两行。\n"
@@ -1801,14 +1801,14 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
         "tests": [
             {
-                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], ["鲍里斯"]],
-                "expected": ["安雅", "薇拉"],
+                "args": [[["阿妮娅", 5], ["鲍里斯", 3], ["达莎", 4]], ["鲍里斯"]],
+                "expected": ["阿妮娅", "达莎"],
             },
             {
-                "args": [[["安雅", 5], ["鲍里斯", 3], ["薇拉", 4]], ["安雅", "薇拉"]],
+                "args": [[["阿妮娅", 5], ["鲍里斯", 3], ["达莎", 4]], ["阿妮娅", "达莎"]],
                 "expected": ["鲍里斯"],
             },
-            {"args": [[["安雅", 5]], ["奥利亚"]], "expected": ["安雅"]},
+            {"args": [[["阿妮娅", 5]], ["索妮娅"]], "expected": ["阿妮娅"]},
         ],
         "solution": (
             "import sqlite3\n"
