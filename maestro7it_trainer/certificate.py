@@ -18,7 +18,8 @@ from typing import List, Optional
 from rich.cells import cell_len
 
 from . import __author__, __school__, __site__, __title__, __version__
-from .content import LESSONS, TOTAL_TASKS, course_completed as core_course_completed
+from .content import LESSONS, TOTAL_TASKS
+from .content import course_completed as core_course_completed
 from .i18n import get_language, t
 from .progress import Progress, ProgressStore
 

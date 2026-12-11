@@ -19,6 +19,7 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.css.query import NoMatches
 from textual.screen import Screen
+from textual.timer import Timer
 from textual.widgets import (
     Button,
     Header,
@@ -48,9 +49,8 @@ from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
-from .ui_widgets import escape_markup
 from .theme_screen import ThemeScreen
-from .ui_widgets import M7TFooter
+from .ui_widgets import M7TFooter, escape_markup
 
 #: Максимальный размер файла с кодом, который можно перетащить в редактор.
 MAX_DROPPED_FILE_SIZE = 64 * 1024
@@ -276,7 +276,7 @@ class TaskScreen(Screen):
         self.last_failure: Optional[str] = None
         #: Момент открытия текущей задачи (для секундомера времени)
         self._task_opened_ts: float = time.monotonic()
-        self._draft_save_timer: Optional[events.Timer] = None
+        self._draft_save_timer: Optional[Timer] = None
         #: Код редактора (на случай unmount, когда виджет уже снят с экрана)
         self._code_snapshot: str = ""
         self._draft_persisted: bool = False
@@ -745,6 +745,10 @@ class TaskScreen(Screen):
                         timeout=6,
                     )
             else:
+                try:
+                    self.store.record_review(self.current_task["id"])
+                except OSError:
+                    pass
                 output.write(f"[green]{t('already_solved')}[/]")
         else:
             output.write(f"[red]{t('task_not_solved')}[/]")

@@ -12,6 +12,7 @@ CSV — форматы обмена данными) и "Продвинутый P
 from __future__ import annotations
 
 import random
+from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
 from .advanced import LESSONS_38_40
@@ -42,10 +43,7 @@ LESSONS: List[Dict[str, Any]] = (
 #: Бонусные задачи (не нужны для сертификата).
 BONUS_LESSON_IDS = frozenset({"l41"})
 BONUS_TASK_IDS = frozenset(
-    task["id"]
-    for lesson in LESSONS
-    if lesson["id"] in BONUS_LESSON_IDS
-    for task in lesson["tasks"]
+    task["id"] for lesson in LESSONS if lesson["id"] in BONUS_LESSON_IDS for task in lesson["tasks"]
 )
 
 #: Общее количество задач (включая бонус).
@@ -97,9 +95,7 @@ def course_completed(solved_ids: List[str]) -> bool:
     return core_solved >= CORE_TOTAL_TASKS
 
 
-def continue_task(
-    solved_ids: List[str], last_task_id: Optional[str]
-) -> Optional[Tuple[int, int]]:
+def continue_task(solved_ids: List[str], last_task_id: Optional[str]) -> Optional[Tuple[int, int]]:
     """Урок/задача для «продолжить»: последняя открытая или первая нерешённая."""
     if last_task_id:
         location = task_location(last_task_id)
@@ -124,6 +120,32 @@ def next_unsolved_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
             if task["id"] not in solved_ids:
                 return (li, ti)
     return None
+
+
+def practice_choice(
+    solved_ids: List[str],
+    reviews: Dict[str, Dict[str, object]],
+    today: Optional[str] = None,
+) -> Tuple[Optional[Tuple[int, int]], str]:
+    """Задача для Ctrl+P: сначала просроченное повторение, иначе случайная.
+
+    Возвращает ``(location, kind)``, где ``kind`` — ``"review"`` или ``"random"``.
+    """
+    today_iso = today or date.today().isoformat()
+    due_locations: List[Tuple[int, int]] = []
+    for task_id, meta in reviews.items():
+        if task_id not in solved_ids:
+            continue
+        due_on = str(meta.get("due", ""))
+        if not due_on or due_on > today_iso:
+            continue
+        location = task_location(task_id)
+        if location is not None:
+            due_locations.append(location)
+    if due_locations:
+        random.shuffle(due_locations)
+        return due_locations[0], "review"
+    return random_task(solved_ids), "random"
 
 
 def random_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
@@ -162,7 +184,8 @@ __all__ = [
     "lesson_solved_count",
     "lesson_unlocked",
     "next_unsolved_task",
-    "task_location",
+    "practice_choice",
     "random_task",
     "task_by_id",
+    "task_location",
 ]

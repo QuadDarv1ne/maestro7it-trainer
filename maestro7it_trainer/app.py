@@ -23,7 +23,7 @@ from .content import (
     continue_task,
     lesson_solved_count,
     lesson_unlocked,
-    random_task,
+    practice_choice,
 )
 from .content.localized import lesson_title, task_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
@@ -299,12 +299,15 @@ class MainMenuScreen(Screen):
         self.app.push_screen(ThemeScreen(self.store))
 
     def action_random_task(self) -> None:
-        """Открыть случайную нерешённую задачу (или решённую для повторения)."""
-        solved_ids = list(self.store.load().solved.keys())
-        choice = random_task(solved_ids)
+        """Случайная задача, а если срок повторения наступил — задача из очереди."""
+        progress = self.store.load()
+        solved_ids = list(progress.solved.keys())
+        choice, kind = practice_choice(solved_ids, progress.reviews)
         if choice is None:
             return
         lesson_index, task_index = choice
+        if kind == "review":
+            self.app.notify(t("review_due_notify"), title=t("review_due_title"))
         self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
 
     def action_continue_course(self) -> None:

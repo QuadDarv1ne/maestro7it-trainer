@@ -13,15 +13,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from nav_helpers import open_first_task_from_menu
 from textual.widgets import ListView, RichLog, Static, TextArea
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.content import LESSONS
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
-from nav_helpers import open_first_task_from_menu
-
-from nav_helpers import open_first_task_from_menu
 
 
 async def _scenario() -> dict:

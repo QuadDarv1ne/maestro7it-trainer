@@ -36,17 +36,16 @@ from typing import ClassVar, List, Tuple
 from rich.syntax import Syntax
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.css.query import NoMatches
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.css.query import NoMatches
 from textual.screen import Screen
 from textual.widget import Widget
 from textual.widgets import Button, Header, Input, Static
 
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
-from .ui_widgets import escape_markup
 from .progress import ProgressStore
-from .ui_widgets import M7TFooter
+from .ui_widgets import M7TFooter, escape_markup
 
 #: Базовый URL по умолчанию (бесплатный, без ключа; OpenAI-совместимый).
 DEFAULT_BASE_URL = "https://text.pollinations.ai/openai"

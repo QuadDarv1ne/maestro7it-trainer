@@ -1080,8 +1080,8 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": (
             "def export_grades(records):\n"
-            "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
-            "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+            '    lines = [f"{name},{grade}" for name, grade in records]\n'
+            '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
         ),
     },
     "hint.l41t1": "字典里列表：循环里 journal.setdefault(姓名, []).append(分数)。",

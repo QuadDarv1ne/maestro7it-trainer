@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set
 
-from .content import CORE_TOTAL_TASKS, TOTAL_TASKS, course_completed
+from .content import TOTAL_TASKS, course_completed
 
 #: Идентификаторы уроков дополнительных модулей.
 SQL_LESSON_IDS = {"l26", "l27", "l28"}

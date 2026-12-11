@@ -262,8 +262,7 @@ class AchievementsScreen(Screen):
             status = "" if is_unlocked else f"  [dim]({t('achievement_locked')})[/]"
             color = "green" if is_unlocked else "dim"
             label = (
-                f"[{color}]{icon} {escape_markup(title)}[/]"
-                f"  [dim]{escape_markup(desc)}{status}[/]"
+                f"[{color}]{icon} {escape_markup(title)}[/]  [dim]{escape_markup(desc)}{status}[/]"
             )
             item = ListItem(Static(label, markup=True))
             item.ach_id = ach["id"]  # type: ignore[attr-defined]

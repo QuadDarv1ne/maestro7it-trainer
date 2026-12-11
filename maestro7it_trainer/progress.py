@@ -93,6 +93,30 @@ def format_time_spent(seconds: int) -> str:
     return f"{hours} {t('cli_time_hour')}"
 
 
+#: Интервалы повторения в днях: 1 → 3 → 7 → 14.
+REVIEW_INTERVALS: Tuple[int, ...] = (1, 3, 7, 14)
+
+
+def schedule_review(progress: Progress, task_id: str, *, first: bool) -> None:
+    """Поставить или сдвинуть срок повторения решённой задачи."""
+    today = date.today()
+    if first or task_id not in progress.reviews:
+        step = 0
+    else:
+        raw = progress.reviews.get(task_id) or {}
+        stored_step_raw = raw.get("step", 0)
+        try:
+            stored_step = int(str(stored_step_raw))
+        except (TypeError, ValueError):
+            stored_step = 0
+        step = min(stored_step + 1, len(REVIEW_INTERVALS) - 1)
+    days = REVIEW_INTERVALS[step]
+    progress.reviews[task_id] = {
+        "due": (today + timedelta(days=days)).isoformat(),
+        "step": step,
+    }
+
+
 @dataclass
 class Progress:
     """Состояние прогресса, сохраняемое на диск в формате JSON."""
@@ -127,6 +151,8 @@ class Progress:
     drafts: Dict[str, str] = field(default_factory=dict)
     #: Последняя открытая задача (для «продолжить с места»)
     last_task_id: Optional[str] = None
+    #: task_id -> {"due": "YYYY-MM-DD", "step": int} — очередь повторения
+    reviews: Dict[str, Dict[str, object]] = field(default_factory=dict)
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -194,6 +220,7 @@ class ProgressStore:
                 time_spent_seconds=int(raw.get("time_spent_seconds", 0)),
                 drafts=dict(raw.get("drafts", {})),
                 last_task_id=raw.get("last_task_id"),
+                reviews=dict(raw.get("reviews", {})),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -229,6 +256,7 @@ class ProgressStore:
             "time_spent_seconds": progress.time_spent_seconds,
             "drafts": progress.drafts,
             "last_task_id": progress.last_task_id,
+            "reviews": progress.reviews,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -275,6 +303,7 @@ class ProgressStore:
                 "time_spent_seconds": progress.time_spent_seconds,
                 "drafts": progress.drafts,
                 "last_task_id": progress.last_task_id,
+                "reviews": progress.reviews,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -315,6 +344,7 @@ class ProgressStore:
             time_spent_seconds=int(data.get("time_spent_seconds", 0)),
             drafts=dict(data.get("drafts", {})),
             last_task_id=data.get("last_task_id"),
+            reviews=dict(data.get("reviews", {})),
         )
         if merge:
             current = self.load()
@@ -342,6 +372,8 @@ class ProgressStore:
                 current.drafts.setdefault(task_id, draft)
             if imported.last_task_id:
                 current.last_task_id = imported.last_task_id
+            for task_id, review in imported.reviews.items():
+                current.reviews.setdefault(task_id, review)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -399,6 +431,14 @@ class ProgressStore:
         if progress.last_task_id == task_id:
             return
         progress.last_task_id = task_id
+        self.save(progress)
+
+    def record_review(self, task_id: str) -> None:
+        """Сдвинуть срок повторения после повторной успешной проверки."""
+        progress = self.load()
+        if not progress.is_solved(task_id):
+            return
+        schedule_review(progress, task_id, first=False)
         self.save(progress)
 
     def save_task_draft(self, task_id: str, code: str, starter: str) -> None:
@@ -499,6 +539,7 @@ class ProgressStore:
             progress.best_streak_days = progress.streak_days
         progress.xp += gained
         progress.solved[task_id] = today
+        schedule_review(progress, task_id, first=True)
         new_level = progress.level_name
 
         # Достижения: оцениваем по обновлённому прогрессу

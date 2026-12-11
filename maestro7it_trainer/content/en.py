@@ -5169,7 +5169,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             'honor_roll([("Vlad", 5), ("Ilya", 3), ("Vlad", 4)], 4)\n'
             "# ['Vlad']\n"
-            'honor_roll([("Kolya", 4), ("Vlad", 5)], 4)  # [\'Kolya\', \'Vlad\']\n'
+            "honor_roll([(\"Kolya\", 4), (\"Vlad\", 5)], 4)  # ['Kolya', 'Vlad']\n"
             "```"
         ),
         "tests": [
@@ -5207,8 +5207,8 @@ TRANSLATIONS: Dict[str, Any] = {
         ],
         "solution": (
             "def export_grades(records):\n"
-            "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
-            "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+            '    lines = [f"{name},{grade}" for name, grade in records]\n'
+            '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
         ),
     },
     "hint.l41t1": "Dict of lists: journal.setdefault(name, []).append(grade) in a loop.",

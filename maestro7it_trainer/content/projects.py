@@ -62,7 +62,7 @@ LESSONS_41 = [
                     "```python\n"
                     'honor_roll([("Даша", 5), ("Коля", 3), ("Даша", 4)], 4)\n'
                     "# ['Даша']\n"
-                    'honor_roll([("Оля", 4), ("Гриша", 5)], 4)  # [\'Гриша\', \'Оля\']\n'
+                    "honor_roll([(\"Оля\", 4), (\"Гриша\", 5)], 4)  # ['Гриша', 'Оля']\n"
                     "```"
                 ),
                 "kind": "func",
@@ -121,8 +121,8 @@ LESSONS_41 = [
                 ],
                 "solution": (
                     "def export_grades(records):\n"
-                    "    lines = [f\"{name},{grade}\" for name, grade in records]\n"
-                    "    return \"\\n\".join(lines) + (\"\\n\" if lines else \"\")\n"
+                    '    lines = [f"{name},{grade}" for name, grade in records]\n'
+                    '    return "\\n".join(lines) + ("\\n" if lines else "")\n'
                 ),
             },
         ],

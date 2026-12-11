@@ -257,6 +257,32 @@ def test_task_draft_save_load_and_clear(tmp_path):
     assert store.task_draft("l01t1") is None
 
 
+def test_review_scheduled_on_solve_and_bumped(tmp_path):
+    from datetime import date, timedelta
+
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("l01t1", 20)
+    review = store.load().reviews["l01t1"]
+    assert review["step"] == 0
+    assert review["due"] == (date.today() + timedelta(days=1)).isoformat()
+    store.record_review("l01t1")
+    bumped = store.load().reviews["l01t1"]
+    assert bumped["step"] == 1
+    assert bumped["due"] == (date.today() + timedelta(days=3)).isoformat()
+
+
+def test_practice_choice_prefers_due_review():
+    from maestro7it_trainer.content import practice_choice
+
+    solved = ["l01t1", "l01t2"]
+    reviews = {"l01t1": {"due": "2000-01-01", "step": 0}}
+    location, kind = practice_choice(solved, reviews, today="2026-01-01")
+    assert kind == "review"
+    assert location == (0, 0)
+    location, kind = practice_choice(solved, {"l01t1": {"due": "2999-01-01", "step": 0}})
+    assert kind == "random"
+
+
 def test_last_task_id_persisted(tmp_path):
     store = ProgressStore(path=str(tmp_path / "progress.json"))
     store.record_last_task("l05t2")
