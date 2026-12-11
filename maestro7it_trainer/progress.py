@@ -387,6 +387,9 @@ class ProgressStore:
 
     def save_task_draft(self, task_id: str, code: str, starter: str) -> None:
         """Запомнить код редактора; совпадение со starter удаляет черновик."""
+        # TextArea иногда отдаёт лишний перевод строки в начале документа.
+        if code.startswith("\n") and code[1:] != starter:
+            code = code[1:]
         progress = self.load()
         if code == starter:
             progress.drafts.pop(task_id, None)

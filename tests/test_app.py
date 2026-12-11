@@ -213,7 +213,7 @@ def test_task_code_draft_survives_leave_and_reopen():
     task = LESSONS[0]["tasks"][0]
     app = CoachApp(store=store)
 
-    async def _run() -> tuple[str, str]:
+    async def _run() -> tuple[str | None, str]:
         async with app.run_test(size=(120, 40)) as pilot:
             await pilot.pause()
             await pilot.press("enter")
@@ -222,22 +222,22 @@ def test_task_code_draft_survives_leave_and_reopen():
             await pilot.pause()
             assert isinstance(app.screen, TaskScreen)
             editor = app.screen.query_one("#code", TextArea)
-            editor.text = task_starter(task) + "\n# student\n"
-            app.screen._code_snapshot = editor.text
-            saved = editor.text
+            expected = task_starter(task) + "\n# student\n"
+            editor.text = expected
             await pilot.pause()
-            await pilot.press("escape")
+            app.screen.action_back()
             await pilot.pause()
             await pilot.press("enter")
             await pilot.pause()
             await pilot.press("enter")
             await pilot.pause()
             editor2 = app.screen.query_one("#code", TextArea)
-            return saved, editor2.text
+            return store.task_draft(task["id"]), editor2.text
 
-    saved, restored = asyncio.run(_run())
-    assert restored == saved
-    assert store.task_draft(LESSONS[0]["tasks"][0]["id"]) == saved
+    draft, restored = asyncio.run(_run())
+    expected = task_starter(task) + "\n# student\n"
+    assert draft == expected
+    assert restored.lstrip("\n") == expected.lstrip("\n")
 
 
 def test_hint_keeps_index_brackets():

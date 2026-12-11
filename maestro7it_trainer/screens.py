@@ -324,11 +324,12 @@ class TaskScreen(Screen):
         draft = self.store.task_draft(self.current_task["id"])
         code = draft if draft is not None else starter
         editor.text = code
-        # Headless/реальный TextArea иногда вставляет пустую строку в начало.
-        if draft is not None and editor.text == "\n" + code:
-            editor.text = code
-        self._code_snapshot = editor.text
         _enable_syntax(editor)
+        if draft is not None:
+            self._normalize_editor_text(editor, code)
+            self.call_after_refresh(self._sync_draft_editor, editor, code)
+        else:
+            self._code_snapshot = editor.text
 
         stdin_area = self.query_one("#stdin_area", TextArea)
         stdin_area.text = ""
@@ -376,6 +377,22 @@ class TaskScreen(Screen):
         button.disabled = self.last_failure is None
 
     # ------------------------------------------------------------- действия
+    def _normalize_editor_text(self, editor: TextArea, desired: str) -> None:
+        """Выровнять текст редактора с сохранённым черновиком (TextArea иногда добавляет «\\n»)."""
+        if editor.text != desired and editor.text.lstrip("\n") == desired.lstrip("\n"):
+            editor.text = desired
+
+    def _sync_draft_editor(self, editor: TextArea, desired: str) -> None:
+        self._normalize_editor_text(editor, desired)
+        self._code_snapshot = editor.text
+
+    @staticmethod
+    def _align_draft_code(code: str, snapshot: str) -> str:
+        """Согласовать текст редактора со снимком (без лишнего «\\n» в начале)."""
+        if snapshot and code.lstrip("\n") == snapshot.lstrip("\n"):
+            return snapshot
+        return code
+
     def _flush_task_time(self) -> None:
         """Записать время, проведённое на текущей задаче, в прогресс."""
         elapsed = time.monotonic() - self._task_opened_ts
@@ -398,6 +415,7 @@ class TaskScreen(Screen):
         # тогда берём последний снимок из on_text_area_changed.
         if editor_text is not None and editor_text.strip():
             code = editor_text
+        code = self._align_draft_code(code, self._code_snapshot)
         self._code_snapshot = code
         try:
             self.store.save_task_draft(
