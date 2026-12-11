@@ -41,12 +41,12 @@ from .content.localized import lesson_title, task_title
 from .difficulty import difficulty_stars
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore, format_time_spent
+from .reporting import count_open_drafts, tasks_in_progress
 from .student_packages import (
     iter_optional_package_status,
     pip_install_command,
     student_python_executable,
 )
-from .reporting import count_open_drafts, tasks_in_progress
 from .theme_mode import THEME_MODES, parse_schedule
 from .themes import (
     DEFAULT_THEME,

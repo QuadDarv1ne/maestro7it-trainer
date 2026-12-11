@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .i18n import t
-from .student_packages import pip_install_command, student_python_executable
+from .student_packages import pip_install_command
 
 #: Лимит времени на один запуск кода ученика, секунд.
 TIME_LIMIT = 6

@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from maestro7it_trainer import cli
 from maestro7it_trainer.student_packages import (
     OPTIONAL_PACKAGES,
-    pip_spec_for_module,
     pip_install_command,
+    pip_spec_for_module,
 )
 
 

@@ -16,8 +16,8 @@ from typing import Iterator
 __all__ = [
     "OPTIONAL_PACKAGES",
     "OptionalPackage",
-    "iter_optional_package_status",
     "is_module_available",
+    "iter_optional_package_status",
     "pip_install_command",
     "pip_spec_for_module",
     "student_python_executable",

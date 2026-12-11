@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from nav_helpers import open_lesson_from_menu
 from textual.widgets import ListView
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
@@ -17,7 +18,6 @@ from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
 from maestro7it_trainer.theme_screen import ThemeScreen
 from maestro7it_trainer.ui_widgets import NonWrappingListView
-from nav_helpers import open_lesson_from_menu
 
 
 async def _open_bonus_l41(pilot, app) -> None:

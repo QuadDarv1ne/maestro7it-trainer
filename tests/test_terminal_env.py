@@ -1,6 +1,5 @@
 """Проверка предупреждений о терминале перед TUI."""
 
-import os
 import sys
 from pathlib import Path
 
