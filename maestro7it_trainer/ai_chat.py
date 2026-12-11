@@ -125,7 +125,11 @@ def save_config_file(config: AIConfig, path: str | None = None) -> str:
         data["api_key"] = config.api_key
     elif not existing.get("api_key"):
         data.pop("api_key", None)
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    from .progress import ensure_private_dir
+
+    parent = os.path.dirname(path)
+    if parent:
+        ensure_private_dir(parent)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=2)
         fh.write("\n")

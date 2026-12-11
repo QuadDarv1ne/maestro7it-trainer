@@ -93,8 +93,8 @@ def detect_system_theme() -> str:
     """Определить тёмную/светлую тему операционной системы.
 
     Windows — реестр (AppsUseLightTheme), macOS — defaults,
-    Linux — gsettings (GNOME/Cinnamon) и цветовая схема KDE
-    (через GTK-настройки). При неудаче считается, что тема тёмная.
+    Linux — gsettings (GNOME, freedesktop `appearance`), gtk-theme,
+    XFCE (`xfconf-query`), KDE (`kdeglobals`). При неудаче — тёмная.
     Возвращаемое значение — id темы: m7t-dark или m7t-light.
     """
     try:
@@ -199,14 +199,35 @@ def _linux_theme() -> str:
 
     gsettings = shutil.which("gsettings")
     if gsettings:
-        raw = _gsettings_get(gsettings, "org.gnome.desktop.interface", "color-scheme")
-        if raw:
-            theme = _gnome_color_scheme_theme(raw)
-            if theme is not None:
-                return theme
+        for schema, key in (
+            ("org.gnome.desktop.interface", "color-scheme"),
+            ("org.freedesktop.appearance", "color-scheme"),
+        ):
+            raw = _gsettings_get(gsettings, schema, key)
+            if raw:
+                theme = _gnome_color_scheme_theme(raw)
+                if theme is not None:
+                    return theme
         raw = _gsettings_get(gsettings, "org.gnome.desktop.interface", "gtk-theme")
         if raw:
             theme = _gnome_gtk_theme(raw)
+            if theme is not None:
+                return theme
+
+    xfconf = shutil.which("xfconf-query")
+    if xfconf:
+        try:
+            output = subprocess.run(
+                [xfconf, "-c", "xsettings", "-p", "/Net/ThemeName"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            output = None
+        if output is not None and output.returncode == 0 and output.stdout.strip():
+            theme = _gnome_gtk_theme(output.stdout)
             if theme is not None:
                 return theme
 

@@ -59,15 +59,32 @@ MAX_DROPPED_FILE_SIZE = 64 * 1024
 CODE_EXTENSIONS = (".py",)
 
 
+def _path_from_drop_text(text: str) -> str:
+    """Путь из вставки терминала: plain path, кавычки или ``file://`` (Linux/macOS)."""
+    from urllib.parse import unquote, urlparse
+
+    candidate = text.strip().strip("'\"")
+    if not candidate.lower().startswith("file:"):
+        return candidate
+    parsed = urlparse(candidate)
+    if parsed.scheme != "file":
+        return candidate
+    path = unquote(parsed.path)
+    # file:///C:/… на Windows
+    if len(path) >= 3 and path[0] == "/" and path[1].isalpha() and path[2] == ":":
+        path = path[1:]
+    return path
+
+
 def _dropped_file_code(text: str) -> Optional[str]:
     """Распознать вставленный путь файла с кодом и вернуть его содержимое.
 
     При перетаскивании файла в терминал большинство оболочек вставляют
-    путь как обычный текст. Если вставленный текст — путь к существующему
-    файлу с расширением .py, читаем и возвращаем его содержимое.
+    путь как обычный текст. На Linux и macOS часто приходит URI ``file://``.
+    Если это путь к существующему файлу с расширением .py, читаем содержимое.
     Иначе возвращаем None — это обычная вставка текста.
     """
-    candidate = text.strip().strip("'\"")
+    candidate = _path_from_drop_text(text)
     if not candidate or "\n" in candidate or len(candidate) > 500:
         return None
     root, ext = os.path.splitext(candidate)

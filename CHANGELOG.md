@@ -39,6 +39,8 @@
 - **Linux/macOS**: системная тема — GNOME `color-scheme`/`gtk-theme`, KDE
   `kdeglobals`; macOS — `defaults` из PATH; дочерний Python — `LANG=C.UTF-8`,
   на macOS лимит памяти через `RLIMIT_DATA`.
+- **Unix UX**: drag-n-drop понимает `file://` URI; тема XFCE и
+  `org.freedesktop.appearance`; каталог данных `0700`.
 - **Честный секундомер задачи**: сессии длиннее 4 часов отбрасываются
   (`MAX_SESSION_SECONDS`) — простой терминала на ночь или сон ОС с открытым
   экраном задачи больше не искажает «Время на задачах» в `--stats`/`--report`

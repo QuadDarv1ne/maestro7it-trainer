@@ -103,7 +103,8 @@ maestro7it-trainer        # interactive trainer
 `--theme-mode system`, GNOME needs `gsettings` (e.g. `libglib2.0-bin` on
 Debian/Ubuntu); KDE Plasma needs `kreadconfig6` or `kreadconfig5`. On macOS
 the OS theme is read via `defaults` when it is on `PATH`. Over SSH use a real
-TTY (`ssh -t`).
+TTY (`ssh -t`). Drag-and-drop accepts a plain path or a `file:///…` URI
+(common in GNOME Terminal and iTerm2).
 
 Other commands:
 
@@ -279,8 +280,12 @@ top level.
 | 9 | Maestro | 2500 |
 
 The daily streak grows when you solve at least one task every day and
-resets after a missed day. Progress is stored as JSON in the user data
-directory (override with the `M7T_HOME` environment variable).
+resets after a missed day. Progress is stored as JSON in the user data directory (`M7T_HOME`
+overrides the path). Defaults: Linux —
+`~/.local/share/maestro7it-trainer/`, macOS —
+`~/Library/Application Support/maestro7it-trainer/` (Unix dirs are
+created with owner-only permissions). `ai_config.json` lives in the same
+folder.
 
 ## Hints and achievements
 

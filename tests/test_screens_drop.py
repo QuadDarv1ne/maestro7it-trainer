@@ -25,6 +25,26 @@ def test_windows_path_loads_file():
     assert _dropped_file_code(path) == 'print("из файла")\n'
 
 
+def test_file_uri_loads_file():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_drop_uri_")
+    path = os.path.join(tmpdir, "from_uri.py")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("y = 2\n")
+    uri = Path(path).as_uri()
+    assert _dropped_file_code(uri) == "y = 2\n"
+
+
+def test_file_uri_with_encoded_space():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_drop_sp_")
+    folder = os.path.join(tmpdir, "my scripts")
+    os.makedirs(folder)
+    path = os.path.join(folder, "a.py")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("z = 0\n")
+    uri = Path(path).as_uri()
+    assert _dropped_file_code(uri) == "z = 0\n"
+
+
 def test_quoted_path_loads_file():
     # Терминалы часто вставляют путь в кавычках
     tmpdir = tempfile.mkdtemp(prefix="m7t_drop_q_")

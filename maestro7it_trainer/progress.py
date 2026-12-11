@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import dataclass, field
 from datetime import date, time, timedelta
 from typing import Dict, List, Optional, Tuple
@@ -82,6 +83,16 @@ def next_level_progress(xp: int) -> Optional[Tuple[str, int, int]]:
         if xp < threshold:
             return t(key), threshold, threshold - xp
     return None
+
+
+def ensure_private_dir(directory: str) -> None:
+    """Создать каталог данных; на Unix — права только для владельца (0700)."""
+    if not directory:
+        return
+    if sys.platform == "win32":
+        os.makedirs(directory, exist_ok=True)
+    else:
+        os.makedirs(directory, mode=0o700, exist_ok=True)
 
 
 def default_data_dir() -> str:
@@ -268,7 +279,7 @@ class ProgressStore:
         """Записать прогресс на диск (каталог создаётся при необходимости)."""
         directory = os.path.dirname(self.path)
         if directory:
-            os.makedirs(directory, exist_ok=True)
+            ensure_private_dir(directory)
         payload = {
             "xp": progress.xp,
             "solved": progress.solved,
@@ -311,7 +322,7 @@ class ProgressStore:
         progress = self.load()
         directory = os.path.dirname(destination)
         if directory:
-            os.makedirs(directory, exist_ok=True)
+            ensure_private_dir(directory)
         payload = {
             "format": "maestro7it-trainer-progress",
             "version": 1,
