@@ -23,18 +23,28 @@ def test_no_tty_detected(monkeypatch):
     assert interactive_terminal_issue() == "no_tty"
 
 
-def test_dumb_term_detected(monkeypatch):
+def test_dumb_term_detected_on_unix(monkeypatch):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setenv("TERM", "dumb")
+    monkeypatch.setattr(sys, "platform", "linux")
     assert interactive_terminal_issue() == "bad_term"
 
 
-def test_missing_term_detected(monkeypatch):
+def test_missing_term_detected_on_unix(monkeypatch):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.delenv("TERM", raising=False)
+    monkeypatch.setattr(sys, "platform", "linux")
     assert interactive_terminal_issue() == "bad_term"
+
+
+def test_windows_allows_empty_term(monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    monkeypatch.delenv("TERM", raising=False)
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert interactive_terminal_issue() is None
 
 
 def test_allow_non_tty_override(monkeypatch):

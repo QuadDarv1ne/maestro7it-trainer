@@ -23,6 +23,9 @@ def interactive_terminal_issue() -> Optional[str]:
         return None
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         return "no_tty"
+    # В PowerShell/CMD переменная TERM обычно не задана — это нормально.
+    if sys.platform == "win32":
+        return None
     term = os.environ.get("TERM", "")
     if not term or term.lower() == "dumb":
         return "bad_term"
