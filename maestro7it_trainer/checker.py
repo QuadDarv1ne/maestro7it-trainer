@@ -32,6 +32,10 @@ from .i18n import t
 #: Лимит времени на один запуск кода ученика, секунд.
 TIME_LIMIT = 6
 
+#: Лимит памяти дочернего процесса на Unix (байт виртуальной памяти). На
+#: Windows не применяется — там нет простого аналога ``RLIMIT_AS``.
+_CHILD_MEM_BYTES = 256 * 1024 * 1024
+
 #: Маркер строки с результатами автотестов (для проверки ``func``).
 RESULT_MARKER = "M7RES:"
 
@@ -79,6 +83,9 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
     (psutil и другие). Рабочий каталог — временная папка.
     """
     workdir = tempfile.mkdtemp(prefix="m7t_run_")
+    run_kw: dict[str, Any] = {}
+    if sys.platform != "win32":
+        run_kw["preexec_fn"] = _limit_child_resources
     try:
         proc = subprocess.run(
             [sys.executable, "-B", "-X", "utf8", "-c", code],
@@ -89,6 +96,7 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
             timeout=TIME_LIMIT,
             cwd=workdir,
             env=_student_run_env(),
+            **run_kw,
         )
         return RunResult(proc.stdout, proc.stderr, proc.returncode, False)
     except subprocess.TimeoutExpired as exc:
@@ -154,6 +162,18 @@ def _student_run_env() -> dict[str, str]:
     env["PYTHON_COLORS"] = "0"
     env["NO_COLOR"] = "1"
     return env
+
+
+def _limit_child_resources() -> None:
+    """Сузить ресурсы в дочернем процессе (только Unix, до exec интерпретатора)."""
+    if sys.platform == "win32":
+        return
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_AS, (_CHILD_MEM_BYTES, _CHILD_MEM_BYTES))
+    except (OSError, ValueError):
+        pass
 
 
 def _traceback_line(stderr: str, user_lines: int) -> Optional[int]:

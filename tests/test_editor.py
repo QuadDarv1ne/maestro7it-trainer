@@ -38,7 +38,8 @@ def test_candidates_keywords():
 def test_candidates_builtins_prefix_match():
     inserts = [c.insert for c in _candidates("so")]
     assert "sorted" in inserts
-    assert "sort" in inserts
+    assert "sort" not in inserts
+    assert "items.sort" in [c.insert for c in _candidates("items.so")]
     # Совпадения с начала слова идут первыми, затем по алфавиту
     assert inserts == sorted(inserts, key=lambda s: (not s.startswith("so"), s.lower()))
 

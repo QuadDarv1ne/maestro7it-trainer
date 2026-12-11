@@ -51,7 +51,9 @@ pre-commit run --all-files
 ```
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
-запускает ruff, mypy и pytest при каждом push/PR в `main`.
+запускает ruff, mypy, pytest на матрице ОС/Python и отдельную проверку
+покрытия (не ниже 79%, `pytest --cov`, см. `[tool.coverage.report]` в
+`pyproject.toml`).
 
 ## Контент курса (задачи и переводы)
 

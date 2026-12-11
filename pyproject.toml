@@ -55,6 +55,7 @@ monitoring = [
 ]
 dev = [
     "pytest>=7.0",
+    "pytest-cov>=4.0",
     "build>=1.0",
     "ruff>=0.8.0",
     "mypy>=1.13",
@@ -76,6 +77,15 @@ include = ["maestro7it_trainer*"]
 testpaths = ["tests"]
 addopts = "-q"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["maestro7it_trainer"]
+omit = ["maestro7it_trainer/content/names.py"]
+
+[tool.coverage.report]
+fail_under = 79
+show_missing = true
+skip_covered = true
 
 [tool.ruff]
 target-version = "py39"

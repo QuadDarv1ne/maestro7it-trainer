@@ -233,12 +233,8 @@ def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Com
         for name, hint in _BUILTIN_HINTS.items():
             if name.lower().startswith(prefix_lower) and name.lower() not in seen_lower:
                 results.append(Completion(insert=name, hint=hint))
-        for method, hint_key in _METHOD_HINTS.items():
-            if (
-                method.lower().startswith(prefix_lower)
-                and method.lower() not in seen_lower
-            ):
-                results.append(Completion(insert=method, hint=t(hint_key)))
+        # Методы (.append, .sort, …) предлагаются только после точки,
+        # иначе короткий префикс забивается десятками нерелевантных вариантов.
 
     # Сначала совпадения с начала слова в исходном регистре, затем по алфавиту
     results.sort(key=lambda c: (not c.insert.startswith(prefix), c.insert.lower()))
