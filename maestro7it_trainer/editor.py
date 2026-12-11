@@ -154,7 +154,38 @@ class Completion:
     hint: str = ""
 
 
-def _candidates(prefix: str) -> List[Completion]:
+def task_context_names(task: dict) -> List[str]:
+    """Имена из задачи для приоритетного автодополнения (функция, starter, условие)."""
+    names: List[str] = []
+    target = task.get("target")
+    if isinstance(target, str) and target.isidentifier():
+        names.append(target)
+    starter = task.get("starter") or ""
+    for match in re.finditer(r"\b(?:def|class)\s+([A-Za-z_]\w*)", starter):
+        names.append(match.group(1))
+    for match in re.finditer(
+        r"^\s*(?:from\s+\S+\s+import|import)\s+([^\n#]+)", starter, re.M
+    ):
+        for part in match.group(1).split(","):
+            chunk = part.strip().removeprefix("(").split(" as ")
+            head = chunk[0].strip()
+            if head and head != "*":
+                names.append(chunk[-1].strip())
+    statement = task.get("statement") or ""
+    for match in re.finditer(r"`([A-Za-z_]\w*)`", statement):
+        names.append(match.group(1))
+    seen: set[str] = set()
+    out: List[str] = []
+    for name in names:
+        key = name.lower()
+        if key in seen or keyword.iskeyword(name):
+            continue
+        seen.add(key)
+        out.append(name)
+    return out
+
+
+def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Completion]:
     """Варианты дополнения для префикса перед курсором.
 
     ``"pri"`` -> ключевые слова/встроенные функции (print, ...);
@@ -167,6 +198,15 @@ def _candidates(prefix: str) -> List[Completion]:
     from .i18n import t
 
     results: List[Completion] = []
+    seen_lower: set[str] = set()
+    if "." not in prefix and task_names:
+        prefix_lower = prefix.lower()
+        for name in task_names:
+            if name.lower().startswith(prefix_lower):
+                results.append(
+                    Completion(insert=name, hint=t("editor_hint_task_context"))
+                )
+                seen_lower.add(name.lower())
     if "." in prefix:
         # Дополнение после точки: члены известного модуля + общие методы
         base, _, member = prefix.rpartition(".")
@@ -188,13 +228,16 @@ def _candidates(prefix: str) -> List[Completion]:
         # Без точки: ключевые слова, встроенные функции, методы
         prefix_lower = prefix.lower()
         for kw in keyword.kwlist:
-            if kw.lower().startswith(prefix_lower):
+            if kw.lower().startswith(prefix_lower) and kw.lower() not in seen_lower:
                 results.append(Completion(insert=kw, hint=t("editor_keyword")))
         for name, hint in _BUILTIN_HINTS.items():
-            if name.lower().startswith(prefix_lower):
+            if name.lower().startswith(prefix_lower) and name.lower() not in seen_lower:
                 results.append(Completion(insert=name, hint=hint))
         for method, hint_key in _METHOD_HINTS.items():
-            if method.lower().startswith(prefix_lower):
+            if (
+                method.lower().startswith(prefix_lower)
+                and method.lower() not in seen_lower
+            ):
                 results.append(Completion(insert=method, hint=t(hint_key)))
 
     # Сначала совпадения с начала слова в исходном регистре, затем по алфавиту
@@ -286,6 +329,11 @@ class CompletionEditor(TextArea):
         super().__init__(**kwargs)
         self._dropdown: Optional[CompletionDropdown] = None
         self._completion_prefix: str = ""
+        self._task_names: List[str] = []
+
+    def set_task_context(self, task: dict) -> None:
+        """Подмешать в список имена из текущей задачи (функция, импорты, условие)."""
+        self._task_names = task_context_names(task)
 
     # --------------------------------------------------------- инфраструктура
     def on_mount(self) -> None:
@@ -324,7 +372,7 @@ class CompletionEditor(TextArea):
                 self._dropdown.close()
             return
 
-        items = _candidates(word)
+        items = _candidates(word, self._task_names)
         if not items:
             if self._dropdown.is_open:
                 self._dropdown.close()
@@ -411,4 +459,5 @@ __all__ = [
     "Completion",
     "CompletionDropdown",
     "CompletionEditor",
+    "task_context_names",
 ]

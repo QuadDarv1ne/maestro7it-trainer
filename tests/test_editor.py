@@ -21,6 +21,7 @@ from maestro7it_trainer.editor import (
     CompletionEditor,
     _candidates,
     _word_before_cursor,
+    task_context_names,
 )
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import TaskScreen
@@ -65,6 +66,19 @@ def test_candidates_limit():
 
 def test_candidates_unknown_prefix():
     assert _candidates("zzzz") == []
+
+
+def test_task_context_names_from_statement_and_starter():
+    task = {
+        "target": "memory_percent",
+        "starter": "import psutil\n\ndef memory_percent(used, total):\n    ...\n",
+        "statement": "Implement `memory_percent(used, total)`",
+    }
+    names = task_context_names(task)
+    assert names[0] == "memory_percent"
+    assert "psutil" in names
+    inserts = [c.insert for c in _candidates("mem", task_names=names)]
+    assert inserts[0] == "memory_percent"
 
 
 def test_word_before_cursor():

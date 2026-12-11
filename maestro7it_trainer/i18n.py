@@ -436,6 +436,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "import_not_export": "Файл не является экспортом прогресса тренажёра",
         # Редактор кода: автодополнение
         "editor_keyword": "ключевое слово",
+        "editor_hint_task_context": "имя из условия этой задачи",
         "editor_hint_append": "list.append(x) — добавить в конец",
         "editor_hint_extend": "list.extend(iterable) — добавить элементы",
         "editor_hint_insert": "list.insert(i, x) — вставить по индексу",
@@ -927,6 +928,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "import_not_export": "The file is not a trainer progress export",
         # Code editor: autocompletion
         "editor_keyword": "keyword",
+        "editor_hint_task_context": "name from this task statement",
         "editor_hint_append": "list.append(x) — append to the end",
         "editor_hint_extend": "list.extend(iterable) — extend with elements",
         "editor_hint_insert": "list.insert(i, x) — insert at index",
@@ -1371,6 +1373,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "import_not_export": "该文件不是训练营进度导出文件",
         # 代码编辑器：自动补全
         "editor_keyword": "关键字",
+        "editor_hint_task_context": "本题条件中的名称",
         "editor_hint_append": "list.append(x) — 追加到末尾",
         "editor_hint_extend": "list.extend(iterable) — 扩展元素",
         "editor_hint_insert": "list.insert(i, x) — 按索引插入",

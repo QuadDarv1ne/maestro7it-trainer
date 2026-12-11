@@ -341,6 +341,8 @@ class TaskScreen(Screen):
             self.call_after_refresh(self._sync_draft_editor, editor, code)
         else:
             self._code_snapshot = editor.text
+        if isinstance(editor, CompletionEditor):
+            editor.set_task_context(self.current_task)
 
         stdin_area = self.query_one("#stdin_area", TextArea)
         stdin_area.text = ""
