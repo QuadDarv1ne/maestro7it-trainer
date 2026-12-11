@@ -53,6 +53,10 @@ syntax = [
 monitoring = [
     "psutil>=5.9",
 ]
+# NVIDIA GPU в уроке мониторинга (import pynvml); нужны драйверы NVIDIA.
+gpu = [
+    "nvidia-ml-py>=12",
+]
 # Подсветка в редакторе + psutil для урока мониторинга (одной командой).
 full = [
     "tree-sitter>=0.21.0",

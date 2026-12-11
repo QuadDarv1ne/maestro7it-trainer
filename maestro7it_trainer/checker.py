@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .i18n import t
+from .student_packages import pip_install_command, student_python_executable
 
 #: Лимит времени на один запуск кода ученика, секунд.
 TIME_LIMIT = 6
@@ -207,26 +208,9 @@ def _short_error(stderr: str, limit: int = 6) -> str:
     return "\n".join(tail)
 
 
-#: Известные модули → extra для pip (остальные ставятся по имени пакета).
-_PIP_EXTRA_BY_MODULE: dict[str, str] = {
-    "psutil": "maestro7it-trainer[monitoring]",
-}
-
 _MISSING_MODULE_RE = re.compile(
     r"ModuleNotFoundError: No module named ['\"]([^'\"]+)['\"]"
 )
-
-
-def student_python_executable() -> str:
-    """Интерпретатор, в котором выполняется код ученика."""
-    return sys.executable
-
-
-def pip_install_command(top_level_module: str) -> str:
-    """Команда pip для установки модуля в тот же Python, что и тренажёр."""
-    extra = _PIP_EXTRA_BY_MODULE.get(top_level_module)
-    package = extra if extra is not None else top_level_module
-    return f'"{sys.executable}" -m pip install {package}'
 
 
 def _import_install_hint(stderr: str) -> Optional[str]:
@@ -234,8 +218,6 @@ def _import_install_hint(stderr: str) -> Optional[str]:
     match = _MISSING_MODULE_RE.search(_strip_ansi(stderr or ""))
     if not match:
         return None
-    from .i18n import t
-
     top = match.group(1).split(".", 1)[0]
     return t(
         "checker_pip_install_hint",

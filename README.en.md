@@ -98,7 +98,10 @@ For the monitoring lesson and `psutil` in the editor:
 ```bash
 pip install "maestro7it-trainer[monitoring]"
 # or: pip install "maestro7it-trainer[full]"
+# NVIDIA GPU: pip install "maestro7it-trainer[gpu]"  → import pynvml
 ```
+
+Check what is installed in **this** Python: `maestro7it-trainer --packages`.
 
 Student code runs under the same Python as the trainer. On `ModuleNotFoundError`,
 the UI suggests a `pip install` command for that interpreter.

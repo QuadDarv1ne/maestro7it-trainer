@@ -12,6 +12,7 @@
 * ``maestro7it-trainer --daily-goal 5`` — дневная цель (задач в день);
 * ``maestro7it-trainer --reset``    — сбросить прогресс;
 * ``maestro7it-trainer --themes``   — список тем оформления;
+* ``maestro7it-trainer --packages`` — psutil/pynvml и команды pip для этого Python;
 * ``maestro7it-trainer --theme ocean`` — запуск с выбранной темой;
 * ``maestro7it-trainer --theme-mode system`` — тема следует за ОС;
 * ``maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00``
@@ -40,6 +41,11 @@ from .content.localized import lesson_title, task_title
 from .difficulty import difficulty_stars
 from .i18n import LANGUAGES, set_language, t
 from .progress import ProgressStore, format_time_spent
+from .student_packages import (
+    iter_optional_package_status,
+    pip_install_command,
+    student_python_executable,
+)
 from .reporting import count_open_drafts, tasks_in_progress
 from .theme_mode import THEME_MODES, parse_schedule
 from .themes import (
@@ -126,6 +132,19 @@ def _print_themes(store: ProgressStore) -> None:
         )
     print(t("cli_select_theme"))
     print(t("cli_select_theme_tui"))
+
+
+def _print_packages() -> None:
+    python = student_python_executable()
+    print(f"{__title__} — {t('cli_packages_title')}\n")
+    print(t("cli_packages_python", python=python))
+    for pkg, installed in iter_optional_package_status():
+        status = t("cli_packages_installed") if installed else t("cli_packages_missing")
+        print(f"  {pkg.module:<10} {status}")
+        if not installed:
+            print(f"             {pip_install_command(pkg.module)}")
+    print()
+    print(t("cli_packages_footer", python=python))
 
 
 def _print_report(store: ProgressStore) -> None:
@@ -389,6 +408,11 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_themes"),
     )
     parser.add_argument(
+        "--packages",
+        action="store_true",
+        help=t("cli_help_packages"),
+    )
+    parser.add_argument(
         "--theme",
         metavar=t("cli_help_metavar_name"),
         help=t("cli_help_theme"),
@@ -526,6 +550,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if args.themes:
             _print_themes(store)
+            return 0
+
+        if args.packages:
+            _print_packages()
             return 0
 
         if args.support:

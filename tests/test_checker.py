@@ -195,6 +195,10 @@ def test_format_stderr_adds_pip_hint_on_missing_module():
     assert pip_install_command("psutil").endswith("[monitoring]")
 
 
+def test_pip_install_command_maps_pynvml_to_gpu_extra():
+    assert pip_install_command("pynvml").endswith("[gpu]")
+
+
 def test_format_stderr_plain_for_other_errors():
     stderr = "ValueError: bad\n"
     assert format_stderr_for_student(stderr) == "ValueError: bad"

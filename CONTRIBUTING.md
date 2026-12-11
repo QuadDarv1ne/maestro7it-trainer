@@ -31,7 +31,7 @@ pytest
 интерпретатора (`import psutil` после ``pip install psutil``). При
 `ModuleNotFoundError` в «Запустить» / «Проверить» выводится подсказка
 ``pip install`` с путём к ``sys.executable``; extras: ``[monitoring]``,
-``[full]``.
+``[gpu]`` (``pynvml``), ``[full]``. Диагностика: ``maestro7it-trainer --packages``.
 
 На Windows пути с пробелами и длинные каталоги иногда мешают venv —
 удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.

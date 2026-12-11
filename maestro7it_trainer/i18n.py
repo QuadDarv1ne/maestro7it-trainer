@@ -404,6 +404,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_class_report_not_dir": "Не каталог: {path}",
         "cli_class_report_no_files": "В каталоге нет файлов *.json: {path}",
         "cli_themes_title": "темы оформления",
+        "cli_packages_title": "сторонние библиотеки (редактор)",
+        "cli_packages_python": "Python: {python}",
+        "cli_packages_installed": "установлен",
+        "cli_packages_missing": "не установлен",
+        "cli_packages_footer": (
+            "Другие пакеты: «{python}» -m pip install имя_пакета "
+            "или extras syntax / monitoring / full из README."
+        ),
         "cli_begin": "Начало",
         "cli_activity": "Активность",
         "cli_days_short": "дн.",
@@ -425,6 +433,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_lessons": "показать программу курса и выйти",
         "cli_help_reset": "сбросить прогресс (с подтверждением)",
         "cli_help_themes": "показать доступные темы оформления и выйти",
+        "cli_help_packages": (
+            "проверить psutil, pynvml и подсказать pip install для этого Python"
+        ),
         "cli_help_theme": (
             "тема оформления для запуска: dark, light, ocean, lime, "
             "blue, orange, violet (или русское название)"
@@ -912,6 +923,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_class_report_not_dir": "Not a directory: {path}",
         "cli_class_report_no_files": "No *.json files in: {path}",
         "cli_themes_title": "themes",
+        "cli_packages_title": "third-party libraries (editor)",
+        "cli_packages_python": "Python: {python}",
+        "cli_packages_installed": "installed",
+        "cli_packages_missing": "not installed",
+        "cli_packages_footer": (
+            "Other packages: \"{python}\" -m pip install package_name "
+            "or see README extras syntax / monitoring / full."
+        ),
         "cli_begin": "Started",
         "cli_activity": "Activity",
         "cli_days_short": "d.",
@@ -933,6 +952,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_lessons": "show the course program and exit",
         "cli_help_reset": "reset progress (with confirmation)",
         "cli_help_themes": "show available themes and exit",
+        "cli_help_packages": (
+            "check psutil, pynvml and suggest pip install for this Python"
+        ),
         "cli_help_theme": (
             "theme to start with: dark, light, ocean, lime, "
             "blue, orange, violet (or the Russian name)"
@@ -1382,6 +1404,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_class_report_not_dir": "不是目录：{path}",
         "cli_class_report_no_files": "目录中没有 *.json 文件：{path}",
         "cli_themes_title": "主题列表",
+        "cli_packages_title": "第三方库（编辑器）",
+        "cli_packages_python": "Python：{python}",
+        "cli_packages_installed": "已安装",
+        "cli_packages_missing": "未安装",
+        "cli_packages_footer": (
+            "其他包：{python} -m pip install 包名，"
+            "或参阅 README 中的 syntax / monitoring / full。"
+        ),
         "cli_begin": "开始时间",
         "cli_activity": "最近活动",
         "cli_days_short": "天",
@@ -1400,6 +1430,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_lessons": "显示课程大纲并退出",
         "cli_help_reset": "重置进度（需确认）",
         "cli_help_themes": "显示可用主题并退出",
+        "cli_help_packages": "检查 psutil、pynvml 并提示针对此 Python 的 pip install",
         "cli_help_theme": (
             "启动时的主题：dark、light、ocean、lime、blue、orange、violet（或俄语名称）"
         ),

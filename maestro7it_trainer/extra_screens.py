@@ -325,7 +325,8 @@ class HelpScreen(Screen):
 
     def _refresh(self) -> None:
         from . import __author__, __email__, __school__, __site__, __title__, __version__
-        from .checker import TIME_LIMIT, student_python_executable
+        from .checker import TIME_LIMIT
+        from .student_packages import student_python_executable
 
         header = self.query_one("#help_header", Static)
         header.update(

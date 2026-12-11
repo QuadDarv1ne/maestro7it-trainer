@@ -5270,7 +5270,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "For an NVIDIA GPU, if `nvidia-ml-py` is installed: `import pynvml`.\n"
             "A full memory test writes patterns across all RAM and runs as a\n"
             "separate boot program, not as an import inside the trainer.\n"
-            "Here you only check a checksum of a short sample."
+            "Here you only check a checksum of a short sample.\n\n"
+            "If an `import` raises `ModuleNotFoundError`, the trainer\n"
+            "suggests a `pip install` command for **this** Python.\n"
+            "In the terminal: `maestro7it-trainer --packages`."
         ),
     },
     "task.l42t1": {

@@ -140,6 +140,8 @@ def test_no_unfilled_placeholders():
         "cli_terminal_bad_term": {"term": "dumb"},
         "checker_pip_install_hint": {"module": "psutil", "command": "pip install x"},
         "help_pip_libs": {"python": "C:\\Python\\python.exe"},
+        "cli_packages_python": {"python": "C:\\Python\\python.exe"},
+        "cli_packages_footer": {"python": "C:\\Python\\python.exe"},
         "cli_report_lesson": {"n": 1, "title": "T", "solved": 1, "total": 2, "status": "s"},
         "cli_report_task": {"n": 1, "title": "T", "note": "n"},
         "cli_report_solved_at": {"date": "d"},

@@ -1138,7 +1138,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "```\n\n"
             "NVIDIA 显卡在安装了 `nvidia-ml-py` 后可以 `import pynvml`。\n"
             "完整内存测试会向全部内存写入图案，并且作为独立启动程序运行，\n"
-            "而不是在训练器里 import。这里只校验一小段样本的校验和。"
+            "而不是在训练器里 import。这里只校验一小段样本的校验和。\n\n"
+            "若 `import` 出现 `ModuleNotFoundError`，训练器会提示针对"
+            "**当前** Python 的 `pip install` 命令。\n"
+            "终端中可运行：`maestro7it-trainer --packages`。"
         ),
     },
     "task.l42t1": {

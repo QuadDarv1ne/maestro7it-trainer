@@ -110,7 +110,10 @@ pip install "maestro7it-trainer[syntax]"
 ```bash
 pip install "maestro7it-trainer[monitoring]"
 # или всё сразу: pip install "maestro7it-trainer[full]"
+# GPU (NVIDIA): pip install "maestro7it-trainer[gpu]"  → import pynvml
 ```
+
+Проверить, что установлено в **этом** Python: `maestro7it-trainer --packages`.
 
 Код ученика выполняется тем же Python, что и тренажёр. При `ModuleNotFoundError`
 интерфейс подскажет команду `pip install` с путём к этому интерпретатору.
