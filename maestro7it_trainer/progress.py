@@ -95,6 +95,16 @@ def ensure_private_dir(directory: str) -> None:
         os.makedirs(directory, mode=0o700, exist_ok=True)
 
 
+def secure_file_permissions(path: str) -> None:
+    """Ограничить чтение/запись файла владельцем (0600) на Unix."""
+    if sys.platform == "win32":
+        return
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
 def default_data_dir() -> str:
     """Каталог хранения прогресса (переопределяется переменной окружения)."""
     override = os.environ.get("M7T_HOME")
@@ -304,11 +314,7 @@ class ProgressStore:
         with open(tmp_path, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)
         os.replace(tmp_path, self.path)
-        if sys.platform != "win32":
-            try:
-                os.chmod(self.path, 0o600)
-            except OSError:
-                pass
+        secure_file_permissions(self.path)
 
     def reset(self) -> None:
         """Полностью сбросить прогресс."""
@@ -355,6 +361,7 @@ class ProgressStore:
         }
         with open(destination, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)
+        secure_file_permissions(destination)
         return destination
 
     def import_progress(self, source: str, merge: bool = False) -> Dict[str, int]:

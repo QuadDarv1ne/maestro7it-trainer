@@ -37,6 +37,16 @@ def test_export_creates_file_with_data():
     assert raw["data"]["attempts"]["l01t2"] == 1
 
 
+def test_export_file_private_on_unix():
+    if sys.platform == "win32":
+        return
+    store = _tmp_store()
+    export_path = os.path.join(os.path.dirname(store.path), "export.json")
+    store.export_progress(export_path)
+    mode = os.stat(export_path).st_mode & 0o777
+    assert mode == 0o600
+
+
 # --------------------------------------------------------------- импорт
 def test_import_replaces_progress():
     source = _tmp_store()

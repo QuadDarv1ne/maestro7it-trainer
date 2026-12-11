@@ -116,7 +116,9 @@ maestro7it-trainer        # интерактивный тренажёр
 на KDE Plasma — `kreadconfig6` или `kreadconfig5`. На macOS тема читается через
 `defaults`; если бинарник не в PATH (редко), остаётся ручной выбор темы в `Ctrl+T`.
 По SSH: `ssh -t user@host maestro7it-trainer` (нужен псевдо-TTY). Если TUI не
-стартует, задайте `export TERM=xterm-256color`. Перетащить `.py` в терминал
+стартует, задайте `export TERM=xterm-256color`. Для нестандартной автоматизации
+можно `M7T_ALLOW_NON_TTY=1` (осознанно: без нормального TTY интерфейс может
+вести себя непредсказуемо). Перетащить `.py` в терминал
 можно и как путь, и как `file:///…` (типично для GNOME Terminal и iTerm2).
 
 Другие команды:

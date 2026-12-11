@@ -35,3 +35,11 @@ def test_missing_term_detected(monkeypatch):
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.delenv("TERM", raising=False)
     assert interactive_terminal_issue() == "bad_term"
+
+
+def test_allow_non_tty_override(monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
+    monkeypatch.delenv("TERM", raising=False)
+    monkeypatch.setenv("M7T_ALLOW_NON_TTY", "1")
+    assert interactive_terminal_issue() is None

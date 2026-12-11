@@ -15,7 +15,12 @@ def interactive_terminal_issue() -> Optional[str]:
 
     Коды: ``no_tty`` — stdin/stdout не терминал (pipe, CI без TTY);
     ``bad_term`` — ``TERM`` пустой или ``dumb`` (часто SSH без ``-t``).
+
+    Переменная ``M7T_ALLOW_NON_TTY=1`` отключает проверку (tmux, автоматизация).
     """
+    flag = os.environ.get("M7T_ALLOW_NON_TTY", "").strip().lower()
+    if flag in ("1", "true", "yes", "on"):
+        return None
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         return "no_tty"
     term = os.environ.get("TERM", "")

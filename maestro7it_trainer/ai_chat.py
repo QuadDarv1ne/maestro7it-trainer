@@ -125,7 +125,7 @@ def save_config_file(config: AIConfig, path: str | None = None) -> str:
         data["api_key"] = config.api_key
     elif not existing.get("api_key"):
         data.pop("api_key", None)
-    from .progress import ensure_private_dir
+    from .progress import ensure_private_dir, secure_file_permissions
 
     parent = os.path.dirname(path)
     if parent:
@@ -133,11 +133,7 @@ def save_config_file(config: AIConfig, path: str | None = None) -> str:
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
-    if os.name != "nt":
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
+    secure_file_permissions(path)
     return path
 
 

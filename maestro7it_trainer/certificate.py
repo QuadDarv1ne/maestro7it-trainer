@@ -21,7 +21,7 @@ from . import __author__, __school__, __site__, __title__, __version__
 from .content import LESSONS, TOTAL_TASKS
 from .content import course_completed as core_course_completed
 from .i18n import get_language, t
-from .progress import Progress, ProgressStore
+from .progress import Progress, ProgressStore, secure_file_permissions
 
 #: Строка подписи школы.
 SIGNATURE = f"{__school__} · {__site__}"
@@ -242,6 +242,7 @@ def issue_certificate(
             os.makedirs(directory, exist_ok=True)
         with open(save_as, "w", encoding="utf-8") as fh:
             fh.write(body)
+        secure_file_permissions(save_as)
         return CertificateResult(text=certificate_text(store, name), html=body, saved_path=save_as)
 
     text = certificate_text(store, name)
@@ -251,5 +252,6 @@ def issue_certificate(
             os.makedirs(directory, exist_ok=True)
         with open(save_as, "w", encoding="utf-8") as fh:
             fh.write(text)
+        secure_file_permissions(save_as)
         return CertificateResult(text=text, saved_path=save_as)
     return CertificateResult(text=text)

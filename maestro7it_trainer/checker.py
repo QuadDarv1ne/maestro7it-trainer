@@ -162,6 +162,7 @@ def _student_run_env() -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHON_COLORS"] = "0"
     env["NO_COLOR"] = "1"
+    env.setdefault("PYTHONUTF8", "1")
     if sys.platform != "win32":
         # Минимальные SSH-сессии без LANG часто ломают кириллицу в print/input.
         env.setdefault("LANG", "C.UTF-8")

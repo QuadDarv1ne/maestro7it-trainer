@@ -130,20 +130,27 @@ def _macos_theme() -> str:
     defaults = shutil.which("defaults")
     if not defaults:
         return DARK_THEME_ID
-    try:
-        output = subprocess.run(
-            [defaults, "read", "-g", "AppleInterfaceStyle"],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return DARK_THEME_ID
-    if output.returncode == 0 and "Dark" in output.stdout:
-        return DARK_THEME_ID
-    # Ключ отсутствует -> светлая тема
-    return LIGHT_THEME_ID if output.returncode != 0 else DARK_THEME_ID
+    for cmd in (
+        [defaults, "read", "-g", "AppleInterfaceStyle"],
+        [defaults, "-currentHost", "read", "-globalDomain", "AppleInterfaceStyle"],
+    ):
+        try:
+            output = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if output.returncode == 0 and "Dark" in output.stdout:
+            return DARK_THEME_ID
+        if output.returncode == 0 and "Light" in output.stdout:
+            return LIGHT_THEME_ID
+        if output.returncode != 0:
+            return LIGHT_THEME_ID
+    return DARK_THEME_ID
 
 
 def _gnome_color_scheme_theme(stdout: str) -> Optional[str]:
@@ -212,6 +219,8 @@ def _linux_theme() -> str:
             "org.gnome.desktop.interface",
             "org.mate.interface",
             "org.cinnamon.desktop.interface",
+            "org.deepin.dde.interface",
+            "org.ukui.style",
         ):
             raw = _gsettings_get(gsettings, schema, "gtk-theme")
             if raw:
