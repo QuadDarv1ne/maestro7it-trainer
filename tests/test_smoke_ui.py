@@ -16,6 +16,7 @@ from maestro7it_trainer.extra_screens import HelpScreen
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
 from maestro7it_trainer.theme_screen import ThemeScreen
+from maestro7it_trainer.ui_widgets import NonWrappingListView
 from nav_helpers import open_lesson_from_menu
 
 
@@ -30,6 +31,33 @@ async def _open_bonus_l41(pilot, app) -> None:
     await pilot.pause()
     assert isinstance(app.screen, LessonScreen)
     assert app.screen.lesson["id"] == "l41"
+
+
+def test_smoke_list_navigation_stops_at_boundaries():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_bounds_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+
+    async def _run() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            lesson_list = app.screen.query_one("#lesson_list", NonWrappingListView)
+            lesson_list.focus()
+            lesson_list.index = 0
+            await pilot.press("up")
+            await pilot.pause()
+            assert lesson_list.index == 0
+
+            lesson_list.index = len(lesson_list.children) - 1
+            await pilot.press("down")
+            await pilot.pause()
+            assert lesson_list.index == len(lesson_list.children) - 1
+
+            await pilot.press("down")
+            await pilot.pause()
+            assert lesson_list.index == len(lesson_list.children) - 1
+
+    asyncio.run(_run())
 
 
 def test_smoke_help_and_theme_screens():

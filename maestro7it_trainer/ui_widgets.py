@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from textual.widgets import Footer
+from textual.widgets import Footer, ListView
 
 
 def escape_markup(text: str) -> str:
@@ -22,6 +22,41 @@ def escape_markup(text: str) -> str:
     и оставляют видимый обратный слэш.
     """
     return text.replace("[", "\\[")
+
+
+class NonWrappingListView(ListView):
+    """Список с остановкой курсора на первой и последней строке."""
+
+    def action_cursor_up(self) -> None:
+        """Выбрать предыдущий доступный пункт, не перебираться в конец списка."""
+        nodes = list(self.children)
+        if not nodes:
+            self.index = None
+            return
+        if self.index is None:
+            self.index = 0
+            return
+        for index in range(max(0, self.index - 1), -1, -1):
+            if not getattr(nodes[index], "disabled", False):
+                self.index = index
+                return
+
+    def action_cursor_down(self) -> None:
+        """Выбрать следующий доступный пункт, не перебираться в начало списка."""
+        nodes = list(self.children)
+        if not nodes:
+            self.index = None
+            return
+        if self.index is None:
+            for index, item in enumerate(nodes):
+                if not getattr(item, "disabled", False):
+                    self.index = index
+                    return
+            return
+        for index in range(min(len(nodes) - 1, self.index + 1), len(nodes)):
+            if not getattr(nodes[index], "disabled", False):
+                self.index = index
+                return
 
 
 class M7TFooter(Footer):

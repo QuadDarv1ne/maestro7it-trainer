@@ -592,6 +592,210 @@ LESSONS_42 = [
                     "    return f'{state} {percent}%'\n"
                 ),
             },
+            {
+                "id": "l42t13",
+                "title": "Красивое время аптайма",
+                "statement": (
+                    "Реализуйте `uptime_text(seconds)`: преобразуйте целые секунды\n"
+                    "в строку `\"3 d 4 h 12 min\"`. Используйте деление нацело и остаток.\n"
+                    "Для нулевого времени добавьте только минуты: `\"0 min\"`.\n"
+                    "Отрицательное число или `None` — `None`.\n\n"
+                    "```python\n"
+                    "uptime_text(0)       # '0 min'\n"
+                    "uptime_text(3723)    # '1 h 2 min'\n"
+                    "uptime_text(90061)   # '1 d 1 h 1 min'\n"
+                    "uptime_text(-1)      # None\n"
+                    "```\n"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "uptime_text",
+                "xp": 30,
+                "starter": (
+                    "def uptime_text(seconds):\n"
+                    "    # d, h, m через // и %\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [0], "expected": "0 min"},
+                    {"args": [3723], "expected": "1 h 2 min"},
+                    {"args": [90061], "expected": "1 d 1 h 1 min"},
+                    {"args": [86400], "expected": "1 d 0 min"},
+                    {"args": [-1], "expected": None},
+                    {"args": [None], "expected": None},
+                ],
+                "solution": (
+                    "def uptime_text(seconds):\n"
+                    "    if seconds is None or seconds < 0:\n"
+                    "        return None\n"
+                    "    days = seconds // 86400\n"
+                    "    hours = (seconds % 86400) // 3600\n"
+                    "    minutes = (seconds % 3600) // 60\n"
+                    "    parts = []\n"
+                    "    if days:\n"
+                    "        parts.append(f'{days} d')\n"
+                    "    if hours:\n"
+                    "        parts.append(f'{hours} h')\n"
+                    "    parts.append(f'{minutes} min')\n"
+                    "    return ' '.join(parts)\n"
+                ),
+            },
+            {
+                "id": "l42t14",
+                "title": "Проверка IPv4",
+                "statement": (
+                    "Реализуйте `parse_ipv4(text)`: строку из четырёх частей,\n"
+                    "разделённых точкой, превратите в список целых чисел.\n"
+                    "Пустые части, нецифровые символы и числа вне 0…255 — `None`.\n\n"
+                    "```python\n"
+                    "parse_ipv4('192.168.0.1')  # [192, 168, 0, 1]\n"
+                    "parse_ipv4('127.0.0')     # None\n"
+                    "parse_ipv4('10.0.0.256')  # None\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "parse_ipv4",
+                "xp": 30,
+                "starter": (
+                    "def parse_ipv4(text):\n"
+                    "    # split('.'), проверка len и isdigit()\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": ["192.168.0.1"], "expected": [192, 168, 0, 1]},
+                    {"args": ["127.0.0.1"], "expected": [127, 0, 0, 1]},
+                    {"args": ["127.0.0"], "expected": None},
+                    {"args": ["10.0.0.256"], "expected": None},
+                    {"args": ["a.0.0.1"], "expected": None},
+                    {"args": [None], "expected": None},
+                ],
+                "solution": (
+                    "def parse_ipv4(text):\n"
+                    "    if text is None:\n"
+                    "        return None\n"
+                    "    parts = text.split('.')\n"
+                    "    if len(parts) != 4:\n"
+                    "        return None\n"
+                    "    numbers = []\n"
+                    "    for part in parts:\n"
+                    "        if not part.isdigit():\n"
+                    "            return None\n"
+                    "        number = int(part)\n"
+                    "        if number > 255:\n"
+                    "            return None\n"
+                    "        numbers.append(number)\n"
+                    "    return numbers\n"
+                ),
+            },
+            {
+                "id": "l42t15",
+                "title": "Свободное место на диске",
+                "statement": (
+                    "Реализуйте `disk_free_percent(free, total)`: долю свободного\n"
+                    "места в процентах с `round`. Если `total <= 0`, `free < 0`\n"
+                    "или `free > total`, верните `None`.\n\n"
+                    "```python\n"
+                    "disk_free_percent(25, 100)  # 25\n"
+                    "disk_free_percent(1, 3)     # 33\n"
+                    "disk_free_percent(101, 100) # None\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "disk_free_percent",
+                "xp": 30,
+                "starter": (
+                    "def disk_free_percent(free, total):\n"
+                    "    # проверка границ, затем round(free * 100 / total)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [25, 100], "expected": 25},
+                    {"args": [1, 3], "expected": 33},
+                    {"args": [100, 100], "expected": 100},
+                    {"args": [101, 100], "expected": None},
+                    {"args": [-1, 100], "expected": None},
+                    {"args": [10, 0], "expected": None},
+                ],
+                "solution": (
+                    "def disk_free_percent(free, total):\n"
+                    "    if total <= 0 or free < 0 or free > total:\n"
+                    "        return None\n"
+                    "    return round(free * 100 / total)\n"
+                ),
+            },
+            {
+                "id": "l42t16",
+                "title": "Дата BIOS из WMI",
+                "statement": (
+                    "Реализуйте `wmi_date(text)`: строка WMI начинается с года,\n"
+                    "месяца и дня в формате `YYYYMMDD...`. Верните `YYYY-MM-DD`.\n"
+                    "Если в строке меньше 8 символов или `text` равен `None`,\n"
+                    "верните пустую строку `\"\"`.\n\n"
+                    "```python\n"
+                    "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
+                    "wmi_date('20240229')                  # '2024-02-29'\n"
+                    "wmi_date(None)                         # ''\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "wmi_date",
+                "xp": 30,
+                "starter": (
+                    "def wmi_date(text):\n"
+                    "    # первые 4, 4:6, 6:8 символа\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": ["20240101120000.000000+180"], "expected": "2024-01-01"},
+                    {"args": ["20240229"], "expected": "2024-02-29"},
+                    {"args": [None], "expected": ""},
+                    {"args": ["202401"], "expected": ""},
+                ],
+                "solution": (
+                    "def wmi_date(text):\n"
+                    "    text = str(text or '')\n"
+                    "    if len(text) < 8:\n"
+                    "        return ''\n"
+                    "    return f'{text[0:4]}-{text[4:6]}-{text[6:8]}'\n"
+                ),
+            },
+            {
+                "id": "l42t17",
+                "title": "Сводка USB-устройств",
+                "statement": (
+                    "Реализуйте `usb_summary(devices)`: на входе список пар\n"
+                    "`(название, подключено?)`, где флаг может быть `True` или\n"
+                    "`False`. Верните строку вида `\"Включено: 2 из 3\"`. Пустой\n"
+                    "список — `\"Включено: 0 из 0\"`.\n\n"
+                    "```python\n"
+                    'usb_summary([(\"Клавиатура\", True), (\"Мышь\", False)])\n'
+                    "# 'Включено: 1 из 2'\n"
+                    "usb_summary([])  # 'Включено: 0 из 0'\n"
+                    "```"
+                    + _lib_note_stdlib_only()
+                ),
+                "kind": "func",
+                "target": "usb_summary",
+                "xp": 30,
+                "starter": (
+                    "def usb_summary(devices):\n"
+                    "    # total=len(devices), active=sum(1 for _name, connected in devices if connected)\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [[("Клавиатура", True), ("Мышь", False)]], "expected": "Включено: 1 из 2"},
+                    {"args": [[("Тест", True), ("Камера", True)]], "expected": "Включено: 2 из 2"},
+                    {"args": [[]], "expected": "Включено: 0 из 0"},
+                ],
+                "solution": (
+                    "def usb_summary(devices):\n"
+                    "    active = sum(1 for _name, connected in devices if connected)\n"
+                    "    return f'Включено: {active} из {len(devices)}'\n"
+                ),
+            },
         ],
     },
 ]

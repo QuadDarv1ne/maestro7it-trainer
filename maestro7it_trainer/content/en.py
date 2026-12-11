@@ -5752,4 +5752,165 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t12": "Outside 0…100 return None; choose state = 'charging' if charging else 'battery', then format.",
+    "task.l42t13": {
+        "title": "Readable uptime",
+        "statement": (
+            "Implement `uptime_text(seconds)` and format whole seconds as\n"
+            '`\"3 d 4 h 12 min\"`. Use floor division and remainder. For zero,\n'
+            "return `\"0 min\"`; negative numbers or `None` return `None`.\n\n"
+            "```python\n"
+            "uptime_text(0)       # '0 min'\n"
+            "uptime_text(3723)    # '1 h 2 min'\n"
+            "uptime_text(90061)   # '1 d 1 h 1 min'\n"
+            "uptime_text(-1)      # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [0], "expected": "0 min"},
+            {"args": [3723], "expected": "1 h 2 min"},
+            {"args": [90061], "expected": "1 d 1 h 1 min"},
+            {"args": [86400], "expected": "1 d 0 min"},
+            {"args": [-1], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def uptime_text(seconds):\n"
+            "    if seconds is None or seconds < 0:\n"
+            "        return None\n"
+            "    days = seconds // 86400\n"
+            "    hours = (seconds % 86400) // 3600\n"
+            "    minutes = (seconds % 3600) // 60\n"
+            "    parts = []\n"
+            "    if days:\n"
+            "        parts.append(f'{days} d')\n"
+            "    if hours:\n"
+            "        parts.append(f'{hours} h')\n"
+            "    parts.append(f'{minutes} min')\n"
+            "    return ' '.join(parts)\n"
+        ),
+    },
+    "hint.l42t13": "Negative or None → None; d=seconds//86400, h=(seconds%86400)//3600, m=(seconds%3600)//60.",
+    "task.l42t14": {
+        "title": "Validate IPv4",
+        "statement": (
+            "Implement `parse_ipv4(text)`: split a dotted string into four\n"
+            "integer parts. Empty parts, non-digits, and numbers outside\n"
+            "0…255 return `None`.\n\n"
+            "```python\n"
+            "parse_ipv4('192.168.0.1')  # [192, 168, 0, 1]\n"
+            "parse_ipv4('127.0.0')     # None\n"
+            "parse_ipv4('10.0.0.256')  # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": ["192.168.0.1"], "expected": [192, 168, 0, 1]},
+            {"args": ["127.0.0.1"], "expected": [127, 0, 0, 1]},
+            {"args": ["127.0.0"], "expected": None},
+            {"args": ["10.0.0.256"], "expected": None},
+            {"args": ["a.0.0.1"], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def parse_ipv4(text):\n"
+            "    if text is None:\n"
+            "        return None\n"
+            "    parts = text.split('.')\n"
+            "    if len(parts) != 4:\n"
+            "        return None\n"
+            "    numbers = []\n"
+            "    for part in parts:\n"
+            "        if not part.isdigit():\n"
+            "            return None\n"
+            "        number = int(part)\n"
+            "        if number > 255:\n"
+            "            return None\n"
+            "        numbers.append(number)\n"
+            "    return numbers\n"
+        ),
+    },
+    "hint.l42t14": "split('.'); require len == 4, each part.isdigit(), and int(part) <= 255.",
+    "task.l42t15": {
+        "title": "Disk free space",
+        "statement": (
+            "Implement `disk_free_percent(free, total)` and round the free\n"
+            "space percentage with `round`. If `total <= 0`, `free < 0`, or\n"
+            "`free > total`, return `None`.\n\n"
+            "```python\n"
+            "disk_free_percent(25, 100)  # 25\n"
+            "disk_free_percent(1, 3)     # 33\n"
+            "disk_free_percent(101, 100) # None\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [25, 100], "expected": 25},
+            {"args": [1, 3], "expected": 33},
+            {"args": [100, 100], "expected": 100},
+            {"args": [101, 100], "expected": None},
+            {"args": [-1, 100], "expected": None},
+            {"args": [10, 0], "expected": None},
+        ],
+        "solution": (
+            "def disk_free_percent(free, total):\n"
+            "    if total <= 0 or free < 0 or free > total:\n"
+            "        return None\n"
+            "    return round(free * 100 / total)\n"
+        ),
+    },
+    "hint.l42t15": "Reject total <= 0, free < 0, or free > total; otherwise round(free*100/total).",
+    "task.l42t16": {
+        "title": "WMI BIOS date",
+        "statement": (
+            "Implement `wmi_date(text)`. A WMI string starts with year, month,\n"
+            "and day as `YYYYMMDD...`; return `YYYY-MM-DD`. If text is shorter\n"
+            "than 8 characters or `None`, return `\"\"`.\n\n"
+            "```python\n"
+            "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
+            "wmi_date('20240229')                  # '2024-02-29'\n"
+            "wmi_date(None)                         # ''\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": ["20240101120000.000000+180"], "expected": "2024-01-01"},
+            {"args": ["20240229"], "expected": "2024-02-29"},
+            {"args": [None], "expected": ""},
+            {"args": ["202401"], "expected": ""},
+        ],
+        "solution": (
+            "def wmi_date(text):\n"
+            "    text = str(text or '')\n"
+            "    if len(text) < 8:\n"
+            "        return ''\n"
+            "    return f'{text[0:4]}-{text[4:6]}-{text[6:8]}'\n"
+        ),
+    },
+    "hint.l42t16": "Use str(text or '') and length >= 8; combine text[0:4], text[4:6], text[6:8].",
+    "task.l42t17": {
+        "title": "USB device summary",
+        "statement": (
+            "Implement `usb_summary(devices)`. The input is a list of\n"
+            "`(name, connected)` pairs. Return `\"Connected: 2 of 3\"`; an empty\n"
+            "list returns `\"Connected: 0 of 0\"`.\n\n"
+            "```python\n"
+            'usb_summary([(\"Keyboard\", True), (\"Mouse\", False)])\n'
+            "# 'Connected: 1 of 2'\n"
+            "usb_summary([])  # 'Connected: 0 of 0'\n"
+            "```\n\n"
+            "**Libraries:** standard Python only.\n"
+        ),
+        "tests": [
+            {"args": [[("Keyboard", True), ("Mouse", False)]], "expected": "Connected: 1 of 2"},
+            {"args": [[("Drive", True), ("Camera", True)]], "expected": "Connected: 2 of 2"},
+            {"args": [[]], "expected": "Connected: 0 of 0"},
+        ],
+        "solution": (
+            "def usb_summary(devices):\n"
+            "    active = sum(1 for _name, connected in devices if connected)\n"
+            "    return f'Connected: {active} of {len(devices)}'\n"
+        ),
+    },
+    "hint.l42t17": "Count active pairs with a generator expression, and use len(devices) for the total.",
 }

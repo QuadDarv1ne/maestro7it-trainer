@@ -29,7 +29,7 @@ from .i18n import (
     t,
 )
 from .progress import ProgressStore
-from .ui_widgets import M7TFooter, escape_markup
+from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
 
 # -------------------------------------------------------------------
 # QR-код СБП (мерчант Т-Банка, ссылка tbank-online.com): матрица
@@ -142,7 +142,7 @@ class LanguageScreen(Screen):
         yield Header(show_clock=False)
         with Vertical():
             yield Static(id="lang_header")
-            yield ListView(id="lang_list")
+            yield NonWrappingListView(id="lang_list")
             yield Static(id="lang_hint")
         yield M7TFooter()
 
@@ -151,7 +151,7 @@ class LanguageScreen(Screen):
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
         self._refresh_header()
-        lang_list = self.query_one("#lang_list", ListView)
+        lang_list = self.query_one("#lang_list", NonWrappingListView)
         current = get_language()
         for code, name in LANGUAGES.items():
             mark = "●" if code == current else "○"
@@ -231,7 +231,7 @@ class AchievementsScreen(Screen):
         yield Header(show_clock=False)
         with Vertical():
             yield Static(id="ach_header")
-            yield ListView(id="ach_list")
+            yield NonWrappingListView(id="ach_list")
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -252,7 +252,7 @@ class AchievementsScreen(Screen):
             f"[b]{t('achievements_title')}[/]  "
             f"[dim]{t('achievements_progress', unlocked=unlocked_count, total=ACHIEVEMENTS_TOTAL)}[/]"
         )
-        ach_list = self.query_one("#ach_list", ListView)
+        ach_list = self.query_one("#ach_list", NonWrappingListView)
         ach_list.clear()
         for ach in ACHIEVEMENTS:
             is_unlocked = ach["id"] in unlocked_ids

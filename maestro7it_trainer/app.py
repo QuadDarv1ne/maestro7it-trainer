@@ -40,7 +40,7 @@ from .theme_mode import (
 )
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
-from .ui_widgets import M7TFooter, escape_markup
+from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
 
 
 def _banner() -> str:
@@ -126,7 +126,7 @@ class MainMenuScreen(Screen):
         with Horizontal(id="stats_row"):
             yield Static(id="stats")
             yield Static(id="stats_right")
-        yield ListView(id="lesson_list")
+        yield NonWrappingListView(id="lesson_list")
         with Horizontal(id="progress_row"):
             yield ProgressBar(id="course_progress", show_percentage=False, show_eta=False)
             yield Static(id="progress_label")
@@ -219,7 +219,7 @@ class MainMenuScreen(Screen):
         return f"[dim]{t('activity_heatmap')}[/] " + " ".join("".join(w) for w in weeks)
 
     def _refresh_lessons(self, solved_ids: list) -> None:
-        lesson_list = self.query_one("#lesson_list", ListView)
+        lesson_list = self.query_one("#lesson_list", NonWrappingListView)
         lesson_list.clear()
         progress = self.store.load()
         resume = continue_task(solved_ids, progress.last_task_id)

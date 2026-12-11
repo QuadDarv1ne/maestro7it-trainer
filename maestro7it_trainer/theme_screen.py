@@ -32,7 +32,7 @@ from .theme_mode import (
     theme_for_time,
 )
 from .themes import THEMES, THEMES_BY_ID, theme_description, theme_title
-from .ui_widgets import M7TFooter, escape_markup
+from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
 
 
 def _swatches(theme_id: str) -> str:
@@ -120,7 +120,7 @@ class ThemeScreen(Screen):
                 yield Button(t("theme_mode_manual"), id="mode_manual", variant="default")
                 yield Button(t("theme_mode_system"), id="mode_system", variant="default")
                 yield Button(t("theme_mode_schedule"), id="mode_schedule", variant="default")
-            yield ListView(id="theme_list")
+            yield NonWrappingListView(id="theme_list")
             yield Static(t("theme_preview_hint"), id="theme_hint")
         yield M7TFooter()
 
@@ -132,7 +132,7 @@ class ThemeScreen(Screen):
 
         self._refresh_header()
 
-        theme_list = self.query_one("#theme_list", ListView)
+        theme_list = self.query_one("#theme_list", NonWrappingListView)
         current = self.app.theme
         for theme in THEMES:
             theme_id = theme["id"]

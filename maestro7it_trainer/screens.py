@@ -50,7 +50,7 @@ from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
-from .ui_widgets import M7TFooter, escape_markup
+from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
 
 #: Максимальный размер файла с кодом, который можно перетащить в редактор.
 MAX_DROPPED_FILE_SIZE = 64 * 1024
@@ -158,7 +158,7 @@ class LessonScreen(Screen):
         yield Header(show_clock=False)
         yield Static(id="lesson_title")
         yield Markdown(lesson_intro(self.lesson), id="lesson_intro")
-        yield ListView(id="task_list")
+        yield NonWrappingListView(id="task_list")
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -174,7 +174,7 @@ class LessonScreen(Screen):
 
     def refresh_tasks(self) -> None:
         solved_ids = list(self.store.load().solved.keys())
-        task_list = self.query_one("#task_list", ListView)
+        task_list = self.query_one("#task_list", NonWrappingListView)
         title = self.query_one("#lesson_title", Static)
 
         solved = lesson_solved_count(self.lesson, solved_ids)

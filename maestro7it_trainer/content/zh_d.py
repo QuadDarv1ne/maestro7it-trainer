@@ -1603,4 +1603,161 @@ TRANSLATIONS: Dict[str, Any] = {
         ),
     },
     "hint.l42t12": "不在 0…100 时返回 None；按 charging 选择 'charging' 或 'battery'，再格式化。",
+    "task.l42t13": {
+        "title": "美观的运行时间",
+        "statement": (
+            "实现 `uptime_text(seconds)`，把整秒转换为\n"
+            '`\"3 d 4 h 12 min\"`。使用整除和取余。0 秒返回 `\"0 min\"`；\n'
+            "负数或 `None` 返回 `None`。\n\n"
+            "```python\n"
+            "uptime_text(0)       # '0 min'\n"
+            "uptime_text(3723)    # '1 h 2 min'\n"
+            "uptime_text(90061)   # '1 d 1 h 1 min'\n"
+            "uptime_text(-1)      # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [0], "expected": "0 min"},
+            {"args": [3723], "expected": "1 h 2 min"},
+            {"args": [90061], "expected": "1 d 1 h 1 min"},
+            {"args": [86400], "expected": "1 d 0 min"},
+            {"args": [-1], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def uptime_text(seconds):\n"
+            "    if seconds is None or seconds < 0:\n"
+            "        return None\n"
+            "    days = seconds // 86400\n"
+            "    hours = (seconds % 86400) // 3600\n"
+            "    minutes = (seconds % 3600) // 60\n"
+            "    parts = []\n"
+            "    if days:\n"
+            "        parts.append(f'{days} d')\n"
+            "    if hours:\n"
+            "        parts.append(f'{hours} h')\n"
+            "    parts.append(f'{minutes} min')\n"
+            "    return ' '.join(parts)\n"
+        ),
+    },
+    "hint.l42t13": "负数或 None → None；d=seconds//86400，h=(seconds%86400)//3600，m=(seconds%3600)//60。",
+    "task.l42t14": {
+        "title": "检查 IPv4",
+        "statement": (
+            "实现 `parse_ipv4(text)`：把点分字符串拆成四个整数。\n"
+            "空片段、非数字字符和超出 0…255 的数字都返回 `None`。\n\n"
+            "```python\n"
+            "parse_ipv4('192.168.0.1')  # [192, 168, 0, 1]\n"
+            "parse_ipv4('127.0.0')     # None\n"
+            "parse_ipv4('10.0.0.256')  # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": ["192.168.0.1"], "expected": [192, 168, 0, 1]},
+            {"args": ["127.0.0.1"], "expected": [127, 0, 0, 1]},
+            {"args": ["127.0.0"], "expected": None},
+            {"args": ["10.0.0.256"], "expected": None},
+            {"args": ["a.0.0.1"], "expected": None},
+            {"args": [None], "expected": None},
+        ],
+        "solution": (
+            "def parse_ipv4(text):\n"
+            "    if text is None:\n"
+            "        return None\n"
+            "    parts = text.split('.')\n"
+            "    if len(parts) != 4:\n"
+            "        return None\n"
+            "    numbers = []\n"
+            "    for part in parts:\n"
+            "        if not part.isdigit():\n"
+            "            return None\n"
+            "        number = int(part)\n"
+            "        if number > 255:\n"
+            "            return None\n"
+            "        numbers.append(number)\n"
+            "    return numbers\n"
+        ),
+    },
+    "hint.l42t14": "用 split('.')；长度必须为 4，每段 isdigit()，int(part) 不超过 255。",
+    "task.l42t15": {
+        "title": "磁盘剩余空间",
+        "statement": (
+            "实现 `disk_free_percent(free, total)`，用 `round` 求剩余空间百分比。\n"
+            "若 `total <= 0`、`free < 0` 或 `free > total`，返回 `None`。\n\n"
+            "```python\n"
+            "disk_free_percent(25, 100)  # 25\n"
+            "disk_free_percent(1, 3)     # 33\n"
+            "disk_free_percent(101, 100) # None\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [25, 100], "expected": 25},
+            {"args": [1, 3], "expected": 33},
+            {"args": [100, 100], "expected": 100},
+            {"args": [101, 100], "expected": None},
+            {"args": [-1, 100], "expected": None},
+            {"args": [10, 0], "expected": None},
+        ],
+        "solution": (
+            "def disk_free_percent(free, total):\n"
+            "    if total <= 0 or free < 0 or free > total:\n"
+            "        return None\n"
+            "    return round(free * 100 / total)\n"
+        ),
+    },
+    "hint.l42t15": "拒绝 total <= 0、free < 0 或 free > total；否则 round(free*100/total)。",
+    "task.l42t16": {
+        "title": "WMI BIOS 日期",
+        "statement": (
+            "实现 `wmi_date(text)`。WMI 字符串开头是年、月、日：`YYYYMMDD...`。\n"
+            "返回 `YYYY-MM-DD`；若字符串少于 8 个字符或为 `None`，返回 `\"\"`。\n\n"
+            "```python\n"
+            "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
+            "wmi_date('20240229')                  # '2024-02-29'\n"
+            "wmi_date(None)                         # ''\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": ["20240101120000.000000+180"], "expected": "2024-01-01"},
+            {"args": ["20240229"], "expected": "2024-02-29"},
+            {"args": [None], "expected": ""},
+            {"args": ["202401"], "expected": ""},
+        ],
+        "solution": (
+            "def wmi_date(text):\n"
+            "    text = str(text or '')\n"
+            "    if len(text) < 8:\n"
+            "        return ''\n"
+            "    return f'{text[0:4]}-{text[4:6]}-{text[6:8]}'\n"
+        ),
+    },
+    "hint.l42t16": "使用 str(text or '')，长度至少为 8；组合 text[0:4]、text[4:6]、text[6:8]。",
+    "task.l42t17": {
+        "title": "USB 设备汇总",
+        "statement": (
+            "实现 `usb_summary(devices)`。输入是 `(名称, 已连接)` 列表。\n"
+            "返回 `\"已连接: 2/3\"`；空列表返回 `\"已连接: 0/0\"`。\n\n"
+            "```python\n"
+            'usb_summary([(\"Keyboard\", True), (\"Mouse\", False)])\n'
+            "# '已连接: 1/2'\n"
+            "usb_summary([])  # '已连接: 0/0'\n"
+            "```\n\n"
+            "**库：** 标准库即可。\n"
+        ),
+        "tests": [
+            {"args": [[("Keyboard", True), ("Mouse", False)]], "expected": "已连接: 1/2"},
+            {"args": [[("Drive", True), ("Camera", True)]], "expected": "已连接: 2/2"},
+            {"args": [[]], "expected": "已连接: 0/0"},
+        ],
+        "solution": (
+            "def usb_summary(devices):\n"
+            "    active = sum(1 for _name, connected in devices if connected)\n"
+            "    return f'已连接: {active}/{len(devices)}'\n"
+        ),
+    },
+    "hint.l42t17": "active=sum(1 for _name, connected in devices if connected)；total=len(devices)。",
 }

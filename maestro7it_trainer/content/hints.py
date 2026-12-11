@@ -231,6 +231,11 @@ HINTS: Dict[str, str] = {
     "l42t10": "При total ≤ 0, used < 0 или used > total → None; percent округлите и примените пороги 70/90.",
     "l42t11": "Ниже -273.15 → None; меньше 40 cool, меньше 80 warm, иначе hot.",
     "l42t12": "Вне 0…100 → None; charging — ternary 'charging'/'battery', затем f'{state} {percent}%'.",
+    "l42t13": "Отрицательное или None → None; d=seconds//86400, h=(seconds%86400)//3600, m=(seconds%3600)//60.",
+    "l42t14": "split('.') даст части; len == 4, each.isdigit(), а число через int должно быть ≤255.",
+    "l42t15": "Проверка total ≤ 0, free < 0 или free > total; иначе round(free*100/total).",
+    "l42t16": "str(text or '') и длина >=8; первые 8 символов разбейте на text[0:4], text[4:6], text[6:8].",
+    "l42t17": "active=sum(1 for _name, connected in devices if connected); total=len(devices).",
 }
 
 
