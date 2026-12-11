@@ -463,7 +463,10 @@ class AIChatScreen(Screen):
     def _start_with_context(self) -> None:
         """Отправить наставнику контекст задачи/ошибки без ввода пользователя."""
         assert self.initial_context is not None
-        self._append(t("ai_context_attached"), "user")
+        self._append(t("ai_context_attached"), "dim")
+        # Показать ученику сам прикреплённый контекст (условие + его код),
+        # а не только пометку — иначе непонятно, что видит наставник.
+        self._write_context(self.initial_context)
         self.history.append(ChatMessage(role="user", content=self.initial_context))
         self._persist_history()
         if not self.config.is_configured():
@@ -651,6 +654,20 @@ class AIChatScreen(Screen):
                 self._write_code_block(content, lang or "python")
             elif content.strip():
                 self._append(content)
+        self._scroll_to_bottom()
+
+    def _write_context(self, context: str) -> None:
+        """Показать прикреплённый контекст задачи в ленте.
+
+        Текстовые части — как сообщение ученика (полужирным), кодовые
+        блоки — с подсветкой и кнопкой копирования: ученику видно, что
+        именно ушло наставнику, и его код можно скопировать обратно.
+        """
+        for is_code, lang, content in _split_code_fences(context):
+            if is_code:
+                self._write_code_block(content, lang or "python")
+            elif content.strip():
+                self._append(content, "user")
         self._scroll_to_bottom()
 
     def _write_code_block(self, code: str, lang: str) -> None:

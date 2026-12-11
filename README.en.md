@@ -20,7 +20,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 **Email:** maksimqwe42@mail.ru
 
-**Version:** 1.7.7
+**Version:** 1.7.9
 
 > 🇷🇺 Русская документация: [README.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 

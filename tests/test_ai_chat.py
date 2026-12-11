@@ -497,6 +497,8 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
                 text = _log_text(log)
                 facts["auto_sent"] = "ответ-1" in text
                 facts["attached_shown"] = "Прикрепил" in text or "📎" in text
+                # Сам контекст задачи тоже должен быть виден в ленте
+                facts["context_shown"] = "условие задачи X" in text
                 # Второй запрос сразу: должен попасть в rate-limit ожидание
                 inp = screen.query_one("#chat_input", Input)
                 inp.value = "второй вопрос"
@@ -512,6 +514,7 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
     assert facts["context_in_history"] is True
     assert facts["auto_sent"] is True
     assert facts["attached_shown"] is True
+    assert facts["context_shown"] is True
     assert facts["rate_wait_shown"] is True
     assert facts["second_not_yet"] is True
 
