@@ -111,6 +111,12 @@ pip install "maestro7it-trainer[syntax]"
 maestro7it-trainer        # интерактивный тренажёр
 ```
 
+**Linux и macOS:** достаточно терминала с UTF-8 (обычно уже так). Для режима
+`--theme-mode system` на GNOME нужен `gsettings` (пакет `libglib2.0-bin` в Debian/Ubuntu);
+на KDE Plasma — `kreadconfig6` или `kreadconfig5`. На macOS тема читается через
+`defaults`; если бинарник не в PATH (редко), остаётся ручной выбор темы в `Ctrl+T`.
+По SSH запускайте в полноценном TTY (`ssh -t`).
+
 Другие команды:
 
 ```bash

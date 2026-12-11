@@ -99,6 +99,12 @@ pip install "maestro7it-trainer[syntax]"
 maestro7it-trainer        # interactive trainer
 ```
 
+**Linux and macOS:** a UTF-8 terminal is enough (usually the default). For
+`--theme-mode system`, GNOME needs `gsettings` (e.g. `libglib2.0-bin` on
+Debian/Ubuntu); KDE Plasma needs `kreadconfig6` or `kreadconfig5`. On macOS
+the OS theme is read via `defaults` when it is on `PATH`. Over SSH use a real
+TTY (`ssh -t`).
+
 Other commands:
 
 ```bash

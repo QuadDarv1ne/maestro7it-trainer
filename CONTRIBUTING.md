@@ -33,6 +33,10 @@ pytest
 На Windows пути с пробелами и длинные каталоги иногда мешают venv —
 удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.
 
+На Linux/macOS системная тема (`theme_mode.detect_system_theme`) опирается
+на `gsettings` / `kreadconfig*` / `defaults`; без них тренажёр всё равно
+стартует, но по умолчанию считает тему тёмной. Проверка: `pytest tests/test_theme_mode.py`.
+
 ## Проверки перед отправкой
 
 ```bash

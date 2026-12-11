@@ -124,11 +124,15 @@ def _windows_theme() -> str:
 
 
 def _macos_theme() -> str:
+    import shutil
     import subprocess
 
+    defaults = shutil.which("defaults")
+    if not defaults:
+        return DARK_THEME_ID
     try:
         output = subprocess.run(
-            ["defaults", "read", "-g", "AppleInterfaceStyle"],
+            [defaults, "read", "-g", "AppleInterfaceStyle"],
             capture_output=True,
             text=True,
             timeout=2,
@@ -142,31 +146,76 @@ def _macos_theme() -> str:
     return LIGHT_THEME_ID if output.returncode != 0 else DARK_THEME_ID
 
 
+def _gnome_color_scheme_theme(stdout: str) -> Optional[str]:
+    """Разобрать вывод ``gsettings … color-scheme`` (GNOME 42+)."""
+    text = stdout.strip().strip("'").lower()
+    if "prefer-dark" in text or text in {"dark"}:
+        return DARK_THEME_ID
+    if "prefer-light" in text or text in {"light"}:
+        return LIGHT_THEME_ID
+    return None
+
+
+def _gnome_gtk_theme(stdout: str) -> Optional[str]:
+    """Разобрать ``gtk-theme`` для GNOME/Cinnamon без color-scheme."""
+    text = stdout.strip().strip("'").lower()
+    if not text:
+        return None
+    if "dark" in text:
+        return DARK_THEME_ID
+    if "light" in text:
+        return LIGHT_THEME_ID
+    return None
+
+
+def _kde_color_scheme_theme(stdout: str) -> str:
+    """Имя схемы KDE: *Light* → светлая, иначе тёмная."""
+    if "light" in stdout.lower():
+        return LIGHT_THEME_ID
+    return DARK_THEME_ID
+
+
+def _gsettings_get(gsettings: str, schema: str, key: str) -> Optional[str]:
+    import subprocess
+
+    try:
+        output = subprocess.run(
+            [gsettings, "get", schema, key],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if output.returncode == 0:
+        return output.stdout
+    return None
+
+
 def _linux_theme() -> str:
     import shutil
     import subprocess
 
     gsettings = shutil.which("gsettings")
     if gsettings:
-        try:
-            output = subprocess.run(
-                [gsettings, "get", "org.gnome.desktop.interface", "color-scheme"],
-                capture_output=True,
-                text=True,
-                timeout=2,
-                check=False,
-            )
-        except (OSError, subprocess.SubprocessError):
-            output = None
-        if output is not None and output.returncode == 0 and "light" in output.stdout.lower():
-            return LIGHT_THEME_ID
+        raw = _gsettings_get(gsettings, "org.gnome.desktop.interface", "color-scheme")
+        if raw:
+            theme = _gnome_color_scheme_theme(raw)
+            if theme is not None:
+                return theme
+        raw = _gsettings_get(gsettings, "org.gnome.desktop.interface", "gtk-theme")
+        if raw:
+            theme = _gnome_gtk_theme(raw)
+            if theme is not None:
+                return theme
 
-    # KDE: цветовая схема с "Light" в имени
     kde = shutil.which("kreadconfig6") or shutil.which("kreadconfig5")
     if kde:
+        cmd = [kde, "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme"]
         try:
             output = subprocess.run(
-                [kde, "--group", "General", "--key", "ColorScheme"],
+                cmd,
                 capture_output=True,
                 text=True,
                 timeout=2,
@@ -174,8 +223,8 @@ def _linux_theme() -> str:
             )
         except (OSError, subprocess.SubprocessError):
             output = None
-        if output is not None and output.returncode == 0:
-            return LIGHT_THEME_ID if "light" in output.stdout.lower() else DARK_THEME_ID
+        if output is not None and output.returncode == 0 and output.stdout.strip():
+            return _kde_color_scheme_theme(output.stdout)
 
     return DARK_THEME_ID
 

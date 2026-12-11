@@ -16,6 +16,9 @@ from maestro7it_trainer.theme_mode import (
     MODE_SCHEDULE,
     MODE_SYSTEM,
     THEME_MODES,
+    _gnome_color_scheme_theme,
+    _gnome_gtk_theme,
+    _kde_color_scheme_theme,
     detect_system_theme,
     format_schedule,
     is_dark_time,
@@ -81,6 +84,23 @@ def test_theme_for_time():
 # ------------------------------------------------------- системная тема
 def test_detect_system_theme_returns_valid_id():
     assert detect_system_theme() in (DARK_THEME_ID, LIGHT_THEME_ID)
+
+
+def test_gnome_color_scheme_prefers():
+    assert _gnome_color_scheme_theme("'prefer-dark'") == DARK_THEME_ID
+    assert _gnome_color_scheme_theme("'prefer-light'") == LIGHT_THEME_ID
+    assert _gnome_color_scheme_theme("'default'") is None
+
+
+def test_gnome_gtk_theme_names():
+    assert _gnome_gtk_theme("'Adwaita-dark'") == DARK_THEME_ID
+    assert _gnome_gtk_theme("'Adwaita'") is None
+    assert _gnome_gtk_theme("'Yaru-light'") == LIGHT_THEME_ID
+
+
+def test_kde_color_scheme_names():
+    assert _kde_color_scheme_theme("BreezeLight") == LIGHT_THEME_ID
+    assert _kde_color_scheme_theme("BreezeDark") == DARK_THEME_ID
 
 
 # ------------------------------------------------------------- прогресс

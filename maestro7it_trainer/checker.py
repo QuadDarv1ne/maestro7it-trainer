@@ -161,6 +161,10 @@ def _student_run_env() -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHON_COLORS"] = "0"
     env["NO_COLOR"] = "1"
+    if sys.platform != "win32":
+        # Минимальные SSH-сессии без LANG часто ломают кириллицу в print/input.
+        env.setdefault("LANG", "C.UTF-8")
+        env.setdefault("LC_ALL", "C.UTF-8")
     return env
 
 
@@ -171,8 +175,13 @@ def _limit_child_resources() -> None:
     try:
         import resource
 
-        resource.setrlimit(resource.RLIMIT_AS, (_CHILD_MEM_BYTES, _CHILD_MEM_BYTES))
-    except (OSError, ValueError):
+        limit = (_CHILD_MEM_BYTES, _CHILD_MEM_BYTES)
+        if sys.platform == "darwin":
+            # macOS надёжнее ограничивает сегмент данных, чем RLIMIT_AS.
+            resource.setrlimit(resource.RLIMIT_DATA, limit)
+        else:
+            resource.setrlimit(resource.RLIMIT_AS, limit)
+    except (OSError, ValueError, AttributeError):
         pass
 
 
