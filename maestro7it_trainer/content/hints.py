@@ -195,6 +195,11 @@ HINTS: Dict[str, str] = {
     "l41t1": "Словарь списков: journal.setdefault(name, []).append(grade) в цикле по records.",
     "l41t2": "Множество имён с grade >= min_grade, затем return sorted(names).",
     "l41t3": "Строки f'{name},{grade}', join через '\\n' и добавьте '\\n' в конце, если список не пуст.",
+    "l42t1": "Если total <= 0 или used < 0 — None, иначе round(used * 100 / total).",
+    "l42t2": "Вне 0…100 — None; < 20 idle, < 80 normal, иначе busy.",
+    "l42t3": "Сумма по модулю 256: total = (total + item) % 256, сравните с checksum.",
+    "l42t4": "not up — вернуть 'down', иначе f'up {speed_mbps} Mbit/s'.",
+    "l42t5": "Сложите второй элемент каждой пары; пустой список даёт 0.",
 }
 
 

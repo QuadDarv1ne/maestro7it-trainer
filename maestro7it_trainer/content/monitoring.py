@@ -1,0 +1,217 @@
+"""Бонусный урок: мониторинг системы по готовым снимкам показателей.
+
+Задачи считают проценты и подписи по числам, которые уже сняты
+(RAM, CPU, Ethernet, GPU). Настоящий Memtest86, который заполняет
+всю оперативную память шаблонами, здесь не запускается: вместо этого
+ученик проверяет контрольную сумму короткого образца.
+"""
+
+LESSONS_42 = [
+    {
+        "id": "l42",
+        "title": "Мониторинг: память, CPU, сеть и GPU",
+        "intro": (
+            "Мониторинг смотрит на **снимок** состояния машины: сколько\n"
+            "памяти занято, какова загрузка процессора, поднят ли Ethernet\n"
+            "и сколько видеопамяти у видеокарт. В этом уроке функции получают\n"
+            "уже измеренные числа — так проверка не зависит от вашего\n"
+            "компьютера.\n\n"
+            "Полный тест памяти (Memtest) пишет шаблоны во всю ОЗУ и гоняется\n"
+            "отдельной программой с загрузочного диска. Здесь вместо этого\n"
+            "короткая проверка контрольной суммы образца: тот же приём\n"
+            "«сошлось / не сошлось», но только для списка чисел."
+        ),
+        "tasks": [
+            {
+                "id": "l42t1",
+                "title": "Сколько ОЗУ занято",
+                "statement": (
+                    "Реализуйте `memory_percent(used, total)`: доля занятой\n"
+                    "памяти в процентах, округлённая до целого (`round`).\n"
+                    "`used` и `total` — байты. Если `total` не больше нуля\n"
+                    "или `used` отрицательный, верните `None`.\n\n"
+                    "```python\n"
+                    "memory_percent(8, 16)   # 50\n"
+                    "memory_percent(1, 0)    # None\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "memory_percent",
+                "xp": 30,
+                "starter": (
+                    "def memory_percent(used, total):\n"
+                    "    # round(used * 100 / total) или None\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [8, 16], "expected": 50},
+                    {"args": [0, 16], "expected": 0},
+                    {"args": [16, 16], "expected": 100},
+                    {"args": [1, 3], "expected": 33},
+                    {"args": [1, 0], "expected": None},
+                    {"args": [-1, 16], "expected": None},
+                ],
+                "solution": (
+                    "def memory_percent(used, total):\n"
+                    "    if total <= 0 or used < 0:\n"
+                    "        return None\n"
+                    "    return round(used * 100 / total)\n"
+                ),
+            },
+            {
+                "id": "l42t2",
+                "title": "Подпись загрузки CPU",
+                "statement": (
+                    "Реализуйте `cpu_label(percent)` по загрузке процессора\n"
+                    "от 0 до 100:\n\n"
+                    "- меньше 20 — `\"idle\"`\n"
+                    "- от 20 включительно до 80 не включая — `\"normal\"`\n"
+                    "- 80 и выше — `\"busy\"`\n\n"
+                    "Число вне диапазона 0…100 — `None`.\n\n"
+                    "```python\n"
+                    "cpu_label(5)     # 'idle'\n"
+                    "cpu_label(80)    # 'busy'\n"
+                    "cpu_label(120)   # None\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "cpu_label",
+                "xp": 30,
+                "starter": (
+                    "def cpu_label(percent):\n"
+                    "    # idle / normal / busy или None\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [0], "expected": "idle"},
+                    {"args": [19], "expected": "idle"},
+                    {"args": [20], "expected": "normal"},
+                    {"args": [79], "expected": "normal"},
+                    {"args": [80], "expected": "busy"},
+                    {"args": [100], "expected": "busy"},
+                    {"args": [-1], "expected": None},
+                    {"args": [101], "expected": None},
+                ],
+                "solution": (
+                    "def cpu_label(percent):\n"
+                    "    if percent < 0 or percent > 100:\n"
+                    "        return None\n"
+                    "    if percent < 20:\n"
+                    "        return 'idle'\n"
+                    "    if percent < 80:\n"
+                    "        return 'normal'\n"
+                    "    return 'busy'\n"
+                ),
+            },
+            {
+                "id": "l42t3",
+                "title": "Контрольная сумма образца памяти",
+                "statement": (
+                    "Реализуйте `memory_sample_ok(values, checksum)`.\n"
+                    "Сложите числа списка по модулю 256 и сравните с\n"
+                    "`checksum`. Пустой список считается верным только при\n"
+                    "`checksum == 0`.\n\n"
+                    "Это учебная проверка целостности короткого образца,\n"
+                    "а не прогон Memtest по всей ОЗУ.\n\n"
+                    "```python\n"
+                    "memory_sample_ok([1, 2, 3], 6)    # True\n"
+                    "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
+                    "memory_sample_ok([], 0)           # True\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "memory_sample_ok",
+                "xp": 30,
+                "starter": (
+                    "def memory_sample_ok(values, checksum):\n"
+                    "    # сумма по модулю 256 равна checksum\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [[1, 2, 3], 6], "expected": True},
+                    {"args": [[1, 2, 3], 7], "expected": False},
+                    {"args": [[300], 44], "expected": True},
+                    {"args": [[], 0], "expected": True},
+                    {"args": [[], 1], "expected": False},
+                    {"args": [[255, 1], 0], "expected": True},
+                ],
+                "solution": (
+                    "def memory_sample_ok(values, checksum):\n"
+                    "    total = 0\n"
+                    "    for item in values:\n"
+                    "        total = (total + item) % 256\n"
+                    "    return total == checksum\n"
+                ),
+            },
+            {
+                "id": "l42t4",
+                "title": "Состояние Ethernet",
+                "statement": (
+                    "Реализуйте `link_report(up, speed_mbps)`.\n"
+                    "Если линк не поднят (`up` ложно), верните `\"down\"`.\n"
+                    "Иначе верните строку `\"up {speed} Mbit/s\"`.\n\n"
+                    "```python\n"
+                    "link_report(False, 1000)   # 'down'\n"
+                    "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "link_report",
+                "xp": 30,
+                "starter": (
+                    "def link_report(up, speed_mbps):\n"
+                    "    # 'down' или f-строка со скоростью\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [False, 1000], "expected": "down"},
+                    {"args": [False, 0], "expected": "down"},
+                    {"args": [True, 100], "expected": "up 100 Mbit/s"},
+                    {"args": [True, 1000], "expected": "up 1000 Mbit/s"},
+                    {"args": [True, 2500], "expected": "up 2500 Mbit/s"},
+                ],
+                "solution": (
+                    "def link_report(up, speed_mbps):\n"
+                    "    if not up:\n"
+                    "        return 'down'\n"
+                    "    return f'up {speed_mbps} Mbit/s'\n"
+                ),
+            },
+            {
+                "id": "l42t5",
+                "title": "Суммарная видеопамять",
+                "statement": (
+                    "Реализуйте `gpu_memory_total(adapters)`. На входе список\n"
+                    "пар `(имя, мегабайты)`. Верните сумму мегабайт. Пустой\n"
+                    "список — `0` (видеокарт в снимке нет).\n\n"
+                    "```python\n"
+                    'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
+                    "gpu_memory_total([])  # 0\n"
+                    "```"
+                ),
+                "kind": "func",
+                "target": "gpu_memory_total",
+                "xp": 30,
+                "starter": (
+                    "def gpu_memory_total(adapters):\n"
+                    "    # сложите второй элемент каждой пары\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
+                    {"args": [[("RTX", 12288)]], "expected": 12288},
+                    {"args": [[]], "expected": 0},
+                ],
+                "solution": (
+                    "def gpu_memory_total(adapters):\n"
+                    "    total = 0\n"
+                    "    for _name, megabytes in adapters:\n"
+                    "        total += megabytes\n"
+                    "    return total\n"
+                ),
+            },
+        ],
+    },
+]
+
+__all__ = ["LESSONS_42"]

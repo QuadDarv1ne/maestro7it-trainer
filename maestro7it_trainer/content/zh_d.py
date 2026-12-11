@@ -1087,4 +1087,155 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l41t1": "字典里列表：循环里 journal.setdefault(姓名, []).append(分数)。",
     "hint.l41t2": "用集合收集分数 >= min_grade 的姓名，再 sorted()。",
     "hint.l41t3": "f'{姓名},{分数}' 拼行，用 '\\n' 连接，非空时末尾加 '\\n'。",
+    "lesson.l42": {
+        "title": "监控：内存、CPU、网络与 GPU",
+        "intro": (
+            "监控看的是一份**快照**：已用内存、CPU 负载、以太网是否连通、\n"
+            "显卡报告的显存。这些函数接收已经测好的数字，因此检查不依赖你的电脑。\n\n"
+            "完整的内存测试会向全部内存写入图案，并且作为独立的启动程序运行。\n"
+            "这里只校验一小段样本的校验和。"
+        ),
+    },
+    "task.l42t1": {
+        "title": "已用内存百分比",
+        "statement": (
+            "实现 `memory_percent(used, total)`：已用内存的百分比，\n"
+            "用 `round` 取整。`used` 和 `total` 是字节。\n"
+            "若 `total` 不大于 0 或 `used` 为负，返回 `None`。\n\n"
+            "```python\n"
+            "memory_percent(8, 16)   # 50\n"
+            "memory_percent(1, 0)    # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [8, 16], "expected": 50},
+            {"args": [0, 16], "expected": 0},
+            {"args": [16, 16], "expected": 100},
+            {"args": [1, 3], "expected": 33},
+            {"args": [1, 0], "expected": None},
+            {"args": [-1, 16], "expected": None},
+        ],
+        "solution": (
+            "def memory_percent(used, total):\n"
+            "    if total <= 0 or used < 0:\n"
+            "        return None\n"
+            "    return round(used * 100 / total)\n"
+        ),
+    },
+    "hint.l42t1": "total <= 0 或 used < 0 时返回 None，否则 round(used * 100 / total)。",
+    "task.l42t2": {
+        "title": "CPU 负载标签",
+        "statement": (
+            "实现 `cpu_label(percent)`，负载从 0 到 100：\n\n"
+            "- 小于 20 — `\"idle\"`\n"
+            "- 从 20（含）到 80（不含）— `\"normal\"`\n"
+            "- 80 及以上 — `\"busy\"`\n\n"
+            "超出 0…100 返回 `None`。\n\n"
+            "```python\n"
+            "cpu_label(5)     # 'idle'\n"
+            "cpu_label(80)    # 'busy'\n"
+            "cpu_label(120)   # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [0], "expected": "idle"},
+            {"args": [19], "expected": "idle"},
+            {"args": [20], "expected": "normal"},
+            {"args": [79], "expected": "normal"},
+            {"args": [80], "expected": "busy"},
+            {"args": [100], "expected": "busy"},
+            {"args": [-1], "expected": None},
+            {"args": [101], "expected": None},
+        ],
+        "solution": (
+            "def cpu_label(percent):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    if percent < 20:\n"
+            "        return 'idle'\n"
+            "    if percent < 80:\n"
+            "        return 'normal'\n"
+            "    return 'busy'\n"
+        ),
+    },
+    "hint.l42t2": "超出 0…100 返回 None；小于 20 为 idle，小于 80 为 normal，否则 busy。",
+    "task.l42t3": {
+        "title": "内存样本校验和",
+        "statement": (
+            "实现 `memory_sample_ok(values, checksum)`。\n"
+            "把列表按模 256 相加，再与 `checksum` 比较。\n"
+            "空列表仅在 `checksum == 0` 时为真。\n\n"
+            "这是一小段样本的完整性检查，不是对全部内存跑 Memtest。\n\n"
+            "```python\n"
+            "memory_sample_ok([1, 2, 3], 6)    # True\n"
+            "memory_sample_ok([300], 44)       # True\n"
+            "memory_sample_ok([], 0)           # True\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3], 6], "expected": True},
+            {"args": [[1, 2, 3], 7], "expected": False},
+            {"args": [[300], 44], "expected": True},
+            {"args": [[], 0], "expected": True},
+            {"args": [[], 1], "expected": False},
+            {"args": [[255, 1], 0], "expected": True},
+        ],
+        "solution": (
+            "def memory_sample_ok(values, checksum):\n"
+            "    total = 0\n"
+            "    for item in values:\n"
+            "        total = (total + item) % 256\n"
+            "    return total == checksum\n"
+        ),
+    },
+    "hint.l42t3": "按模 256 累加：total = (total + item) % 256，再与 checksum 比较。",
+    "task.l42t4": {
+        "title": "以太网链路",
+        "statement": (
+            "实现 `link_report(up, speed_mbps)`。\n"
+            "链路未连通时返回 `\"down\"`，否则返回 `\"up {speed} Mbit/s\"`。\n\n"
+            "```python\n"
+            "link_report(False, 1000)   # 'down'\n"
+            "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [False, 1000], "expected": "down"},
+            {"args": [False, 0], "expected": "down"},
+            {"args": [True, 100], "expected": "up 100 Mbit/s"},
+            {"args": [True, 1000], "expected": "up 1000 Mbit/s"},
+            {"args": [True, 2500], "expected": "up 2500 Mbit/s"},
+        ],
+        "solution": (
+            "def link_report(up, speed_mbps):\n"
+            "    if not up:\n"
+            "        return 'down'\n"
+            "    return f'up {speed_mbps} Mbit/s'\n"
+        ),
+    },
+    "hint.l42t4": "not up 时返回 'down'，否则 f'up {speed_mbps} Mbit/s'。",
+    "task.l42t5": {
+        "title": "显存合计",
+        "statement": (
+            "实现 `gpu_memory_total(adapters)`。输入是 `(名称, 兆字节)` 列表。\n"
+            "返回兆字节之和。空列表为 `0`。\n\n"
+            "```python\n"
+            'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
+            "gpu_memory_total([])  # 0\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
+            {"args": [[("RTX", 12288)]], "expected": 12288},
+            {"args": [[]], "expected": 0},
+        ],
+        "solution": (
+            "def gpu_memory_total(adapters):\n"
+            "    total = 0\n"
+            "    for _name, megabytes in adapters:\n"
+            "        total += megabytes\n"
+            "    return total\n"
+        ),
+    },
+    "hint.l42t5": "把每对的第二个数相加；空列表得到 0。",
 }

@@ -5214,4 +5214,161 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l41t1": "Dict of lists: journal.setdefault(name, []).append(grade) in a loop.",
     "hint.l41t2": "Set of names with grade >= min_grade, then return sorted(names).",
     "hint.l41t3": "Lines f'{name},{grade}', join with '\\n', add trailing '\\n' if non-empty.",
+    "lesson.l42": {
+        "title": "Monitoring: memory, CPU, network and GPU",
+        "intro": (
+            "Monitoring looks at a **snapshot**: memory in use, CPU load,\n"
+            "whether Ethernet is up, and how much VRAM the adapters report.\n"
+            "These functions receive numbers that were already measured, so\n"
+            "the check does not depend on your computer.\n\n"
+            "A full memory test writes patterns across all RAM and runs as a\n"
+            "separate boot program. Here you only check a checksum of a short\n"
+            "sample."
+        ),
+    },
+    "task.l42t1": {
+        "title": "How much RAM is used",
+        "statement": (
+            "Implement `memory_percent(used, total)`: the share of used\n"
+            "memory in percent, rounded to an integer (`round`).\n"
+            "`used` and `total` are bytes. If `total` is not positive or\n"
+            "`used` is negative, return `None`.\n\n"
+            "```python\n"
+            "memory_percent(8, 16)   # 50\n"
+            "memory_percent(1, 0)    # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [8, 16], "expected": 50},
+            {"args": [0, 16], "expected": 0},
+            {"args": [16, 16], "expected": 100},
+            {"args": [1, 3], "expected": 33},
+            {"args": [1, 0], "expected": None},
+            {"args": [-1, 16], "expected": None},
+        ],
+        "solution": (
+            "def memory_percent(used, total):\n"
+            "    if total <= 0 or used < 0:\n"
+            "        return None\n"
+            "    return round(used * 100 / total)\n"
+        ),
+    },
+    "hint.l42t1": "If total <= 0 or used < 0 return None, otherwise round(used * 100 / total).",
+    "task.l42t2": {
+        "title": "CPU load label",
+        "statement": (
+            "Implement `cpu_label(percent)` for a processor load from 0 to 100:\n\n"
+            "- below 20 — `\"idle\"`\n"
+            "- from 20 inclusive up to but not including 80 — `\"normal\"`\n"
+            "- 80 and above — `\"busy\"`\n\n"
+            "A number outside 0…100 is `None`.\n\n"
+            "```python\n"
+            "cpu_label(5)     # 'idle'\n"
+            "cpu_label(80)    # 'busy'\n"
+            "cpu_label(120)   # None\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [0], "expected": "idle"},
+            {"args": [19], "expected": "idle"},
+            {"args": [20], "expected": "normal"},
+            {"args": [79], "expected": "normal"},
+            {"args": [80], "expected": "busy"},
+            {"args": [100], "expected": "busy"},
+            {"args": [-1], "expected": None},
+            {"args": [101], "expected": None},
+        ],
+        "solution": (
+            "def cpu_label(percent):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    if percent < 20:\n"
+            "        return 'idle'\n"
+            "    if percent < 80:\n"
+            "        return 'normal'\n"
+            "    return 'busy'\n"
+        ),
+    },
+    "hint.l42t2": "Outside 0…100 return None; below 20 idle, below 80 normal, otherwise busy.",
+    "task.l42t3": {
+        "title": "Checksum of a memory sample",
+        "statement": (
+            "Implement `memory_sample_ok(values, checksum)`.\n"
+            "Add the list modulo 256 and compare with `checksum`.\n"
+            "An empty list is valid only when `checksum == 0`.\n\n"
+            "This is a short integrity check, not a Memtest pass over all RAM.\n\n"
+            "```python\n"
+            "memory_sample_ok([1, 2, 3], 6)    # True\n"
+            "memory_sample_ok([300], 44)       # True  (300 % 256 == 44)\n"
+            "memory_sample_ok([], 0)           # True\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[1, 2, 3], 6], "expected": True},
+            {"args": [[1, 2, 3], 7], "expected": False},
+            {"args": [[300], 44], "expected": True},
+            {"args": [[], 0], "expected": True},
+            {"args": [[], 1], "expected": False},
+            {"args": [[255, 1], 0], "expected": True},
+        ],
+        "solution": (
+            "def memory_sample_ok(values, checksum):\n"
+            "    total = 0\n"
+            "    for item in values:\n"
+            "        total = (total + item) % 256\n"
+            "    return total == checksum\n"
+        ),
+    },
+    "hint.l42t3": "Running total modulo 256: total = (total + item) % 256, then compare with checksum.",
+    "task.l42t4": {
+        "title": "Ethernet link",
+        "statement": (
+            "Implement `link_report(up, speed_mbps)`.\n"
+            "If the link is down, return `\"down\"`.\n"
+            "Otherwise return `\"up {speed} Mbit/s\"`.\n\n"
+            "```python\n"
+            "link_report(False, 1000)   # 'down'\n"
+            "link_report(True, 1000)    # 'up 1000 Mbit/s'\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [False, 1000], "expected": "down"},
+            {"args": [False, 0], "expected": "down"},
+            {"args": [True, 100], "expected": "up 100 Mbit/s"},
+            {"args": [True, 1000], "expected": "up 1000 Mbit/s"},
+            {"args": [True, 2500], "expected": "up 2500 Mbit/s"},
+        ],
+        "solution": (
+            "def link_report(up, speed_mbps):\n"
+            "    if not up:\n"
+            "        return 'down'\n"
+            "    return f'up {speed_mbps} Mbit/s'\n"
+        ),
+    },
+    "hint.l42t4": "If not up return 'down', otherwise f'up {speed_mbps} Mbit/s'.",
+    "task.l42t5": {
+        "title": "Total video memory",
+        "statement": (
+            "Implement `gpu_memory_total(adapters)`. The input is a list of\n"
+            "`(name, megabytes)` pairs. Return the sum of megabytes. An empty\n"
+            "list is `0`.\n\n"
+            "```python\n"
+            'gpu_memory_total([("Arc", 8192), ("Intel", 128)])  # 8320\n'
+            "gpu_memory_total([])  # 0\n"
+            "```"
+        ),
+        "tests": [
+            {"args": [[("Arc", 8192), ("Intel", 128)]], "expected": 8320},
+            {"args": [[("RTX", 12288)]], "expected": 12288},
+            {"args": [[]], "expected": 0},
+        ],
+        "solution": (
+            "def gpu_memory_total(adapters):\n"
+            "    total = 0\n"
+            "    for _name, megabytes in adapters:\n"
+            "        total += megabytes\n"
+            "    return total\n"
+        ),
+    },
+    "hint.l42t5": "Add the second item of each pair; an empty list is 0.",
 }

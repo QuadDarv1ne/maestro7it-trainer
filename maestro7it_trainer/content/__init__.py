@@ -21,6 +21,7 @@ from .basics import LESSONS_1_7
 from .files_data import LESSONS_35_37
 from .functions import LESSONS_16_21
 from .loops_collections import LESSONS_8_15
+from .monitoring import LESSONS_42
 from .network_os import LESSONS_32_34
 from .oop import LESSONS_22_25
 from .projects import LESSONS_41
@@ -38,10 +39,11 @@ LESSONS: List[Dict[str, Any]] = (
     + LESSONS_35_37
     + LESSONS_38_40
     + LESSONS_41
+    + LESSONS_42
 )
 
 #: Бонусные задачи (не нужны для сертификата).
-BONUS_LESSON_IDS = frozenset({"l41"})
+BONUS_LESSON_IDS = frozenset({"l41", "l42"})
 BONUS_TASK_IDS = frozenset(
     task["id"] for lesson in LESSONS if lesson["id"] in BONUS_LESSON_IDS for task in lesson["tasks"]
 )

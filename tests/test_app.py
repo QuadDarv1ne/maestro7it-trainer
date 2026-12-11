@@ -123,7 +123,7 @@ def test_app_flow():
     facts = asyncio.run(_scenario())
 
     # 41 урок + пункт "Поддержать автора" в конце списка
-    assert facts["lessons_shown"] == 43  # продолжить + 41 урок + поддержка
+    assert facts["lessons_shown"] == 44  # продолжить + 42 урока + поддержка
     assert facts["tasks_shown"] == 3
     assert facts["run_output_lines"] > 0
     assert facts["attempts_after_wrong"] == 1

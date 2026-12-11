@@ -19,8 +19,8 @@ from maestro7it_trainer.content import (
 def test_course_size():
     from maestro7it_trainer.content import CORE_TOTAL_TASKS
 
-    assert len(LESSONS) == 41
-    assert TOTAL_TASKS == 145
+    assert len(LESSONS) == 42
+    assert TOTAL_TASKS == 150
     assert CORE_TOTAL_TASKS == 142
 
 
@@ -86,8 +86,9 @@ def test_bonus_tracks_at_the_end():
     assert LESSONS[37]["id"] == "l38"
     assert LESSONS[39]["id"] == "l40"
     assert LESSONS[40]["id"] == "l41"
+    assert LESSONS[41]["id"] == "l42"
     bonus_xp = sum(task["xp"] for lesson in LESSONS[25:] for task in lesson["tasks"])
-    assert bonus_xp == 2280
+    assert bonus_xp == 2430
 
 
 def test_hints_cover_all_tasks():
@@ -110,6 +111,7 @@ def test_unlock_rule():
     assert lesson_unlocked(LESSONS[1], 1, solved_two)
     assert lesson_solved_count(LESSONS[0], solved_two) == 2
     assert lesson_unlocked(LESSONS[40], 40, [])
+    assert lesson_unlocked(LESSONS[41], 41, [])
 
 
 def test_task_location_and_continue():
