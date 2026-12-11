@@ -245,6 +245,35 @@ def test_time_spent_persists_and_exports(tmp_path):
     assert other.load().time_spent_seconds == 1500
 
 
+def test_task_draft_save_load_and_clear(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    starter = "x = 1\n"
+    custom = "x = 2\nprint(x)\n"
+    store.save_task_draft("l01t1", custom, starter)
+    assert store.task_draft("l01t1") == custom
+    reloaded = ProgressStore(path=str(tmp_path / "progress.json"))
+    assert reloaded.task_draft("l01t1") == custom
+    store.save_task_draft("l01t1", starter, starter)
+    assert store.task_draft("l01t1") is None
+
+
+def test_task_drafts_export_import(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.save_task_draft("l01t1", "draft\n", "starter\n")
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.import_progress(export_path, merge=False)
+    assert other.task_draft("l01t1") == "draft\n"
+
+    other.save_task_draft("l01t1", "local\n", "s\n")
+    source = ProgressStore(path=str(tmp_path / "source.json"))
+    source.save_task_draft("l01t1", "imported\n", "s\n")
+    source.export_progress(export_path)
+    other.import_progress(export_path, merge=True)
+    assert other.task_draft("l01t1") == "local\n"  # текущий черновик важнее
+
+
 def test_format_time_spent():
     """Человекочитаемое время: секунды, минуты, часы с остатком."""
     assert format_time_spent(0) == "0 с"

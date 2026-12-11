@@ -28,7 +28,7 @@ LESSONS_38_40 = [
             "def greet(name):\n"
             '    return f"Привет, {name}"\n'
             "\n"
-            "greet(\"Юлия\")   # 'ПРИВЕТ, ЮЛИЯ'\n"
+            "greet(\"Вера\")   # 'ПРИВЕТ, ВЕРА'\n"
             "```\n\n"
             "Запись `@shout` — то же, что `greet = shout(greet)`. Обёртка\n"
             "принимает `*args, **kwargs` и передаёт их дальше — поэтому\n"
@@ -104,7 +104,7 @@ LESSONS_38_40 = [
                     "def greet(name):\n"
                     '    return f"Привет, {name}"\n'
                     "\n"
-                    "greet(\"Юлия\")     # 'ПРИВЕТ, ЮЛИЯ'\n"
+                    "greet(\"Соня\")     # 'ПРИВЕТ, СОНЯ'\n"
                     "@uppercase_result\n"
                     "def square(n):\n"
                     "    return n * n\n"
@@ -128,7 +128,7 @@ LESSONS_38_40 = [
                     '    return f"Привет, {name}"\n'
                 ),
                 "tests": [
-                    {"args": ["Юлия"], "expected": "ПРИВЕТ, ЮЛИЯ"},
+                    {"args": ["Соня"], "expected": "ПРИВЕТ, СОНЯ"},
                     {"args": ["bob"], "expected": "ПРИВЕТ, BOB"},
                 ],
                 "solution": (

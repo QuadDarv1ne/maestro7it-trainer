@@ -272,6 +272,10 @@ class TaskScreen(Screen):
         self.last_failure: Optional[str] = None
         #: Момент открытия текущей задачи (для секундомера времени)
         self._task_opened_ts: float = time.monotonic()
+        self._draft_save_timer: Optional[events.Timer] = None
+        #: Код редактора (на случай unmount, когда виджет уже снят с экрана)
+        self._code_snapshot: str = ""
+        self._draft_persisted: bool = False
 
     # ------------------------------------------------------------- интерфейс
     def compose(self) -> ComposeResult:
@@ -301,6 +305,7 @@ class TaskScreen(Screen):
 
     def _load_task(self) -> None:
         """Заполнить экран данными текущей задачи."""
+        self._draft_persisted = False
         self.current_task = self.lesson["tasks"][self.task_index]
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
         self.last_failure = None
@@ -315,7 +320,14 @@ class TaskScreen(Screen):
         self._update_attempts_indicator()
 
         editor = self.query_one("#code", TextArea)
-        editor.text = task_starter(self.current_task)
+        starter = task_starter(self.current_task)
+        draft = self.store.task_draft(self.current_task["id"])
+        code = draft if draft is not None else starter
+        editor.text = code
+        # Headless/реальный TextArea иногда вставляет пустую строку в начало.
+        if draft is not None and editor.text == "\n" + code:
+            editor.text = code
+        self._code_snapshot = editor.text
         _enable_syntax(editor)
 
         stdin_area = self.query_one("#stdin_area", TextArea)
@@ -374,8 +386,50 @@ class TaskScreen(Screen):
                 pass
         self._task_opened_ts = time.monotonic()
 
+    def _save_code_draft(self) -> None:
+        """Сохранить код редактора в progress.json (если отличается от starter)."""
+        self._cancel_draft_timer()
+        code = self._code_snapshot
+        try:
+            editor_text = self.query_one("#code", TextArea).text
+        except NoMatches:
+            editor_text = None
+        # При размонтировании Textual может очистить редактор до одного «\n» —
+        # тогда берём последний снимок из on_text_area_changed.
+        if editor_text is not None and editor_text.strip():
+            code = editor_text
+        self._code_snapshot = code
+        try:
+            self.store.save_task_draft(
+                self.current_task["id"],
+                code,
+                task_starter(self.current_task),
+            )
+            self._draft_persisted = True
+        except OSError:
+            pass
+
+    def _cancel_draft_timer(self) -> None:
+        if self._draft_save_timer is not None:
+            self._draft_save_timer.stop()
+            self._draft_save_timer = None
+
+    def _schedule_draft_save(self) -> None:
+        """Отложенное сохранение: не пишем на диск после каждой клавиши."""
+        self._cancel_draft_timer()
+        self._draft_save_timer = self.set_timer(1.0, self._save_code_draft, name="draft_save")
+
+    def on_text_area_changed(self, event: TextArea.Changed) -> None:
+        if event.text_area.id != "code":
+            return
+        self._code_snapshot = event.text_area.text
+        self._schedule_draft_save()
+
     def on_unmount(self) -> None:
-        """Уход с экрана задачи: зафиксировать время сессии."""
+        """Уход с экрана задачи: черновик кода и время сессии."""
+        if not self._draft_persisted:
+            self._save_code_draft()
+        self._draft_persisted = False
         self._flush_task_time()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -391,6 +445,7 @@ class TaskScreen(Screen):
             self.action_next_task()
 
     def action_back(self) -> None:
+        self._save_code_draft()
         self.app.pop_screen()
 
     def action_themes(self) -> None:
@@ -407,6 +462,7 @@ class TaskScreen(Screen):
 
     def action_next_task(self) -> None:
         if self.task_index + 1 < len(self.lesson["tasks"]):
+            self._save_code_draft()
             self._flush_task_time()
             self.task_index += 1
             self._load_task()
@@ -414,7 +470,13 @@ class TaskScreen(Screen):
     def action_reset_code(self) -> None:
         """Вернуть редактор к стартовому коду задачи."""
         editor = self.query_one("#code", TextArea)
-        editor.text = task_starter(self.current_task)
+        starter = task_starter(self.current_task)
+        editor.text = starter
+        self._code_snapshot = starter
+        try:
+            self.store.save_task_draft(self.current_task["id"], starter, starter)
+        except OSError:
+            pass
         output = self.query_one("#output", RichLog)
         output.write(f"[dim]{t('code_reset')}[/]")
         self.last_failure = None
@@ -516,6 +578,8 @@ class TaskScreen(Screen):
         event.prevent_default()
         editor = self.query_one("#code", TextArea)
         editor.text = code
+        self._code_snapshot = code
+        self._save_code_draft()
         output = self.query_one("#output", RichLog)
         output.write(f"[green]{t('code_from_file')}[/]")
 

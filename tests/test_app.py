@@ -204,6 +204,42 @@ def test_no_color_controls_monochrome():
             os.environ["NO_COLOR"] = saved
 
 
+def test_task_code_draft_survives_leave_and_reopen():
+    """Код в редакторе сохраняется в progress.json при уходе с экрана задачи."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_draft_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    from maestro7it_trainer.content.localized import task_starter
+
+    task = LESSONS[0]["tasks"][0]
+    app = CoachApp(store=store)
+
+    async def _run() -> tuple[str, str]:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+            editor = app.screen.query_one("#code", TextArea)
+            editor.text = task_starter(task) + "\n# student\n"
+            app.screen._code_snapshot = editor.text
+            saved = editor.text
+            await pilot.pause()
+            await pilot.press("escape")
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            editor2 = app.screen.query_one("#code", TextArea)
+            return saved, editor2.text
+
+    saved, restored = asyncio.run(_run())
+    assert restored == saved
+    assert store.task_draft(LESSONS[0]["tasks"][0]["id"]) == saved
+
+
 def test_hint_keeps_index_brackets():
     """Подсказка с phones[name] доходит до ленты целиком, а не как phones."""
     tmpdir = tempfile.mkdtemp(prefix="m7t_hint_")
