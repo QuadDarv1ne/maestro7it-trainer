@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,8 @@ class CaseResult:
     got: str = ""
     expected: str = ""
     error: Optional[str] = None
+    #: Номер строки в коде ученика (1-based), если его удалось извлечь.
+    line: Optional[int] = None
 
 
 @dataclass
@@ -60,6 +63,8 @@ class CheckResult:
     cases: List[CaseResult] = field(default_factory=list)
     kind: str = "io"
     error: Optional[str] = None
+    #: Строка кода ученика при ошибке загрузки или запуска (1-based).
+    line: Optional[int] = None
 
 
 def _run_python(code: str, stdin_text: str = "") -> RunResult:
@@ -121,6 +126,28 @@ def _same_output(a: str, b: str) -> bool:
             pass
         return False
     return True
+
+
+def _code_line_count(code: str) -> int:
+    """Число строк кода так, как их нумерует интерпретатор."""
+    if not code:
+        return 0
+    return code.count("\n") + (0 if code.endswith("\n") else 1)
+
+
+_TRACE_LINE = re.compile(r'File "<string>", line (\d+)')
+
+
+def _traceback_line(stderr: str, user_lines: int) -> Optional[int]:
+    """Последняя строка трассировки, попадающая в код ученика."""
+    if user_lines <= 0:
+        return None
+    found: Optional[int] = None
+    for match in _TRACE_LINE.finditer(stderr or ""):
+        number = int(match.group(1))
+        if 1 <= number <= user_lines:
+            found = number
+    return found
 
 
 def _short_error(stderr: str, limit: int = 6) -> str:
@@ -186,6 +213,13 @@ def _m7_run():
                 got = target(*t.get("args", []))
         except Exception as exc:  # noqa: BLE001 — ученический код
             entry["error"] = type(exc).__name__ + ": " + str(exc)
+            _line = None
+            _tb = exc.__traceback__
+            while _tb is not None:
+                if _tb.tb_lineno <= __M7_USER_LINES__:
+                    _line = _tb.tb_lineno
+                _tb = _tb.tb_next
+            entry["line"] = _line
             continue
         entry["got"] = repr(got)
         entry["expected"] = repr(t["expected"])
@@ -206,7 +240,14 @@ def _build_func_script(task: Dict[str, Any]) -> str:
     """
     starter = task.get("starter") or ""
     user_code = task.get("code") or starter
-    return user_code + "\n\n" + HARNESS.replace("__M7_TARGET__", task["target"])
+    user_lines = _code_line_count(user_code)
+    return (
+        user_code
+        + "\n__M7_USER_LINES__ = "
+        + str(user_lines)
+        + "\n\n"
+        + HARNESS.replace("__M7_TARGET__", task["target"])
+    )
 
 
 def check_func_task(task: Dict[str, Any]) -> CheckResult:
@@ -235,7 +276,13 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
             error = t("checker_run_error", error=_short_error(result.stderr))
         else:
             error = t("checker_check_failed")
-        return CheckResult(ok=False, kind="func", error=error)
+        user_code = task.get("code") or task.get("starter") or ""
+        return CheckResult(
+            ok=False,
+            kind="func",
+            error=error,
+            line=_traceback_line(result.stderr, _code_line_count(user_code)),
+        )
 
     cases: List[CaseResult] = []
     try:
@@ -250,6 +297,7 @@ def check_func_task(task: Dict[str, Any]) -> CheckResult:
                 got=raw["got"] if raw["got"] is not None else "",
                 expected=raw["expected"] if raw["expected"] is not None else "",
                 error=raw.get("error"),
+                line=raw.get("line"),
             )
         )
     ok = all(case.ok for case in cases) and bool(cases)
@@ -280,6 +328,7 @@ def check_io_task(task: Dict[str, Any]) -> CheckResult:
                     name=name,
                     ok=False,
                     error=_short_error(run.stderr),
+                    line=_traceback_line(run.stderr, _code_line_count(code)),
                 )
             )
             continue

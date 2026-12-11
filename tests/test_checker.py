@@ -52,6 +52,29 @@ def test_io_task_runtime_error():
     result = check_io_task(task)
     assert not result.ok
     assert "ZeroDivisionError" in result.cases[0].error
+    assert result.cases[0].line == 1
+
+
+def test_io_error_points_at_student_line():
+    task = {
+        "kind": "io",
+        "code": "x = 1\n1 / 0\n",
+        "tests": [{"stdout": ""}],
+    }
+    result = check_io_task(task)
+    assert result.cases[0].line == 2
+
+
+def test_func_error_points_at_student_line():
+    task = {
+        "kind": "func",
+        "target": "boom",
+        "code": "def boom():\n    return 1 / 0\n",
+        "tests": [{"args": [], "expected": 1}],
+    }
+    result = check_func_task(task)
+    assert not result.ok
+    assert result.cases[0].line == 2
 
 
 def test_func_task_missing_target():

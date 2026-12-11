@@ -644,6 +644,32 @@ class TaskScreen(Screen):
         self._set_busy(False)
         output.write(f"[red]{t('internal_error')}[/] {escape_markup(message)}")
 
+    def _first_error_line(self, result: Any) -> Optional[int]:
+        """Первая строка кода из провальных кейсов или общей ошибки запуска."""
+        for case in result.cases:
+            if not case.ok and case.line:
+                return int(case.line)
+        if getattr(result, "line", None):
+            return int(result.line)
+        return None
+
+    def _focus_error_line(self, line: Optional[int]) -> None:
+        """Поставить курсор на строку ошибки в редакторе."""
+        if not line or line < 1:
+            return
+        try:
+            editor = self.query_one("#code", TextArea)
+            output = self.query_one("#output", RichLog)
+        except NoMatches:
+            return
+        row = line - 1
+        line_count = getattr(editor.document, "line_count", line)
+        if line_count:
+            row = min(row, line_count - 1)
+        editor.cursor_location = (row, 0)
+        editor.focus()
+        output.write(f"[yellow]{t('error_at_line', n=line)}[/]")
+
     def _show_run_result(self, result: Any) -> None:
         output = self.query_one("#output", RichLog)
         output.clear()
@@ -671,6 +697,7 @@ class TaskScreen(Screen):
             self.last_failure = t("check_failed") + "\n" + result.error
             self._update_attempts_indicator()
             self._update_explain_button()
+            self._focus_error_line(getattr(result, "line", None))
             return
 
         failures: List[str] = []
@@ -690,6 +717,8 @@ class TaskScreen(Screen):
 
         self.last_failure = "\n".join(failures) if failures else None
         self._update_explain_button()
+        if not result.ok:
+            self._focus_error_line(self._first_error_line(result))
 
         if result.ok:
             outcome = self.store.solve(task["id"], task["xp"])

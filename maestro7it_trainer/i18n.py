@@ -183,6 +183,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "Превышен лимит времени ({limit} с). Возможно, программа ждёт ввод или зациклилась."
         ),
         "check_failed": "Не удалось проверить задачу",
+        "error_at_line": "Ошибка на строке {n} — курсор перенесён туда",
         "internal_error": "Внутренняя ошибка тренажёра:",
         "got_expected": "получено: {got}, ожидалось: {expected}",
         "task_solved": "Задача решена! +{xp} XP",
@@ -686,6 +687,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "The program may be waiting for input or stuck in a loop."
         ),
         "check_failed": "Failed to check the task",
+        "error_at_line": "Error on line {n} — cursor moved there",
         "internal_error": "Internal trainer error:",
         "got_expected": "got: {got}, expected: {expected}",
         "task_solved": "Task solved! +{xp} XP",
@@ -1160,6 +1162,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "program_error": "程序因错误而终止：",
         "timeout_error": "超过时间限制（{limit} 秒）。程序可能在等待输入或陷入死循环。",
         "check_failed": "无法检查任务",
+        "error_at_line": "错误在第 {n} 行——光标已移到那里",
         "internal_error": "训练营内部错误：",
         "got_expected": "得到：{got}，期望：{expected}",
         "task_solved": "任务解决！+{xp} XP",
