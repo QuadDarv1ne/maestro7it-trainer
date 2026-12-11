@@ -24,6 +24,8 @@ from maestro7it_trainer.editor import (
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import TaskScreen
 
+from nav_helpers import open_first_task_from_menu
+
 
 # ------------------------------------------------------------ чистые функции
 def test_candidates_keywords():
@@ -159,9 +161,7 @@ async def _open_task_editor(app: CoachApp) -> "tuple":
     """Открыть экран первой задачи; вернуть (pilot, editor)."""
     async with app.run_test(size=(150, 45)) as pilot:
         await pilot.pause()
-        await pilot.press("enter")
-        await pilot.pause()
-        await pilot.press("enter")
+        await open_first_task_from_menu(pilot)
         await pilot.pause()
         assert isinstance(app.screen, TaskScreen)
         editor = app.screen.query_one("#code", CompletionEditor)
@@ -174,9 +174,7 @@ def test_editor_is_completion_editor():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             assert isinstance(app.screen, TaskScreen)
             editor = app.screen.query_one("#code", CompletionEditor)
@@ -190,9 +188,7 @@ def test_typing_opens_dropdown_and_tab_inserts():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             editor = app.screen.query_one("#code", CompletionEditor)
             editor.text = ""
@@ -225,9 +221,7 @@ def test_typing_ma_opens_dropdown_without_markup_error():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             editor = app.screen.query_one("#code", CompletionEditor)
             editor.text = ""
@@ -261,9 +255,7 @@ def test_escape_closes_dropdown():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             editor = app.screen.query_one("#code", CompletionEditor)
             editor.text = ""
@@ -288,9 +280,7 @@ def test_no_dropdown_for_short_word():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             editor = app.screen.query_one("#code", CompletionEditor)
             editor.focus()
@@ -307,9 +297,7 @@ def test_unknown_word_no_dropdown():
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             editor = app.screen.query_one("#code", CompletionEditor)
             editor.focus()

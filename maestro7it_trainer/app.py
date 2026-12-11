@@ -17,8 +17,15 @@ from textual.widgets import Header, ListItem, ListView, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .ai_chat import AIChatScreen
-from .content import LESSONS, TOTAL_TASKS, lesson_solved_count, lesson_unlocked, random_task
-from .content.localized import lesson_title
+from .content import (
+    LESSONS,
+    TOTAL_TASKS,
+    continue_task,
+    lesson_solved_count,
+    lesson_unlocked,
+    random_task,
+)
+from .content.localized import lesson_title, task_title
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
@@ -52,6 +59,8 @@ class MainMenuScreen(Screen):
     BINDINGS: ClassVar[list] = [
         Binding("escape", "quit", "binding_quit", id="binding_quit"),
         Binding("ctrl+p", "random_task", "binding_random", id="binding_random"),
+        Binding("ctrl+u", "continue_course", "binding_continue", id="binding_continue"),
+        Binding("f1", "help", "binding_help", id="binding_help"),
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
@@ -212,6 +221,22 @@ class MainMenuScreen(Screen):
     def _refresh_lessons(self, solved_ids: list) -> None:
         lesson_list = self.query_one("#lesson_list", ListView)
         lesson_list.clear()
+        progress = self.store.load()
+        resume = continue_task(solved_ids, progress.last_task_id)
+        if resume is not None:
+            lesson_index, task_index = resume
+            task = LESSONS[lesson_index]["tasks"][task_index]
+            resume_label = (
+                f"[bold cyan]▶[/] {escape_markup(t('menu_continue_item'))}: "
+                f"{lesson_index + 1}.{task_index + 1} "
+                f"{escape_markup(task_title(task))}"
+            )
+            resume_item = ListItem(Static(resume_label, markup=True))
+            resume_item.is_continue = True  # type: ignore[attr-defined]
+            resume_item.lesson_index = lesson_index  # type: ignore[attr-defined]
+            resume_item.task_index = task_index  # type: ignore[attr-defined]
+            lesson_list.append(resume_item)
+
         for index, lesson in enumerate(LESSONS):
             solved = lesson_solved_count(lesson, solved_ids)
             total = len(lesson["tasks"])
@@ -251,6 +276,12 @@ class MainMenuScreen(Screen):
         if getattr(item, "is_support", False):
             self.app.push_screen(SupportScreen(self.store))
             return
+        if getattr(item, "is_continue", False):
+            lesson_index = getattr(item, "lesson_index", None)
+            task_index = getattr(item, "task_index", None)
+            if lesson_index is not None and task_index is not None:
+                self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
+            return
         index = getattr(item, "lesson_index", None)
         unlocked = getattr(item, "unlocked", False)
         if index is None:
@@ -272,6 +303,17 @@ class MainMenuScreen(Screen):
         solved_ids = list(self.store.load().solved.keys())
         choice = random_task(solved_ids)
         if choice is None:
+            return
+        lesson_index, task_index = choice
+        self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
+
+    def action_continue_course(self) -> None:
+        """Продолжить с последней задачи или со следующей нерешённой."""
+        progress = self.store.load()
+        solved_ids = list(progress.solved.keys())
+        choice = continue_task(solved_ids, progress.last_task_id)
+        if choice is None:
+            self.app.notify(t("cli_course_complete"), severity="information")
             return
         lesson_index, task_index = choice
         self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))

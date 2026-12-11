@@ -63,6 +63,15 @@ def task_by_id(task_id: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def task_location(task_id: str) -> Optional[Tuple[int, int]]:
+    """Индексы урока и задачи по ``task_id`` или ``None``."""
+    for lesson_index, lesson in enumerate(LESSONS):
+        for task_index, task in enumerate(lesson["tasks"]):
+            if task["id"] == task_id:
+                return (lesson_index, task_index)
+    return None
+
+
 def lesson_solved_count(lesson: Dict[str, Any], solved_ids: List[str]) -> int:
     """Сколько задач урока уже решено."""
     return sum(1 for task in lesson["tasks"] if task["id"] in solved_ids)
@@ -86,6 +95,20 @@ def course_completed(solved_ids: List[str]) -> bool:
     """Пройден ли основной курс (бонусный урок l41 не обязателен)."""
     core_solved = sum(1 for task_id in solved_ids if task_id not in BONUS_TASK_IDS)
     return core_solved >= CORE_TOTAL_TASKS
+
+
+def continue_task(
+    solved_ids: List[str], last_task_id: Optional[str]
+) -> Optional[Tuple[int, int]]:
+    """Урок/задача для «продолжить»: последняя открытая или первая нерешённая."""
+    if last_task_id:
+        location = task_location(last_task_id)
+        if location is not None:
+            lesson_index, _task_index = location
+            lesson = LESSONS[lesson_index]
+            if lesson_unlocked(lesson, lesson_index, solved_ids):
+                return location
+    return next_unsolved_task(solved_ids)
 
 
 def next_unsolved_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
@@ -134,10 +157,12 @@ __all__ = [
     "CORE_TOTAL_TASKS",
     "LESSONS",
     "TOTAL_TASKS",
+    "continue_task",
     "course_completed",
     "lesson_solved_count",
     "lesson_unlocked",
     "next_unsolved_task",
+    "task_location",
     "random_task",
     "task_by_id",
 ]

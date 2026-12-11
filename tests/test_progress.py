@@ -257,6 +257,24 @@ def test_task_draft_save_load_and_clear(tmp_path):
     assert store.task_draft("l01t1") is None
 
 
+def test_last_task_id_persisted(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.record_last_task("l05t2")
+    assert store.load().last_task_id == "l05t2"
+    reloaded = ProgressStore(path=str(tmp_path / "progress.json"))
+    assert reloaded.load().last_task_id == "l05t2"
+
+
+def test_last_task_id_export_import(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.record_last_task("l10t1")
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.import_progress(export_path, merge=False)
+    assert other.load().last_task_id == "l10t1"
+
+
 def test_task_drafts_export_import(tmp_path):
     store = ProgressStore(path=str(tmp_path / "progress.json"))
     store.save_task_draft("l01t1", "draft\n", "starter\n")

@@ -125,6 +125,8 @@ class Progress:
     time_spent_seconds: int = 0
     #: task_id -> последний код в редакторе (черновик, если отличается от starter)
     drafts: Dict[str, str] = field(default_factory=dict)
+    #: Последняя открытая задача (для «продолжить с места»)
+    last_task_id: Optional[str] = None
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -191,6 +193,7 @@ class ProgressStore:
                 daily_goal=int(raw.get("daily_goal", 0)),
                 time_spent_seconds=int(raw.get("time_spent_seconds", 0)),
                 drafts=dict(raw.get("drafts", {})),
+                last_task_id=raw.get("last_task_id"),
             )
         except (OSError, ValueError, TypeError):
             return Progress()
@@ -225,6 +228,7 @@ class ProgressStore:
             "daily_goal": progress.daily_goal,
             "time_spent_seconds": progress.time_spent_seconds,
             "drafts": progress.drafts,
+            "last_task_id": progress.last_task_id,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -270,6 +274,7 @@ class ProgressStore:
                 "daily_goal": progress.daily_goal,
                 "time_spent_seconds": progress.time_spent_seconds,
                 "drafts": progress.drafts,
+                "last_task_id": progress.last_task_id,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -309,6 +314,7 @@ class ProgressStore:
             daily_goal=int(data.get("daily_goal", 0)),
             time_spent_seconds=int(data.get("time_spent_seconds", 0)),
             drafts=dict(data.get("drafts", {})),
+            last_task_id=data.get("last_task_id"),
         )
         if merge:
             current = self.load()
@@ -334,6 +340,8 @@ class ProgressStore:
             current.time_spent_seconds = current.time_spent_seconds + imported.time_spent_seconds
             for task_id, draft in imported.drafts.items():
                 current.drafts.setdefault(task_id, draft)
+            if imported.last_task_id:
+                current.last_task_id = imported.last_task_id
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -384,6 +392,14 @@ class ProgressStore:
     def task_draft(self, task_id: str) -> Optional[str]:
         """Сохранённый черновик кода задачи или ``None``."""
         return self.load().drafts.get(task_id)
+
+    def record_last_task(self, task_id: str) -> None:
+        """Запомнить последнюю открытую задачу."""
+        progress = self.load()
+        if progress.last_task_id == task_id:
+            return
+        progress.last_task_id = task_id
+        self.save(progress)
 
     def save_task_draft(self, task_id: str, code: str, starter: str) -> None:
         """Запомнить код редактора; совпадение со starter удаляет черновик."""

@@ -343,6 +343,7 @@ class HelpScreen(Screen):
         t_language = t("binding_language")
         t_support = t("binding_support")
         t_random = t("binding_random")
+        t_continue = t("binding_continue")
         t_reset_code = t("binding_reset_code")
         t_ai_chat = t("binding_ai_chat")
         t_ask_mentor = t("binding_ask_mentor")
@@ -355,12 +356,14 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+H[/]  {escape_markup(t_hint)}\n"
             f"  [b]Ctrl+O[/]  {escape_markup(t_reset_code)}\n"
             f"  [b]Ctrl+P[/]  {escape_markup(t_random)}\n"
+            f"  [b]Ctrl+U[/]  {escape_markup(t_continue)}\n"
             f"  [b]Ctrl+G[/]  {escape_markup(t_ai_chat)} ({escape_markup(t_ask_mentor)})\n"
             f"  [b]Ctrl+T[/]  {escape_markup(t_themes)}\n"
             f"  [b]Ctrl+L[/]  {escape_markup(t_language)}\n"
             f"  [b]Ctrl+A[/]  {escape_markup(t_achievements)}\n"
             f"  [b]Ctrl+D[/]  {escape_markup(t_support)}\n"
             f"  [b]Ctrl+?[/]  {escape_markup(t_help)}\n"
+            f"  [b]F1[/]       {escape_markup(t_help)}\n"
             f"  [b]Esc[/]     {escape_markup(t_back)}\n"
             f"  [b]Ctrl+Q[/]   {escape_markup(t_quit)}\n\n"
             f"[b]{t('help_about_header')}[/]\n"

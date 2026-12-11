@@ -36,6 +36,7 @@ from typing import ClassVar, List, Tuple
 from rich.syntax import Syntax
 from rich.text import Text
 from textual.app import ComposeResult
+from textual.css.query import NoMatches
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
@@ -578,7 +579,10 @@ class AIChatScreen(Screen):
 
     def _set_status(self, message: str) -> None:
         """Показать служебный статус под полем ввода (пусто — очистить)."""
-        hint = self.query_one("#chat_hint", Static)
+        try:
+            hint = self.query_one("#chat_hint", Static)
+        except NoMatches:
+            return
         hint.update(f"[dim]{escape_markup(message)}[/]" if message else "")
 
     def action_back(self) -> None:

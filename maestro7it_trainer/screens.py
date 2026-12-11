@@ -210,6 +210,7 @@ class TaskScreen(Screen):
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
+        Binding("f1", "help", "binding_help", id="binding_help"),
         Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
     ]
 
@@ -276,6 +277,7 @@ class TaskScreen(Screen):
         #: Код редактора (на случай unmount, когда виджет уже снят с экрана)
         self._code_snapshot: str = ""
         self._draft_persisted: bool = False
+        self._opened_from_draft: bool = False
 
     # ------------------------------------------------------------- интерфейс
     def compose(self) -> ComposeResult:
@@ -301,11 +303,16 @@ class TaskScreen(Screen):
         self.sub_title = task_title(self.current_task)
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
+        try:
+            self.store.record_last_task(self.current_task["id"])
+        except OSError:
+            pass
         self._load_task()
 
     def _load_task(self) -> None:
         """Заполнить экран данными текущей задачи."""
         self._draft_persisted = False
+        self._opened_from_draft = False
         self.current_task = self.lesson["tasks"][self.task_index]
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
         self.last_failure = None
@@ -326,6 +333,7 @@ class TaskScreen(Screen):
         editor.text = code
         _enable_syntax(editor)
         if draft is not None:
+            self._opened_from_draft = True
             self._normalize_editor_text(editor, code)
             self.call_after_refresh(self._sync_draft_editor, editor, code)
         else:
@@ -345,7 +353,10 @@ class TaskScreen(Screen):
 
     def _update_attempts_indicator(self) -> None:
         """Мини-индикатор попыток в шапке блока условия задачи."""
-        indicator = self.query_one("#attempts_info", Static)
+        try:
+            indicator = self.query_one("#attempts_info", Static)
+        except NoMatches:
+            return
         task_id = self.current_task["id"]
         progress = self.store.load()
         attempts = progress.attempts.get(task_id, 0)
@@ -360,7 +371,25 @@ class TaskScreen(Screen):
             note = f"[yellow]{t('attempts_checks', n=attempts)}[/]"
         else:
             note = f"[dim]{t('attempts_none')}[/]"
+        note += self._draft_indicator_suffix(starter=task_starter(self.current_task))
         indicator.update(note)
+
+    def _draft_indicator_suffix(self, starter: str) -> str:
+        """Подпись о черновике (не путать с «решено»)."""
+        if self.solved_before_open:
+            return ""
+        try:
+            editor = self.query_one("#code", TextArea)
+            code = editor.text
+        except NoMatches:
+            code = self._code_snapshot
+        if code == starter:
+            return ""
+        if self._opened_from_draft:
+            return f"  [cyan]· {t('draft_restored')}[/]"
+        if not self._draft_persisted:
+            return f"  [yellow]· {t('draft_unsaved')}[/]"
+        return f"  [cyan]· {t('draft_in_progress')}[/]"
 
     def _update_buttons(self) -> None:
         """Обновить доступность кнопки "Далее"."""
@@ -424,6 +453,7 @@ class TaskScreen(Screen):
                 task_starter(self.current_task),
             )
             self._draft_persisted = True
+            self._update_attempts_indicator()
         except OSError:
             pass
 
@@ -441,7 +471,9 @@ class TaskScreen(Screen):
         if event.text_area.id != "code":
             return
         self._code_snapshot = event.text_area.text
+        self._opened_from_draft = False
         self._schedule_draft_save()
+        self._update_attempts_indicator()
 
     def on_unmount(self) -> None:
         """Уход с экрана задачи: черновик кода и время сессии."""
@@ -498,6 +530,8 @@ class TaskScreen(Screen):
         output = self.query_one("#output", RichLog)
         output.write(f"[dim]{t('code_reset')}[/]")
         self.last_failure = None
+        self._opened_from_draft = False
+        self._update_attempts_indicator()
         self._update_explain_button()
 
     def action_hint(self) -> None:

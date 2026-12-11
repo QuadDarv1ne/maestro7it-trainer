@@ -503,10 +503,9 @@ def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
         facts = {}
         async with app.run_test(size=(100, 40)) as pilot:
             await pilot.pause()
-            # Открываем первый урок и первую задачу через Enter
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            from nav_helpers import open_first_task_from_menu
+
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             assert isinstance(app.screen, TaskScreen)
             task_screen = app.screen

@@ -19,6 +19,9 @@ from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.content import LESSONS
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
+from nav_helpers import open_first_task_from_menu
+
+from nav_helpers import open_first_task_from_menu
 
 
 async def _scenario() -> dict:
@@ -33,7 +36,8 @@ async def _scenario() -> dict:
         lesson_list = app.screen.query_one("#lesson_list", ListView)
         facts["lessons_shown"] = len(lesson_list.children)
 
-        # Открываем первый урок
+        # Первый пункт — «Продолжить»; открываем урок 1
+        await pilot.press("down")
         await pilot.press("enter")
         await pilot.pause()
         assert isinstance(app.screen, LessonScreen)
@@ -103,7 +107,8 @@ async def _scenario() -> dict:
         lesson_list = app.screen.query_one("#lesson_list", ListView)
         lesson_list.focus()
         await pilot.pause()
-        await pilot.press("down")
+        await pilot.press("down")  # пропуск «Продолжить»
+        await pilot.press("down")  # урок 2
         await pilot.pause()
         await pilot.press("enter")
         await pilot.pause()
@@ -120,7 +125,7 @@ def test_app_flow():
     facts = asyncio.run(_scenario())
 
     # 41 урок + пункт "Поддержать автора" в конце списка
-    assert facts["lessons_shown"] == 42
+    assert facts["lessons_shown"] == 43  # продолжить + 41 урок + поддержка
     assert facts["tasks_shown"] == 3
     assert facts["run_output_lines"] > 0
     assert facts["attempts_after_wrong"] == 1
@@ -216,9 +221,7 @@ def test_task_code_draft_survives_leave_and_reopen():
     async def _run() -> tuple[str | None, str]:
         async with app.run_test(size=(120, 40)) as pilot:
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await open_first_task_from_menu(pilot)
             await pilot.pause()
             assert isinstance(app.screen, TaskScreen)
             editor = app.screen.query_one("#code", TextArea)
@@ -227,9 +230,7 @@ def test_task_code_draft_survives_leave_and_reopen():
             await pilot.pause()
             app.screen.action_back()
             await pilot.pause()
-            await pilot.press("enter")
-            await pilot.pause()
-            await pilot.press("enter")
+            await pilot.press("enter")  # «Продолжить» → та же задача
             await pilot.pause()
             editor2 = app.screen.query_one("#code", TextArea)
             return store.task_draft(task["id"]), editor2.text

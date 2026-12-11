@@ -9,8 +9,10 @@ from maestro7it_trainer.checker import check_task
 from maestro7it_trainer.content import (
     LESSONS,
     TOTAL_TASKS,
+    continue_task,
     lesson_solved_count,
     lesson_unlocked,
+    task_location,
 )
 
 
@@ -107,3 +109,13 @@ def test_unlock_rule():
     assert not lesson_unlocked(LESSONS[1], 1, solved_one)
     assert lesson_unlocked(LESSONS[1], 1, solved_two)
     assert lesson_solved_count(LESSONS[0], solved_two) == 2
+
+
+def test_task_location_and_continue():
+    assert task_location("l01t1") == (0, 0)
+    assert task_location("missing") is None
+    solved: list[str] = []
+    assert continue_task(solved, None) == (0, 0)
+    assert continue_task(solved, "l01t2") == (0, 1)
+    # Заблокированный урок — откат к первой нерешённой
+    assert continue_task(solved, "l40t1") == (0, 0)
