@@ -200,6 +200,10 @@ HINTS: Dict[str, str] = {
         "оценок). Лидер: max среднего; при равенстве имя раньше в алфавите — "
         "удобно min(names, key=lambda n: (-среднее, n))."
     ),
+    "l41t5": (
+        "if not text: return []. Для каждой непустой строки: name, grade = line.split(',', 1); "
+        "append (name, int(grade)). splitlines() сохраняет порядок."
+    ),
     "l42t1": "Если total <= 0 или used < 0 — None, иначе round(used * 100 / total).",
     "l42t2": "Вне 0…100 — None; < 20 idle, < 80 normal, иначе busy.",
     "l42t3": "Сумма по модулю 256: total = (total + item) % 256, сравните с checksum.",
@@ -212,6 +216,11 @@ HINTS: Dict[str, str] = {
     "l42t7": (
         "Сначала отклоните cpu или mem вне 0…100 (None). Иначе: если хотя бы "
         "один ≥90 — critical; иначе если ≥70 — warn; иначе ok. 69 и 69 — ещё ok."
+    ),
+    "l42t8": (
+        "filled = max(0, min(width, round(percent * width / 100))). "
+        "Строка '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
+        "percent не в 0…100 или width < 1 — None."
     ),
 }
 

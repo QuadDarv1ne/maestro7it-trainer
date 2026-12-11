@@ -364,6 +364,58 @@ LESSONS_42 = [
                     "    return 'ok'\n"
                 ),
             },
+            {
+                "id": "l42t8",
+                "title": "Полоска загрузки",
+                "statement": (
+                    "Реализуйте `level_bar(percent, width=10)` — мини-виджет для\n"
+                    "панели мониторинга: квадратные скобки, внутри `#` под долю\n"
+                    "заполнения, остальное `-`, затем пробел и `процент%`.\n"
+                    "Долю считайте как `round(percent * width / 100)` и обрежьте\n"
+                    "к диапазону 0…`width`. Если `percent` не от 0 до 100 включительно\n"
+                    "или `width` меньше 1 — `None`.\n\n"
+                    "```python\n"
+                    "level_bar(0)           # '[----------] 0%'\n"
+                    "level_bar(50, 10)      # '[#####-----] 50%'\n"
+                    "level_bar(100, 4)      # '[####] 100%'\n"
+                    "level_bar(101)         # None\n"
+                    "```"
+                    + _lib_note(
+                        detail=(
+                            "подставьте `percent` из `psutil` "
+                            '(RAM, CPU) и напечатайте `level_bar(...)` в "Запустить".'
+                        )
+                    ),
+                ),
+                "kind": "func",
+                "target": "level_bar",
+                "xp": 35,
+                "starter": (
+                    "def level_bar(percent, width=10):\n"
+                    '    """Текстовая полоска [#---] N% для дашборда."""\n'
+                    "    # round, # и -, f'] {percent}%'\n"
+                    "    pass\n"
+                ),
+                "tests": [
+                    {"args": [0], "expected": "[----------] 0%"},
+                    {"args": [50, 10], "expected": "[#####-----] 50%"},
+                    {"args": [100, 4], "expected": "[####] 100%"},
+                    {"args": [15, 5], "expected": "[#----] 15%"},
+                    {"args": [101], "expected": None},
+                    {"args": [-1], "expected": None},
+                    {"args": [50, 0], "expected": None},
+                ],
+                "solution": (
+                    "def level_bar(percent, width=10):\n"
+                    "    if percent < 0 or percent > 100:\n"
+                    "        return None\n"
+                    "    if width < 1:\n"
+                    "        return None\n"
+                    "    filled = round(percent * width / 100)\n"
+                    "    filled = max(0, min(width, filled))\n"
+                    "    return '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'\n"
+                ),
+            },
         ],
     },
 ]

@@ -5127,7 +5127,7 @@ TRANSLATIONS: Dict[str, Any] = {
     "lesson.l41": {
         "title": "Mini projects",
         "intro": (
-            "Four short integrative tasks: dictionaries, sorting, and strings.\n"
+            "Five short integrative tasks: dictionaries, sorting, strings, and CSV.\n"
             "Student names match the rest of the course.\n\n"
             "This is a **bonus** lesson: open from the start and not required\n"
             "for the certificate."
@@ -5250,6 +5250,46 @@ TRANSLATIONS: Dict[str, Any] = {
             "    )\n"
         ),
     },
+    "task.l41t5": {
+        "title": "Import from CSV",
+        "statement": (
+            "Implement `parse_grades_csv(text)`: the reverse of export — a\n"
+            "headerless string (`name,grade` lines) becomes a list of\n"
+            "`(name, grade)` tuples. Keep line order; skip blank lines.\n"
+            "Empty input — empty list.\n\n"
+            "```python\n"
+            'parse_grades_csv("Anna,5\\nBoris,4\\n")\n'
+            "# [('Anna', 5), ('Boris', 4)]\n"
+            'parse_grades_csv("")  # []\n'
+            "```\n\n"
+            "**Libraries:** standard Python only (`str.split`).\n"
+        ),
+        "tests": [
+            {
+                "args": ["Anna,5\nBoris,4\n"],
+                "expected": [("Anna", 5), ("Boris", 4)],
+            },
+            {"args": ["Vera,3\n"], "expected": [("Vera", 3)]},
+            {"args": ["Anna,5\n\nBoris,4\n"], "expected": [("Anna", 5), ("Boris", 4)]},
+            {"args": [""], "expected": []},
+        ],
+        "solution": (
+            "def parse_grades_csv(text):\n"
+            "    if not text:\n"
+            "        return []\n"
+            "    records = []\n"
+            "    for line in text.splitlines():\n"
+            "        if not line.strip():\n"
+            "            continue\n"
+            "        name, grade_text = line.split(',', 1)\n"
+            "        records.append((name, int(grade_text)))\n"
+            "    return records\n"
+        ),
+    },
+    "hint.l41t5": (
+        "if not text: return []. Each non-empty line: split(',', 1), int(grade). "
+        "splitlines() keeps order."
+    ),
     "hint.l41t4": (
         "Empty list — None. Per-name totals/counts. Highest average wins; "
         "on a tie, alphabetically first — min(names, key=lambda n: (-avg, n))."
@@ -5516,5 +5556,46 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l42t7": (
         "Reject cpu or mem outside 0…100 (None). Then ≥90 → critical; "
         "else ≥70 → warn; else ok. 69 and 69 is still ok."
+    ),
+    "task.l42t8": {
+        "title": "Load bar",
+        "statement": (
+            "Implement `level_bar(percent, width=10)`: a tiny dashboard widget.\n"
+            "Brackets, `#` for the filled share, `-` for the rest, then space\n"
+            "and `percent%`. Use `round(percent * width / 100)` clamped to\n"
+            "0…`width`. If `percent` is outside 0…100 or `width` < 1 — `None`.\n\n"
+            "```python\n"
+            "level_bar(0)           # '[----------] 0%'\n"
+            "level_bar(50, 10)      # '[#####-----] 50%'\n"
+            "level_bar(100, 4)      # '[####] 100%'\n"
+            "level_bar(101)         # None\n"
+            "```\n\n"
+            "**Libraries (optional, for Run):** feed `percent` from `psutil` "
+            "(RAM/CPU) and print `level_bar(...)`. `[monitoring]` / `--packages`.\n"
+        ),
+        "tests": [
+            {"args": [0], "expected": "[----------] 0%"},
+            {"args": [50, 10], "expected": "[#####-----] 50%"},
+            {"args": [100, 4], "expected": "[####] 100%"},
+            {"args": [15, 5], "expected": "[#----] 15%"},
+            {"args": [101], "expected": None},
+            {"args": [-1], "expected": None},
+            {"args": [50, 0], "expected": None},
+        ],
+        "solution": (
+            "def level_bar(percent, width=10):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    if width < 1:\n"
+            "        return None\n"
+            "    filled = round(percent * width / 100)\n"
+            "    filled = max(0, min(width, filled))\n"
+            "    return '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'\n"
+        ),
+    },
+    "hint.l42t8": (
+        "filled = max(0, min(width, round(percent * width / 100))). "
+        "Build '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'. "
+        "Bad percent or width < 1 → None."
     ),
 }

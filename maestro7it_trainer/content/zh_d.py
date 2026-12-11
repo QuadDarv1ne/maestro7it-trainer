@@ -1006,7 +1006,7 @@ TRANSLATIONS: Dict[str, Any] = {
     "lesson.l41": {
         "title": "小项目",
         "intro": (
-            "三道综合小题：字典、排序和字符串。学生姓名与课程其他部分一致。\n\n"
+            "五道综合小题：字典、排序、字符串和 CSV 往返。学生姓名与课程其他部分一致。\n\n"
             "这是**Bonus**课：一开始就开放，证书不强制要求。"
         ),
     },
@@ -1121,6 +1121,42 @@ TRANSLATIONS: Dict[str, Any] = {
             "    )\n"
         ),
     },
+    "task.l41t5": {
+        "title": "从 CSV 导入",
+        "statement": (
+            "实现 `parse_grades_csv(text)`：与导出相反，无表头字符串\n"
+            "（`姓名,分数` 行）变为 `(姓名, 分数)` 元组列表。保持行序，"
+            "跳过空行。空输入 — 空列表。\n\n"
+            "```python\n"
+            'parse_grades_csv("阿妮娅,5\\n鲍里斯,4\\n")\n'
+            "# [('阿妮娅', 5), ('鲍里斯', 4)]\n"
+            'parse_grades_csv("")  # []\n'
+            "```\n\n"
+            "**库：** 标准库即可（`str.split`）。\n"
+        ),
+        "tests": [
+            {
+                "args": ["阿妮娅,5\n鲍里斯,4\n"],
+                "expected": [("阿妮娅", 5), ("鲍里斯", 4)],
+            },
+            {"args": ["薇拉,3\n"], "expected": [("薇拉", 3)]},
+            {"args": ["阿妮娅,5\n\n鲍里斯,4\n"], "expected": [("阿妮娅", 5), ("鲍里斯", 4)]},
+            {"args": [""], "expected": []},
+        ],
+        "solution": (
+            "def parse_grades_csv(text):\n"
+            "    if not text:\n"
+            "        return []\n"
+            "    records = []\n"
+            "    for line in text.splitlines():\n"
+            "        if not line.strip():\n"
+            "            continue\n"
+            "        name, grade_text = line.split(',', 1)\n"
+            "        records.append((name, int(grade_text)))\n"
+            "    return records\n"
+        ),
+    },
+    "hint.l41t5": "text 为空则 []。非空行 split(',', 1)，int(分数)；splitlines() 保留顺序。",
     "hint.l41t4": (
         "空列表为 None。按姓名累加分数与次数；最高平均分获胜，平局取字母序最前者，"
         "可用 min(names, key=lambda n: (-平均, n))。"
@@ -1378,5 +1414,46 @@ TRANSLATIONS: Dict[str, Any] = {
     "hint.l42t7": (
         "cpu 或 mem 不在 0…100 → None。再判：≥90 为 critical；"
         "否则 ≥70 为 warn；否则 ok。69 和 69 仍是 ok。"
+    ),
+    "task.l42t8": {
+        "title": "负载条",
+        "statement": (
+            "实现 `level_bar(percent, width=10)`：迷你仪表盘控件。"
+            "方括号内用 `#` 表示已占比例，`-` 为剩余，空格后是 `percent%`。"
+            "`filled = round(percent * width / 100)` 限制在 0…width。"
+            "percent 不在 0…100 或 width < 1 时返回 `None`。\n\n"
+            "```python\n"
+            "level_bar(0)           # '[----------] 0%'\n"
+            "level_bar(50, 10)      # '[#####-----] 50%'\n"
+            "level_bar(100, 4)      # '[####] 100%'\n"
+            "level_bar(101)         # None\n"
+            "```\n\n"
+            "**库（可选，「运行」）：** 用 `psutil` 的 percent 调用 `level_bar`。"
+            "`[monitoring]` / `--packages`。\n"
+        ),
+        "tests": [
+            {"args": [0], "expected": "[----------] 0%"},
+            {"args": [50, 10], "expected": "[#####-----] 50%"},
+            {"args": [100, 4], "expected": "[####] 100%"},
+            {"args": [15, 5], "expected": "[#----] 15%"},
+            {"args": [101], "expected": None},
+            {"args": [-1], "expected": None},
+            {"args": [50, 0], "expected": None},
+        ],
+        "solution": (
+            "def level_bar(percent, width=10):\n"
+            "    if percent < 0 or percent > 100:\n"
+            "        return None\n"
+            "    if width < 1:\n"
+            "        return None\n"
+            "    filled = round(percent * width / 100)\n"
+            "    filled = max(0, min(width, filled))\n"
+            "    return '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'\n"
+        ),
+    },
+    "hint.l42t8": (
+        "filled = max(0, min(width, round(percent * width / 100)))；"
+        "拼 '[' + '#' * filled + '-' * (width - filled) + f'] {percent}%'。"
+        "percent 非法或 width < 1 → None。"
     ),
 }
