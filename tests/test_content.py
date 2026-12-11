@@ -109,6 +109,7 @@ def test_unlock_rule():
     assert not lesson_unlocked(LESSONS[1], 1, solved_one)
     assert lesson_unlocked(LESSONS[1], 1, solved_two)
     assert lesson_solved_count(LESSONS[0], solved_two) == 2
+    assert lesson_unlocked(LESSONS[40], 40, [])
 
 
 def test_task_location_and_continue():
@@ -117,5 +118,7 @@ def test_task_location_and_continue():
     solved: list[str] = []
     assert continue_task(solved, None) == (0, 0)
     assert continue_task(solved, "l01t2") == (0, 1)
-    # Заблокированный урок — откат к первой нерешённой
+    # Заблокированный урок основного курса — откат к первой нерешённой
     assert continue_task(solved, "l40t1") == (0, 0)
+    # Мини-проекты открыты без прохождения курса
+    assert continue_task(solved, "l41t1") == (40, 0)

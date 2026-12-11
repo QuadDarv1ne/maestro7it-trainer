@@ -78,11 +78,11 @@ def lesson_solved_count(lesson: Dict[str, Any], solved_ids: List[str]) -> int:
 def lesson_unlocked(lesson: Dict[str, Any], lesson_index: int, solved_ids: List[str]) -> bool:
     """Открыт ли урок.
 
-    Первый урок открыт всегда. Следующий открывается, когда в предыдущем
-    решено не менее половины задач — так курс проходится по порядку,
-    но без занудного "решите все задачи до последней".
+    Первый урок и бонусные мини-проекты открыты всегда. Следующий урок
+    основного курса открывается, когда в предыдущем решено не менее
+    половины задач.
     """
-    if lesson_index == 0:
+    if lesson_index == 0 or lesson["id"] in BONUS_LESSON_IDS:
         return True
     previous = LESSONS[lesson_index - 1]
     needed = max(1, -(-len(previous["tasks"]) // 2))  # ceil(n / 2)
@@ -157,20 +157,23 @@ def random_task(solved_ids: List[str]) -> Optional[Tuple[int, int]]:
     Возвращает ``(lesson_index, task_index)`` или ``None``, если задач нет.
     """
     candidates: List[Tuple[int, int]] = []
+    bonus: List[Tuple[int, int]] = []
     for li, lesson in enumerate(LESSONS):
         if not lesson_unlocked(lesson, li, solved_ids):
             continue
+        bucket = bonus if lesson["id"] in BONUS_LESSON_IDS else candidates
         for ti, _task in enumerate(lesson["tasks"]):
-            candidates.append((li, ti))
-    if not candidates:
+            bucket.append((li, ti))
+    if not candidates and not bonus:
         return None
     random.shuffle(candidates)
-    # Сначала пробуем нерешённые
-    for li, ti in candidates:
-        if LESSONS[li]["tasks"][ti]["id"] not in solved_ids:
-            return (li, ti)
-    # Все решены — повторяем
-    return candidates[0]
+    random.shuffle(bonus)
+    # Сначала нерешённые задачи основного курса, мини-проекты — если их не осталось.
+    for pool in (candidates, bonus):
+        for li, ti in pool:
+            if LESSONS[li]["tasks"][ti]["id"] not in solved_ids:
+                return (li, ti)
+    return (candidates or bonus)[0]
 
 
 __all__ = [

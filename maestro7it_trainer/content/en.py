@@ -5129,8 +5129,8 @@ TRANSLATIONS: Dict[str, Any] = {
         "intro": (
             "Three short integrative tasks: dictionaries, sorting, and strings.\n"
             "Student names match the rest of the course.\n\n"
-            "This is a **bonus** lesson: not required for the certificate, but\n"
-            "useful before your own projects."
+            "This is a **bonus** lesson: open from the start and not required\n"
+            "for the certificate."
         ),
     },
     "task.l41t1": {
