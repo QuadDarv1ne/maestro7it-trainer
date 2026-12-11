@@ -9,7 +9,8 @@ LESSONS_41 = [
         "title": "Мини-проекты",
         "intro": (
             "Четыре коротких задания, похожих на мини-проекты: вы собираете\n"
-            "несколько приёмов в одну функцию — словари, сортировку, строки.\n"
+            "несколько приёмов в одну функцию — словари, сортировку, строки,\n"
+            "средний балл.\n"
             "Имена учеников такие же, как в остальном курсе.\n\n"
             "Это **бонусный** урок: он открыт сразу и не обязателен для сертификата."
         ),
@@ -134,7 +135,8 @@ LESSONS_41 = [
                     "порядке (`sorted`). Пустой список — `None`.\n\n"
                     "```python\n"
                     'top_student([("Аня", 5), ("Борис", 4), ("Аня", 3)])\n'
-                    "# 'Аня'  (средние 4.0 и 4.0, в алфавите Аня раньше)\n"
+                    "# 'Аня'  (у обоих среднее 4.0 — побеждает раньше по алфавиту)\n"
+                    'top_student([("Борис", 4), ("Аня", 4)])  # "Аня"\n'
                     'top_student([("Борис", 5), ("Аня", 4)])  # "Борис"\n'
                     "top_student([])  # None\n"
                     "```"
@@ -144,7 +146,8 @@ LESSONS_41 = [
                 "xp": 40,
                 "starter": (
                     "def top_student(records):\n"
-                    "    # среднее по каждому имени, max, при ничьей sorted\n"
+                    '    """Имя с наибольшим средним баллом; пустой список — None."""\n'
+                    "    # сумма и число оценок по имени; при ничьей — min по алфавиту\n"
                     "    pass\n"
                 ),
                 "tests": [
@@ -152,6 +155,7 @@ LESSONS_41 = [
                         "args": [[("Аня", 5), ("Борис", 4), ("Аня", 3)]],
                         "expected": "Аня",
                     },
+                    {"args": [[("Борис", 4), ("Аня", 4)]], "expected": "Аня"},
                     {"args": [[("Борис", 5), ("Аня", 4)]], "expected": "Борис"},
                     {"args": [[]], "expected": None},
                 ],
@@ -164,11 +168,10 @@ LESSONS_41 = [
                     "    for name, grade in records:\n"
                     "        totals[name] = totals.get(name, 0) + grade\n"
                     "        counts[name] = counts.get(name, 0) + 1\n"
-                    "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
-                    "    winners = sorted(\n"
-                    "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+                    "    return min(\n"
+                    "        totals,\n"
+                    "        key=lambda name: (-totals[name] / counts[name], name),\n"
                     "    )\n"
-                    "    return winners[0]\n"
                 ),
             },
         ],

@@ -5220,8 +5220,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "`None`.\n\n"
             "```python\n"
             'top_student([("Anna", 5), ("Boris", 4), ("Anna", 3)])\n'
-            "# 'Anna'\n"
+            "# 'Anna'  (both averages 4.0 — earlier in alphabet wins)\n"
+            'top_student([("Boris", 4), ("Anna", 4)])  # "Anna"\n'
             'top_student([("Boris", 5), ("Anna", 4)])  # "Boris"\n'
+            "top_student([])  # None\n"
             "```"
         ),
         "tests": [
@@ -5229,6 +5231,7 @@ TRANSLATIONS: Dict[str, Any] = {
                 "args": [[("Anna", 5), ("Boris", 4), ("Anna", 3)]],
                 "expected": "Anna",
             },
+            {"args": [[("Boris", 4), ("Anna", 4)]], "expected": "Anna"},
             {"args": [[("Boris", 5), ("Anna", 4)]], "expected": "Boris"},
             {"args": [[]], "expected": None},
         ],
@@ -5241,14 +5244,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "    for name, grade in records:\n"
             "        totals[name] = totals.get(name, 0) + grade\n"
             "        counts[name] = counts.get(name, 0) + 1\n"
-            "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
-            "    winners = sorted(\n"
-            "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+            "    return min(\n"
+            "        totals,\n"
+            "        key=lambda name: (-totals[name] / counts[name], name),\n"
             "    )\n"
-            "    return winners[0]\n"
         ),
     },
-    "hint.l41t4": "Sum and count grades per name, max average, on tie sorted(names)[0].",
+    "hint.l41t4": (
+        "Empty list — None. Per-name totals/counts. Highest average wins; "
+        "on a tie, alphabetically first — min(names, key=lambda n: (-avg, n))."
+    ),
     "hint.l41t1": "Dict of lists: journal.setdefault(name, []).append(grade) in a loop.",
     "hint.l41t2": "Set of names with grade >= min_grade, then return sorted(names).",
     "hint.l41t3": "Lines f'{name},{grade}', join with '\\n', add trailing '\\n' if non-empty.",
@@ -5430,6 +5435,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
+            "metrics_line([])  # ''\n"
             "```"
         ),
         "tests": [
@@ -5446,7 +5452,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return ', '.join(parts)\n"
         ),
     },
-    "hint.l42t6": "sorted(readings) and f'{name}={value}', join with ', '.",
+    "hint.l42t6": (
+        "sorted(readings) orders by name (first tuple item). "
+        "f'{name}={value}' parts joined with ', '; empty list → ''."
+    ),
     "task.l42t7": {
         "title": "Overall health status",
         "statement": (
@@ -5455,8 +5464,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "else `\"warn\"` if either ≥ 70, else `\"ok\"`.\n\n"
             "```python\n"
             "health_status(50, 50)    # 'ok'\n"
+            "health_status(69, 69)    # 'ok'  (warn starts at 70)\n"
             "health_status(70, 10)    # 'warn'\n"
             "health_status(90, 10)    # 'critical'\n"
+            "health_status(50, 101)   # None\n"
             "```"
         ),
         "tests": [
@@ -5481,5 +5492,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return 'ok'\n"
         ),
     },
-    "hint.l42t7": "Validate 0…100; ≥90 critical, else ≥70 warn, else ok.",
+    "hint.l42t7": (
+        "Reject cpu or mem outside 0…100 (None). Then ≥90 → critical; "
+        "else ≥70 → warn; else ok. 69 and 69 is still ok."
+    ),
 }

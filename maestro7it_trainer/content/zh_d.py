@@ -1091,8 +1091,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "学生。平局时返回按 `sorted` 字母顺序靠前的姓名。空列表为 `None`。\n\n"
             "```python\n"
             'top_student([("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)])\n'
-            "# '阿妮娅'\n"
+            "# '阿妮娅'  （平均都是 4.0 — 字母序靠前者胜）\n"
+            'top_student([("鲍里斯", 4), ("阿妮娅", 4)])  # "阿妮娅"\n'
             'top_student([("鲍里斯", 5), ("阿妮娅", 4)])  # "鲍里斯"\n'
+            "top_student([])  # None\n"
             "```"
         ),
         "tests": [
@@ -1100,6 +1102,7 @@ TRANSLATIONS: Dict[str, Any] = {
                 "args": [[("阿妮娅", 5), ("鲍里斯", 4), ("阿妮娅", 3)]],
                 "expected": "阿妮娅",
             },
+            {"args": [[("鲍里斯", 4), ("阿妮娅", 4)]], "expected": "阿妮娅"},
             {"args": [[("鲍里斯", 5), ("阿妮娅", 4)]], "expected": "鲍里斯"},
             {"args": [[]], "expected": None},
         ],
@@ -1112,14 +1115,16 @@ TRANSLATIONS: Dict[str, Any] = {
             "    for name, grade in records:\n"
             "        totals[name] = totals.get(name, 0) + grade\n"
             "        counts[name] = counts.get(name, 0) + 1\n"
-            "    best_avg = max(totals[name] / counts[name] for name in totals)\n"
-            "    winners = sorted(\n"
-            "        name for name in totals if totals[name] / counts[name] == best_avg\n"
+            "    return min(\n"
+            "        totals,\n"
+            "        key=lambda name: (-totals[name] / counts[name], name),\n"
             "    )\n"
-            "    return winners[0]\n"
         ),
     },
-    "hint.l41t4": "按姓名累加分数与次数，取最高平均分，平局用 sorted(names)[0]。",
+    "hint.l41t4": (
+        "空列表为 None。按姓名累加分数与次数；最高平均分获胜，平局取字母序最前者，"
+        "可用 min(names, key=lambda n: (-平均, n))。"
+    ),
     "hint.l41t1": "字典里列表：循环里 journal.setdefault(姓名, []).append(分数)。",
     "hint.l41t2": "用集合收集分数 >= min_grade 的姓名，再 sorted()。",
     "hint.l41t3": "f'{姓名},{分数}' 拼行，用 '\\n' 连接，非空时末尾加 '\\n'。",
@@ -1294,6 +1299,7 @@ TRANSLATIONS: Dict[str, Any] = {
             "```python\n"
             'metrics_line([("mem", 50), ("cpu", 20)])\n'
             "# 'cpu=20, mem=50'\n"
+            "metrics_line([])  # ''\n"
             "```"
         ),
         "tests": [
@@ -1310,7 +1316,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return ', '.join(parts)\n"
         ),
     },
-    "hint.l42t6": "sorted(readings) 后 f'{name}={value}'，用 ', ' 连接。",
+    "hint.l42t6": (
+        "sorted(readings) 按名称（元组第一个元素）排序；"
+        "f'{name}={value}' 用 ', ' 连接；空列表 → ''。"
+    ),
     "task.l42t7": {
         "title": "总体健康状态",
         "statement": (
@@ -1318,8 +1327,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "否则：任意 ≥90 为 `\"critical\"`，否则任意 ≥70 为 `\"warn\"`，否则 `\"ok\"`。\n\n"
             "```python\n"
             "health_status(50, 50)    # 'ok'\n"
+            "health_status(69, 69)    # 'ok'  （warn 从 70 起）\n"
             "health_status(70, 10)    # 'warn'\n"
             "health_status(90, 10)    # 'critical'\n"
+            "health_status(50, 101)   # None\n"
             "```"
         ),
         "tests": [
@@ -1344,5 +1355,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "    return 'ok'\n"
         ),
     },
-    "hint.l42t7": "先校验 0…100；≥90 critical，否则 ≥70 warn，否则 ok。",
+    "hint.l42t7": (
+        "cpu 或 mem 不在 0…100 → None。再判：≥90 为 critical；"
+        "否则 ≥70 为 warn；否则 ok。69 和 69 仍是 ok。"
+    ),
 }

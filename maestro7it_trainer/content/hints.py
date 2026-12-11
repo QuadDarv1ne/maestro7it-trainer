@@ -195,14 +195,24 @@ HINTS: Dict[str, str] = {
     "l41t1": "Словарь списков: journal.setdefault(name, []).append(grade) в цикле по records.",
     "l41t2": "Множество имён с grade >= min_grade, затем return sorted(names).",
     "l41t3": "Строки f'{name},{grade}', join через '\\n' и добавьте '\\n' в конце, если список не пуст.",
-    "l41t4": "Соберите сумму и счётчик оценок по имени, найдите max среднее, при ничьей — sorted(names)[0].",
+    "l41t4": (
+        "Пустой список — None. totals и counts по имени (или один словарь списков "
+        "оценок). Лидер: max среднего; при равенстве имя раньше в алфавите — "
+        "удобно min(names, key=lambda n: (-среднее, n))."
+    ),
     "l42t1": "Если total <= 0 или used < 0 — None, иначе round(used * 100 / total).",
     "l42t2": "Вне 0…100 — None; < 20 idle, < 80 normal, иначе busy.",
     "l42t3": "Сумма по модулю 256: total = (total + item) % 256, сравните с checksum.",
     "l42t4": "not up — вернуть 'down', иначе f'up {speed_mbps} Mbit/s'.",
     "l42t5": "Сложите второй элемент каждой пары; пустой список даёт 0.",
-    "l42t6": "sorted(readings) и f'{name}={value}', соедините через ', '.",
-    "l42t7": "Проверьте 0…100; ≥90 critical, иначе ≥70 warn, иначе ok.",
+    "l42t6": (
+        "sorted(readings) сортирует по имени (первый элемент пары). "
+        "Список comprehension с f'{name}={value}', join(', '); [] → ''."
+    ),
+    "l42t7": (
+        "Сначала отклоните cpu или mem вне 0…100 (None). Иначе: если хотя бы "
+        "один ≥90 — critical; иначе если ≥70 — warn; иначе ok. 69 и 69 — ещё ok."
+    ),
 }
 
 

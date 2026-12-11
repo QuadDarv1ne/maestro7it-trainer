@@ -242,7 +242,8 @@ LESSONS_42 = [
                 "xp": 40,
                 "starter": (
                     "def metrics_line(readings):\n"
-                    "    # sorted по имени, f'{name}={value}'\n"
+                    '    """Строка name=value через «, »; пары отсортированы по имени."""\n'
+                    "    # sorted(readings) — по первому элементу кортежа (имени)\n"
                     "    pass\n"
                 ),
                 "tests": [
@@ -271,6 +272,7 @@ LESSONS_42 = [
                     "- иначе `\"ok\"`.\n\n"
                     "```python\n"
                     "health_status(50, 50)    # 'ok'\n"
+                    "health_status(69, 69)    # 'ok'  (порог warn с 70)\n"
                     "health_status(70, 10)    # 'warn'\n"
                     "health_status(90, 10)    # 'critical'\n"
                     "health_status(50, 101)   # None\n"
@@ -281,7 +283,8 @@ LESSONS_42 = [
                 "xp": 40,
                 "starter": (
                     "def health_status(cpu, mem):\n"
-                    "    # ok / warn / critical или None\n"
+                    '    """Статус ok/warn/critical по загрузке CPU и RAM 0…100."""\n'
+                    "    # сначала проверка диапазона; critical (≥90) важнее warn (≥70)\n"
                     "    pass\n"
                 ),
                 "tests": [
