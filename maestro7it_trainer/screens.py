@@ -258,10 +258,16 @@ class TaskScreen(Screen):
         border: tall $accent;
         margin: 0 1;
     }
+    #code:focus {
+        border: tall $accent;
+    }
     #stdin_area {
         height: 6;
         border: tall $secondary;
         margin: 0 1;
+    }
+    #stdin_area:focus {
+        border: tall $primary;
     }
     #buttons {
         layout: grid;
@@ -273,6 +279,9 @@ class TaskScreen(Screen):
     }
     #buttons Button {
         margin: 0 0 0 1;
+    }
+    #buttons Button:focus {
+        border: tall $primary;
     }
     #attempts_info {
         height: auto;
@@ -313,14 +322,45 @@ class TaskScreen(Screen):
                 yield CompletionEditor(id="code")
                 yield TextArea(id="stdin_area")
                 with Horizontal(id="buttons"):
-                    yield Button(t("previous"), id="btn_previous", variant="default", disabled=True)
-                    yield Button(t("run"), id="btn_run", variant="default")
-                    yield Button(t("check"), id="btn_check", variant="success")
-                    yield Button(t("hint"), id="btn_hint", variant="warning")
                     yield Button(
-                        t("explain_error"), id="btn_explain", variant="default", disabled=True
+                        t("previous"),
+                        id="btn_previous",
+                        variant="default",
+                        disabled=True,
+                        tooltip=f"{t('binding_previous')} · Alt+←",
                     )
-                    yield Button(t("next"), id="btn_next", variant="primary", disabled=True)
+                    yield Button(
+                        t("run"),
+                        id="btn_run",
+                        variant="default",
+                        tooltip=f"{t('binding_run')} · Ctrl+R",
+                    )
+                    yield Button(
+                        t("check"),
+                        id="btn_check",
+                        variant="success",
+                        tooltip=f"{t('binding_check')} · Ctrl+S",
+                    )
+                    yield Button(
+                        t("hint"),
+                        id="btn_hint",
+                        variant="warning",
+                        tooltip=f"{t('binding_hint')} · Ctrl+H",
+                    )
+                    yield Button(
+                        t("explain_error"),
+                        id="btn_explain",
+                        variant="default",
+                        disabled=True,
+                        tooltip=f"{t('explain_error')} · Ctrl+G",
+                    )
+                    yield Button(
+                        t("next"),
+                        id="btn_next",
+                        variant="primary",
+                        disabled=True,
+                        tooltip=f"{t('binding_next')} · Alt+→",
+                    )
                 yield Static("", id="attempts_info")
                 yield RichLog(id="output", markup=True, highlight=False)
         yield M7TFooter()

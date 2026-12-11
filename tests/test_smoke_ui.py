@@ -128,6 +128,7 @@ def test_smoke_task_previous_next_navigation():
 
             previous = app.screen.query_one("#btn_previous", Button)
             assert previous.disabled
+            assert "Alt+←" in str(previous.tooltip)
             assert app.screen.current_task["id"] == "l01t1"
 
             await pilot.press("alt+right")
