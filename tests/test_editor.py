@@ -21,6 +21,7 @@ from maestro7it_trainer.editor import (
     CompletionEditor,
     _candidates,
     _word_before_cursor,
+    infer_variable_types,
     task_context_names,
 )
 from maestro7it_trainer.progress import ProgressStore
@@ -58,6 +59,30 @@ def test_candidates_dot_member():
     assert "items.append" in object_items
     assert "items.get" not in object_items  # не влез в первые 12 по алфавиту
     assert [c.insert for c in _candidates("items.ap")] == ["items.append"]
+
+
+def test_infer_variable_types_and_filter_methods():
+    types = infer_variable_types(
+        'text = "hello"\n'
+        "nums = [1, 2]\n"
+        'mapping = {"a": 1}\n'
+        "unique = {1, 2}\n"
+    )
+    assert types == {
+        "text": "str",
+        "nums": "list",
+        "mapping": "dict",
+        "unique": "set",
+    }
+    str_items = [c.insert for c in _candidates("text.up", variable_types=types)]
+    assert "text.upper" in str_items
+    assert "text.append" not in str_items
+    list_items = [c.insert for c in _candidates("nums.ap", variable_types=types)]
+    assert "nums.append" in list_items
+    assert "nums.keys" not in list_items
+    dict_items = [c.insert for c in _candidates("mapping.it", variable_types=types)]
+    assert "mapping.items" in dict_items
+    assert "mapping.append" not in dict_items
 
 
 def test_candidates_limit():

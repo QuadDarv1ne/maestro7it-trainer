@@ -120,6 +120,27 @@ _MODULE_MEMBERS: Dict[str, List[Tuple[str, str]]] = {
     ],
 }
 
+#: Методы, уместные для основных типов, чтобы не смешивать подсказки
+#: строк, списков, словарей и множеств при дополнении переменной.
+_TYPE_METHODS: Dict[str, set[str]] = {
+    "str": {
+        "split", "rsplit", "join", "strip", "lstrip", "rstrip", "lower", "upper",
+        "title", "capitalize", "replace", "startswith", "endswith", "find",
+        "format", "isdigit", "isalpha", "isalnum", "zfill", "ljust", "rjust",
+        "partition", "count", "index",
+    },
+    "list": {
+        "append", "extend", "insert", "remove", "pop", "index", "count", "sort",
+        "reverse", "copy", "clear",
+    },
+    "dict": {"keys", "values", "items", "get", "pop", "copy", "clear", "update"},
+    "set": {
+        "add", "union", "intersection", "difference", "discard", "pop", "copy",
+        "clear", "remove",
+    },
+    "tuple": {"index", "count"},
+}
+
 
 def _shorten(hint: str, limit: int = 60) -> str:
     """Обрезать описание до limit символов с многоточием."""
@@ -154,6 +175,41 @@ class Completion:
     hint: str = ""
     #: Приоритет источника: имена задачи важнее общих вариантов.
     priority: int = 0
+
+
+def infer_variable_types(code: str) -> Dict[str, str]:
+    """Определить простые типы переменных по присваиваниям в коде."""
+    types: Dict[str, str] = {}
+    for match in re.finditer(
+        r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*$",
+        code,
+        re.M,
+    ):
+        name, value = match.group(1), match.group(2).strip()
+        if value.startswith(("'", '"', "f'", 'f"', "r'", 'r"')):
+            types[name] = "str"
+        elif value.startswith("["):
+            types[name] = "list"
+        elif value.startswith("("):
+            types[name] = "tuple"
+        elif value.startswith("{"):
+            inner = value[1:-1].strip()
+            types[name] = "dict" if ":" in inner else "set"
+        elif re.match(r"(?:[-+]?\d+\.\d*|[-+]?\d*\.\d+)\s*$", value):
+            types[name] = "number"
+        elif re.match(r"[-+]?\d+\s*$", value):
+            types[name] = "number"
+        elif re.match(r"(?:str|input)\s*\(", value):
+            types[name] = "str"
+        elif re.match(r"list\s*\(", value) or value.endswith(".split()"):
+            types[name] = "list"
+        elif re.match(r"dict\s*\(", value):
+            types[name] = "dict"
+        elif re.match(r"set\s*\(", value):
+            types[name] = "set"
+        elif re.match(r"tuple\s*\(", value):
+            types[name] = "tuple"
+    return types
 
 
 def task_context_names(task: dict) -> List[str]:
@@ -208,7 +264,11 @@ def task_context_names(task: dict) -> List[str]:
     return out
 
 
-def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Completion]:
+def _candidates(
+    prefix: str,
+    task_names: Optional[List[str]] = None,
+    variable_types: Optional[Dict[str, str]] = None,
+) -> List[Completion]:
     """Варианты дополнения для префикса перед курсором.
 
     ``"pri"`` -> ключевые слова/встроенные функции (print, ...);
@@ -240,6 +300,7 @@ def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Com
         base_lower = base.lower()
         member_lower = member.lower()
         known_module = base_lower in _MODULE_MEMBERS
+        type_name = (variable_types or {}).get(base)
         if known_module:
             for name, hint_key in _MODULE_MEMBERS[base_lower]:
                 if name.lower().startswith(member_lower):
@@ -249,6 +310,8 @@ def _candidates(prefix: str, task_names: Optional[List[str]] = None) -> List[Com
         # иначе append/clear вытеснят sqrt и pi из короткого списка.
         if member_lower or not known_module:
             for method, hint_key in _METHOD_HINTS.items():
+                if type_name and method not in _TYPE_METHODS.get(type_name, set()):
+                    continue
                 if method.lower().startswith(member_lower):
                     results.append(Completion(insert=f"{base}.{method}", hint=t(hint_key)))
     else:
@@ -361,6 +424,7 @@ class CompletionEditor(TextArea):
         self._dropdown: Optional[CompletionDropdown] = None
         self._completion_prefix: str = ""
         self._task_names: List[str] = []
+        self._variable_types: Dict[str, str] = {}
 
     def set_task_context(self, task: dict) -> None:
         """Подмешать в список имена из текущей задачи (функция, импорты, условие)."""
@@ -403,7 +467,8 @@ class CompletionEditor(TextArea):
                 self._dropdown.close()
             return
 
-        items = _candidates(word, self._task_names)
+        self._variable_types = infer_variable_types(self.text)
+        items = _candidates(word, self._task_names, self._variable_types)
         if not items:
             if self._dropdown.is_open:
                 self._dropdown.close()
@@ -490,5 +555,6 @@ __all__ = [
     "Completion",
     "CompletionDropdown",
     "CompletionEditor",
+    "infer_variable_types",
     "task_context_names",
 ]
