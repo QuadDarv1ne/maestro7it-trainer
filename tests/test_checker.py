@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from maestro7it_trainer import checker
 from maestro7it_trainer.checker import (
     _same_output,
+    _traceback_line,
     check_func_task,
     check_io_task,
     run_snippet,
@@ -53,6 +54,14 @@ def test_io_task_runtime_error():
     assert not result.ok
     assert "ZeroDivisionError" in result.cases[0].error
     assert result.cases[0].line == 1
+
+
+def test_traceback_line_ignores_ansi_color_codes():
+    stderr = (
+        'Traceback (most recent call last):\n'
+        '  File \x1b[35m"<string>\x1b[0m", line \x1b[1;32m2\x1b[0m, in <module>\n'
+    )
+    assert _traceback_line(stderr, 5) == 2
 
 
 def test_io_error_points_at_student_line():

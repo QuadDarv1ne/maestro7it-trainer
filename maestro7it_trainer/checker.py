@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -87,6 +88,7 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
             errors="replace",
             timeout=TIME_LIMIT,
             cwd=workdir,
+            env=_student_run_env(),
         )
         return RunResult(proc.stdout, proc.stderr, proc.returncode, False)
     except subprocess.TimeoutExpired as exc:
@@ -138,7 +140,20 @@ def _code_line_count(code: str) -> int:
     return code.count("\n") + (0 if code.endswith("\n") else 1)
 
 
+_ANSI_ESCAPE = re.compile(r"\x1b(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 _TRACE_LINE = re.compile(r'File "<string>", line (\d+)')
+
+
+def _strip_ansi(text: str) -> str:
+    return _ANSI_ESCAPE.sub("", text)
+
+
+def _student_run_env() -> dict[str, str]:
+    """Окружение дочернего Python: без ANSI в трассировках, UTF-8 через -X utf8."""
+    env = os.environ.copy()
+    env["PYTHON_COLORS"] = "0"
+    env["NO_COLOR"] = "1"
+    return env
 
 
 def _traceback_line(stderr: str, user_lines: int) -> Optional[int]:
@@ -146,7 +161,7 @@ def _traceback_line(stderr: str, user_lines: int) -> Optional[int]:
     if user_lines <= 0:
         return None
     found: Optional[int] = None
-    for match in _TRACE_LINE.finditer(stderr or ""):
+    for match in _TRACE_LINE.finditer(_strip_ansi(stderr or "")):
         number = int(match.group(1))
         if 1 <= number <= user_lines:
             found = number
@@ -155,7 +170,8 @@ def _traceback_line(stderr: str, user_lines: int) -> Optional[int]:
 
 def _short_error(stderr: str, limit: int = 6) -> str:
     """Последние строки трассировки ошибки — для показа ученику."""
-    lines = [line for line in stderr.strip().splitlines() if line.strip()]
+    plain = _strip_ansi(stderr or "")
+    lines = [line for line in plain.strip().splitlines() if line.strip()]
     tail = lines[-limit:]
     return "\n".join(tail)
 

@@ -336,8 +336,13 @@ no new dependencies (stdlib `urllib`). Configure with environment variables:
 
 Examples: Groq (free tier, key required) —
 `MAESTRO7IT_AI_API_KEY=...` + `MAESTRO7IT_AI_BASE_URL=https://api.groq.com/openai/v1`
-and `MAESTRO7IT_AI_MODEL=llama-3.3-70b-versatile`; Selectel or a local
-model — your own URL and key.
+and `MAESTRO7IT_AI_MODEL=llama-3.3-70b-versatile`; **Ollama** (on your machine) —
+run `ollama serve`, pull a model (`ollama pull llama3.2`), then
+`MAESTRO7IT_AI_BASE_URL=http://127.0.0.1:11434/v1`,
+`MAESTRO7IT_AI_API_KEY=ollama` (any non-empty string if the server allows it),
+`MAESTRO7IT_AI_MODEL=llama3.2`; **LM Studio** — same idea with its local
+OpenAI-compatible URL (often `http://127.0.0.1:1234/v1`) and loaded model name;
+Selectel — your own URL and key.
 
 Without environment variables the settings can be made right in the chat via
 slash commands: `/key KEY`, `/url URL`, `/model MODEL`, `/status` — settings

@@ -21,8 +21,14 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev,syntax]"
+# опционально для экспериментов в уроке мониторинга (psutil):
+# pip install -e ".[dev,syntax,monitoring]"
 pytest
 ```
+
+Код ученика в проверке выполняется в отдельном процессе Python **без**
+``python -I``, поэтому в редакторе доступны пакеты из того же
+интерпретатора (`import psutil` после ``pip install psutil``).
 
 На Windows пути с пробелами и длинные каталоги иногда мешают venv —
 удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.

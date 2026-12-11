@@ -353,8 +353,13 @@ OpenAI-совместимый API без новых зависимостей (st
 
 Примеры: Groq (бесплатный тариф, нужен ключ) —
 `MAESTRO7IT_AI_API_KEY=...` + `MAESTRO7IT_AI_BASE_URL=https://api.groq.com/openai/v1`
-и `MAESTRO7IT_AI_MODEL=llama-3.3-70b-versatile`; Selectel или локальная
-модель — свой URL и ключ.
+и `MAESTRO7IT_AI_MODEL=llama-3.3-70b-versatile`; **Ollama** (модель на своём ПК,
+без облака) — запустите `ollama serve`, скачайте модель (`ollama pull llama3.2`),
+затем `MAESTRO7IT_AI_BASE_URL=http://127.0.0.1:11434/v1`,
+`MAESTRO7IT_AI_API_KEY=ollama` (любая непустая строка, если Ollama не требует ключ),
+`MAESTRO7IT_AI_MODEL=llama3.2`; **LM Studio** — тот же принцип: URL локального
+OpenAI-совместимого сервера (часто `http://127.0.0.1:1234/v1`) и имя загруженной
+модели; Selectel — свой URL и ключ.
 
 Без переменных окружения параметры можно задать прямо в чате
 слэш-командами: `/key КЛЮЧ`, `/url АДРЕС`, `/model МОДЕЛЬ`, `/status` —
