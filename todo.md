@@ -119,8 +119,8 @@
 
 ### Релиз и сопровождение
 
-* [ ] **Выпуск 1.7.8+** — версия в коде **1.7.8**; осталось: сверить
-  `CHANGELOG`, тег `v1.7.8`, PyPI.
+* [ ] **Выпуск 1.7.8+** — версия в коде **1.7.8**, `CHANGELOG` обновлён;
+  осталось: тег `v1.7.8`, публикация на PyPI (вручную или по тегу).
 * [x] **`.gitignore` для `dist/`** — локальные `.whl`/`.tar.gz` не
   попадают в статус git (сборка остаётся в CI/release-workflow).
 * [x] **SLSA / sigstore** — provenance attestations в release-workflow +
@@ -185,10 +185,10 @@
 * [x] **`pytest-asyncio`** — `asyncio_default_fixture_loop_scope = "function"`
   в `pyproject.toml`.
 * [x] **Порог coverage** — job в CI, `fail_under = 79` в `pyproject.toml`.
-* [ ] **Smoke UI** — 2–3 headless-теста Textual на регрессии экранов
-  (меню → задача → назад), не только черновик.
-* [ ] **Проверка контента в CI** — `test_reference_solutions_pass` уже
-  есть; добавить быстрый lint на дубликаты имён/кириллицу в en/zh.
+* [x] **Smoke UI** — `tests/test_smoke_ui.py`: справка/темы, меню→задача→назад,
+  бонус l41.
+* [x] **Проверка контента в CI** — job `content`: `test_content` +
+  `test_content_i18n` (кириллица, AST-дубликаты ключей, эталонные решения).
 
 ### Инфраструктура
 

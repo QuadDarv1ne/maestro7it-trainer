@@ -1,0 +1,103 @@
+"""Короткие headless smoke-тесты навигации Textual (регрессии экранов)."""
+
+import asyncio
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from textual.widgets import ListView
+
+from maestro7it_trainer.app import CoachApp, MainMenuScreen
+from maestro7it_trainer.content import LESSONS
+from maestro7it_trainer.extra_screens import HelpScreen
+from maestro7it_trainer.progress import ProgressStore
+from maestro7it_trainer.screens import LessonScreen, TaskScreen
+from maestro7it_trainer.theme_screen import ThemeScreen
+from nav_helpers import open_lesson_from_menu
+
+
+async def _open_bonus_l41(pilot, app) -> None:
+    assert isinstance(app.screen, MainMenuScreen)
+    lesson_list = app.screen.query_one("#lesson_list", ListView)
+    lesson_list.focus()
+    # index 0 — «Продолжить», l41 — LESSONS[40]
+    for _ in range(41):
+        await pilot.press("down")
+    await pilot.press("enter")
+    await pilot.pause()
+    assert isinstance(app.screen, LessonScreen)
+    assert app.screen.lesson["id"] == "l41"
+
+
+def test_smoke_help_and_theme_screens():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+
+    async def _run() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            assert isinstance(app.screen, MainMenuScreen)
+            await pilot.press("f1")
+            await pilot.pause()
+            assert isinstance(app.screen, HelpScreen)
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, MainMenuScreen)
+
+            await pilot.press("ctrl+t")
+            await pilot.pause()
+            assert isinstance(app.screen, ThemeScreen)
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, MainMenuScreen)
+
+    asyncio.run(_run())
+
+
+def test_smoke_menu_lesson_task_and_back():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_nav_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+
+    async def _run() -> None:
+        async with app.run_test(size=(140, 45)) as pilot:
+            await pilot.pause()
+            await open_lesson_from_menu(pilot)
+            await pilot.pause()
+            assert isinstance(app.screen, LessonScreen)
+            assert app.screen.lesson["id"] == LESSONS[0]["id"]
+
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, LessonScreen)
+
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, MainMenuScreen)
+
+    asyncio.run(_run())
+
+
+def test_smoke_bonus_lesson_l41_unlocked():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_l41_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store)
+
+    async def _run() -> None:
+        async with app.run_test(size=(120, 50)) as pilot:
+            await pilot.pause()
+            await _open_bonus_l41(pilot, app)
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+            assert app.screen.current_task["id"] == "l41t1"
+
+    asyncio.run(_run())
