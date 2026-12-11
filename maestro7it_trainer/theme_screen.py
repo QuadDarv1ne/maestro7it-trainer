@@ -32,7 +32,7 @@ from .theme_mode import (
     theme_for_time,
 )
 from .themes import THEMES, THEMES_BY_ID, theme_description, theme_title
-from .ui_widgets import M7TFooter
+from .ui_widgets import M7TFooter, escape_markup
 
 
 def _swatches(theme_id: str) -> str:
@@ -138,8 +138,8 @@ class ThemeScreen(Screen):
             theme_id = theme["id"]
             mark = "[green]●[/]" if theme_id == current else "[dim]○[/]"
             label = (
-                f"{mark} [b]{theme_title(theme_id)}[/]  {_swatches(theme_id)}\n"
-                f"   [dim]{theme_description(theme_id)}[/]"
+                f"{mark} [b]{escape_markup(theme_title(theme_id))}[/]  {_swatches(theme_id)}\n"
+                f"   [dim]{escape_markup(theme_description(theme_id))}[/]"
             )
             item = ListItem(Static(label, markup=True))
             item.theme_id = theme_id  # type: ignore[attr-defined]

@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from textual import events
+from textual.content import Content
 from textual.geometry import Offset
 from textual.widgets import Static, TextArea
 
@@ -176,9 +177,13 @@ def _candidates(prefix: str) -> List[Completion]:
             for name, hint_key in _MODULE_MEMBERS[base_lower]:
                 if name.lower().startswith(member_lower):
                     results.append(Completion(insert=f"{base}.{name}", hint=t(hint_key)))
-        for method, hint_key in _METHOD_HINTS.items():
-            if member_lower and method.lower().startswith(member_lower):
-                results.append(Completion(insert=f"{base}.{method}", hint=t(hint_key)))
+        # Методы любого объекта, в том числе сразу после точки ("items.").
+        # На голой точке известного модуля ("math.") их не подмешиваем:
+        # иначе append/clear вытеснят sqrt и pi из короткого списка.
+        if member_lower or not known_module:
+            for method, hint_key in _METHOD_HINTS.items():
+                if method.lower().startswith(member_lower):
+                    results.append(Completion(insert=f"{base}.{method}", hint=t(hint_key)))
     else:
         # Без точки: ключевые слова, встроенные функции, методы
         prefix_lower = prefix.lower()
@@ -223,7 +228,7 @@ class CompletionDropdown(Static):
     """
 
     def __init__(self) -> None:
-        super().__init__(id="completion_dropdown", markup=True)
+        super().__init__(id="completion_dropdown", markup=False)
         self._items: List[Completion] = []
         self._selected = 0
 
@@ -257,15 +262,21 @@ class CompletionDropdown(Static):
             self._render_items()
 
     def _render_items(self) -> None:
-        """Отрисовать список вариантов в единственном Static."""
-        lines = []
+        """Отрисовать список вариантов в единственном Static.
+
+        Текст собирается как Content, а не как строка разметки: подсказки
+        встроенных функций содержат скобки (``dict[str, int]``,
+        ``*[, default=obj, key=func]``). Строковая разметка либо падает
+        с MarkupError, либо показывает лишний обратный слэш перед ``]``.
+        """
+        lines: List[Content] = []
         for index, item in enumerate(self._items):
             text = _shorten(f"{item.insert}  {item.hint}", 58)
             if index == self._selected:
-                lines.append(f"[reverse]{text}[/]")
+                lines.append(Content.styled(text, "reverse"))
             else:
-                lines.append(text)
-        self.update("\n".join(lines))
+                lines.append(Content(text))
+        self.update(Content("\n").join(lines))
 
 
 class CompletionEditor(TextArea):

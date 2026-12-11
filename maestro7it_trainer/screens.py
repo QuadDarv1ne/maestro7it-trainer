@@ -48,6 +48,7 @@ from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
+from .ui_widgets import escape_markup
 from .theme_screen import ThemeScreen
 from .ui_widgets import M7TFooter
 
@@ -158,8 +159,9 @@ class LessonScreen(Screen):
 
         solved = lesson_solved_count(self.lesson, solved_ids)
         total = len(self.lesson["tasks"])
+        safe_title = escape_markup(lesson_title(self.lesson))
         title.update(
-            f"[b]{t('lesson_number', n=self.lesson_index + 1, title=lesson_title(self.lesson))}[/]"
+            f"[b]{t('lesson_number', n=self.lesson_index + 1, title=safe_title)}[/]"
             f"   [dim]{t('lesson_done_in', solved=solved, total=total)}[/]"
         )
 
@@ -170,7 +172,7 @@ class LessonScreen(Screen):
             else:
                 marker = "[cyan]•[/]"
             label = (
-                f"{marker} {t('task_n', n=task_index + 1)}. {task_title(task)}"
+                f"{marker} {t('task_n', n=task_index + 1)}. {escape_markup(task_title(task))}"
                 f"  [dim]{difficulty_stars(task)} {task['xp']} XP[/]"
             )
             item = ListItem(Static(label, markup=True))
@@ -424,7 +426,7 @@ class TaskScreen(Screen):
         text = hint_text(self.current_task["id"])
         if text:
             output.write(f"[magenta]{t('hint_prefix')}[/]")
-            output.write(text)
+            output.write(escape_markup(text))
         else:
             output.write(f"[dim]{t('no_hint')}[/]")
 
@@ -521,7 +523,7 @@ class TaskScreen(Screen):
     def _show_worker_error(self, message: str) -> None:
         output = self.query_one("#output", RichLog)
         self._set_busy(False)
-        output.write(f"[red]{t('internal_error')}[/] {message}")
+        output.write(f"[red]{t('internal_error')}[/] {escape_markup(message)}")
 
     def _show_run_result(self, result: Any) -> None:
         output = self.query_one("#output", RichLog)
@@ -532,12 +534,12 @@ class TaskScreen(Screen):
             return
         if result.stdout:
             output.write(f"[b]{t('program_output')}[/]")
-            output.write(result.stdout.rstrip("\n"))
+            output.write(escape_markup(result.stdout.rstrip("\n")))
         else:
             output.write(f"[dim]{t('program_no_output')}[/]")
         if result.returncode != 0:
             output.write(f"[red]{t('program_error')}[/]")
-            output.write(result.stderr.rstrip("\n"))
+            output.write(escape_markup(result.stderr.rstrip("\n")))
 
     def _show_check_result(self, result: Any, task: Dict[str, Any]) -> None:
         output = self.query_one("#output", RichLog)
@@ -546,7 +548,7 @@ class TaskScreen(Screen):
 
         if result.error:
             output.write(f"[red]{t('check_failed')}[/]")
-            output.write(result.error)
+            output.write(escape_markup(result.error))
             self.last_failure = t("check_failed") + "\n" + result.error
             self._update_attempts_indicator()
             self._update_explain_button()
@@ -555,14 +557,15 @@ class TaskScreen(Screen):
         failures: List[str] = []
         for case in result.cases:
             mark = "[green]✓[/]" if case.ok else "[red]×[/]"
-            line = f"{mark} {case.name}"
+            line = f"{mark} {escape_markup(case.name)}"
             if not case.ok:
                 if case.error:
-                    line += f" — [red]{case.error}[/]"
+                    line += f" — [red]{escape_markup(case.error)}[/]"
                     failures.append(f"{case.name}: {case.error}")
                 else:
                     detail = t("got_expected", got=case.got, expected=case.expected)
-                    line += " — " + detail
+                    # В ленту — экранированный текст, наставнику — исходный.
+                    line += " — " + escape_markup(detail)
                     failures.append(f"{case.name}: {detail}")
             output.write(line)
 
@@ -588,15 +591,14 @@ class TaskScreen(Screen):
                 for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     lines.append(
                         f"[magenta]{t('achievement_word')}: {achievement['icon']} "
-                        f"{achievement_title(achievement)}[/]"
+                        f"{escape_markup(achievement_title(achievement))}[/]"
                     )
                 solved_ids = list(self.store.load().solved.keys())
                 lesson_total = len(self.lesson["tasks"])
                 solved_in_lesson = lesson_solved_count(self.lesson, solved_ids)
                 if solved_in_lesson == lesson_total:
-                    lines.append(
-                        f"[green]{t('lesson_completed', title=lesson_title(self.lesson))}[/]"
-                    )
+                    done_title = escape_markup(lesson_title(self.lesson))
+                    lines.append(f"[green]{t('lesson_completed', title=done_title)}[/]")
                 for line in lines:
                     output.write(line)
                 self.app.notify(

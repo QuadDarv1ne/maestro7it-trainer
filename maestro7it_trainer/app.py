@@ -33,7 +33,7 @@ from .theme_mode import (
 )
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
-from .ui_widgets import M7TFooter
+from .ui_widgets import M7TFooter, escape_markup
 
 
 def _banner() -> str:
@@ -203,9 +203,10 @@ class MainMenuScreen(Screen):
                 cells.append("[bold green]▪[/]")
             else:
                 cells.append("[bold green]█[/]")
-        # Разрезаем список ячеек на недели (не строку — теги не рвутся)
+        # Ячейки уже идут от старых к новым: слева прошлые недели,
+        # справа текущая (как на GitHub). Резать нужно список, не строку,
+        # иначе цветовые теги порвутся посередине.
         weeks = [cells[i : i + 7] for i in range(0, 28, 7)]
-        weeks.reverse()  # старые недели слева, текущая справа
         return f"[dim]{t('activity_heatmap')}[/] " + " ".join("".join(w) for w in weeks)
 
     def _refresh_lessons(self, solved_ids: list) -> None:
@@ -223,7 +224,10 @@ class MainMenuScreen(Screen):
             else:
                 marker = "[dim]✕[/]"
 
-            label = f"{marker} {index + 1:2}. {lesson_title(lesson)}  [dim]{solved}/{total}[/]"
+            label = (
+                f"{marker} {index + 1:2}. {escape_markup(lesson_title(lesson))}"
+                f"  [dim]{solved}/{total}[/]"
+            )
             if not unlocked:
                 label += f"  [dim]({t('locked')})[/]"
 

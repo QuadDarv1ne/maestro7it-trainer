@@ -170,6 +170,9 @@ def test_main_menu_activity_heatmap():
     # 28 ячеек теплокарты: 27 dim-квадратов + 1 сегодня минус пустые дни
     assert "▫" in text  # пустые дни
     assert "▪" in text  # дни с активностью
+    # 6 задач неделю назад (█) левее, чем вчера/сегодня (▪):
+    # старые недели слева, текущая справа.
+    assert text.find("█") < text.find("▪")
 
 
 def test_no_color_controls_monochrome():
@@ -199,3 +202,25 @@ def test_no_color_controls_monochrome():
             os.environ.pop("NO_COLOR", None)
         else:
             os.environ["NO_COLOR"] = saved
+
+
+def test_hint_keeps_index_brackets():
+    """Подсказка с phones[name] доходит до ленты целиком, а не как phones."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_hint_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    lesson_index = next(i for i, lesson in enumerate(LESSONS) if lesson["id"] == "l14")
+    app = CoachApp(store=store)
+
+    async def _grab() -> str:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            app.push_screen(TaskScreen(store, lesson_index, 0))
+            await pilot.pause()
+            app.screen.action_hint()
+            await pilot.pause()
+            log = app.screen.query_one("#output", RichLog)
+            return "\n".join(strip.text for strip in log.lines)
+
+    text = asyncio.run(_grab())
+    assert "phones[name]" in text
+    assert "numbers[0]" in text or "phones[name]" in text

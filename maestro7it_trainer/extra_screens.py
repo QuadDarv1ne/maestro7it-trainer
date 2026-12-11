@@ -29,7 +29,7 @@ from .i18n import (
     t,
 )
 from .progress import ProgressStore
-from .ui_widgets import M7TFooter
+from .ui_widgets import M7TFooter, escape_markup
 
 # -------------------------------------------------------------------
 # QR-код СБП (мерчант Т-Банка, ссылка tbank-online.com): матрица
@@ -261,7 +261,10 @@ class AchievementsScreen(Screen):
             desc = achievement_description(ach)
             status = "" if is_unlocked else f"  [dim]({t('achievement_locked')})[/]"
             color = "green" if is_unlocked else "dim"
-            label = f"[{color}]{icon} {title}[/]  [dim]{desc}{status}[/]"
+            label = (
+                f"[{color}]{icon} {escape_markup(title)}[/]"
+                f"  [dim]{escape_markup(desc)}{status}[/]"
+            )
             item = ListItem(Static(label, markup=True))
             item.ach_id = ach["id"]  # type: ignore[attr-defined]
             ach_list.append(item)
@@ -347,24 +350,24 @@ class HelpScreen(Screen):
         t_help = t("help_help")
         keys.update(
             f"[b]{t('help_keys_header')}[/]\n\n"
-            f"  [b]Ctrl+R[/]  {t_run}\n"
-            f"  [b]Ctrl+S[/]  {t_check}\n"
-            f"  [b]Ctrl+H[/]  {t_hint}\n"
-            f"  [b]Ctrl+O[/]  {t_reset_code}\n"
-            f"  [b]Ctrl+P[/]  {t_random}\n"
-            f"  [b]Ctrl+G[/]  {t_ai_chat} ({t_ask_mentor})\n"
-            f"  [b]Ctrl+T[/]  {t_themes}\n"
-            f"  [b]Ctrl+L[/]  {t_language}\n"
-            f"  [b]Ctrl+A[/]  {t_achievements}\n"
-            f"  [b]Ctrl+D[/]  {t_support}\n"
-            f"  [b]Ctrl+?[/]  {t_help}\n"
-            f"  [b]Esc[/]     {t_back}\n"
-            f"  [b]Ctrl+Q[/]   {t_quit}\n\n"
+            f"  [b]Ctrl+R[/]  {escape_markup(t_run)}\n"
+            f"  [b]Ctrl+S[/]  {escape_markup(t_check)}\n"
+            f"  [b]Ctrl+H[/]  {escape_markup(t_hint)}\n"
+            f"  [b]Ctrl+O[/]  {escape_markup(t_reset_code)}\n"
+            f"  [b]Ctrl+P[/]  {escape_markup(t_random)}\n"
+            f"  [b]Ctrl+G[/]  {escape_markup(t_ai_chat)} ({escape_markup(t_ask_mentor)})\n"
+            f"  [b]Ctrl+T[/]  {escape_markup(t_themes)}\n"
+            f"  [b]Ctrl+L[/]  {escape_markup(t_language)}\n"
+            f"  [b]Ctrl+A[/]  {escape_markup(t_achievements)}\n"
+            f"  [b]Ctrl+D[/]  {escape_markup(t_support)}\n"
+            f"  [b]Ctrl+?[/]  {escape_markup(t_help)}\n"
+            f"  [b]Esc[/]     {escape_markup(t_back)}\n"
+            f"  [b]Ctrl+Q[/]   {escape_markup(t_quit)}\n\n"
             f"[b]{t('help_about_header')}[/]\n"
-            f"  {__title__} v{__version__}\n"
-            f"  {t('help_author')}: {__author__} · {__school__}\n"
-            f"  {__site__} · {__email__}\n"
-            f"  {t('help_time_limit', limit=TIME_LIMIT)}"
+            f"  {escape_markup(__title__)} v{__version__}\n"
+            f"  {t('help_author')}: {escape_markup(__author__)} · {escape_markup(__school__)}\n"
+            f"  {escape_markup(__site__)} · {escape_markup(__email__)}\n"
+            f"  {escape_markup(t('help_time_limit', limit=TIME_LIMIT))}"
         )
         hint = self.query_one("#help_hint", Static)
         hint.update(t("help_esc"))
@@ -453,7 +456,9 @@ class SupportScreen(Screen):
     def _refresh(self) -> None:
         body = self.query_one("#support_body", Static)
         body.update(
-            f"[b]{t('support_title')}[/]\n{t('support_intro')}\n[b]{t('support_sbp_phone')}[/]"
+            f"[b]{t('support_title')}[/]\n"
+            f"{escape_markup(t('support_intro'))}\n"
+            f"[b]{escape_markup(t('support_sbp_phone'))}[/]"
         )
         details = self.query_one("#support_details", Static)
         # URL в link= обязательно в кавычках: парсер разметки Textual

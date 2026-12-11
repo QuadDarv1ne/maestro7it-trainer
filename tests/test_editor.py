@@ -46,8 +46,15 @@ def test_candidates_dot_member():
     math_items = [c.insert for c in _candidates("math.")]
     assert "math.sqrt" in math_items
     assert "math.pi" in math_items
+    # Голая точка модуля не забивается методами списков
+    assert "math.append" not in math_items
     random_items = [c.insert for c in _candidates("random.")]
     assert "random.randint" in random_items
+    # Сразу после точки у обычного объекта предлагаются методы
+    object_items = [c.insert for c in _candidates("items.")]
+    assert "items.append" in object_items
+    assert "items.get" not in object_items  # не влез в первые 12 по алфавиту
+    assert [c.insert for c in _candidates("items.ap")] == ["items.append"]
 
 
 def test_candidates_limit():
@@ -73,6 +80,27 @@ def test_word_before_cursor():
 def test_completion_dataclass():
     c = Completion(insert="print", hint="print(...) — вывод")
     assert c.insert == "print"
+
+
+def test_escape_markup_keeps_brackets():
+    """Скобки в подсказках и выводе не съедаются разметкой и не получают слэш."""
+    from rich.text import Text
+    from textual.markup import to_content
+
+    from maestro7it_trainer.ui_widgets import escape_markup
+
+    samples = [
+        "phones[name]",
+        "[x ** 2 for x in nums]",
+        "dict[str, int]",
+        "max(iterable, *[, default=obj, key=func]) -> value",
+        "a[i], b[j]",
+        "plain",
+    ]
+    for sample in samples:
+        escaped = escape_markup(sample)
+        assert Text.from_markup(escaped).plain == sample
+        assert to_content(escaped).plain == sample
 
 
 # ------------------------------------------------- подсказки автодополнения
@@ -183,6 +211,48 @@ def test_typing_opens_dropdown_and_tab_inserts():
             await pilot.pause()
             assert editor.text == "print"
             assert not editor._dropdown.is_open
+
+    _run_headless(scenario)
+
+
+def test_typing_ma_opens_dropdown_without_markup_error():
+    """Регрессия: подсказка max() содержит скобки (*[, default=obj, key=func]).
+
+    Раньше список рендерился как Rich-markup и падал с MarkupError при
+    вводе "ma" — скобки в тексте подсказки парсились как теги.
+    """
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+            editor = app.screen.query_one("#code", CompletionEditor)
+            editor.text = ""
+            editor.focus()
+            await pilot.pause()
+
+            for ch in "ma":
+                await pilot.press(ch)
+            await pilot.pause()
+
+            assert editor._dropdown.is_open
+            inserts = [c.insert for c in editor._dropdown._items]
+            assert "max" in inserts
+            # Подпись max() содержит скобки. Они должны быть видны как есть,
+            # без MarkupError и без лишнего обратного слэша перед ].
+            plain = editor._dropdown.visual.plain
+            assert "max" in plain
+            assert "[" in plain
+            assert "\\[" not in plain
+            assert "\\]" not in plain
+            # Листаем варианты и дополняем слово — рендер не должен падать
+            await pilot.press("down")
+            await pilot.pause()
+            await pilot.press("x")
+            await pilot.pause()
 
     _run_headless(scenario)
 

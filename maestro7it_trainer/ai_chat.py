@@ -43,6 +43,7 @@ from textual.widget import Widget
 from textual.widgets import Button, Header, Input, Static
 
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
+from .ui_widgets import escape_markup
 from .progress import ProgressStore
 from .ui_widgets import M7TFooter
 
@@ -578,7 +579,7 @@ class AIChatScreen(Screen):
     def _set_status(self, message: str) -> None:
         """Показать служебный статус под полем ввода (пусто — очистить)."""
         hint = self.query_one("#chat_hint", Static)
-        hint.update(f"[dim]{message}[/]" if message else "")
+        hint.update(f"[dim]{escape_markup(message)}[/]" if message else "")
 
     def action_back(self) -> None:
         self.app.pop_screen()
