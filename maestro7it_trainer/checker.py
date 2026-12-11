@@ -86,6 +86,7 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
     run_kw: dict[str, Any] = {}
     if sys.platform != "win32":
         run_kw["preexec_fn"] = _limit_child_resources
+        run_kw["start_new_session"] = True
     try:
         proc = subprocess.run(
             [sys.executable, "-B", "-X", "utf8", "-c", code],

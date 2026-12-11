@@ -115,7 +115,8 @@ maestro7it-trainer        # интерактивный тренажёр
 `--theme-mode system` на GNOME нужен `gsettings` (пакет `libglib2.0-bin` в Debian/Ubuntu);
 на KDE Plasma — `kreadconfig6` или `kreadconfig5`. На macOS тема читается через
 `defaults`; если бинарник не в PATH (редко), остаётся ручной выбор темы в `Ctrl+T`.
-По SSH запускайте в полноценном TTY (`ssh -t`). Перетащить `.py` в терминал
+По SSH: `ssh -t user@host maestro7it-trainer` (нужен псевдо-TTY). Если TUI не
+стартует, задайте `export TERM=xterm-256color`. Перетащить `.py` в терминал
 можно и как путь, и как `file:///…` (типично для GNOME Terminal и iTerm2).
 
 Другие команды:

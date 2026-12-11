@@ -208,11 +208,16 @@ def _linux_theme() -> str:
                 theme = _gnome_color_scheme_theme(raw)
                 if theme is not None:
                     return theme
-        raw = _gsettings_get(gsettings, "org.gnome.desktop.interface", "gtk-theme")
-        if raw:
-            theme = _gnome_gtk_theme(raw)
-            if theme is not None:
-                return theme
+        for schema in (
+            "org.gnome.desktop.interface",
+            "org.mate.interface",
+            "org.cinnamon.desktop.interface",
+        ):
+            raw = _gsettings_get(gsettings, schema, "gtk-theme")
+            if raw:
+                theme = _gnome_gtk_theme(raw)
+                if theme is not None:
+                    return theme
 
     xfconf = shutil.which("xfconf-query")
     if xfconf:

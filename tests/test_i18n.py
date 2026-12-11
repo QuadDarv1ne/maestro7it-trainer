@@ -137,6 +137,7 @@ def test_no_unfilled_placeholders():
         "cli_certificate_html_saved": {"path": "p"},
         "cli_certificate_txt_saved": {"path": "p"},
         "cli_launch_failed": {"error": "e"},
+        "cli_terminal_bad_term": {"term": "dumb"},
         "cli_report_lesson": {"n": 1, "title": "T", "solved": 1, "total": 2, "status": "s"},
         "cli_report_task": {"n": 1, "title": "T", "note": "n"},
         "cli_report_solved_at": {"date": "d"},

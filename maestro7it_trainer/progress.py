@@ -304,6 +304,11 @@ class ProgressStore:
         with open(tmp_path, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)
         os.replace(tmp_path, self.path)
+        if sys.platform != "win32":
+            try:
+                os.chmod(self.path, 0o600)
+            except OSError:
+                pass
 
     def reset(self) -> None:
         """Полностью сбросить прогресс."""

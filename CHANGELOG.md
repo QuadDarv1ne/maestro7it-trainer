@@ -41,6 +41,9 @@
   на macOS лимит памяти через `RLIMIT_DATA`.
 - **Unix UX**: drag-n-drop понимает `file://` URI; тема XFCE и
   `org.freedesktop.appearance`; каталог данных `0700`.
+- **SSH/TUI**: проверка TTY и `TERM` перед запуском; подсказки `ssh -t` и
+  `xterm-256color`; `progress.json`/`ai_config.json` — mode `0600`;
+  MATE/Cinnamon gtk-theme; дочерний Python в новой session (таймаут).
 - **Честный секундомер задачи**: сессии длиннее 4 часов отбрасываются
   (`MAX_SESSION_SECONDS`) — простой терминала на ночь или сон ОС с открытым
   экраном задачи больше не искажает «Время на задачах» в `--stats`/`--report`

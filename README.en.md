@@ -102,8 +102,8 @@ maestro7it-trainer        # interactive trainer
 **Linux and macOS:** a UTF-8 terminal is enough (usually the default). For
 `--theme-mode system`, GNOME needs `gsettings` (e.g. `libglib2.0-bin` on
 Debian/Ubuntu); KDE Plasma needs `kreadconfig6` or `kreadconfig5`. On macOS
-the OS theme is read via `defaults` when it is on `PATH`. Over SSH use a real
-TTY (`ssh -t`). Drag-and-drop accepts a plain path or a `file:///…` URI
+the OS theme is read via `defaults` when it is on `PATH`. Over SSH: `ssh -t user@host maestro7it-trainer`. If the TUI fails to start,
+run `export TERM=xterm-256color` first. Drag-and-drop accepts a plain path or a `file:///…` URI
 (common in GNOME Terminal and iTerm2).
 
 Other commands:

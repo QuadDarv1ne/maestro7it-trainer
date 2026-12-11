@@ -367,6 +367,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "Проверьте, что терминал поддерживает TUI-интерфейсы "
             "(Windows Terminal, GNOME Terminal, iTerm2 и т. п.)."
         ),
+        "cli_terminal_no_tty": (
+            "Нужен интерактивный терминал (не перенаправленный ввод/вывод). "
+            "По SSH: ssh -t пользователь@хост maestro7it-trainer"
+        ),
+        "cli_terminal_bad_term": (
+            "Переменная TERM={term!r} не подходит для TUI. "
+            "Пример: export TERM=xterm-256color (Linux/macOS перед запуском)."
+        ),
         "cli_report_title": "отчёт о прохождении курса",
         "cli_report_status_open": "открыт",
         "cli_report_status_locked": "заблокирован",
@@ -859,6 +867,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "Make sure your terminal supports TUI interfaces "
             "(Windows Terminal, GNOME Terminal, iTerm2, etc.)."
         ),
+        "cli_terminal_no_tty": (
+            "An interactive terminal is required (not piped I/O). "
+            "Over SSH: ssh -t user@host maestro7it-trainer"
+        ),
+        "cli_terminal_bad_term": (
+            "TERM={term!r} is not suitable for a TUI. "
+            "Try: export TERM=xterm-256color before launching (Linux/macOS)."
+        ),
         "cli_report_title": "course completion report",
         "cli_report_status_open": "open",
         "cli_report_status_locked": "locked",
@@ -1313,6 +1329,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_interrupted": "已被用户中断。",
         "cli_launch_failed": "无法启动训练营：{error}",
         "cli_launch_advice": "请确认终端支持 TUI 界面（Windows Terminal、GNOME Terminal、iTerm2 等）。",
+        "cli_terminal_no_tty": (
+            "需要交互式终端（不能是管道重定向）。"
+            "经 SSH 请用：ssh -t 用户@主机 maestro7it-trainer"
+        ),
+        "cli_terminal_bad_term": (
+            "环境变量 TERM={term!r} 不适合 TUI。"
+            "可先执行 export TERM=xterm-256color（Linux/macOS）。"
+        ),
         "cli_report_title": "课程完成报告",
         "cli_report_status_open": "已解锁",
         "cli_report_status_locked": "已锁定",

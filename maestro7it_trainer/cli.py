@@ -580,6 +580,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             except OSError:
                 pass
 
+        from .terminal_env import interactive_terminal_issue
+
+        term_issue = interactive_terminal_issue()
+        if term_issue == "no_tty":
+            print(t("cli_terminal_no_tty"), file=sys.stderr)
+            return 2
+        if term_issue == "bad_term":
+            print(
+                t("cli_terminal_bad_term", term=os.environ.get("TERM", "")),
+                file=sys.stderr,
+            )
+            return 2
+
         try:
             from .app import run_app
 
