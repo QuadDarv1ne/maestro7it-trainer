@@ -377,6 +377,122 @@ slash commands: `/key KEY`, `/url URL`, `/model MODEL`, `/status` — settings
 are saved to the `ai_config.json` file in the trainer data directory
 (environment variables take priority over the file).
 
+## PC Info script examples
+
+The [`examples/pcinfo/`](examples/pcinfo/) directory contains two educational scripts written
+in pure Python (standard library only, nothing to install): **sysinfo.py** — a system and
+hardware report, **netinfo.py** — a network report. They accompany the "Networks and OS" and
+"Files and data" course modules as a sample of working with `subprocess`, `pathlib`, `json`
+and parsing OS utility output on Windows, Linux and macOS. Full documentation — see
+[`examples/pcinfo/README.md`](examples/pcinfo/README.md) (in Russian).
+
+### Quick start
+
+```bash
+# Windows (py) / Linux, macOS (python3)
+py examples/pcinfo/sysinfo.py
+py examples/pcinfo/netinfo.py --offline
+```
+
+Flags: `--json [FILE]` — machine-readable report, `--offline` — skip external requests,
+`--no-color` — no ANSI colors, `--help` — help. Full data (SMBIOS, SMART, temperatures)
+requires administrator/root. Its own 48 checks: `python3 tests/test_parsers.py` inside
+`examples/pcinfo/`.
+
+<details>
+<summary><b>Example: sysinfo.py — system and hardware (open)</b></summary>
+
+```text
+
+╔══════════════════════════════════════════════════════════════════╗
+║                 ИНФОРМАЦИЯ О СИСТЕМЕ И ЖЕЛЕЗЕ ПК                 ║
+║                                                                  ║
+║         v2.0  ·  Windows  ·  maksi  ·  12.12.2026 21:15          ║
+╚══════════════════════════════════════════════════════════════════╝
+  [!] Запуск без прав администратора/root — часть данных (SMBIOS, SMART, температуры) может отсутствовать.
+
+╔══════════════════════════════════════════════════════════════════╗
+║             1. ОПЕРАЦИОННАЯ СИСТЕМА И ОБЩИЕ СВЕДЕНИЯ             ║
+╚══════════════════════════════════════════════════════════════════╝
+  Имя компьютера ................. HMB15
+  Пользователь ................... maksi
+  Права запуска .................. обычный пользователь
+  Версия Windows ................. Windows 10 Pro 24H2 (build 26100)
+  Архитектура .................... AMD64
+  Время работы (аптайм) .......... 1 ч 51 мин
+  Текущее время .................. 12.12.2026 21:15:56
+  Процессов запущено ............. 501
+
+╔══════════════════════════════════════════════════════════════════╗
+║                2. МАТЕРИНСКАЯ ПЛАТА, BIOS И КОРПУС               ║
+╚══════════════════════════════════════════════════════════════════╝
+  Производитель ПК ............... HONOR
+  Модель ПК ...................... BMH-WDX9
+  Материнская плата .............. HONOR BMH-WDX9-PCB
+  Версия платы ................... M1090
+  Производитель BIOS ............. HONOR
+  Версия BIOS .................... 1.15
+  Дата BIOS ...................... 11.0-1.-20
+  Тип корпуса .................... Ноутбук (Notebook)
+
+╔══════════════════════════════════════════════════════════════════╗
+║                        3. ПРОЦЕССОР (CPU)                        ║
+╚══════════════════════════════════════════════════════════════════╝
+  Модель ......................... AMD Ryzen 7 5700U with Radeon Graphics
+  Производитель .................. AuthenticAMD
+  Физических ядер ................ 8
+```
+
+</details>
+
+<details>
+<summary><b>Example: netinfo.py — network (open)</b></summary>
+
+```text
+
+╔══════════════════════════════════════════════════════════════════╗
+║                  СЕТЕВАЯ ИНФОРМАЦИЯ КОМПЬЮТЕРА                   ║
+║                                                                  ║
+║         v2.0  ·  Windows  ·  maksi  ·  12.12.2026 21:15          ║
+╚══════════════════════════════════════════════════════════════════╝
+
+╔══════════════════════════════════════════════════════════════════╗
+║                       1. СЕТЕВЫЕ ИНТЕРФЕЙСЫ                      ║
+╚══════════════════════════════════════════════════════════════════╝
+    • Подключение по локальной сети [TAP-Windows Adapter V9], Disconnected, 1 Gbps, MAC 00-FF-C9-26-88-E1
+    • vEthernet (Default Switch) [Hyper-V Virtual Ethernet Adapter], Up, 10 Gbps, MAC 00-15-5D-1F-E4-00
+    • Беспроводная сеть 2 [Qualcomm FastConnect 6900 Wi-Fi 6E Dual Band Simultaneous (DBS) WiFiCx Network Adapter #4], Disconnected, 0 bps, MAC 3A-D5-7A-E9-7B-1B
+    • Ethernet [VirtualBox Host-Only Ethernet Adapter], Up, 1 Gbps, MAC 0A-00-27-00-00-08
+    • Беспроводная сеть [Qualcomm FastConnect 6900 Wi-Fi 6E Dual Band Simultaneous (DBS) WiFiCx Network Adapter #4], Up, 2.9 Gbps, MAC 38-D5-7A-E9-7B-1B
+
+
+
+╔══════════════════════════════════════════════════════════════════╗
+║                        3. ШЛЮЗ И МАРШРУТЫ                        ║
+╚══════════════════════════════════════════════════════════════════╝
+  Шлюз по умолчанию .............. 192.168.31.1 (Беспроводная сеть, метрика 0+30)
+```
+
+</details>
+
+<details>
+<summary><b>Inside the scripts (open)</b></summary>
+
+1. **Helpers** — colors and frames, safe command execution (`run`/`run_shell` never raise),
+   parsers for `/proc`, `ifconfig`, `system_profiler`, `dmidecode`, the PowerShell
+   `ps_objects` parser.
+2. **JSON layer** — with `--json` the `kv`/`bullet`/`note`/`warn` functions write to the
+   `DATA` dict instead of printing: section logic is shared between text and JSON.
+3. **Sections** — `section_*` functions (a failing section never breaks the report), each
+   OS has its own branch: `_linux` / `_windows` / `_macos`.
+4. **`main()`** — argparse, header, `SECTIONS` walk, warnings summary
+   (almost full disks, battery wear, missing gateway, etc.).
+
+To add your own section: write a `def section_mymodule()` following the existing pattern
+and add it to the `SECTIONS` list at the bottom of the file.
+
+</details>
+
 ## Project structure
 
 ```
