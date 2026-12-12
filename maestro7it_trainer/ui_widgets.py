@@ -8,9 +8,64 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Union
 
-from textual.widgets import Footer, ListView
+from textual import events
+from textual.message import Message
+from textual.widget import Widget
+from textual.widgets import Footer, Input, ListView, TextArea
+
+
+class ContextMenuRequested(Message):
+    """Запрос на открытие общего контекстного меню для текстового поля."""
+
+    def __init__(self, target: Union[Input, TextArea], x: int, y: int) -> None:
+        super().__init__()
+        self.target = target
+        self.x = x
+        self.y = y
+
+
+class ContextMenuInput(Input):
+    """Однострочное поле ввода с общим контекстным меню."""
+
+    async def _on_mouse_down(self, event: events.MouseDown) -> None:
+        if event.button == 3:
+            event.stop()
+            event.prevent_default()
+            return
+        await super()._on_mouse_down(event)
+
+    async def _on_mouse_up(self, event: events.MouseUp) -> None:
+        if event.button == 3:
+            event.stop()
+            event.prevent_default()
+            self.post_message(
+                ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1)
+            )
+            return
+        await super()._on_mouse_up(event)
+
+
+class ContextMenuTextArea(TextArea):
+    """Многострочное поле ввода с общим контекстным меню."""
+
+    async def _on_mouse_down(self, event: events.MouseDown) -> None:
+        if event.button == 3:
+            event.stop()
+            event.prevent_default()
+            return
+        await super()._on_mouse_down(event)
+
+    async def _on_mouse_up(self, event: events.MouseUp) -> None:
+        if event.button == 3:
+            event.stop()
+            event.prevent_default()
+            self.post_message(
+                ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1)
+            )
+            return
+        await super()._on_mouse_up(event)
 
 
 def escape_markup(text: str) -> str:

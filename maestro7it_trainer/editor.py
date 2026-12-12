@@ -8,9 +8,8 @@
 * ``Tab``/``Enter`` — вставить выбранный вариант, ``Esc`` — скрыть список,
   стрелки листают варианты; если список закрыт, клавиши работают как обычно;
 * список выводится в слое ``_tooltips`` экрана, поэтому перекрывает контент;
-* правая кнопка мыши открывает контекстное меню «выделить всё / копировать /
-  вставить», ``Ctrl+A`` выделяет весь текст (переопределяет встроенное
-  «в начало строки»).
+* ``Ctrl+A`` выделяет весь текст (переопределяет встроенное «в начало
+  строки»); контекстное меню для текстовых полей доступно во всём приложении.
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -21,14 +20,17 @@ import builtins
 import keyword
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, ClassVar, Dict, List, Optional, Tuple, Union
 
 from textual import events
 from textual.binding import Binding
 from textual.content import Content
 from textual.geometry import Offset
-from textual.widgets import Static, TextArea
-from typing import ClassVar
+from textual.widgets import Input, Static, TextArea
+
+from .ui_widgets import ContextMenuTextArea
+
+TextInputWidget = Union[Input, TextArea]
 
 #: Максимальное число вариантов в списке.
 _MAX_ITEMS = 12
@@ -456,12 +458,9 @@ class CompletionDropdown(Static):
 
 
 class EditorContextMenu(Static):
-    """Контекстное меню редактора: выделить всё / копировать / вставить.
+    """Контекстное меню текстового поля: выделить всё / вырезать / копировать / вставить.
 
-    Показывается по правой кнопке мыши в слое ``_tooltips`` экрана (как и
-    список автодополнения). Пункты — обычные Static; клик обрабатывает
-    экран задачи (``on_click``), поэтому меню только хранит редактор,
-    координату показа и закрывается.
+    Пункты — обычные Static; целевое поле и показ меню задаёт приложение.
     """
 
     DEFAULT_CSS = """
@@ -485,31 +484,67 @@ class EditorContextMenu(Static):
 
     def __init__(self) -> None:
         super().__init__(classes="editor-context-menu", markup=False)
-        self.editor: Optional[CompletionEditor] = None
+        self.target: Optional[TextInputWidget] = None
 
-    def open(self, editor: CompletionEditor, x: int, y: int) -> None:
-        """Показать меню в точке экрана (x, y) для редактора."""
-        self.editor = editor
+    @property
+    def editor(self) -> Optional[CompletionEditor]:
+        """Целевой редактор кода, если меню открыто для него."""
+        return self.target if isinstance(self.target, CompletionEditor) else None
+
+    def open(self, target: TextInputWidget, x: int, y: int) -> None:
+        """Показать меню в точке экрана (x, y) для текстового поля."""
+        self.target = target
+        screen_size = self.screen.size
+        x = max(0, min(x, max(0, screen_size.width - 26)))
+        y = max(0, min(y, max(0, screen_size.height - 6)))
         self.styles.offset = Offset(x, y)
         self.display = True
 
     def close(self) -> None:
         """Скрыть меню."""
         self.display = False
-        self.editor = None
+        self.target = None
 
     def is_open(self) -> bool:
         return self.display
+
+    def perform_action(self, action: str) -> None:
+        """Выполнить действие над текущим текстовым полем."""
+        target = self.target
+        self.close()
+        if target is None:
+            return
+
+        if action == "select_all":
+            target.select_all()
+        elif action in ("cut", "copy"):
+            selected = target.selected_text
+            if selected:
+                self.app.copy_to_clipboard(selected)
+                if action == "cut":
+                    self._replace_selection(target, "")
+        elif action == "paste":
+            self._replace_selection(target, self.app.clipboard)
+
+    @staticmethod
+    def _replace_selection(target: TextInputWidget, text: str) -> None:
+        if isinstance(target, Input):
+            start, end = sorted(target.selection)
+            target.replace(text, start, end)
+        else:
+            start, end = sorted((target.selection.start, target.selection.end))
+            target.replace(text, start, end, maintain_selection_offset=False)
 
     def compose(self):
         from .i18n import t
 
         yield Static(t("editor_menu_select_all"), classes="menu-item", id="mi_select_all")
+        yield Static(t("editor_menu_cut"), classes="menu-item", id="mi_cut")
         yield Static(t("editor_menu_copy"), classes="menu-item", id="mi_copy")
         yield Static(t("editor_menu_paste"), classes="menu-item", id="mi_paste")
 
 
-class CompletionEditor(TextArea):
+class CompletionEditor(ContextMenuTextArea):
     """TextArea с автодополнением Python и контекстным меню мыши."""
 
     BINDINGS: ClassVar[list] = [
@@ -616,37 +651,12 @@ class CompletionEditor(TextArea):
         self._dropdown.close()
         return True
 
-    # -------------------------------------------------------------- мышь
-    async def _on_mouse_down(self, event: events.MouseDown) -> None:
-        """Правая кнопка не сбрасывает выделение (только левая ставит курсор)."""
-        if event.button == 3:
-            event.stop()
-            event.prevent_default()
-            return
-        await super()._on_mouse_down(event)
-
-    async def _on_mouse_up(self, event: events.MouseUp) -> None:
-        """Правая кнопка открывает контекстное меню у курсора мыши."""
-        if event.button == 3:
-            if self._context_menu is not None:
-                self._context_menu.open(self, event.screen_x - 2, event.screen_y + 1)
-            event.stop()
-            event.prevent_default()
-            return
-        await super()._on_mouse_up(event)
-
     # ---------------------------------------------------- контекстное меню
     def menu_action(self, action: str) -> None:
         """Выполнить действие контекстного меню («select_all»/«copy»/«paste»)."""
-        self._close_context_menu()
-        if action == "select_all":
-            self.select_all()
-        elif action == "copy":
-            selected = self.selected_text
-            if selected:
-                self.app.copy_to_clipboard(selected)
-        elif action == "paste":
-            self.insert(self.app.clipboard)
+        if self._context_menu is not None:
+            self._context_menu.target = self
+            self._context_menu.perform_action(action)
 
     def _close_context_menu(self) -> None:
         if self._context_menu is not None and self._context_menu.is_open():

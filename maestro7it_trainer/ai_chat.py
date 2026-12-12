@@ -45,7 +45,7 @@ from textual.widgets import Button, Header, Input, Static
 
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
-from .ui_widgets import M7TFooter, escape_markup
+from .ui_widgets import ContextMenuInput, M7TFooter, escape_markup
 
 #: Базовый URL по умолчанию (бесплатный, без ключа; OpenAI-совместимый).
 DEFAULT_BASE_URL = "https://text.pollinations.ai/openai"
@@ -414,7 +414,7 @@ class AIChatScreen(Screen):
         yield Header(show_clock=False)
         yield VerticalScroll(id="chat_log")
         with Horizontal(id="chat_input_row"):
-            yield Input(
+            yield ContextMenuInput(
                 placeholder=t("ai_input_placeholder"),
                 id="chat_input",
             )

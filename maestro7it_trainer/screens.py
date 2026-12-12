@@ -45,12 +45,12 @@ from .content.localized import (
     task_title,
 )
 from .difficulty import difficulty_stars
-from .editor import CompletionEditor, EditorContextMenu
+from .editor import CompletionEditor
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
-from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
+from .ui_widgets import ContextMenuTextArea, M7TFooter, NonWrappingListView, escape_markup
 
 #: Максимальный размер файла с кодом, который можно перетащить в редактор.
 MAX_DROPPED_FILE_SIZE = 64 * 1024
@@ -320,7 +320,7 @@ class TaskScreen(Screen):
             yield Markdown(self.current_task["statement"], id="statement")
             with Vertical(id="editor_column"):
                 yield CompletionEditor(id="code")
-                yield TextArea(id="stdin_area")
+                yield ContextMenuTextArea(id="stdin_area")
                 with Horizontal(id="buttons"):
                     yield Button(
                         t("previous"),
@@ -566,39 +566,6 @@ class TaskScreen(Screen):
             self.action_previous_task()
         elif event.button.id == "btn_next":
             self.action_next_task()
-
-    async def on_click(self, event: events.Click) -> None:
-        """Клики мыши: пункты контекстного меню редактора и закрытие меню.
-
-        Левая кнопка (button == 1) по пункту выполняет действие; по остальному
-        экрану — просто закрывает меню. Правый клик не закрывает меню (им
-        его и открыли). В Textual 8 левая кнопка кодируется как 1.
-        """
-        if event.button != 1:
-            return
-        try:
-            menu = self.query_one(EditorContextMenu)
-        except NoMatches:
-            return
-        if not menu.is_open():
-            return
-        widget = event.widget
-        if widget is not menu and getattr(widget, "parent", None) is menu:
-            editor = menu.editor
-            if editor is not None:
-                actions = {
-                    "mi_select_all": "select_all",
-                    "mi_copy": "copy",
-                    "mi_paste": "paste",
-                }
-                action = actions.get(getattr(widget, "id", ""))
-                if action:
-                    editor.menu_action(action)
-            menu.close()
-            event.stop()
-            event.prevent_default()
-        else:
-            menu.close()
 
     def action_back(self) -> None:
         self._save_code_draft()

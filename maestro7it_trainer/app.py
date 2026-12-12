@@ -9,6 +9,7 @@ import os
 from datetime import date, datetime, timedelta
 from typing import ClassVar, List, Optional
 
+from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal
@@ -26,6 +27,7 @@ from .content import (
     practice_choice,
 )
 from .content.localized import lesson_title, task_title
+from .editor import EditorContextMenu, TextInputWidget
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
@@ -40,7 +42,7 @@ from .theme_mode import (
 )
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
-from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
+from .ui_widgets import ContextMenuRequested, M7TFooter, NonWrappingListView, escape_markup
 
 
 def _banner() -> str:
@@ -380,6 +382,44 @@ class CoachApp(App):
         self._requested_mode = theme_mode
         self._requested_schedule = theme_schedule
         self._requested_language = language
+
+    async def on_context_menu_requested(self, event: ContextMenuRequested) -> None:
+        """Открыть общее контекстное меню по запросу текстового поля."""
+        await self._open_context_menu(event.target, event.x, event.y)
+
+    async def _open_context_menu(self, target: TextInputWidget, x: int, y: int) -> None:
+        """Открыть общее контекстное меню в текущем экране."""
+        screen = self.screen
+        menu = next(iter(screen.query(EditorContextMenu)), None)
+        if menu is None:
+            menu = EditorContextMenu()
+            await screen.mount(menu)
+        target.focus()
+        menu.open(target, x, y)
+
+    def on_click(self, event: events.Click) -> None:
+        """Выполнять действия меню и закрывать его при клике вне меню."""
+        if event.button != 1:
+            return
+        menu = next(iter(self.screen.query(EditorContextMenu)), None)
+        if menu is None or not menu.is_open():
+            return
+        widget = event.widget
+        if widget is not menu and getattr(widget, "parent", None) is menu:
+            actions = {
+                "mi_select_all": "select_all",
+                "mi_cut": "cut",
+                "mi_copy": "copy",
+                "mi_paste": "paste",
+            }
+            action = actions.get(getattr(widget, "id", ""))
+            if action:
+                menu.perform_action(action)
+            menu.close()
+            event.stop()
+            event.prevent_default()
+        else:
+            menu.close()
 
     def on_mount(self) -> None:
         register_themes(self)

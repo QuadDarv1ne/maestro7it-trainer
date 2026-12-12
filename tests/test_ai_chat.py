@@ -521,6 +521,53 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
     assert facts["second_not_yet"] is True
 
 
+def test_context_menu_works_in_chat_input(tmp_path, monkeypatch):
+    """Общее меню поддерживает выделение, вырезание, копирование и вставку в Input."""
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+
+    async def _scenario() -> None:
+        from textual.widgets import Input
+
+        from maestro7it_trainer.app import CoachApp
+        from maestro7it_trainer.editor import EditorContextMenu
+
+        store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
+        app = CoachApp(store=store)
+        async with app.run_test(size=(100, 40)) as pilot:
+            screen = AIChatScreen(store)
+            app.push_screen(screen)
+            await pilot.pause()
+            field = screen.query_one("#chat_input", Input)
+            field.value = "context menu"
+
+            await pilot.click(field, offset=(1, 0), button=3)
+            await pilot.pause()
+            assert screen.query_one(EditorContextMenu).is_open()
+            await pilot.click("#mi_select_all")
+            await pilot.pause()
+            assert field.selected_text == "context menu"
+
+            await pilot.click(field, offset=(1, 0), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_copy")
+            await pilot.pause()
+            assert app.clipboard == "context menu"
+
+            await pilot.click(field, offset=(1, 0), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_cut")
+            await pilot.pause()
+            assert field.value == ""
+
+            await pilot.click(field, offset=(1, 0), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_paste")
+            await pilot.pause()
+            assert field.value == "context menu"
+
+    asyncio.run(_scenario())
+
+
 def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
     """Ctrl+G на экране задачи открывает чат с контекстом задачи и кода."""
     monkeypatch.setenv("M7T_HOME", str(tmp_path))

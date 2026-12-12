@@ -364,3 +364,129 @@ def test_unknown_word_no_dropdown():
             assert not editor._dropdown.is_open
 
     _run_headless(scenario)
+
+
+# ------------------------------------------------------- контекстное меню
+def test_context_menu_select_all_copy_paste():
+    """Правый клик открывает меню; пункты выделяют, копируют и вставляют."""
+    from textual.widgets.text_area import Selection
+
+    from maestro7it_trainer.editor import EditorContextMenu
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            editor = app.screen.query_one("#code", CompletionEditor)
+            editor.focus()
+            await pilot.pause()
+            menu = app.screen.query_one(EditorContextMenu)
+            assert not menu.is_open()
+
+            # Правый клик открывает меню
+            await pilot.click(editor, offset=(10, 1), button=3)
+            await pilot.pause()
+            assert menu.is_open()
+
+            # «Выделить всё» выделяет весь текст и закрывает меню
+            original = editor.text
+            await pilot.click("#mi_select_all")
+            await pilot.pause()
+            assert editor.selected_text == original
+            assert not menu.is_open()
+
+            # «Копировать» кладёт выделенное в буфер приложения
+            await pilot.click(editor, offset=(10, 1), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_copy")
+            await pilot.pause()
+            assert app.clipboard == original
+
+            # «Вставить» добавляет текст из буфера в конец
+            lines = original.splitlines()
+            end = (len(lines) - 1, len(lines[-1]))
+            editor.selection = Selection(end, end)
+            await pilot.pause()
+            await pilot.click(editor, offset=(10, 1), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_paste")
+            await pilot.pause()
+            assert len(editor.text) > len(original)
+
+    _run_headless(scenario)
+
+
+def test_context_menu_left_click_outside_closes():
+    """Левый клик вне меню закрывает его; правый клик выделение не сбрасывает."""
+    from textual.widgets.text_area import Selection
+
+    from maestro7it_trainer.editor import EditorContextMenu
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            editor = app.screen.query_one("#code", CompletionEditor)
+            editor.focus()
+            await pilot.pause()
+            menu = app.screen.query_one(EditorContextMenu)
+
+            # Выделим текст, затем правый клик: выделение должно сохраниться
+            editor.select_all()
+            await pilot.pause()
+            await pilot.click(editor, offset=(10, 1), button=3)
+            await pilot.pause()
+            assert menu.is_open()
+            assert editor.selected_text == editor.text
+
+            # Левый клик по редактору закрывает меню
+            await pilot.click(editor, offset=(0, 0), button=1)
+            await pilot.pause()
+            assert not menu.is_open()
+
+            # Курсор установлен кликом, выделение снято
+            assert editor.selection == Selection((0, 0), (0, 0))
+
+    _run_headless(scenario)
+
+
+def test_ctrl_a_select_all_in_editor():
+    """Ctrl+A в редакторе выделяет весь текст (не двигает курсор в начало строки)."""
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            editor = app.screen.query_one("#code", CompletionEditor)
+            editor.focus()
+            await pilot.pause()
+
+            await pilot.press("ctrl+a")
+            await pilot.pause()
+            assert editor.selected_text == editor.text
+
+            # Ctrl+C копирует выделенное, Ctrl+V вставляет из буфера
+            await pilot.press("ctrl+c")
+            await pilot.pause()
+            assert app.clipboard == editor.text
+
+            from textual.widgets.text_area import Selection
+
+            editor.selection = Selection((0, 0), (0, 0))
+            await pilot.pause()
+            await pilot.press("ctrl+v")
+            await pilot.pause()
+            assert editor.text.startswith(app.clipboard)
+
+    _run_headless(scenario)
+
+
+def test_editor_menu_labels_in_all_languages():
+    """Ключи i18n пунктов контекстного меню есть во всех языках."""
+    from maestro7it_trainer.i18n import _STRINGS
+
+    for key in ("editor_menu_select_all", "editor_menu_copy", "editor_menu_paste"):
+        for lang, strings in _STRINGS.items():
+            assert key in strings, f"{key} missing in {lang}"
