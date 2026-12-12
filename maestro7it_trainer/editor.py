@@ -20,7 +20,7 @@ import builtins
 import keyword
 import re
 from dataclasses import dataclass
-from typing import Any, ClassVar, Dict, List, Optional, Tuple, Union
+from typing import Any, ClassVar, Dict, List, Optional, Tuple
 
 from textual import events
 from textual.binding import Binding
@@ -28,9 +28,7 @@ from textual.content import Content
 from textual.geometry import Offset
 from textual.widgets import Input, Static, TextArea
 
-from .ui_widgets import ContextMenuTextArea
-
-TextInputWidget = Union[Input, TextArea]
+from .ui_widgets import ContextMenuTextArea, TextInputWidget
 
 #: Максимальное число вариантов в списке.
 _MAX_ITEMS = 12

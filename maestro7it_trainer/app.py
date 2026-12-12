@@ -27,7 +27,7 @@ from .content import (
     practice_choice,
 )
 from .content.localized import lesson_title, task_title
-from .editor import EditorContextMenu, TextInputWidget
+from .editor import EditorContextMenu
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
@@ -42,7 +42,13 @@ from .theme_mode import (
 )
 from .theme_screen import ThemeScreen
 from .themes import DEFAULT_THEME, register_themes, resolve_theme, theme_title
-from .ui_widgets import ContextMenuRequested, M7TFooter, NonWrappingListView, escape_markup
+from .ui_widgets import (
+    ContextMenuRequested,
+    M7TFooter,
+    NonWrappingListView,
+    TextInputWidget,
+    escape_markup,
+)
 
 
 def _banner() -> str:

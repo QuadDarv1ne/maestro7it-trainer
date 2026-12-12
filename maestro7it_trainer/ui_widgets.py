@@ -12,14 +12,15 @@ from typing import Any, Union
 
 from textual import events
 from textual.message import Message
-from textual.widget import Widget
 from textual.widgets import Footer, Input, ListView, TextArea
+
+TextInputWidget = Union[Input, TextArea]
 
 
 class ContextMenuRequested(Message):
     """Запрос на открытие общего контекстного меню для текстового поля."""
 
-    def __init__(self, target: Union[Input, TextArea], x: int, y: int) -> None:
+    def __init__(self, target: TextInputWidget, x: int, y: int) -> None:
         super().__init__()
         self.target = target
         self.x = x

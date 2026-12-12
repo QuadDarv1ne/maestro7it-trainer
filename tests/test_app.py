@@ -137,6 +137,45 @@ def test_app_flow():
     assert facts["lesson2_title"] == LESSONS[1]["title"]
 
 
+def test_context_menu_works_in_stdin_text_area():
+    """Общее меню редактирует многострочное поле ввода на экране задачи."""
+    from maestro7it_trainer.editor import EditorContextMenu
+
+    tmpdir = tempfile.mkdtemp(prefix="m7t_context_menu_")
+    app = CoachApp(store=ProgressStore(path=os.path.join(tmpdir, "progress.json")))
+
+    async def _scenario() -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            field = app.screen.query_one("#stdin_area", TextArea)
+            field.text = "stdin text"
+            field.focus()
+
+            await pilot.click(field, offset=(1, 1), button=3)
+            await pilot.pause()
+            assert app.screen.query_one(EditorContextMenu).is_open()
+            await pilot.click("#mi_select_all")
+            await pilot.pause()
+            assert field.selected_text == "stdin text"
+
+            await pilot.click(field, offset=(1, 1), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_cut")
+            await pilot.pause()
+            assert app.clipboard == "stdin text"
+            assert field.text == ""
+
+            await pilot.click(field, offset=(1, 1), button=3)
+            await pilot.pause()
+            await pilot.click("#mi_paste")
+            await pilot.pause()
+            assert field.text == "stdin text"
+
+    asyncio.run(_scenario())
+
+
 def test_main_menu_activity_heatmap():
     """Теплокарта 4 недель на главном экране отражает решённые задачи."""
     from datetime import timedelta as td
