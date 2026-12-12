@@ -135,6 +135,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "editor_menu_cut": "Вырезать",
         "editor_menu_copy": "Копировать",
         "editor_menu_paste": "Вставить",
+        "text_menu_copy_selection": "Копировать выделенное",
+        "text_menu_copy_all": "Копировать всё",
+        "text_copied": "Скопировано в буфер обмена",
         "ai_rate_wait": "Бесплатный режим: подождите {seconds} с до следующего запроса…",
         "ai_context_message": (
             "Помоги мне с задачей курса.\n\nЗадача: {title}\n\n"
@@ -675,6 +678,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "editor_menu_cut": "Cut",
         "editor_menu_copy": "Copy",
         "editor_menu_paste": "Paste",
+        "text_menu_copy_selection": "Copy selection",
+        "text_menu_copy_all": "Copy all",
+        "text_copied": "Copied to clipboard",
         "ai_rate_wait": "Free mode: please wait {seconds}s before the next request…",
         "ai_context_message": (
             "Help me with a course task.\n\nTask: {title}\n\n"
@@ -1189,6 +1195,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "editor_menu_cut": "剪切",
         "editor_menu_copy": "复制",
         "editor_menu_paste": "粘贴",
+        "text_menu_copy_selection": "复制所选内容",
+        "text_menu_copy_all": "复制全部",
+        "text_copied": "已复制到剪贴板",
         "ai_rate_wait": "免费模式：请等待 {seconds} 秒后再发送下一个请求……",
         "ai_context_message": (
             "请帮我解决课程任务。\n\n任务：{title}\n\n"

@@ -27,7 +27,7 @@ from .content import (
     practice_choice,
 )
 from .content.localized import lesson_title, task_title
-from .editor import EditorContextMenu
+from .editor import EditorContextMenu, TextContextMenu
 from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
@@ -46,6 +46,7 @@ from .ui_widgets import (
     ContextMenuRequested,
     M7TFooter,
     NonWrappingListView,
+    TextCopyRequested,
     TextInputWidget,
     escape_markup,
 )
@@ -393,6 +394,19 @@ class CoachApp(App):
         """Открыть общее контекстное меню по запросу текстового поля."""
         await self._open_context_menu(event.target, event.x, event.y)
 
+    async def on_text_copy_requested(self, event: TextCopyRequested) -> None:
+        """Открыть меню копирования по правому клику на статическом тексте."""
+        screen = self.screen
+        menu = next(iter(screen.query(TextContextMenu)), None)
+        if menu is None:
+            menu = TextContextMenu()
+            await screen.mount(menu)
+        # Закрыть меню редактора, если открыто оба сразу.
+        editor_menu = next(iter(screen.query(EditorContextMenu)), None)
+        if editor_menu is not None and editor_menu.is_open():
+            editor_menu.close()
+        menu.open(event.target, event.x, event.y)
+
     async def _open_context_menu(self, target: TextInputWidget, x: int, y: int) -> None:
         """Открыть общее контекстное меню в текущем экране."""
         screen = self.screen
@@ -407,6 +421,11 @@ class CoachApp(App):
         """Выполнять действия меню и закрывать его при клике вне меню."""
         if event.button != 1:
             return
+        self._handle_menu_click(event)
+        self._handle_text_menu_click(event)
+
+    def _handle_menu_click(self, event: events.Click) -> None:
+        """Клик по меню текстового поля (EditorContextMenu)."""
         menu = next(iter(self.screen.query(EditorContextMenu)), None)
         if menu is None or not menu.is_open():
             return
@@ -420,6 +439,27 @@ class CoachApp(App):
                 "mi_cut": "cut",
                 "mi_copy": "copy",
                 "mi_paste": "paste",
+            }
+            action = actions.get(getattr(widget, "id", ""))
+            if action:
+                menu.perform_action(action)
+            menu.close()
+            event.stop()
+            event.prevent_default()
+        else:
+            menu.close()
+
+    def _handle_text_menu_click(self, event: events.Click) -> None:
+        """Клик по меню копирования статического текста (TextContextMenu)."""
+        menu = next(iter(self.screen.query(TextContextMenu)), None)
+        if menu is None or not menu.is_open():
+            return
+        widget = event.widget
+        is_menu_item = widget is not menu and getattr(widget, "parent", None) is menu
+        if is_menu_item:
+            actions = {
+                "ti_copy_selection": "copy_selection",
+                "ti_copy_all": "copy_all",
             }
             action = actions.get(getattr(widget, "id", ""))
             if action:

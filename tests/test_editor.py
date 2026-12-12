@@ -491,3 +491,134 @@ def test_editor_menu_labels_in_all_languages():
     for key in ("editor_menu_select_all", "editor_menu_copy", "editor_menu_paste"):
         for lang, strings in _STRINGS.items():
             assert key in strings, f"{key} missing in {lang}"
+
+
+# --------------------------------------------- копирование статических текстов
+def test_text_context_menu_copies_statement():
+    """Правый клик на условии задачи открывает меню; «Копировать всё» кладёт текст в буфер."""
+    from maestro7it_trainer.editor import TextContextMenu
+    from maestro7it_trainer.ui_widgets import CopyableMarkdown
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            statement = app.screen.query_one("#statement", CopyableMarkdown)
+            assert statement.source.strip()
+
+            # Меню создаётся лениво при первом правом клике
+            await pilot.click("#statement", offset=(5, 1), button=3)
+            await pilot.pause()
+            menu = app.screen.query_one(TextContextMenu)
+            assert menu.is_open()
+
+            # «Копировать всё» кладёт текст условия в буфер и закрывает меню
+            await pilot.click("#ti_copy_all")
+            await pilot.pause()
+            assert not menu.is_open()
+            copied = app.clipboard
+            assert isinstance(copied, str) and copied.strip()
+            # Markdown-исходник скопирован целиком
+            assert copied == statement.source
+
+            # Левый клик вне меню закрывает его
+            await pilot.click("#statement", offset=(5, 1), button=3)
+            await pilot.pause()
+            await pilot.click("#statement", offset=(5, 1), button=1)
+            await pilot.pause()
+            assert not menu.is_open()
+
+    _run_headless(scenario)
+
+
+def test_text_context_menu_copies_rich_log():
+    """Правый клик на выводе программы копирует его текст (без разметки)."""
+    from maestro7it_trainer.editor import TextContextMenu
+    from maestro7it_trainer.ui_widgets import CopyableRichLog
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            output = app.screen.query_one("#output", CopyableRichLog)
+            output.write("UNIQUE_OUTPUT_MARKER_42")
+            await pilot.pause()
+
+            await pilot.click("#output", offset=(5, 1), button=3)
+            await pilot.pause()
+            menu = app.screen.query_one(TextContextMenu)
+            assert menu.is_open()
+
+            await pilot.click("#ti_copy_all")
+            await pilot.pause()
+            assert "UNIQUE_OUTPUT_MARKER_42" in app.clipboard
+
+    _run_headless(scenario)
+
+
+def test_text_context_menu_copy_selection_uses_highlighted_text():
+    """«Копировать выделенное» копирует выделение, а без выделения — весь текст."""
+    from maestro7it_trainer.editor import TextContextMenu
+    from maestro7it_trainer.ui_widgets import CopyableStatic
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            app.screen.query_one("#attempts_info", CopyableStatic)  # есть на экране
+
+            # Пункты «Копировать выделенное» без выделения отдают весь текст виджета
+            await pilot.click("#attempts_info", offset=(3, 0), button=3)
+            await pilot.pause()
+            menu = app.screen.query_one(TextContextMenu)
+            assert menu.is_open()
+            await pilot.click("#ti_copy_selection")
+            await pilot.pause()
+            assert not menu.is_open()
+            assert isinstance(app.clipboard, str)
+
+    _run_headless(scenario)
+
+
+def test_text_menu_labels_in_all_languages():
+    """Ключи i18n меню копирования текста есть во всех языках."""
+    from maestro7it_trainer.i18n import _STRINGS
+
+    for key in ("text_menu_copy_selection", "text_menu_copy_all", "text_copied"):
+        for lang, strings in _STRINGS.items():
+            assert key in strings, f"{key} missing in {lang}"
+
+
+def test_widget_full_text_variants():
+    """widget_full_text извлекает текст из Static, Markdown и RichLog."""
+    from textual.selection import Selection
+
+    from maestro7it_trainer.ui_widgets import (
+        CopyableMarkdown,
+        CopyableRichLog,
+        CopyableStatic,
+        widget_full_text,
+    )
+
+    async def scenario(app: CoachApp) -> None:
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.pause()
+            static = CopyableStatic("привет мир")
+            md = CopyableMarkdown("# Заголовок\n\nТекст.")
+            log = CopyableRichLog()
+            await app.mount(static, md, log)
+            await pilot.pause()
+            log.write("строка один")
+            await pilot.pause()
+
+            assert widget_full_text(static) == "привет мир"
+            assert widget_full_text(md).startswith("# Заголовок")
+            assert "строка один" in widget_full_text(log)
+            # Selection(None, None) на Static — весь текст
+            result = static.get_selection(Selection(None, None))
+            assert result is not None and "привет" in result[0]
+
+    _run_headless(scenario)

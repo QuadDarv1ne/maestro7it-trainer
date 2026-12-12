@@ -28,7 +28,7 @@ from textual.content import Content
 from textual.geometry import Offset
 from textual.widgets import Input, Static, TextArea
 
-from .ui_widgets import ContextMenuTextArea, TextInputWidget
+from .ui_widgets import ContextMenuTextArea, TextInputWidget, widget_full_text
 
 #: Максимальное число вариантов в списке.
 _MAX_ITEMS = 12
@@ -709,11 +709,85 @@ class CompletionEditor(ContextMenuTextArea):
         self._close_context_menu()
 
 
+class TextContextMenu(Static):
+    """Меню копирования статического текста (условие задачи, вывод и т.д.).
+
+    Пункты: «Копировать выделенное» (если есть выделение) и «Копировать всё».
+    Целевой виджет задаёт приложение при открытии; сам текст извлекает
+    :func:`ui_widgets.widget_full_text`.
+    """
+
+    DEFAULT_CSS = """
+    TextContextMenu {
+        layer: _tooltips;
+        width: auto;
+        height: auto;
+        background: $surface;
+        border: round $secondary;
+        display: none;
+    }
+    TextContextMenu .menu-item {
+        width: 1fr;
+        height: 1;
+        padding: 0 1;
+    }
+    TextContextMenu .menu-item:hover {
+        background: $block-cursor-background;
+    }
+    """
+
+    def __init__(self) -> None:
+        super().__init__(classes="text-context-menu", markup=False)
+        self.target: Optional[Any] = None
+
+    def open(self, target: Any, x: int, y: int) -> None:
+        """Показать меню в точке экрана (x, y) для виджета с текстом."""
+        self.target = target
+        screen_size = self.screen.size
+        width = max(20, self.size.width) if self.size.width else 24
+        x = max(0, min(x, max(0, screen_size.width - width)))
+        y = max(0, min(y, max(0, screen_size.height - 4)))
+        self.styles.offset = Offset(x, y)
+        self.display = True
+
+    def close(self) -> None:
+        """Скрыть меню."""
+        self.display = False
+        self.target = None
+
+    def is_open(self) -> bool:
+        return self.display
+
+    def perform_action(self, action: str) -> None:
+        """Скопировать выделенный текст или весь текст целевого виджета."""
+        from .i18n import t
+
+        target = self.target
+        self.close()
+        if target is None:
+            return
+        if action == "copy_selection":
+            selected = self.screen.get_selected_text()
+            text = selected if selected else widget_full_text(target)
+        else:
+            text = widget_full_text(target)
+        if text:
+            self.app.copy_to_clipboard(text)
+            self.app.notify(t("text_copied"), title="", timeout=2)
+
+    def compose(self):
+        from .i18n import t
+
+        yield Static(t("text_menu_copy_selection"), classes="menu-item", id="ti_copy_selection")
+        yield Static(t("text_menu_copy_all"), classes="menu-item", id="ti_copy_all")
+
+
 __all__ = [
     "Completion",
     "CompletionDropdown",
     "CompletionEditor",
     "EditorContextMenu",
+    "TextContextMenu",
     "infer_variable_types",
     "task_context_names",
 ]

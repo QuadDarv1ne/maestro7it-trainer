@@ -50,7 +50,15 @@ from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
-from .ui_widgets import ContextMenuTextArea, M7TFooter, NonWrappingListView, escape_markup
+from .ui_widgets import (
+    ContextMenuTextArea,
+    CopyableMarkdown,
+    CopyableRichLog,
+    CopyableStatic,
+    M7TFooter,
+    NonWrappingListView,
+    escape_markup,
+)
 
 #: Максимальный размер файла с кодом, который можно перетащить в редактор.
 MAX_DROPPED_FILE_SIZE = 64 * 1024
@@ -156,8 +164,8 @@ class LessonScreen(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
-        yield Static(id="lesson_title")
-        yield Markdown(lesson_intro(self.lesson), id="lesson_intro")
+        yield CopyableStatic(id="lesson_title")
+        yield CopyableMarkdown(lesson_intro(self.lesson), id="lesson_intro")
         yield NonWrappingListView(id="task_list")
         yield M7TFooter()
 
@@ -317,7 +325,7 @@ class TaskScreen(Screen):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with Horizontal(id="task_body"):
-            yield Markdown(self.current_task["statement"], id="statement")
+            yield CopyableMarkdown(self.current_task["statement"], id="statement")
             with Vertical(id="editor_column"):
                 yield CompletionEditor(id="code")
                 yield ContextMenuTextArea(id="stdin_area")
@@ -361,8 +369,8 @@ class TaskScreen(Screen):
                         disabled=True,
                         tooltip=f"{t('binding_next')} · Alt+→",
                     )
-                yield Static("", id="attempts_info")
-                yield RichLog(id="output", markup=True, highlight=False)
+                yield CopyableStatic("", id="attempts_info")
+                yield CopyableRichLog(id="output", markup=True, highlight=False)
         yield M7TFooter()
 
     def on_mount(self) -> None:
