@@ -411,7 +411,10 @@ class CoachApp(App):
         if menu is None or not menu.is_open():
             return
         widget = event.widget
-        if widget is not menu and getattr(widget, "parent", None) is menu:
+        # Условие вынесено в переменную: mypy теряет сужение menu по not-None,
+        # если сравнение с menu стоит прямо в заголовке if (mypy 1.x, probe12).
+        is_menu_item = widget is not menu and getattr(widget, "parent", None) is menu
+        if is_menu_item:
             actions = {
                 "mi_select_all": "select_all",
                 "mi_cut": "cut",

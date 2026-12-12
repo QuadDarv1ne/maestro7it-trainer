@@ -454,6 +454,7 @@ def test_context_menu_left_click_outside_closes():
 
 def test_ctrl_a_select_all_in_editor():
     """Ctrl+A в редакторе выделяет весь текст (не двигает курсор в начало строки)."""
+
     async def scenario(app: CoachApp) -> None:
         async with app.run_test(size=(150, 45)) as pilot:
             await pilot.pause()

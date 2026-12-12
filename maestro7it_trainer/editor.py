@@ -527,11 +527,13 @@ class EditorContextMenu(Static):
     @staticmethod
     def _replace_selection(target: TextInputWidget, text: str) -> None:
         if isinstance(target, Input):
-            start, end = sorted(target.selection)
-            target.replace(text, start, end)
+            # У Input.Selection start/end — int (позиции символов).
+            input_start, input_end = sorted(target.selection)
+            target.replace(text, input_start, input_end)
         else:
-            start, end = sorted((target.selection.start, target.selection.end))
-            target.replace(text, start, end, maintain_selection_offset=False)
+            # У TextArea.Selection start/end — Location (пара (строка, колонка)).
+            area_start, area_end = sorted((target.selection.start, target.selection.end))
+            target.replace(text, area_start, area_end, maintain_selection_offset=False)
 
     def compose(self):
         from .i18n import t
@@ -551,7 +553,6 @@ class CompletionEditor(ContextMenuTextArea):
         # приоритетнее экранного (ctrl+a = достижения), когда фокус в редакторе.
         Binding("ctrl+a", "editor_select_all", show=False, id="binding_editor_select_all"),
     ]
-
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)

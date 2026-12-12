@@ -41,9 +41,7 @@ class ContextMenuInput(Input):
         if event.button == 3:
             event.stop()
             event.prevent_default()
-            self.post_message(
-                ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1)
-            )
+            self.post_message(ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1))
             return
         await super()._on_mouse_up(event)
 
@@ -62,9 +60,7 @@ class ContextMenuTextArea(TextArea):
         if event.button == 3:
             event.stop()
             event.prevent_default()
-            self.post_message(
-                ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1)
-            )
+            self.post_message(ContextMenuRequested(self, event.screen_x - 2, event.screen_y + 1))
             return
         await super()._on_mouse_up(event)
 
