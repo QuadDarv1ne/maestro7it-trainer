@@ -208,9 +208,7 @@ def _short_error(stderr: str, limit: int = 6) -> str:
     return "\n".join(tail)
 
 
-_MISSING_MODULE_RE = re.compile(
-    r"ModuleNotFoundError: No module named ['\"]([^'\"]+)['\"]"
-)
+_MISSING_MODULE_RE = re.compile(r"ModuleNotFoundError: No module named ['\"]([^'\"]+)['\"]")
 
 
 def _import_install_hint(stderr: str) -> Optional[str]:

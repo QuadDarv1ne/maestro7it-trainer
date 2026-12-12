@@ -63,10 +63,7 @@ def test_candidates_dot_member():
 
 def test_infer_variable_types_and_filter_methods():
     types = infer_variable_types(
-        'text = "hello"\n'
-        "nums = [1, 2]\n"
-        'mapping = {"a": 1}\n'
-        "unique = {1, 2}\n"
+        'text = "hello"\nnums = [1, 2]\nmapping = {"a": 1}\nunique = {1, 2}\n'
     )
     assert types == {
         "text": "str",
@@ -113,10 +110,7 @@ def test_candidates_unknown_prefix():
 def test_task_context_names_from_statement_and_starter():
     task = {
         "target": "memory_percent",
-        "starter": (
-            "import psutil\n\nresult = {}\n"
-            "def memory_percent(used, total):\n    ...\n"
-        ),
+        "starter": ("import psutil\n\nresult = {}\ndef memory_percent(used, total):\n    ...\n"),
         "statement": "Implement `memory_percent(used, total)`",
         "tests": [{"method": "fetchall"}],
     }

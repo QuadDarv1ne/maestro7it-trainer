@@ -7,7 +7,10 @@
   члены модулей math/random/sqlite3/datetime);
 * ``Tab``/``Enter`` — вставить выбранный вариант, ``Esc`` — скрыть список,
   стрелки листают варианты; если список закрыт, клавиши работают как обычно;
-* список выводится в слое ``_tooltips`` экрана, поэтому перекрывает контент.
+* список выводится в слое ``_tooltips`` экрана, поэтому перекрывает контент;
+* правая кнопка мыши открывает контекстное меню «выделить всё / копировать /
+  вставить», ``Ctrl+A`` выделяет весь текст (переопределяет встроенное
+  «в начало строки»).
 
 Автор: Дуплей Максим Игоревич, Школа программирования Maestro7IT.
 """
@@ -21,9 +24,11 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from textual import events
+from textual.binding import Binding
 from textual.content import Content
 from textual.geometry import Offset
 from textual.widgets import Static, TextArea
+from typing import ClassVar
 
 #: Максимальное число вариантов в списке.
 _MAX_ITEMS = 12
@@ -124,19 +129,55 @@ _MODULE_MEMBERS: Dict[str, List[Tuple[str, str]]] = {
 #: строк, списков, словарей и множеств при дополнении переменной.
 _TYPE_METHODS: Dict[str, set[str]] = {
     "str": {
-        "split", "rsplit", "join", "strip", "lstrip", "rstrip", "lower", "upper",
-        "title", "capitalize", "replace", "startswith", "endswith", "find",
-        "format", "isdigit", "isalpha", "isalnum", "zfill", "ljust", "rjust",
-        "partition", "count", "index",
+        "split",
+        "rsplit",
+        "join",
+        "strip",
+        "lstrip",
+        "rstrip",
+        "lower",
+        "upper",
+        "title",
+        "capitalize",
+        "replace",
+        "startswith",
+        "endswith",
+        "find",
+        "format",
+        "isdigit",
+        "isalpha",
+        "isalnum",
+        "zfill",
+        "ljust",
+        "rjust",
+        "partition",
+        "count",
+        "index",
     },
     "list": {
-        "append", "extend", "insert", "remove", "pop", "index", "count", "sort",
-        "reverse", "copy", "clear",
+        "append",
+        "extend",
+        "insert",
+        "remove",
+        "pop",
+        "index",
+        "count",
+        "sort",
+        "reverse",
+        "copy",
+        "clear",
     },
     "dict": {"keys", "values", "items", "get", "pop", "copy", "clear", "update"},
     "set": {
-        "add", "union", "intersection", "difference", "discard", "pop", "copy",
-        "clear", "remove",
+        "add",
+        "union",
+        "intersection",
+        "difference",
+        "discard",
+        "pop",
+        "copy",
+        "clear",
+        "remove",
     },
     "tuple": {"index", "count"},
 }
@@ -230,9 +271,7 @@ def task_context_names(task: dict) -> List[str]:
         names.append(match.group(1))
     for match in re.finditer(r"\b(?:for|with|except)\s+([A-Za-z_]\w*)", starter):
         names.append(match.group(1))
-    for match in re.finditer(
-        r"^\s*(?:from\s+\S+\s+import|import)\s+([^\n#]+)", starter, re.M
-    ):
+    for match in re.finditer(r"^\s*(?:from\s+\S+\s+import|import)\s+([^\n#]+)", starter, re.M):
         for part in match.group(1).split(","):
             chunk = part.strip().removeprefix("(").split(" as ")
             head = chunk[0].strip()
@@ -416,12 +455,75 @@ class CompletionDropdown(Static):
         self.update(Content("\n").join(lines))
 
 
+class EditorContextMenu(Static):
+    """Контекстное меню редактора: выделить всё / копировать / вставить.
+
+    Показывается по правой кнопке мыши в слое ``_tooltips`` экрана (как и
+    список автодополнения). Пункты — обычные Static; клик обрабатывает
+    экран задачи (``on_click``), поэтому меню только хранит редактор,
+    координату показа и закрывается.
+    """
+
+    DEFAULT_CSS = """
+    EditorContextMenu {
+        layer: _tooltips;
+        width: 26;
+        height: auto;
+        background: $surface;
+        border: round $secondary;
+        display: none;
+    }
+    EditorContextMenu .menu-item {
+        width: 1fr;
+        height: 1;
+        padding: 0 1;
+    }
+    EditorContextMenu .menu-item:hover {
+        background: $block-cursor-background;
+    }
+    """
+
+    def __init__(self) -> None:
+        super().__init__(classes="editor-context-menu", markup=False)
+        self.editor: Optional[CompletionEditor] = None
+
+    def open(self, editor: CompletionEditor, x: int, y: int) -> None:
+        """Показать меню в точке экрана (x, y) для редактора."""
+        self.editor = editor
+        self.styles.offset = Offset(x, y)
+        self.display = True
+
+    def close(self) -> None:
+        """Скрыть меню."""
+        self.display = False
+        self.editor = None
+
+    def is_open(self) -> bool:
+        return self.display
+
+    def compose(self):
+        from .i18n import t
+
+        yield Static(t("editor_menu_select_all"), classes="menu-item", id="mi_select_all")
+        yield Static(t("editor_menu_copy"), classes="menu-item", id="mi_copy")
+        yield Static(t("editor_menu_paste"), classes="menu-item", id="mi_paste")
+
+
 class CompletionEditor(TextArea):
-    """TextArea с автодополнением Python."""
+    """TextArea с автодополнением Python и контекстным меню мыши."""
+
+    BINDINGS: ClassVar[list] = [
+        # В Textual 8 ctrl+a в TextArea двигает курсор в начало строки;
+        # для редактора кода привычнее «выделить всё». Биндинг виджета
+        # приоритетнее экранного (ctrl+a = достижения), когда фокус в редакторе.
+        Binding("ctrl+a", "editor_select_all", show=False, id="binding_editor_select_all"),
+    ]
+
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._dropdown: Optional[CompletionDropdown] = None
+        self._context_menu: Optional[EditorContextMenu] = None
         self._completion_prefix: str = ""
         self._task_names: List[str] = []
         self._variable_types: Dict[str, str] = {}
@@ -432,15 +534,21 @@ class CompletionEditor(TextArea):
 
     # --------------------------------------------------------- инфраструктура
     def on_mount(self) -> None:
-        """Создать выпадающий список на экране (скрытым)."""
+        """Создать выпадающий список и контекстное меню на экране (скрытыми)."""
         self._dropdown = CompletionDropdown()
         self.screen.mount(self._dropdown)
         self._dropdown.display = False
+        self._context_menu = EditorContextMenu()
+        self.screen.mount(self._context_menu)
+        self._context_menu.display = False
 
     def on_unmount(self) -> None:
         if self._dropdown is not None:
             self._dropdown.remove()
             self._dropdown = None
+        if self._context_menu is not None:
+            self._context_menu.remove()
+            self._context_menu = None
 
     def _position_dropdown(self) -> None:
         """Разместить список под курсором."""
@@ -508,6 +616,46 @@ class CompletionEditor(TextArea):
         self._dropdown.close()
         return True
 
+    # -------------------------------------------------------------- мышь
+    async def _on_mouse_down(self, event: events.MouseDown) -> None:
+        """Правая кнопка не сбрасывает выделение (только левая ставит курсор)."""
+        if event.button == 3:
+            event.stop()
+            event.prevent_default()
+            return
+        await super()._on_mouse_down(event)
+
+    async def _on_mouse_up(self, event: events.MouseUp) -> None:
+        """Правая кнопка открывает контекстное меню у курсора мыши."""
+        if event.button == 3:
+            if self._context_menu is not None:
+                self._context_menu.open(self, event.screen_x - 2, event.screen_y + 1)
+            event.stop()
+            event.prevent_default()
+            return
+        await super()._on_mouse_up(event)
+
+    # ---------------------------------------------------- контекстное меню
+    def menu_action(self, action: str) -> None:
+        """Выполнить действие контекстного меню («select_all»/«copy»/«paste»)."""
+        self._close_context_menu()
+        if action == "select_all":
+            self.select_all()
+        elif action == "copy":
+            selected = self.selected_text
+            if selected:
+                self.app.copy_to_clipboard(selected)
+        elif action == "paste":
+            self.insert(self.app.clipboard)
+
+    def _close_context_menu(self) -> None:
+        if self._context_menu is not None and self._context_menu.is_open():
+            self._context_menu.close()
+
+    def action_editor_select_all(self) -> None:
+        """Ctrl+A: выделить весь текст в редакторе."""
+        self.select_all()
+
     # ------------------------------------------------------------- клавиатура
     async def _on_key(self, event: events.Key) -> None:
         """Перехват клавиш, когда список открыт (иначе — обычная обработка)."""
@@ -549,12 +697,14 @@ class CompletionEditor(TextArea):
     def on_blur(self) -> None:
         if self._dropdown is not None:
             self._dropdown.close()
+        self._close_context_menu()
 
 
 __all__ = [
     "Completion",
     "CompletionDropdown",
     "CompletionEditor",
+    "EditorContextMenu",
     "infer_variable_types",
     "task_context_names",
 ]

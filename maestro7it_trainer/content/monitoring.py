@@ -308,9 +308,9 @@ LESSONS_42 = [
                     "Реализуйте `health_status(cpu, mem)` по снимку загрузки CPU\n"
                     "и памяти (каждый показатель 0…100). Если число вне диапазона —\n"
                     "`None`. Иначе:\n\n"
-                    "- `\"critical\"`, если хотя бы один показатель ≥ 90;\n"
-                    "- иначе `\"warn\"`, если хотя бы один ≥ 70;\n"
-                    "- иначе `\"ok\"`.\n\n"
+                    '- `"critical"`, если хотя бы один показатель ≥ 90;\n'
+                    '- иначе `"warn"`, если хотя бы один ≥ 70;\n'
+                    '- иначе `"ok"`.\n\n'
                     "```python\n"
                     "health_status(50, 50)    # 'ok'\n"
                     "health_status(69, 69)    # 'ok'  (порог warn с 70)\n"
@@ -429,17 +429,12 @@ LESSONS_42 = [
                     "human_bytes(1024)       # '1.0 КБ'\n"
                     "human_bytes(1536)       # '1.5 КБ'\n"
                     "human_bytes(-1)         # None\n"
-                    "```\n"
-                    + _lib_note_stdlib_only()
+                    "```\n" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "human_bytes",
                 "xp": 30,
-                "starter": (
-                    "def human_bytes(n):\n"
-                    "    # 1024: Б → КБ → МБ → ГБ → ТБ\n"
-                    "    pass\n"
-                ),
+                "starter": ("def human_bytes(n):\n    # 1024: Б → КБ → МБ → ГБ → ТБ\n    pass\n"),
                 "tests": [
                     {"args": [1023], "expected": "1023 Б"},
                     {"args": [1024], "expected": "1.0 КБ"},
@@ -472,14 +467,13 @@ LESSONS_42 = [
                     "Реализуйте `disk_status(used, total)`: если числа неверны\n"
                     "(total ≤ 0, used < 0 или used > total), верните `None`.\n"
                     "Иначе округлите занятое место до процентов и верните:\n"
-                    "`\"ok\"` при <70, `\"warn\"` при 70–89, `\"critical\"` при ≥90.\n\n"
+                    '`"ok"` при <70, `"warn"` при 70–89, `"critical"` при ≥90.\n\n'
                     "```python\n"
                     "disk_status(6, 10)     # 'ok'\n"
                     "disk_status(7, 10)     # 'warn'\n"
                     "disk_status(9, 10)     # 'critical'\n"
                     "disk_status(11, 10)    # None\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "disk_status",
@@ -516,15 +510,14 @@ LESSONS_42 = [
                 "statement": (
                     "Реализуйте `temperature_label(celsius)`: для датчика в °C.\n"
                     "Если температура ниже абсолютного нуля (-273.15 °C), верните\n"
-                    "`None`. Ниже 40 — `\"cool\"`, от 40 до 79 включительно —\n"
+                    '`None`. Ниже 40 — `"cool"`, от 40 до 79 включительно —\n'
                     '`"warm"`, от 80 — `"hot"`.\n\n'
                     "```python\n"
                     "temperature_label(35)    # 'cool'\n"
                     "temperature_label(40)    # 'warm'\n"
                     "temperature_label(80)    # 'hot'\n"
                     "temperature_label(-274)  # None\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "temperature_label",
@@ -560,13 +553,12 @@ LESSONS_42 = [
                 "statement": (
                     "Реализуйте `battery_report(percent, charging)`. При проценте\n"
                     "вне 0…100 верните `None`. Если зарядка включена, верните\n"
-                    "`\"charging {percent}%\"`, иначе `\"battery {percent}%\"`.\n\n"
+                    '`"charging {percent}%"`, иначе `"battery {percent}%"`.\n\n'
                     "```python\n"
                     "battery_report(42, False)  # 'battery 42%'\n"
                     "battery_report(42, True)   # 'charging 42%'\n"
                     "battery_report(101, True)  # None\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "battery_report",
@@ -597,25 +589,20 @@ LESSONS_42 = [
                 "title": "Красивое время аптайма",
                 "statement": (
                     "Реализуйте `uptime_text(seconds)`: преобразуйте целые секунды\n"
-                    "в строку `\"3 d 4 h 12 min\"`. Используйте деление нацело и остаток.\n"
-                    "Для нулевого времени добавьте только минуты: `\"0 min\"`.\n"
+                    'в строку `"3 d 4 h 12 min"`. Используйте деление нацело и остаток.\n'
+                    'Для нулевого времени добавьте только минуты: `"0 min"`.\n'
                     "Отрицательное число или `None` — `None`.\n\n"
                     "```python\n"
                     "uptime_text(0)       # '0 min'\n"
                     "uptime_text(3723)    # '1 h 2 min'\n"
                     "uptime_text(90061)   # '1 d 1 h 1 min'\n"
                     "uptime_text(-1)      # None\n"
-                    "```\n"
-                    + _lib_note_stdlib_only()
+                    "```\n" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "uptime_text",
                 "xp": 30,
-                "starter": (
-                    "def uptime_text(seconds):\n"
-                    "    # d, h, m через // и %\n"
-                    "    pass\n"
-                ),
+                "starter": ("def uptime_text(seconds):\n    # d, h, m через // и %\n    pass\n"),
                 "tests": [
                     {"args": [0], "expected": "0 min"},
                     {"args": [3723], "expected": "1 h 2 min"},
@@ -651,16 +638,13 @@ LESSONS_42 = [
                     "parse_ipv4('192.168.0.1')  # [192, 168, 0, 1]\n"
                     "parse_ipv4('127.0.0')     # None\n"
                     "parse_ipv4('10.0.0.256')  # None\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "parse_ipv4",
                 "xp": 30,
                 "starter": (
-                    "def parse_ipv4(text):\n"
-                    "    # split('.'), проверка len и isdigit()\n"
-                    "    pass\n"
+                    "def parse_ipv4(text):\n    # split('.'), проверка len и isdigit()\n    pass\n"
                 ),
                 "tests": [
                     {"args": ["192.168.0.1"], "expected": [192, 168, 0, 1]},
@@ -699,8 +683,7 @@ LESSONS_42 = [
                     "disk_free_percent(25, 100)  # 25\n"
                     "disk_free_percent(1, 3)     # 33\n"
                     "disk_free_percent(101, 100) # None\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "disk_free_percent",
@@ -732,22 +715,17 @@ LESSONS_42 = [
                     "Реализуйте `wmi_date(text)`: строка WMI начинается с года,\n"
                     "месяца и дня в формате `YYYYMMDD...`. Верните `YYYY-MM-DD`.\n"
                     "Если в строке меньше 8 символов или `text` равен `None`,\n"
-                    "верните пустую строку `\"\"`.\n\n"
+                    'верните пустую строку `""`.\n\n'
                     "```python\n"
                     "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
                     "wmi_date('20240229')                  # '2024-02-29'\n"
                     "wmi_date(None)                         # ''\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "wmi_date",
                 "xp": 30,
-                "starter": (
-                    "def wmi_date(text):\n"
-                    "    # первые 4, 4:6, 6:8 символа\n"
-                    "    pass\n"
-                ),
+                "starter": ("def wmi_date(text):\n    # первые 4, 4:6, 6:8 символа\n    pass\n"),
                 "tests": [
                     {"args": ["20240101120000.000000+180"], "expected": "2024-01-01"},
                     {"args": ["20240229"], "expected": "2024-02-29"},
@@ -768,14 +746,13 @@ LESSONS_42 = [
                 "statement": (
                     "Реализуйте `usb_summary(devices)`: на входе список пар\n"
                     "`(название, подключено?)`, где флаг может быть `True` или\n"
-                    "`False`. Верните строку вида `\"Включено: 2 из 3\"`. Пустой\n"
-                    "список — `\"Включено: 0 из 0\"`.\n\n"
+                    '`False`. Верните строку вида `"Включено: 2 из 3"`. Пустой\n'
+                    'список — `"Включено: 0 из 0"`.\n\n'
                     "```python\n"
-                    'usb_summary([(\"Клавиатура\", True), (\"Мышь\", False)])\n'
+                    'usb_summary([("Клавиатура", True), ("Мышь", False)])\n'
                     "# 'Включено: 1 из 2'\n"
                     "usb_summary([])  # 'Включено: 0 из 0'\n"
-                    "```"
-                    + _lib_note_stdlib_only()
+                    "```" + _lib_note_stdlib_only()
                 ),
                 "kind": "func",
                 "target": "usb_summary",
@@ -786,7 +763,10 @@ LESSONS_42 = [
                     "    pass\n"
                 ),
                 "tests": [
-                    {"args": [[("Клавиатура", True), ("Мышь", False)]], "expected": "Включено: 1 из 2"},
+                    {
+                        "args": [[("Клавиатура", True), ("Мышь", False)]],
+                        "expected": "Включено: 1 из 2",
+                    },
                     {"args": [[("Тест", True), ("Камера", True)]], "expected": "Включено: 2 из 2"},
                     {"args": [[]], "expected": "Включено: 0 из 0"},
                 ],

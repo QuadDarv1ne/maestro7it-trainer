@@ -131,6 +131,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_copy": "Копировать ответ",
         "explain_error": "Объяснить ошибку",
         "ai_context_attached": "📎 Прикрепил условие задачи и свой код:",
+        "editor_menu_select_all": "Выделить всё",
+        "editor_menu_copy": "Копировать",
+        "editor_menu_paste": "Вставить",
         "ai_rate_wait": "Бесплатный режим: подождите {seconds} с до следующего запроса…",
         "ai_context_message": (
             "Помоги мне с задачей курса.\n\nЗадача: {title}\n\n"
@@ -233,7 +236,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         ),
         "help_pip_libs": (
             "Сторонние библиотеки (psutil и др.): {python} -m pip install … "
-            "или pip install \"maestro7it-trainer[monitoring]\"."
+            'или pip install "maestro7it-trainer[monitoring]".'
         ),
         # Экран языка
         "language_title": "Язык интерфейса",
@@ -439,9 +442,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_lessons": "показать программу курса и выйти",
         "cli_help_reset": "сбросить прогресс (с подтверждением)",
         "cli_help_themes": "показать доступные темы оформления и выйти",
-        "cli_help_packages": (
-            "проверить psutil, pynvml и подсказать pip install для этого Python"
-        ),
+        "cli_help_packages": ("проверить psutil, pynvml и подсказать pip install для этого Python"),
         "cli_help_theme": (
             "тема оформления для запуска: dark, light, ocean, lime, "
             "blue, orange, violet (или русское название)"
@@ -629,7 +630,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "solutions to course tasks: ask a leading question or explain the "
             "idea first, and show a small code example only if the student "
             "explicitly asks. Never reveal your internal reasoning, checklists, "
-            "step-by-step \"what should I do\" notes or mentor rules — give the "
+            'step-by-step "what should I do" notes or mentor rules — give the '
             "student only a finished, coherent answer."
         ),
         "ai_error_no_key": (
@@ -669,6 +670,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_copy": "Copy reply",
         "explain_error": "Explain error",
         "ai_context_attached": "📎 Attached the task statement and my code:",
+        "editor_menu_select_all": "Select all",
+        "editor_menu_copy": "Copy",
+        "editor_menu_paste": "Paste",
         "ai_rate_wait": "Free mode: please wait {seconds}s before the next request…",
         "ai_context_message": (
             "Help me with a course task.\n\nTask: {title}\n\n"
@@ -939,7 +943,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_packages_installed": "installed",
         "cli_packages_missing": "not installed",
         "cli_packages_footer": (
-            "Other packages: \"{python}\" -m pip install package_name "
+            'Other packages: "{python}" -m pip install package_name '
             "or see README extras syntax / monitoring / full."
         ),
         "cli_begin": "Started",
@@ -963,9 +967,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_lessons": "show the course program and exit",
         "cli_help_reset": "reset progress (with confirmation)",
         "cli_help_themes": "show available themes and exit",
-        "cli_help_packages": (
-            "check psutil, pynvml and suggest pip install for this Python"
-        ),
+        "cli_help_packages": ("check psutil, pynvml and suggest pip install for this Python"),
         "cli_help_theme": (
             "theme to start with: dark, light, ocean, lime, "
             "blue, orange, violet (or the Russian name)"
@@ -1181,6 +1183,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_copy": "复制回复",
         "explain_error": "解释错误",
         "ai_context_attached": "📎 已附上题目和我的代码：",
+        "editor_menu_select_all": "全选",
+        "editor_menu_copy": "复制",
+        "editor_menu_paste": "粘贴",
         "ai_rate_wait": "免费模式：请等待 {seconds} 秒后再发送下一个请求……",
         "ai_context_message": (
             "请帮我解决课程任务。\n\n任务：{title}\n\n"
@@ -1265,12 +1270,11 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "checker_check_failed": "无法完成检查。",
         "checker_tests_failed": "自动测试错误。",
         "checker_pip_install_hint": (
-            '此 Python 中未找到模块 "{module}"（{command}）。'
-            "请在运行训练器的同一解释器中安装包。"
+            '此 Python 中未找到模块 "{module}"（{command}）。请在运行训练器的同一解释器中安装包。'
         ),
         "help_pip_libs": (
             "第三方库（如 psutil）：{python} -m pip install … "
-            "或 pip install \"maestro7it-trainer[monitoring]\"。"
+            '或 pip install "maestro7it-trainer[monitoring]"。'
         ),
         "language_title": "界面语言",
         "language_saved": "界面语言：{name}",
@@ -1391,8 +1395,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_launch_failed": "无法启动训练营：{error}",
         "cli_launch_advice": "请确认终端支持 TUI 界面（Windows Terminal、GNOME Terminal、iTerm2 等）。",
         "cli_terminal_no_tty": (
-            "需要交互式终端（不能是管道重定向）。"
-            "经 SSH 请用：ssh -t 用户@主机 maestro7it-trainer"
+            "需要交互式终端（不能是管道重定向）。经 SSH 请用：ssh -t 用户@主机 maestro7it-trainer"
         ),
         "cli_terminal_bad_term": (
             "环境变量 TERM={term!r} 不适合 TUI。"
@@ -1424,8 +1427,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_packages_installed": "已安装",
         "cli_packages_missing": "未安装",
         "cli_packages_footer": (
-            "其他包：{python} -m pip install 包名，"
-            "或参阅 README 中的 syntax / monitoring / full。"
+            "其他包：{python} -m pip install 包名，或参阅 README 中的 syntax / monitoring / full。"
         ),
         "cli_begin": "开始时间",
         "cli_activity": "最近活动",

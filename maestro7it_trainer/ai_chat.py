@@ -580,9 +580,7 @@ class AIChatScreen(Screen):
                 reply = chat_complete(
                     self.config,
                     trimmed_history(self.history),
-                    on_chunk=lambda chunk: self.app.call_from_thread(
-                        self._on_stream_chunk, chunk
-                    ),
+                    on_chunk=lambda chunk: self.app.call_from_thread(self._on_stream_chunk, chunk),
                 )
             except TypeError:
                 # Совместимость с тестовыми заглушками chat_complete

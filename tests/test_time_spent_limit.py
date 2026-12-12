@@ -1,4 +1,5 @@
 """Тесты на ограничение длины сессии (MAX_SESSION_SECONDS)."""
+
 import sys
 from pathlib import Path
 

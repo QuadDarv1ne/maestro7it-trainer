@@ -189,7 +189,9 @@ def test_chat_complete_streams_sse_chunks():
         "maestro7it_trainer.ai_chat.urllib.request.urlopen",
         lambda request, timeout: _SseResponse(body),
     ):
-        reply = chat_complete(config, [ChatMessage(role="user", content="x")], on_chunk=chunks.append)
+        reply = chat_complete(
+            config, [ChatMessage(role="user", content="x")], on_chunk=chunks.append
+        )
 
     assert reply == "Привет!"
     assert chunks == ["Привет", "!"]

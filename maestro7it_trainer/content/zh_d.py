@@ -1508,7 +1508,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "实现 `disk_status(used, total)`。若 `total <= 0`、`used < 0`\n"
             "或 `used > total`，返回 `None`。否则对占用百分比取整：\n"
-            "小于 70 为 `\"ok\"`，70 到 89 为 `\"warn\"`，大于等于 90 为 `\"critical\"`。\n\n"
+            '小于 70 为 `"ok"`，70 到 89 为 `"warn"`，大于等于 90 为 `"critical"`。\n\n'
             "```python\n"
             "disk_status(6, 10)     # 'ok'\n"
             "disk_status(7, 10)     # 'warn'\n"
@@ -1544,7 +1544,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "实现 `temperature_label(celsius)`，参数为摄氏温度。\n"
             "低于绝对零度（-273.15 °C）时返回 `None`。\n"
-            "小于 40 为 `\"cool\"`，40 到 79（含）为 `\"warm\"`，80 及以上为 `\"hot\"`。\n\n"
+            '小于 40 为 `"cool"`，40 到 79（含）为 `"warm"`，80 及以上为 `"hot"`。\n\n'
             "```python\n"
             "temperature_label(35)    # 'cool'\n"
             "temperature_label(40)    # 'warm'\n"
@@ -1578,7 +1578,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "美观的电池状态",
         "statement": (
             "实现 `battery_report(percent, charging)`。若百分比不在 0…100，返回 `None`。\n"
-            "正在充电时返回 `\"charging {percent}%\"`，否则返回 `\"battery {percent}%\"`。\n\n"
+            '正在充电时返回 `"charging {percent}%"`，否则返回 `"battery {percent}%"`。\n\n'
             "```python\n"
             "battery_report(42, False)  # 'battery 42%'\n"
             "battery_report(42, True)   # 'charging 42%'\n"
@@ -1607,7 +1607,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "美观的运行时间",
         "statement": (
             "实现 `uptime_text(seconds)`，把整秒转换为\n"
-            '`\"3 d 4 h 12 min\"`。使用整除和取余。0 秒返回 `\"0 min\"`；\n'
+            '`"3 d 4 h 12 min"`。使用整除和取余。0 秒返回 `"0 min"`；\n'
             "负数或 `None` 返回 `None`。\n\n"
             "```python\n"
             "uptime_text(0)       # '0 min'\n"
@@ -1713,7 +1713,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "WMI BIOS 日期",
         "statement": (
             "实现 `wmi_date(text)`。WMI 字符串开头是年、月、日：`YYYYMMDD...`。\n"
-            "返回 `YYYY-MM-DD`；若字符串少于 8 个字符或为 `None`，返回 `\"\"`。\n\n"
+            '返回 `YYYY-MM-DD`；若字符串少于 8 个字符或为 `None`，返回 `""`。\n\n'
             "```python\n"
             "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
             "wmi_date('20240229')                  # '2024-02-29'\n"
@@ -1740,9 +1740,9 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "USB 设备汇总",
         "statement": (
             "实现 `usb_summary(devices)`。输入是 `(名称, 已连接)` 列表。\n"
-            "返回 `\"已连接: 2/3\"`；空列表返回 `\"已连接: 0/0\"`。\n\n"
+            '返回 `"已连接: 2/3"`；空列表返回 `"已连接: 0/0"`。\n\n'
             "```python\n"
-            'usb_summary([(\"Keyboard\", True), (\"Mouse\", False)])\n'
+            'usb_summary([("Keyboard", True), ("Mouse", False)])\n'
             "# '已连接: 1/2'\n"
             "usb_summary([])  # '已连接: 0/0'\n"
             "```\n\n"

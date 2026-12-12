@@ -60,7 +60,7 @@ def test_io_task_runtime_error():
 
 def test_traceback_line_ignores_ansi_color_codes():
     stderr = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File \x1b[35m"<string>\x1b[0m", line \x1b[1;32m2\x1b[0m, in <module>\n'
     )
     assert _traceback_line(stderr, 5) == 2
@@ -185,7 +185,7 @@ def test_run_snippet():
 def test_format_stderr_adds_pip_hint_on_missing_module():
     stderr = (
         "Traceback (most recent call last):\n"
-        "  File \"<string>\", line 1, in <module>\n"
+        '  File "<string>", line 1, in <module>\n'
         "ModuleNotFoundError: No module named 'psutil'\n"
     )
     text = format_stderr_for_student(stderr)

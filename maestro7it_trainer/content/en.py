@@ -5654,8 +5654,8 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "Implement `disk_status(used, total)`. If `total <= 0`, `used < 0`,\n"
             "or `used > total`, return `None`. Otherwise round the occupied\n"
-            "percentage: below 70 is `\"ok\"`, 70–89 is `\"warn\"`, at least 90 is\n"
-            "`\"critical\"`.\n\n"
+            'percentage: below 70 is `"ok"`, 70–89 is `"warn"`, at least 90 is\n'
+            '`"critical"`.\n\n'
             "```python\n"
             "disk_status(6, 10)     # 'ok'\n"
             "disk_status(7, 10)     # 'warn'\n"
@@ -5756,8 +5756,8 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "Readable uptime",
         "statement": (
             "Implement `uptime_text(seconds)` and format whole seconds as\n"
-            '`\"3 d 4 h 12 min\"`. Use floor division and remainder. For zero,\n'
-            "return `\"0 min\"`; negative numbers or `None` return `None`.\n\n"
+            '`"3 d 4 h 12 min"`. Use floor division and remainder. For zero,\n'
+            'return `"0 min"`; negative numbers or `None` return `None`.\n\n'
             "```python\n"
             "uptime_text(0)       # '0 min'\n"
             "uptime_text(3723)    # '1 h 2 min'\n"
@@ -5865,7 +5865,7 @@ TRANSLATIONS: Dict[str, Any] = {
         "statement": (
             "Implement `wmi_date(text)`. A WMI string starts with year, month,\n"
             "and day as `YYYYMMDD...`; return `YYYY-MM-DD`. If text is shorter\n"
-            "than 8 characters or `None`, return `\"\"`.\n\n"
+            'than 8 characters or `None`, return `""`.\n\n'
             "```python\n"
             "wmi_date('20240101120000.000000+180')  # '2024-01-01'\n"
             "wmi_date('20240229')                  # '2024-02-29'\n"
@@ -5892,10 +5892,10 @@ TRANSLATIONS: Dict[str, Any] = {
         "title": "USB device summary",
         "statement": (
             "Implement `usb_summary(devices)`. The input is a list of\n"
-            "`(name, connected)` pairs. Return `\"Connected: 2 of 3\"`; an empty\n"
-            "list returns `\"Connected: 0 of 0\"`.\n\n"
+            '`(name, connected)` pairs. Return `"Connected: 2 of 3"`; an empty\n'
+            'list returns `"Connected: 0 of 0"`.\n\n'
             "```python\n"
-            'usb_summary([(\"Keyboard\", True), (\"Mouse\", False)])\n'
+            'usb_summary([("Keyboard", True), ("Mouse", False)])\n'
             "# 'Connected: 1 of 2'\n"
             "usb_summary([])  # 'Connected: 0 of 0'\n"
             "```\n\n"

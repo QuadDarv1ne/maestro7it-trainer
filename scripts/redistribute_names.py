@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from maestro7it_trainer.content.names import (  # noqa: E402
-    FIXED_NAMES,
     LEGACY_ALIASES,
     LEGACY_ALIASES_EN,
     LEGACY_ALIASES_ZH,
@@ -31,6 +30,7 @@ from maestro7it_trainer.content.names import (  # noqa: E402
     STUDENT_NAMES_EN,
     STUDENT_NAMES_ZH,
 )
+
 sys.path.insert(0, str(ROOT / "scripts"))
 from name_task_repairs import repair_chunk  # noqa: E402
 
@@ -117,7 +117,9 @@ def content_slice(text: str, mode: str) -> tuple[str, str]:
     return "", text
 
 
-def process_text(body: str, locale: str, pool: tuple[str, ...], legacy: dict[str, str], default_seed: str) -> str:
+def process_text(
+    body: str, locale: str, pool: tuple[str, ...], legacy: dict[str, str], default_seed: str
+) -> str:
     matches = list(TASK_ID.finditer(body))
     if not matches:
         return transform_chunk(body, default_seed, pool, legacy)
@@ -138,7 +140,9 @@ def process_text(body: str, locale: str, pool: tuple[str, ...], legacy: dict[str
     return "".join(parts)
 
 
-def process_translations(body: str, locale: str, pool: tuple[str, ...], legacy: dict[str, str]) -> str:
+def process_translations(
+    body: str, locale: str, pool: tuple[str, ...], legacy: dict[str, str]
+) -> str:
     matches = list(TRANS_ENTRY.finditer(body))
     if not matches:
         return body
