@@ -350,6 +350,7 @@ class HelpScreen(Screen):
         t_previous = t("binding_previous")
         t_next = t("binding_next")
         t_quit = t("binding_quit")
+        t_select_block = t("binding_select_all_under_mouse")
         t_help = t("help_help")
         keys.update(
             f"[b]{t('help_keys_header')}[/]\n\n"
@@ -365,6 +366,7 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+T[/]  {escape_markup(t_themes)}\n"
             f"  [b]Ctrl+L[/]  {escape_markup(t_language)}\n"
             f"  [b]Ctrl+A[/]  {escape_markup(t_achievements)}\n"
+            f"  [b]Shift+Ctrl+A[/]  {escape_markup(t_select_block)}\n"
             f"  [b]Ctrl+D[/]  {escape_markup(t_support)}\n"
             f"  [b]Ctrl+?[/]  {escape_markup(t_help)}\n"
             f"  [b]F1[/]       {escape_markup(t_help)}\n"

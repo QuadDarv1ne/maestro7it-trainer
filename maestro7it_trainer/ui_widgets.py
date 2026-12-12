@@ -8,9 +8,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Union
+from typing import Any, ClassVar, Union
 
 from textual import events
+from textual.binding import Binding
 from textual.message import Message
 from textual.selection import Selection
 from textual.widgets import Footer, Input, ListView, Markdown, RichLog, Static, TextArea
@@ -31,7 +32,20 @@ class ContextMenuRequested(Message):
 
 
 class ContextMenuInput(Input):
-    """Однострочное поле ввода с общим контекстным меню."""
+    """Однострочное поле ввода с общим контекстным меню.
+
+    Ctrl+A выделяет весь текст поля (перекрывает встроенное «в начало строки»);
+    биндинг виджета в фокусе приоритетнее экранного (достижения).
+    """
+
+    BINDINGS: ClassVar[list] = [
+        Binding("ctrl+a", "ctx_select_all", show=False, id="binding_input_select_all"),
+    ]
+
+    def action_ctx_select_all(self) -> None:
+        """Ctrl+A: выделить весь текст поля (кастомное имя — встроенный select_all
+        в Textual 8 коллизирует с keymap-командой и не срабатывает из биндинга)."""
+        self.select_all()
 
     async def _on_mouse_down(self, event: events.MouseDown) -> None:
         if event.button == 3:
@@ -50,7 +64,20 @@ class ContextMenuInput(Input):
 
 
 class ContextMenuTextArea(TextArea):
-    """Многострочное поле ввода с общим контекстным меню."""
+    """Многострочное поле ввода с общим контекстным меню.
+
+    Ctrl+A выделяет весь текст поля (перекрывает встроенное «в начало строки»);
+    биндинг виджета в фокусе приоритетнее экранного (достижения).
+    """
+
+    BINDINGS: ClassVar[list] = [
+        Binding("ctrl+a", "ctx_select_all", show=False, id="binding_textarea_select_all"),
+    ]
+
+    def action_ctx_select_all(self) -> None:
+        """Ctrl+A: выделить весь текст поля (кастомное имя — встроенный select_all
+        в Textual 8 коллизирует с keymap-командой и не срабатывает из биндинга)."""
+        self.select_all()
 
     async def _on_mouse_down(self, event: events.MouseDown) -> None:
         if event.button == 3:

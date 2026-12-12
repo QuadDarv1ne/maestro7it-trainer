@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import os
 from datetime import date, datetime, timedelta
-from typing import ClassVar, List, Optional
+from typing import Any, ClassVar, List, Optional
 
 from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.screen import Screen
-from textual.widgets import Header, ListItem, ListView, ProgressBar, Static
+from textual.widgets import Header, ListItem, ListView, Markdown, ProgressBar, Static
 
 from . import __author__, __email__, __school__, __site__, __title__, __version__
 from .ai_chat import AIChatScreen
@@ -364,6 +364,16 @@ class CoachApp(App):
     BINDINGS: ClassVar[list] = [
         Binding("ctrl+q", "quit", "binding_quit", id="binding_quit"),
         Binding("ctrl+t", "themes", "binding_themes", id="binding_themes"),
+        # Shift+Ctrl+A: выделить весь текстовый блок под курсором мыши
+        # (условие задачи, вывод программы и т.д.); копируется контекстным
+        # меню («Копировать выделенное») или Ctrl+C.
+        Binding(
+            "ctrl+shift+a",
+            "select_all_under_mouse",
+            "binding_select_all_under_mouse",
+            show=False,
+            id="binding_select_all_under_mouse",
+        ),
     ]
 
     def __init__(
@@ -469,6 +479,30 @@ class CoachApp(App):
             event.prevent_default()
         else:
             menu.close()
+
+    def action_select_all_under_mouse(self) -> None:
+        """Shift+Ctrl+A: выделить весь текстовый блок под курсором мыши.
+
+        Работает для копируемых блоков (условие задачи, вывод, заголовки) и
+        полей ввода; экранные биндинги (достижения) не задействуются, потому
+        что shift-вариант уникален.
+        """
+        from .ui_widgets import CopyableStatic, widget_full_text
+
+        screen = self.screen
+        try:
+            widget, _region = screen.get_widget_at(*self.mouse_position)
+        except Exception:
+            return
+        # Блок может быть обёрнут в контейнер: проверяем сам виджет и родителей.
+        node: Any = widget
+        while node is not None:
+            if isinstance(node, (CopyableStatic, Markdown)):
+                if widget_full_text(node).strip():
+                    screen._select_all_in_widget(node)
+                return
+            node = node.parent
+        return
 
     def on_mount(self) -> None:
         register_themes(self)

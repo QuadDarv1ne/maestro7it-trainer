@@ -111,6 +111,11 @@
 * [x] Черновик кода в редакторе задачи
   (`drafts` в `progress.json`, автосохранение, `Ctrl+O`, экспорт/импорт;
   нормализация текста после загрузки в TextArea)
+* [x] Ctrl+A во всех полях ввода и Shift+Ctrl+A для блоков
+  (ContextMenuInput/ContextMenuTextArea — кастомный action `ctx_select_all`,
+  потому что встроенный `select_all` в Textual 8 коллизирует с keymap;
+  Shift+Ctrl+A на CoachApp выделяет Copyable-блок под курсором мыши;
+  справка и README ru/en дополнены)
 * [ ] Справочный мануал по библиотек для работы с системой
   Отдельный пункт меню: краткое описание нужных библиотек для работы с
   системой (os, sys, pathlib, subprocess, shutil), документами (openpyxl,

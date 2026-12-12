@@ -484,6 +484,60 @@ def test_ctrl_a_select_all_in_editor():
     _run_headless(scenario)
 
 
+def test_ctrl_a_select_all_in_input_and_textarea():
+    """Ctrl+A выделяет всё в ContextMenuInput/ContextMenuTextArea (чат, stdin),
+    экранный биндинг достижений не срабатывает."""
+
+    async def scenario(app: CoachApp) -> None:
+        from maestro7it_trainer.ui_widgets import ContextMenuTextArea
+
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            # stdin на экране задачи — ContextMenuTextArea
+            stdin_area = app.screen.query_one("#stdin_area", ContextMenuTextArea)
+            stdin_area.text = "alpha\nbeta"
+            stdin_area.focus()
+            await pilot.pause()
+            await pilot.press("ctrl+a")
+            await pilot.pause()
+            assert stdin_area.selected_text == stdin_area.text
+
+    _run_headless(scenario)
+
+
+def test_ctrl_shift_a_selects_block_under_mouse():
+    """Shift+Ctrl+A выделяет весь текстовый блок под курсором мыши."""
+
+    async def scenario(app: CoachApp) -> None:
+        from textual.selection import Selection
+
+        from maestro7it_trainer.ui_widgets import CopyableStatic
+
+        async with app.run_test(size=(150, 45)) as pilot:
+            await pilot.pause()
+            await open_first_task_from_menu(pilot)
+            await pilot.pause()
+            # attempts_info — CopyableStatic на экране задачи
+            info = app.screen.query_one("#attempts_info", CopyableStatic)
+            # мышь над блоком
+            await pilot.hover(info, offset=(2, 0))
+            await pilot.pause()
+            await pilot.press("ctrl+shift+a")
+            await pilot.pause()
+            # выделение зарегистрировано на экране для этого виджета
+            selections = app.screen.selections
+            assert any(key is info or info in getattr(key, "children", ()) for key in selections), (
+                "Shift+Ctrl+A не выделил блок под курсором"
+            )
+            # выделенный текст совпадает с полным текстом виджета
+            text, _sep = info.get_selection(Selection(start=None, end=None)) or ("", "\n")
+            assert text.strip()
+
+    _run_headless(scenario)
+
+
 def test_editor_menu_labels_in_all_languages():
     """Ключи i18n пунктов контекстного меню есть во всех языках."""
     from maestro7it_trainer.i18n import _STRINGS

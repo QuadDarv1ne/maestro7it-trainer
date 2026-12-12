@@ -159,6 +159,8 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+P` | random task (from unlocked lessons) |
 | `Ctrl+G` | AI mentor chat |
 | `Ctrl+T` | pick color theme |
+| `Ctrl+A` | achievements; in a text field — select all text |
+| `Shift+Ctrl+A` | select the text block under the mouse cursor |
 | `Esc` | go back |
 | `Ctrl+Q` | quit the trainer |
 
