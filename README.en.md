@@ -584,18 +584,46 @@ without API tokens.
 After uploading, the package is available at
 [pypi.org/project/maestro7it-trainer](https://pypi.org/project/maestro7it-trainer/).
 
-## Supporting the project
+## Supporting the author
 
-The trainer is developed free of charge. If you find it useful, you can
-support the development:
+The trainer is developed free of charge, without ads or subscriptions.
+If you find it useful, you can support the author — this helps the
+Maestro7IT programming school ship new lessons and updates:
 
 - via SBP (Russia's instant payment system) to the phone number:
   **+7 915 048-02-49** (Dupley Maxim, T-Bank);
 - or a card transfer to T-Bank by phone number in your banking app.
 
-![SBP QR code for a phone-number transfer](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/support_sbp_qr.png)
+<a href="https://www.tbank-online.com/rm/r_eBNneAwfEZ.rJhyHHFxiN/X5Om54889" title="Support via T-Bank">
+  <img src="https://raw.githubusercontent.com/QuadDarv1ne/lavender-shades/main/preview/QR-codes/stream_banner_transparent.png" alt="Support the author" width="100%">
+</a>
 
-Thank you to everyone supporting the Maestro7IT programming school!
+<details>
+<summary>🏦 Bank transfer details</summary>
+
+| Detail | Value |
+| --- | --- |
+| **Recipient** | Dupley Maxim Igorevich |
+| **Bank** | AO "TBank" |
+| **Account** | `40817810500019082167` |
+| **BIC** | `044525974` |
+
+**Payment reference:** Transfer of funds under contract No. 5225664399,
+Dupley Maxim Igorevich. VAT not applicable.
+
+</details>
+
+<br>
+
+<p align="center">
+  <a href="https://rutube.ru/channel/83050882/">
+    <img src="https://img.shields.io/badge/%E2%9D%A4_SUPPORT_THE_PROJECT-7C3AED?style=for-the-badge&labelColor=241F44" alt="Support the project" height="46">
+  </a>
+</p>
+
+<p align="center"><sub>Subscribing to the channels and starring the repo is also support 💜</sub></p>
+
+<p align="center"><strong>Thank you to everyone supporting the Maestro7IT programming school</strong></p>
 
 ## Contacts
 
