@@ -82,6 +82,10 @@ jobs:
         run: pip install -e .
       - name: Reference solutions and translation lint
         run: pytest tests/test_content.py tests/test_content_i18n.py tests/test_web_demo.py -v
+      - name: Web demo matches course sources
+        run: |
+          python scripts/build_web_demo.py --locale all
+          git diff --exit-code web_demo
 
   pcinfo:
     name: PC Info examples

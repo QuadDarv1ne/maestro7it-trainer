@@ -1,6 +1,7 @@
 # Maestro7IT Code Coach
 
 [![CI](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml)
+[![Pages](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/pages.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/pages.yml)
 [![PyPI](https://img.shields.io/pypi/v/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![Python](https://img.shields.io/pypi/pyversions/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![License](https://img.shields.io/badge/license-commercial-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE)
@@ -86,7 +87,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 ## Browser showcase
 
-Read-only theory for the **first five lessons** (l01–l05) — static HTML in
+Read-only theory for the **first eight lessons** (l01–l08) — static HTML in
 [`web_demo/`](web_demo/). Enable **GitHub Pages** (Settings → Pages → GitHub Actions);
 workflow **Pages** deploys to
 [quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).

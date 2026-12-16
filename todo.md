@@ -280,8 +280,8 @@
 
 ### Долгосрочно (низкий приоритет)
 
-* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l05, ru + `en/`), дизайн,
-  favicon, Open Graph; workflow **Pages** → GitHub Pages; не порт тренажёра.
+* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l08, ru + `en/`), дизайн,
+  favicon, OG; **Pages** + CI `git diff web_demo`; не порт тренажёра.
 * [ ] **Импорт прогресса Stepik / Moodle** — только если появится стабильный
   обменный формат от школы; иначе не делать.
 

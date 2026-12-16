@@ -1,6 +1,7 @@
 # Maestro7IT Code Coach
 
 [![CI](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/ci.yml)
+[![Pages](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/pages.yml/badge.svg)](https://github.com/QuadDarv1ne/maestro7it-trainer/actions/workflows/pages.yml)
 [![PyPI](https://img.shields.io/pypi/v/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![Python](https://img.shields.io/pypi/pyversions/maestro7it-trainer)](https://pypi.org/project/maestro7it-trainer/)
 [![License](https://img.shields.io/badge/license-commercial-blue)](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/LICENSE)
@@ -101,7 +102,7 @@
 
 ## Витрина в браузере
 
-Теория **первых пяти уроков** (l01–l05) без запуска кода — статический каталог
+Теория **вводных восьми уроков** (l01–l08) без запуска кода — статический каталог
 в [`web_demo/`](web_demo/). После включения **GitHub Pages** (Settings → Pages →
 GitHub Actions) витрина публикуется workflow **Pages**:
 [quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).
@@ -556,7 +557,7 @@ maestro7it-trainer/
 ├── pyproject.toml              # метаданные пакета
 ├── examples/pcinfo/            # учебные sysinfo.py и netinfo.py (stdlib)
 ├── scripts/                    # quickstart, build_onefile, build_web_demo
-├── web_demo/                   # read-only витрина l01–l05 (ru/en HTML)
+├── web_demo/                   # read-only витрина l01–l08 (ru/en HTML)
 ├── .pre-commit-config.yaml     # хуки качества кода (ruff, mypy)
 ├── .bumpversion.cfg            # автоподъём версии (bump2version)
 ├── .github/workflows/          # CI и авто-релиз на PyPI по тегу v*

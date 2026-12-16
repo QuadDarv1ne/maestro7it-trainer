@@ -25,7 +25,7 @@ from maestro7it_trainer.content import LESSONS
 from maestro7it_trainer.content.localized import lesson_intro, lesson_title
 from maestro7it_trainer.i18n import set_language
 
-SHOWCASE_IDS = ("l01", "l02", "l03", "l04", "l05")
+SHOWCASE_IDS = tuple(f"l{i:02d}" for i in range(1, 9))  # l01–l08: вводный модуль
 OUT_DIR = ROOT / "web_demo"
 
 _LOCALE_UI: dict[str, dict[str, str]] = {
@@ -41,6 +41,8 @@ _LOCALE_UI: dict[str, dict[str, str]] = {
         "lang_href": "en/index.html",
         "lang_label": "English",
         "cta_try": "Сайт школы",
+        "cta_pypi": "PyPI",
+        "pypi_url": "https://pypi.org/project/maestro7it-trainer/",
         "stat_lessons": "{n} уроков",
         "stat_tasks": "{n} задач",
         "lesson_id_label": "Урок {id}",
@@ -61,6 +63,8 @@ _LOCALE_UI: dict[str, dict[str, str]] = {
         "lang_href": "../index.html",
         "lang_label": "Русский",
         "cta_try": "School website",
+        "cta_pypi": "PyPI",
+        "pypi_url": "https://pypi.org/project/maestro7it-trainer/",
         "stat_lessons": "{n} lessons",
         "stat_tasks": "{n} tasks",
         "lesson_id_label": "Lesson {id}",
@@ -182,7 +186,10 @@ def _page_shell(
 <footer class="site-footer">
 <div class="footer-row">
 <a class="lang-pill" href="{html.escape(ui["lang_href"])}">{html.escape(ui["lang_label"])}</a>
+<span class="footer-actions">
+<a class="btn-secondary" href="{html.escape(ui["pypi_url"])}">{html.escape(ui["cta_pypi"])}</a>
 <a class="btn-primary" href="{html.escape(__site__)}">{html.escape(ui["cta_try"])}</a>
+</span>
 </div>
 <p>{html.escape(ui["footer_trainer"])} <a class="site-domain" href="{html.escape(__site__)}">{domain}</a></p>
 <p class="install-cta">pip install maestro7it-trainer</p>
@@ -260,6 +267,7 @@ def build(*, locales: tuple[str, ...] = ("ru",)) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if not (OUT_DIR / "style.css").is_file():
         raise FileNotFoundError(f"missing stylesheet: {OUT_DIR / 'style.css'}")
+    (OUT_DIR / ".nojekyll").touch(exist_ok=True)
 
     for locale in locales:
         build_locale(locale)
