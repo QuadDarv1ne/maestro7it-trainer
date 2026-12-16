@@ -13,7 +13,7 @@ from typing import Any, ClassVar, Union
 from textual import events
 from textual.binding import Binding
 from textual.message import Message
-from textual.selection import Selection
+from .textual_compat import Selection
 from textual.widgets import Footer, Input, ListView, Markdown, RichLog, Static, TextArea
 
 TextInputWidget = Union[Input, TextArea]

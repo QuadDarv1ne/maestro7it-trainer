@@ -512,8 +512,7 @@ def test_ctrl_shift_a_selects_block_under_mouse():
     """Shift+Ctrl+A выделяет весь текстовый блок под курсором мыши."""
 
     async def scenario(app: CoachApp) -> None:
-        from textual.selection import Selection
-
+        from maestro7it_trainer.textual_compat import Selection
         from maestro7it_trainer.ui_widgets import CopyableStatic
 
         async with app.run_test(size=(150, 45)) as pilot:
@@ -649,8 +648,7 @@ def test_text_menu_labels_in_all_languages():
 
 def test_widget_full_text_variants():
     """widget_full_text извлекает текст из Static, Markdown и RichLog."""
-    from textual.selection import Selection
-
+    from maestro7it_trainer.textual_compat import Selection
     from maestro7it_trainer.ui_widgets import (
         CopyableMarkdown,
         CopyableRichLog,
