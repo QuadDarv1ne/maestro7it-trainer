@@ -66,7 +66,7 @@ pre-commit run --all-files
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 запускает ruff, mypy, pytest на матрице ОС/Python, job **Content** (эталонные
-решения и lint переводов), проверку покрытия (не ниже 79%, `pytest --cov`,
+решения и lint переводов), проверку покрытия (не ниже 82%, `pytest --cov`,
 см. `[tool.coverage.report]` в `pyproject.toml`).
 
 ## Контент курса (задачи и переводы)
@@ -150,6 +150,30 @@ pip install maestro7it-trainer
 ```
 
 Локальные каталоги `dist/` и `build/` в git не коммитятся (см. `.gitignore`).
+
+## Сборка в один файл (эксперимент)
+
+Для классных ПК **без** установленного Python можно собрать бинарник
+**PyInstaller** (не заменяет `pip install maestro7it-trainer`):
+
+```powershell
+# Windows, из корня репозитория
+pip install -e ".[bundle,syntax]"
+.\scripts\build_onefile.ps1
+# dist\maestro7it-trainer.exe
+```
+
+```bash
+# Linux / macOS
+pip install -e ".[bundle,syntax]"
+./scripts/build_onefile.sh
+```
+
+Ограничения: размер файла больше, чем у чистого PyPI; подсветка
+синтаксиса требует `tree_sitter` внутри бандла; обновления — только
+новой сборкой. В GitHub: Actions → **Bundle (experimental)** →
+Run workflow (артефакт для Windows). **Nuitka** — по желанию позже, в
+отдельной ветке.
 
 ## Безопасность
 

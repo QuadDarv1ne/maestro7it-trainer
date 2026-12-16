@@ -71,6 +71,10 @@ dev = [
     "mypy>=1.13",
     "pre-commit>=4.0",
 ]
+# Экспериментальная сборка одного файла (scripts/build_onefile.*), не для PyPI.
+bundle = [
+    "pyinstaller>=6.0",
+]
 
 [project.scripts]
 maestro7it-trainer = "maestro7it_trainer.cli:main"
@@ -93,7 +97,7 @@ source = ["maestro7it_trainer"]
 omit = ["maestro7it_trainer/content/names.py"]
 
 [tool.coverage.report]
-fail_under = 79
+fail_under = 82
 show_missing = true
 skip_covered = true
 

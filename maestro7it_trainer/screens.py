@@ -46,6 +46,7 @@ from .content.localized import (
 )
 from .difficulty import difficulty_stars
 from .editor import CompletionEditor
+from .lesson_quizzes import QuizQuestion, lesson_quiz_questions
 from .code_export import export_task_code
 from .extra_screens import (
     AchievementsScreen,
@@ -155,14 +156,30 @@ class LessonScreen(Screen):
         background: $panel;
     }
     #lesson_intro {
-        height: 1fr;
+        height: auto;
+        max-height: 55%;
         border: round $secondary;
         background: $surface;
         padding: 0 2;
         margin: 0 1;
     }
+    #lesson_quiz {
+        height: auto;
+        max-height: 14;
+        border: round $warning;
+        background: $surface;
+        padding: 0 1;
+        margin: 0 1;
+    }
+    #lesson_quiz ListView {
+        height: auto;
+        max-height: 5;
+        border: none;
+        margin: 0 0 1 0;
+    }
     #task_list {
-        height: 12;
+        height: 1fr;
+        min-height: 10;
         border: round $accent;
         background: $surface;
         margin: 0 1;
@@ -179,6 +196,7 @@ class LessonScreen(Screen):
         yield Header(show_clock=False)
         yield CopyableStatic(id="lesson_title")
         yield CopyableMarkdown(lesson_intro(self.lesson), id="lesson_intro")
+        yield Vertical(id="lesson_quiz")
         yield NonWrappingListView(id="task_list")
         yield M7TFooter()
 
@@ -187,11 +205,63 @@ class LessonScreen(Screen):
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
         self.refresh_tasks()
+        self.refresh_quiz()
 
     def on_screen_resume(self) -> None:
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
         self.refresh_tasks()
+        self.refresh_quiz()
+
+    def refresh_quiz(self) -> None:
+        """Микро-квизы под теорией (не блокируют задачи)."""
+        container = self.query_one("#lesson_quiz", Vertical)
+        container.remove_children()
+        lesson_id = str(self.lesson["id"])
+        questions = lesson_quiz_questions(lesson_id)
+        if not questions:
+            container.display = False
+            return
+        container.display = True
+        header = (
+            f"[bold]{escape_markup(t('lesson_quiz_header'))}[/]"
+            f"  [dim]({escape_markup(t('lesson_quiz_no_xp'))})[/]"
+        )
+        container.mount(Static(header, markup=True))
+        for question in questions:
+            self._mount_quiz_question(container, lesson_id, question)
+
+    def _mount_quiz_question(
+        self,
+        parent: Vertical,
+        lesson_id: str,
+        question: QuizQuestion,
+    ) -> None:
+        chosen = self.store.lesson_quiz_choice(lesson_id, question.id)
+        parent.mount(
+            Static(f"• {escape_markup(question.prompt)}", markup=True),
+        )
+        if chosen is not None:
+            if chosen == question.correct:
+                feedback = f"[green]{escape_markup(t('lesson_quiz_correct'))}[/]"
+            else:
+                text = t("lesson_quiz_wrong", answer=question.choices[question.correct])
+                feedback = f"[yellow]{escape_markup(text)}[/]"
+            parent.mount(Static(feedback, markup=True))
+
+        choice_list = NonWrappingListView(classes="lesson-quiz-choices")
+        parent.mount(choice_list)
+        for index, choice in enumerate(question.choices):
+            marker = ""
+            if chosen == index:
+                marker = (
+                    "[green]▸[/] " if index == question.correct else "[red]▸[/] "
+                )
+            label = f"{marker}{escape_markup(choice)}"
+            item = ListItem(Static(label, markup=True))
+            item.quiz_question_id = question.id  # type: ignore[attr-defined]
+            item.quiz_choice_index = index  # type: ignore[attr-defined]
+            choice_list.append(item)
 
     def refresh_tasks(self) -> None:
         solved_ids = list(self.store.load().solved.keys())
@@ -226,6 +296,28 @@ class LessonScreen(Screen):
             task_list.index = 0
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
+        question_id = getattr(event.item, "quiz_question_id", None)
+        if question_id is not None:
+            choice_index = getattr(event.item, "quiz_choice_index", None)
+            if choice_index is None:
+                return
+            lesson_id = str(self.lesson["id"])
+            self.store.save_lesson_quiz_answer(lesson_id, question_id, int(choice_index))
+            by_id = {q.id: q for q in lesson_quiz_questions(lesson_id)}
+            question = by_id.get(question_id)
+            if question is not None:
+                if int(choice_index) == question.correct:
+                    self.app.notify(
+                        t("lesson_quiz_correct"),
+                        severity="information",
+                    )
+                else:
+                    self.app.notify(
+                        t("lesson_quiz_wrong", answer=question.choices[question.correct]),
+                        severity="warning",
+                    )
+            self.refresh_quiz()
+            return
         task_index = getattr(event.item, "task_index", None)
         if task_index is None:
             return

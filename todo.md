@@ -233,9 +233,9 @@
 * [x] **Связь уроков с pcinfo** — `examples/pcinfo` в intro l32/l42 (ru/en/zh).
 * [x] **«Путь повторения»** — пункт меню после 100 % core;
   `repetition_path.py`, `repetition_path.json` в `M7T_HOME`, индекс в прогрессе.
-* [ ] **Микро-квизы в теории** — 1–2 вопроса с выбором ответа в конце
-  урока (без XP): проверка понимания перед списком задач; хранить ответы
-  локально, не блокировать разблокировку.
+* [x] **Микро-квизы в теории** — `lesson_quizzes.py`, блок под intro на
+  `LessonScreen`; ответы в `lesson_quizzes` в `progress.json`; l01–l10
+  (ru/en), без влияния на XP и разблокировку.
 
 ### Редактор и проверка (продолжение)
 
@@ -266,15 +266,16 @@
 
 * [x] **Скрипт «первый урок за 5 минут»** — `scripts/quickstart.sh` /
   `quickstart.ps1`: venv, `[full]`, `maestro7it-trainer --next`.
-* [ ] **Nuitka / PyInstaller (эксперимент)** — однофайловый билд для Windows
-  без установленного Python; отдельная ветка/артефакт, не замена PyPI.
+* [x] **PyInstaller (эксперимент)** — `scripts/build_onefile.ps1` / `.sh`,
+  extra `[bundle]`, workflow **Bundle (experimental)** (артефакт Windows).
+  Nuitka — по желанию позже.
 * [x] **examples/pcinfo в CI** — job **PC Info examples** (ubuntu),
   `examples/pcinfo/tests/test_parsers.py`.
 
 ### Качество (продолжение)
 
-* [ ] **Порог coverage** — постепенно поднять `fail_under` (79 → 82 → 85)
-  после покрытия `ai_chat` (stream), новых экранов и веток `theme_mode`.
+* [ ] **Порог coverage** — `fail_under` поднят до **82**; дальше 85 после
+  тестов stream/`theme_mode` и новых экранов.
 * [x] **Регрессия Textual** — `textual>=1.0.0,<2.0.0` в `pyproject.toml`.
 
 ### Долгосрочно (низкий приоритет)

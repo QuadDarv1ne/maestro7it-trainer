@@ -208,6 +208,8 @@ class Progress:
     success_bell: bool = False
     #: Индекс в curated-пути повторения (см. repetition_path.py)
     repetition_path_index: int = 0
+    #: lesson_id -> question_id -> выбранный индекс варианта (микро-квиз)
+    lesson_quizzes: Dict[str, Dict[str, int]] = field(default_factory=dict)
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -259,6 +261,22 @@ class ProgressStore:
         for item in raw:
             if isinstance(item, str) and item and item not in result:
                 result.append(item)
+        return result
+
+    @staticmethod
+    def _load_lesson_quizzes(raw: object) -> Dict[str, Dict[str, int]]:
+        if not isinstance(raw, dict):
+            return {}
+        result: Dict[str, Dict[str, int]] = {}
+        for lesson_id, answers in raw.items():
+            if not isinstance(lesson_id, str) or not isinstance(answers, dict):
+                continue
+            cleaned: Dict[str, int] = {}
+            for question_id, choice in answers.items():
+                if isinstance(question_id, str) and isinstance(choice, int):
+                    cleaned[question_id] = choice
+            if cleaned:
+                result[lesson_id] = cleaned
         return result
 
     @staticmethod
@@ -314,6 +332,7 @@ class ProgressStore:
                 bookmarks=self._load_bookmarks(raw.get("bookmarks")),
                 success_bell=bool(raw.get("success_bell", False)),
                 repetition_path_index=int(raw.get("repetition_path_index", 0)),
+                lesson_quizzes=self._load_lesson_quizzes(raw.get("lesson_quizzes", {})),
             )
             if repaired:
                 try:
@@ -367,6 +386,7 @@ class ProgressStore:
             "bookmarks": list(progress.bookmarks),
             "success_bell": progress.success_bell,
             "repetition_path_index": progress.repetition_path_index,
+            "lesson_quizzes": progress.lesson_quizzes,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -452,6 +472,7 @@ class ProgressStore:
                 "bookmarks": list(progress.bookmarks),
                 "success_bell": progress.success_bell,
                 "repetition_path_index": progress.repetition_path_index,
+                "lesson_quizzes": progress.lesson_quizzes,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -499,6 +520,7 @@ class ProgressStore:
             bookmarks=self._load_bookmarks(data.get("bookmarks")),
             success_bell=bool(data.get("success_bell", False)),
             repetition_path_index=int(data.get("repetition_path_index", 0)),
+            lesson_quizzes=self._load_lesson_quizzes(data.get("lesson_quizzes", {})),
         )
         if merge:
             current = self.load()
@@ -540,6 +562,13 @@ class ProgressStore:
                 current.repetition_path_index,
                 imported.repetition_path_index,
             )
+            for lesson_id, answers in imported.lesson_quizzes.items():
+                if not isinstance(answers, dict):
+                    continue
+                bucket = current.lesson_quizzes.setdefault(lesson_id, {})
+                for qid, choice in answers.items():
+                    if isinstance(qid, str) and isinstance(choice, int):
+                        bucket.setdefault(qid, choice)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)
@@ -618,6 +647,27 @@ class ProgressStore:
         else:
             progress.ai_chats.pop(task_id, None)
         self.save(progress)
+
+    def save_lesson_quiz_answer(
+        self,
+        lesson_id: str,
+        question_id: str,
+        choice_index: int,
+    ) -> None:
+        """Запомнить ответ микро-квиза (можно менять повторным выбором)."""
+        progress = self.load()
+        progress.lesson_quizzes.setdefault(lesson_id, {})[question_id] = int(choice_index)
+        self.save(progress)
+
+    def lesson_quiz_choice(
+        self,
+        lesson_id: str,
+        question_id: str,
+    ) -> Optional[int]:
+        """Индекс выбранного варианта или ``None``."""
+        answers = self.load().lesson_quizzes.get(lesson_id, {})
+        value = answers.get(question_id)
+        return int(value) if isinstance(value, int) else None
 
     def clear_ai_chat(self, task_id: str) -> None:
         """Удалить сохранённый чат конкретной задачи."""

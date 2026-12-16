@@ -1,0 +1,29 @@
+# Сборка one-file бинарника (PyInstaller). Только вручную — не блокирует релиз.
+name: Bundle (experimental)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: bundle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pyinstaller-windows:
+    name: PyInstaller (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Build one-file EXE
+        shell: pwsh
+        run: ./scripts/build_onefile.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maestro7it-trainer-windows-onefile
+          path: dist/maestro7it-trainer.exe
+          if-no-files-found: error

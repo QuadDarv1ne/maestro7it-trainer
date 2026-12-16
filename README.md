@@ -547,7 +547,7 @@ py examples/pcinfo/netinfo.py --offline
 maestro7it-trainer/
 ├── pyproject.toml              # метаданные пакета
 ├── examples/pcinfo/            # учебные sysinfo.py и netinfo.py (stdlib)
-├── scripts/                    # утилиты контента, quickstart.ps1 / .sh
+├── scripts/                    # quickstart, build_onefile (PyInstaller)
 ├── .pre-commit-config.yaml     # хуки качества кода (ruff, mypy)
 ├── .bumpversion.cfg            # автоподъём версии (bump2version)
 ├── .github/workflows/          # CI и авто-релиз на PyPI по тегу v*
