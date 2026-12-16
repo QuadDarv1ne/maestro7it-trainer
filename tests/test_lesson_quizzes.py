@@ -44,7 +44,13 @@ def test_l01_chinese():
     assert "print" in questions[0].prompt
 
 
-def test_l11_through_l20_have_quizzes():
+def test_all_lessons_have_quizzes():
+    from maestro7it_trainer.content import LESSONS
+
     set_language("ru")
-    for lesson_id in [f"l{n}" for n in range(11, 21)]:
-        assert lesson_quiz_questions(lesson_id), lesson_id
+    missing = [
+        lesson["id"]
+        for lesson in LESSONS
+        if not lesson_quiz_questions(str(lesson["id"]))
+    ]
+    assert missing == [], missing

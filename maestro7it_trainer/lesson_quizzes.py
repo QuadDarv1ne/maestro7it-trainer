@@ -724,7 +724,6 @@ QUIZZES_ZH: Dict[str, List[dict]] = {
     ],
 }
 
-
 @dataclass(frozen=True)
 class QuizQuestion:
     id: str
@@ -734,11 +733,18 @@ class QuizQuestion:
 
 
 def _table_for_language(language: str) -> Mapping[str, List[dict]]:
+    from .lesson_quizzes_extensions import (
+        QUIZZES_EN_EXT,
+        QUIZZES_RU_EXT,
+        QUIZZES_ZH_EXT,
+    )
+
     if language == "en":
-        return QUIZZES_EN
+        return {**QUIZZES_EN, **QUIZZES_EN_EXT}
     if language == "zh":
-        return QUIZZES_ZH
-    return QUIZZES_RU
+        merged = {**QUIZZES_ZH, **QUIZZES_ZH_EXT}
+        return merged if merged else {**QUIZZES_RU, **QUIZZES_RU_EXT}
+    return {**QUIZZES_RU, **QUIZZES_RU_EXT}
 
 
 def _parse_questions(raw: List[dict]) -> List[QuizQuestion]:
@@ -769,7 +775,7 @@ def lesson_quiz_questions(lesson_id: str) -> List[QuizQuestion]:
     table = _table_for_language(language)
     raw = table.get(lesson_id)
     if not raw and language != "ru":
-        raw = QUIZZES_RU.get(lesson_id)
+        raw = _table_for_language("ru").get(lesson_id)
     if not raw:
         return []
     return _parse_questions(list(raw))
