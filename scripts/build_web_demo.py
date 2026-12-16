@@ -37,12 +37,17 @@ _LOCALE_UI: dict[str, dict[str, str]] = {
         "samples_blurb": (
             "Фрагмент курса Python для ознакомления. Код не выполняется в браузере."
         ),
-        "theory_only": (
-            "Это только теория. Решать задачи — в терминале: "
+        "footer_trainer": "Тренажёр с автопроверкой:",
+        "lang_href": "en/index.html",
+        "lang_label": "English",
+        "cta_try": "Сайт школы",
+        "stat_lessons": "{n} уроков",
+        "stat_tasks": "{n} задач",
+        "lesson_id_label": "Урок {id}",
+        "theory_callout": (
+            "<strong>Только теория.</strong> Задачи с автопроверкой — в терминале: "
             "<code>maestro7it-trainer</code>."
         ),
-        "footer_trainer": "Тренажёр с автопроверкой:",
-        "lang_link": 'English: <a href="en/index.html">sample pages</a>',
     },
     "en": {
         "html_lang": "en",
@@ -52,11 +57,17 @@ _LOCALE_UI: dict[str, dict[str, str]] = {
         "samples_blurb": (
             "A slice of the Python course for preview. Code does not run in the browser."
         ),
-        "theory_only": (
-            "Theory only. Solve tasks in the terminal: <code>maestro7it-trainer</code>."
-        ),
         "footer_trainer": "Interactive trainer:",
-        "lang_link": 'Русский: <a href="../index.html">витрина</a>',
+        "lang_href": "../index.html",
+        "lang_label": "Русский",
+        "cta_try": "School website",
+        "stat_lessons": "{n} lessons",
+        "stat_tasks": "{n} tasks",
+        "lesson_id_label": "Lesson {id}",
+        "theory_callout": (
+            "<strong>Theory only.</strong> Tasks with auto-check — in the terminal: "
+            "<code>maestro7it-trainer</code>."
+        ),
     },
 }
 
@@ -106,33 +117,71 @@ def intro_to_html(intro: str) -> str:
     return "\n".join(chunks)
 
 
-def _page_shell(title: str, body: str, ui: dict[str, str], *, home: bool = False) -> str:
+def _css_href(ui: dict[str, str]) -> str:
+    base = "../style.css" if ui["html_lang"] == "en" else "style.css"
+    cache = __version__.replace(".", "")
+    return f"{base}?v={cache}"
+
+
+def _site_domain() -> str:
+    url = __site__.rstrip("/")
+    if url.startswith("https://"):
+        return url.removeprefix("https://")
+    if url.startswith("http://"):
+        return url.removeprefix("http://")
+    return url
+
+
+def _page_shell(
+    title: str,
+    body: str,
+    ui: dict[str, str],
+    *,
+    home: bool = False,
+    meta_description: str = "",
+) -> str:
     nav = ""
     if not home:
-        nav = f'<p><a href="index.html">{html.escape(ui["back"])}</a></p>'
-    lang_line = f'<p class="lang-switch">{ui["lang_link"]}</p>'
+        nav = f'<a class="back-link" href="index.html">{html.escape(ui["back"])}</a>'
+    index_href = "index.html" if ui["html_lang"] == "ru" else "index.html"
+    meta = (
+        f'<meta name="description" content="{html.escape(meta_description)}"/>'
+        if meta_description
+        else ""
+    )
+    domain = html.escape(_site_domain())
     return f"""<!DOCTYPE html>
 <html lang="{html.escape(ui["html_lang"])}">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{html.escape(title)}</title>
-<link rel="stylesheet" href="{ "../style.css" if ui["html_lang"] == "en" else "style.css"}"/>
+<meta name="color-scheme" content="light dark"/>
+{meta}
+<title>{html.escape(title)} — Maestro7IT</title>
+<link rel="stylesheet" href="{_css_href(ui)}"/>
 </head>
 <body>
-<header>
-<h1>Maestro7IT Code Coach</h1>
-<p class="tagline">{html.escape(__title__)} · v{html.escape(__version__)} · read-only</p>
+<div class="layout">
+<header class="site-header">
+<a class="brand-link" href="{index_href}">
+<h1 class="brand-title">Maestro<span>7IT</span> Code Coach</h1>
+<span class="badge">read-only</span>
+</a>
+<p class="tagline">{html.escape(__title__)} · v{html.escape(__version__)}</p>
 </header>
-<main>
+<main class="content panel">
 {nav}
 {body}
 </main>
-<footer>
-{lang_line}
-<p>{html.escape(ui["footer_trainer"])} <a href="{html.escape(__site__)}">{html.escape(__site__)}</a></p>
-<p><code>pip install maestro7it-trainer</code></p>
+<footer class="site-footer">
+<div class="footer-row">
+<a class="lang-pill" href="{html.escape(ui["lang_href"])}">{html.escape(ui["lang_label"])}</a>
+<a class="btn-primary" href="{html.escape(__site__)}">{html.escape(ui["cta_try"])}</a>
+</div>
+<p>{html.escape(ui["footer_trainer"])} <a class="site-domain" href="{html.escape(__site__)}">{domain}</a></p>
+<p class="install-cta">pip install maestro7it-trainer</p>
 </footer>
+</div>
 </body>
 </html>
 """
@@ -158,45 +207,51 @@ def build_locale(locale: str) -> None:
         filename = f"{lesson_id}.html"
         page = _page_shell(
             title,
-            f"<h2>{html.escape(title)}</h2>\n{intro_html}\n"
-            f'<p class="note">{ui["theory_only"]}</p>',
+            f"<h2>{html.escape(title)}</h2>\n"
+            f'<div class="lesson-body">{intro_html}</div>\n'
+            f'<aside class="callout"><span>{ui["theory_callout"]}</span>'
+            f'<a class="btn-primary" href="{html.escape(__site__)}">{html.escape(ui["cta_try"])}</a></aside>',
             ui,
         )
         (out / filename).write_text(page, encoding="utf-8")
-        links.append(f'<li><a href="{filename}">{html.escape(title)}</a></li>')
+        meta = html.escape(ui["lesson_id_label"].format(id=lesson_id))
+        links.append(
+            f'<li><a class="lesson-card" href="{filename}">'
+            f'<span class="lesson-card__title">{html.escape(title)}</span>'
+            f'<span class="lesson-card__meta">{meta}</span>'
+            f'<span class="lesson-card__arrow">→</span></a></li>'
+        )
 
+    lesson_count = len(LESSONS)
+    task_count = sum(len(lesson["tasks"]) for lesson in LESSONS)
+    stats = (
+        "<ul class=\"hero-stats\">"
+        f"<li>{html.escape(ui['stat_lessons'].format(n=lesson_count))}</li>"
+        f"<li>{html.escape(ui['stat_tasks'].format(n=task_count))}</li>"
+        "</ul>"
+    )
     index_body = (
         f"<h2>{html.escape(ui['samples_heading'])}</h2>"
-        f"<p>{html.escape(ui['samples_blurb'])}</p>"
-        f'<ul class="lesson-list">{"".join(links)}</ul>'
+        f"<p class=\"lead\">{html.escape(ui['samples_blurb'])}</p>"
+        f"{stats}"
+        f'<ul class="lesson-grid">{"".join(links)}</ul>'
     )
     (out / "index.html").write_text(
-        _page_shell(ui["catalog_title"], index_body, ui, home=True),
+        _page_shell(
+            ui["catalog_title"],
+            index_body,
+            ui,
+            home=True,
+            meta_description=ui["samples_blurb"],
+        ),
         encoding="utf-8",
     )
 
 
 def build(*, locales: tuple[str, ...] = ("ru",)) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    css = OUT_DIR / "style.css"
-    if not css.is_file():
-        css.write_text(
-            """
-body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 48rem;
-  margin: 0 auto; padding: 1rem 1.25rem; color: #1a1a1a; }
-header { border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
-.tagline { color: #555; font-size: 0.95rem; }
-pre { background: #f4f4f4; padding: 0.75rem; overflow-x: auto; border-radius: 6px; }
-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
-.lesson-list { list-style: none; padding: 0; }
-.lesson-list li { margin: 0.5rem 0; }
-.lang-switch { font-size: 0.9rem; margin-bottom: 0.5rem; }
-footer { margin-top: 2rem; font-size: 0.9rem; color: #555; border-top: 1px solid #eee;
-  padding-top: 1rem; }
-""".strip()
-            + "\n",
-            encoding="utf-8",
-        )
+    if not (OUT_DIR / "style.css").is_file():
+        raise FileNotFoundError(f"missing stylesheet: {OUT_DIR / 'style.css'}")
 
     for locale in locales:
         build_locale(locale)

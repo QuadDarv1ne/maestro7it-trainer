@@ -3,31 +3,41 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Variables</title>
-<link rel="stylesheet" href="../style.css"/>
+<meta name="color-scheme" content="light dark"/>
+
+<title>Variables — Maestro7IT</title>
+<link rel="stylesheet" href="../style.css?v=1710"/>
 </head>
 <body>
-<header>
-<h1>Maestro7IT Code Coach</h1>
-<p class="tagline">Maestro7IT Code Coach · v1.7.10 · read-only</p>
+<div class="layout">
+<header class="site-header">
+<a class="brand-link" href="index.html">
+<h1 class="brand-title">Maestro<span>7IT</span> Code Coach</h1>
+<span class="badge">read-only</span>
+</a>
+<p class="tagline">Maestro7IT Code Coach · v1.7.10</p>
 </header>
-<main>
-<p><a href="index.html">← Back to catalog</a></p>
+<main class="content panel">
+<a class="back-link" href="index.html">← Back to catalog</a>
 <h2>Variables</h2>
-<p>A variable is a name bound to a value. The <code>=</code> sign assigns a
+<div class="lesson-body"><p>A variable is a name bound to a value. The <code>=</code> sign assigns a
 value: the name goes on the left, the value on the right.</p>
 <pre><code>name = &quot;Dasha&quot;
 age = 17
 print(name)
 </code></pre>
 <p>Inside <code>print</code> you can list several values separated by commas -
-a space is inserted between them automatically.</p>
-<p class="note">Theory only. Solve tasks in the terminal: <code>maestro7it-trainer</code>.</p>
+a space is inserted between them automatically.</p></div>
+<aside class="callout"><span><strong>Theory only.</strong> Tasks with auto-check — in the terminal: <code>maestro7it-trainer</code>.</span><a class="btn-primary" href="https://school-maestro7it.ru/">School website</a></aside>
 </main>
-<footer>
-<p class="lang-switch">Русский: <a href="../index.html">витрина</a></p>
-<p>Interactive trainer: <a href="https://school-maestro7it.ru/">https://school-maestro7it.ru/</a></p>
-<p><code>pip install maestro7it-trainer</code></p>
+<footer class="site-footer">
+<div class="footer-row">
+<a class="lang-pill" href="../index.html">Русский</a>
+<a class="btn-primary" href="https://school-maestro7it.ru/">School website</a>
+</div>
+<p>Interactive trainer: <a class="site-domain" href="https://school-maestro7it.ru/">school-maestro7it.ru</a></p>
+<p class="install-cta">pip install maestro7it-trainer</p>
 </footer>
+</div>
 </body>
 </html>

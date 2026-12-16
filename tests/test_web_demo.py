@@ -28,7 +28,12 @@ def test_web_demo_pages_exist():
     demo = root / "web_demo"
     for name in ("index.html", "l01.html", "l02.html", "l03.html", "style.css"):
         assert (demo / name).is_file(), name
-    assert "maestro7it-trainer" in (demo / "index.html").read_text(encoding="utf-8")
+    index = (demo / "index.html").read_text(encoding="utf-8")
+    assert "maestro7it-trainer" in index
+    assert "lesson-grid" in index
+    assert "lesson-card" in index
+    assert "hero-stats" in index
+    assert "panel" in index
     en_index = demo / "en" / "index.html"
     if en_index.is_file():
         assert "Sample lessons" in en_index.read_text(encoding="utf-8")
@@ -36,7 +41,14 @@ def test_web_demo_pages_exist():
 
 def test_build_web_demo_all_locales(tmp_path, monkeypatch):
     mod = _build_module()
-    monkeypatch.setattr(mod, "OUT_DIR", tmp_path / "web_demo")
+    root = Path(__file__).resolve().parents[1]
+    out = tmp_path / "web_demo"
+    monkeypatch.setattr(mod, "OUT_DIR", out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "style.css").write_text(
+        (root / "web_demo" / "style.css").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
     mod.build(locales=("ru", "en"))
     assert (mod.OUT_DIR / "l03.html").is_file()
     assert (mod.OUT_DIR / "en" / "l01.html").is_file()

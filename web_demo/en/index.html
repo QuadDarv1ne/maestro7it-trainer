@@ -3,22 +3,32 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Course showcase</title>
-<link rel="stylesheet" href="../style.css"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="description" content="A slice of the Python course for preview. Code does not run in the browser."/>
+<title>Course showcase — Maestro7IT</title>
+<link rel="stylesheet" href="../style.css?v=1710"/>
 </head>
 <body>
-<header>
-<h1>Maestro7IT Code Coach</h1>
-<p class="tagline">Maestro7IT Code Coach · v1.7.10 · read-only</p>
+<div class="layout">
+<header class="site-header">
+<a class="brand-link" href="index.html">
+<h1 class="brand-title">Maestro<span>7IT</span> Code Coach</h1>
+<span class="badge">read-only</span>
+</a>
+<p class="tagline">Maestro7IT Code Coach · v1.7.10</p>
 </header>
-<main>
+<main class="content panel">
 
-<h2>Sample lessons</h2><p>A slice of the Python course for preview. Code does not run in the browser.</p><ul class="lesson-list"><li><a href="l01.html">First steps: print()</a></li><li><a href="l02.html">Variables</a></li><li><a href="l03.html">Numbers and arithmetic</a></li></ul>
+<h2>Sample lessons</h2><p class="lead">A slice of the Python course for preview. Code does not run in the browser.</p><ul class="hero-stats"><li>42 lessons</li><li>164 tasks</li></ul><ul class="lesson-grid"><li><a class="lesson-card" href="l01.html"><span class="lesson-card__title">First steps: print()</span><span class="lesson-card__meta">Lesson l01</span><span class="lesson-card__arrow">→</span></a></li><li><a class="lesson-card" href="l02.html"><span class="lesson-card__title">Variables</span><span class="lesson-card__meta">Lesson l02</span><span class="lesson-card__arrow">→</span></a></li><li><a class="lesson-card" href="l03.html"><span class="lesson-card__title">Numbers and arithmetic</span><span class="lesson-card__meta">Lesson l03</span><span class="lesson-card__arrow">→</span></a></li></ul>
 </main>
-<footer>
-<p class="lang-switch">Русский: <a href="../index.html">витрина</a></p>
-<p>Interactive trainer: <a href="https://school-maestro7it.ru/">https://school-maestro7it.ru/</a></p>
-<p><code>pip install maestro7it-trainer</code></p>
+<footer class="site-footer">
+<div class="footer-row">
+<a class="lang-pill" href="../index.html">Русский</a>
+<a class="btn-primary" href="https://school-maestro7it.ru/">School website</a>
+</div>
+<p>Interactive trainer: <a class="site-domain" href="https://school-maestro7it.ru/">school-maestro7it.ru</a></p>
+<p class="install-cta">pip install maestro7it-trainer</p>
 </footer>
+</div>
 </body>
 </html>

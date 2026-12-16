@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Числа и арифметика</title>
-<link rel="stylesheet" href="style.css"/>
+<meta name="color-scheme" content="light dark"/>
+
+<title>Числа и арифметика — Maestro7IT</title>
+<link rel="stylesheet" href="style.css?v=1710"/>
 </head>
 <body>
-<header>
-<h1>Maestro7IT Code Coach</h1>
-<p class="tagline">Maestro7IT Code Coach · v1.7.10 · read-only</p>
+<div class="layout">
+<header class="site-header">
+<a class="brand-link" href="index.html">
+<h1 class="brand-title">Maestro<span>7IT</span> Code Coach</h1>
+<span class="badge">read-only</span>
+</a>
+<p class="tagline">Maestro7IT Code Coach · v1.7.10</p>
 </header>
-<main>
-<p><a href="index.html">← К каталогу</a></p>
+<main class="content panel">
+<a class="back-link" href="index.html">← К каталогу</a>
 <h2>Числа и арифметика</h2>
-<p>Python умеет считать: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> — обычная арифметика.
+<div class="lesson-body"><p>Python умеет считать: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> — обычная арифметика.
 Особые операторы:</p>
 <p>- <code>//</code> — целочисленное деление (дробная часть отбрасывается);
 - <code>%</code> — остаток от деления;
@@ -25,13 +31,17 @@ print(2 ** 10)  # 1024
 </code></pre>
 <p>Чтобы превратить текст из <code>input()</code> в целое число, используйте
 <code>int(...)</code>. Деление <code>/</code> всегда даёт дробное число, поэтому в задачах
-мы применяем <code>//</code> и <code>%</code>.</p>
-<p class="note">Это только теория. Решать задачи — в терминале: <code>maestro7it-trainer</code>.</p>
+мы применяем <code>//</code> и <code>%</code>.</p></div>
+<aside class="callout"><span><strong>Только теория.</strong> Задачи с автопроверкой — в терминале: <code>maestro7it-trainer</code>.</span><a class="btn-primary" href="https://school-maestro7it.ru/">Сайт школы</a></aside>
 </main>
-<footer>
-<p class="lang-switch">English: <a href="en/index.html">sample pages</a></p>
-<p>Тренажёр с автопроверкой: <a href="https://school-maestro7it.ru/">https://school-maestro7it.ru/</a></p>
-<p><code>pip install maestro7it-trainer</code></p>
+<footer class="site-footer">
+<div class="footer-row">
+<a class="lang-pill" href="en/index.html">English</a>
+<a class="btn-primary" href="https://school-maestro7it.ru/">Сайт школы</a>
+</div>
+<p>Тренажёр с автопроверкой: <a class="site-domain" href="https://school-maestro7it.ru/">school-maestro7it.ru</a></p>
+<p class="install-cta">pip install maestro7it-trainer</p>
 </footer>
+</div>
 </body>
 </html>
