@@ -5,13 +5,17 @@
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import ClassVar, Optional
 
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
-from textual.widgets import Header, ListItem, ListView, Static
+from textual.widgets import Header, Input, ListItem, ListView, Static
+
+from .content import LESSONS, task_by_id
+from .content.localized import lesson_title, task_title
+from .course_search import SearchHit, search_course
 
 from .achievements import (
     ACHIEVEMENTS,
@@ -362,6 +366,9 @@ class HelpScreen(Screen):
             f"  [b]Alt+→[/]   {escape_markup(t_next)}\n"
             f"  [b]Ctrl+P[/]  {escape_markup(t_random)}\n"
             f"  [b]Ctrl+U[/]  {escape_markup(t_continue)}\n"
+            f"  [b]Ctrl+F[/]  {escape_markup(t('binding_search'))}\n"
+            f"  [b]Ctrl+B[/]  {escape_markup(t('binding_bookmarks'))} / "
+            f"{escape_markup(t('binding_toggle_bookmark'))}\n"
             f"  [b]Ctrl+G[/]  {escape_markup(t_ai_chat)} ({escape_markup(t_ask_mentor)})\n"
             f"  [b]Ctrl+T[/]  {escape_markup(t_themes)}\n"
             f"  [b]Ctrl+L[/]  {escape_markup(t_language)}\n"
@@ -383,6 +390,214 @@ class HelpScreen(Screen):
         hint.update(t("help_esc"))
 
     def action_back(self) -> None:
+        self.app.pop_screen()
+
+
+# -------------------------------------------------------------------
+# Поиск по курсу и закладки
+# -------------------------------------------------------------------
+
+
+def _open_search_hit(app: object, store: ProgressStore, hit: SearchHit) -> None:
+    from .screens import LessonScreen, TaskScreen
+
+    if hit.task_index is None:
+        app.push_screen(LessonScreen(store, hit.lesson_index))
+    else:
+        app.push_screen(TaskScreen(store, hit.lesson_index, hit.task_index))
+
+
+def _indices_for_task(task_id: str) -> Optional[tuple[int, int]]:
+    for lesson_index, lesson in enumerate(LESSONS):
+        for task_index, task in enumerate(lesson["tasks"]):
+            if task["id"] == task_id:
+                return lesson_index, task_index
+    return None
+
+
+class CourseSearchScreen(Screen):
+    """Поиск задач и уроков по названию, id или фрагменту теории."""
+
+    BINDINGS: ClassVar[list] = [
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
+    ]
+
+    DEFAULT_CSS = """
+    #search_header {
+        height: auto;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
+    }
+    #search_query {
+        margin: 0 1;
+    }
+    #search_results {
+        height: 1fr;
+        margin: 0 1;
+        border: round $accent;
+        background: $surface;
+    }
+    #search_hint {
+        height: auto;
+        padding: 0 2;
+        color: $text-muted;
+    }
+    """
+
+    def __init__(self, store: ProgressStore, initial_query: str = "") -> None:
+        super().__init__()
+        self.store = store
+        self._initial_query = initial_query
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with Vertical():
+            yield Static(id="search_header")
+            yield Input(placeholder="", id="search_query")
+            yield NonWrappingListView(id="search_results")
+            yield Static(id="search_hint")
+        yield M7TFooter()
+
+    def on_mount(self) -> None:
+        self.sub_title = t("search_title")
+        apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
+        self.query_one("#search_header", Static).update(f"[b]{t('search_title')}[/]")
+        self.query_one("#search_hint", Static).update(t("search_hint"))
+        query = self.query_one("#search_query", Input)
+        query.placeholder = t("search_placeholder")
+        if self._initial_query:
+            query.value = self._initial_query
+        self._refresh_results(query.value)
+        query.focus()
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        if event.input.id != "search_query":
+            return
+        self._refresh_results(event.value)
+
+    def _refresh_results(self, query: str) -> None:
+        results = self.query_one("#search_results", NonWrappingListView)
+        results.clear()
+        hits = search_course(query)
+        if not query.strip():
+            empty = ListItem(Static(t("search_type_query"), markup=True))
+            results.append(empty)
+        elif not hits:
+            empty = ListItem(Static(t("search_no_hits"), markup=True))
+            results.append(empty)
+        else:
+            for hit in hits:
+                item = ListItem(Static(hit.label, markup=True))
+                item.search_hit = hit  # type: ignore[attr-defined]
+                results.append(item)
+        if results.children:
+            results.index = 0
+
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        hit = getattr(event.item, "search_hit", None)
+        if not isinstance(hit, SearchHit):
+            return
+        self.app.pop_screen()
+        _open_search_hit(self.app, self.store, hit)
+
+    def action_cancel(self) -> None:
+        self.app.pop_screen()
+
+
+class BookmarksScreen(Screen):
+    """Список задач, отмеченных закладкой."""
+
+    BINDINGS: ClassVar[list] = [
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
+    ]
+
+    DEFAULT_CSS = """
+    #bm_header {
+        height: auto;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
+    }
+    #bm_list {
+        height: 1fr;
+        margin: 0 1;
+        border: round $accent;
+        background: $surface;
+    }
+    #bm_hint {
+        height: auto;
+        padding: 0 2;
+        color: $text-muted;
+    }
+    """
+
+    def __init__(self, store: ProgressStore) -> None:
+        super().__init__()
+        self.store = store
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with Vertical():
+            yield Static(id="bm_header")
+            yield NonWrappingListView(id="bm_list")
+            yield Static(id="bm_hint")
+        yield M7TFooter()
+
+    def on_mount(self) -> None:
+        self.sub_title = t("bookmarks_title")
+        apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
+        self._refresh()
+
+    def on_screen_resume(self) -> None:
+        self._refresh()
+
+    def _refresh(self) -> None:
+        progress = self.store.load()
+        self.query_one("#bm_header", Static).update(
+            f"[b]{t('bookmarks_title')}[/]  [dim]({len(progress.bookmarks)})[/]"
+        )
+        self.query_one("#bm_hint", Static).update(t("bookmarks_hint"))
+        bm_list = self.query_one("#bm_list", NonWrappingListView)
+        bm_list.clear()
+        if not progress.bookmarks:
+            bm_list.append(ListItem(Static(t("bookmarks_empty"), markup=True)))
+        else:
+            for task_id in progress.bookmarks:
+                task = task_by_id(task_id)
+                indices = _indices_for_task(task_id)
+                if task is None or indices is None:
+                    label = f"[dim]{escape_markup(task_id)}[/]"
+                    lesson_index, task_index = None, None
+                else:
+                    lesson_index, task_index = indices
+                    label = (
+                        f"★ {lesson_index + 1}.{task_index + 1} "
+                        f"{escape_markup(task_title(task))}  "
+                        f"[dim]{task_id}[/]"
+                    )
+                item = ListItem(Static(label, markup=True))
+                item.lesson_index = lesson_index  # type: ignore[attr-defined]
+                item.task_index = task_index  # type: ignore[attr-defined]
+                bm_list.append(item)
+        if bm_list.children:
+            bm_list.index = 0
+
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        lesson_index = getattr(event.item, "lesson_index", None)
+        task_index = getattr(event.item, "task_index", None)
+        if lesson_index is None or task_index is None:
+            return
+        from .screens import TaskScreen
+
+        self.app.pop_screen()
+        self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
+
+    def action_cancel(self) -> None:
         self.app.pop_screen()
 
 

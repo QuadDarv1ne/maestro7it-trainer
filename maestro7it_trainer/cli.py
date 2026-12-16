@@ -439,6 +439,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=t("cli_help_no_color"),
     )
+    parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        help=t("cli_help_no_update_check"),
+    )
     return parser
 
 
@@ -631,6 +636,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 theme_schedule=args.theme_schedule,
                 no_color=args.no_color,
                 language=args.language,
+                no_update_check=args.no_update_check,
             )
         except KeyboardInterrupt:
             print(f"\n{t('cli_goodbye')}")

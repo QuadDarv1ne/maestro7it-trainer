@@ -189,6 +189,19 @@ def test_solved_last_days(tmp_path):
     assert store.stats()["solved_last_week"] == 2
 
 
+def test_bookmarks_toggle_and_export(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    assert store.toggle_bookmark("l01t1") is True
+    assert store.is_bookmarked("l01t1")
+    assert store.toggle_bookmark("l01t1") is False
+    store.toggle_bookmark("l02t3")
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.import_progress(export_path, merge=False)
+    assert other.load().bookmarks == ["l02t3"]
+
+
 def test_export_import_merge_best_streak(tmp_path):
     store = ProgressStore(path=str(tmp_path / "progress.json"))
     store.solve("t1", 20)

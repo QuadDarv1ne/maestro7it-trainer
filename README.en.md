@@ -28,13 +28,11 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 ## Features
 
-- **142 tasks in 40 lessons** — a complete "Python from scratch" course:
-  from the first `print()` call to classes, inheritance and a final
-  project. After the core course — five extra modules: **SQL**
-  (SQLite databases), **Algorithms** (search, sorting, recursion),
-  **Networking & OS** (socket, urllib, pathlib, time), **Files &
-  Data** (JSON, CSV) and **Advanced Python** (decorators, generators,
-  context managers).
+- **164 tasks in 42 lessons** — "Python from scratch": lessons 1–40
+  (**142 core tasks** for the certificate and "Code Maestro" achievement),
+  plus five extra modules (**SQL**, **Algorithms**, **Networking & OS**,
+  **Files & Data**, **Advanced Python**). Optional bonuses: **mini-projects**
+  (l41) and **system monitoring** (l42, optional `psutil`).
 - **Automatic checking in a separate process.** Student code runs in an
   isolated interpreter with a time limit: an infinite loop never freezes
   the trainer, and errors show a readable traceback.
@@ -78,7 +76,12 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 - **Python syntax highlighting in the code editor** (optional, see below).
 - **Lessons open in order**: the next one unlocks when you solve at
   least half of the previous lesson's tasks.
-- **Works offline** — internet is only needed for installation.
+- **Resume where you left off** — menu item and **Ctrl+U** (last or next
+  unsolved task).
+- **Spaced review** — 1→3→7→14 day intervals; **Ctrl+P** prefers due reviews.
+- **Code drafts** saved in progress with an on-screen indicator.
+- **Works offline** — internet for install; AI chat and the optional daily
+  PyPI update check can be disabled (`--no-update-check`, `M7T_NO_UPDATE_CHECK=1`).
 - **Compatible with Python 3.9-3.14** on Windows, macOS and Linux.
 
 ## Installation
@@ -139,7 +142,9 @@ maestro7it-trainer --import backup.json       # load progress from a file
 maestro7it-trainer --import backup.json --merge   # merge with current
 maestro7it-trainer --certificate   # course completion certificate
 maestro7it-trainer --certificate cert.html --name "Name"   # printable HTML certificate
+maestro7it-trainer --class-report ./exports   # class summary from progress.json files
 maestro7it-trainer --no-color   # monochrome mode (NO_COLOR is ignored by default)
+maestro7it-trainer --no-update-check   # skip PyPI update check on TUI startup
 maestro7it-trainer --version   # version
 ```
 
@@ -156,8 +161,12 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+H` | task hint ("Hint" button) |
 | `Ctrl+O` | reset the task code to the starter |
 | `Alt+←` / `Alt+→` | previous / next task |
-| `Ctrl+P` | random task (from unlocked lessons) |
+| `Ctrl+P` | random task / due spaced review |
+| `Ctrl+U` | resume (last or first unsolved task) |
 | `Ctrl+G` | AI mentor chat |
+| `F1` / `Ctrl+?` | keyboard help |
+| `Ctrl+F` | search the course (title, task id, theory) |
+| `Ctrl+B` | bookmarks menu / toggle bookmark on a task |
 | `Ctrl+T` | pick color theme |
 | `Ctrl+A` | achievements; in a text field — select all text |
 | `Shift+Ctrl+A` | select the text block under the mouse cursor |
@@ -277,12 +286,19 @@ evaluation:
 | 39 | Generators | `yield`, endless sequences, pipelines, `chunks` |
 | 40 | Context managers | `__enter__/__exit__`, `@contextmanager`, silencing errors |
 
+**Bonus lessons** (not required for the certificate; unlocked from the start):
+
+| # | Lesson | Topics |
+| --- | --- | --- |
+| 41 | Mini-projects | grade journal, CSV export |
+| 42 | System monitoring | RAM, CPU, disk, network; optional `psutil` |
+
 ## XP and levels
 
 Each solved task earns 20-40 XP depending on difficulty, plus a
-**+10 XP bonus for the first attempt**. The course contains 4270 base XP
-(up to 7110 with bonuses): completing the whole course guarantees the
-top level.
+**+10 XP bonus for the first attempt**. Core course (142 tasks): **4270**
+base XP, up to **5690** with first-try bonuses. All **164** tasks: **4970**
+base XP, up to **6610** with bonuses — enough for the top "Maestro" level.
 
 | Level | Name | XP threshold |
 | --- | --- | --- |
@@ -326,7 +342,7 @@ Achievements unlock automatically after solving tasks:
 | ≡ | Data keeper | all "Files & Data" module tasks |
 | ∞ | Python master | all "Advanced Python" module tasks |
 | ◆ | Equator | half of the course tasks |
-| ♛ | Code Maestro | all 142 course tasks |
+| ♛ | Code Maestro | all 142 core tasks (bonus l41/l42 optional) |
 
 Unlocked achievements are visible in the main menu panel and in
 `maestro7it-trainer --stats`; each unlock shows an on-screen notification.
@@ -498,6 +514,8 @@ and add it to the `SECTIONS` list at the bottom of the file.
 ```
 maestro7it-trainer/
 ├── pyproject.toml              # package metadata
+├── examples/pcinfo/            # sample sysinfo.py and netinfo.py (stdlib)
+├── scripts/                    # content tools, quickstart.ps1 / .sh
 ├── .pre-commit-config.yaml     # code quality hooks (ruff, mypy)
 ├── .bumpversion.cfg            # automatic version bump (bump2version)
 ├── .github/workflows/          # CI and automatic PyPI release on v* tags
@@ -506,13 +524,16 @@ maestro7it-trainer/
 │   ├── cli.py                  # entry point, command line arguments
 │   ├── app.py                  # application and main menu
 │   ├── screens.py              # lesson screen and task screen
+│   ├── editor.py               # code editor and completions
 │   ├── checker.py              # student code runner and checker
+│   ├── ai_chat.py              # AI mentor chat
 │   ├── progress.py             # XP, levels, daily streak
 │   ├── achievements.py         # student achievements
+│   ├── i18n.py                 # UI localization (ru/en/zh)
 │   ├── themes.py               # 8 color themes and their aliases
 │   ├── theme_mode.py           # theme modes: system, schedule
 │   ├── theme_screen.py         # theme picker with live preview
-│   └───content/                # course: 40 lessons, 142 tasks
+│   └── content/                # course: 42 lessons, 164 tasks (142 core)
 │       ├── basics.py           # lessons 1-7
 │       ├── loops_collections.py# lessons 8-15
 │       ├── functions.py        # lessons 16-21
@@ -522,6 +543,8 @@ maestro7it-trainer/
 │       ├── network_os.py       # lessons 32-34 (Networking & OS module)
 │       ├── files_data.py      # lessons 35-37 (Files & Data module)
 │       ├── advanced.py         # lessons 38-40 (Advanced Python module)
+│       ├── projects.py         # lesson 41 (bonus mini-projects)
+│       ├── monitoring.py       # lesson 42 (bonus monitoring)
 │       └── hints.py            # hints for every task
 └── tests/                      # pytest: content, checker, progress, UI
 ```

@@ -198,6 +198,10 @@ class Progress:
     reviews: Dict[str, Dict[str, object]] = field(default_factory=dict)
     #: task_id -> список {"role": "user"|"assistant", "content": str}
     ai_chats: Dict[str, List[Dict[str, str]]] = field(default_factory=dict)
+    #: Дата последней проверки обновления на PyPI (ISO, локально на машине)
+    pypi_check_date: Optional[str] = None
+    #: task_id с закладкой (порядок как у ученика)
+    bookmarks: List[str] = field(default_factory=list)
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -240,6 +244,16 @@ class ProgressStore:
         if path is None:
             path = os.path.join(default_data_dir(), "progress.json")
         self.path = path
+
+    @staticmethod
+    def _load_bookmarks(raw: object) -> List[str]:
+        if not isinstance(raw, list):
+            return []
+        result: List[str] = []
+        for item in raw:
+            if isinstance(item, str) and item and item not in result:
+                result.append(item)
+        return result
 
     @staticmethod
     def _load_ai_chats(raw: object) -> Dict[str, List[Dict[str, str]]]:
@@ -289,6 +303,8 @@ class ProgressStore:
                 last_task_id=raw.get("last_task_id"),
                 reviews=dict(raw.get("reviews", {})),
                 ai_chats=self._load_ai_chats(raw.get("ai_chats", {})),
+                pypi_check_date=raw.get("pypi_check_date"),
+                bookmarks=self._load_bookmarks(raw.get("bookmarks")),
             )
             if repaired:
                 try:
@@ -337,6 +353,8 @@ class ProgressStore:
             "last_task_id": progress.last_task_id,
             "reviews": progress.reviews,
             "ai_chats": progress.ai_chats,
+            "pypi_check_date": progress.pypi_check_date,
+            "bookmarks": list(progress.bookmarks),
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -348,6 +366,33 @@ class ProgressStore:
         """Полностью сбросить прогресс."""
         try:
             os.remove(self.path)
+        except OSError:
+            pass
+
+    def is_bookmarked(self, task_id: str) -> bool:
+        return task_id in self.load().bookmarks
+
+    def toggle_bookmark(self, task_id: str) -> bool:
+        """Переключить закладку; вернуть новое состояние (в закладках или нет)."""
+        progress = self.load()
+        if task_id in progress.bookmarks:
+            progress.bookmarks = [tid for tid in progress.bookmarks if tid != task_id]
+            added = False
+        else:
+            progress.bookmarks = [*progress.bookmarks, task_id]
+            added = True
+        self.save(progress)
+        return added
+
+    def mark_pypi_checked(self) -> None:
+        """Запомнить дату проверки обновления (не чаще раза в сутки)."""
+        today = date.today().isoformat()
+        progress = self.load()
+        if progress.pypi_check_date == today:
+            return
+        progress.pypi_check_date = today
+        try:
+            self.save(progress)
         except OSError:
             pass
 
@@ -386,6 +431,7 @@ class ProgressStore:
                 "last_task_id": progress.last_task_id,
                 "reviews": progress.reviews,
                 "ai_chats": progress.ai_chats,
+                "bookmarks": list(progress.bookmarks),
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -429,6 +475,7 @@ class ProgressStore:
             last_task_id=data.get("last_task_id"),
             reviews=dict(data.get("reviews", {})),
             ai_chats=self._load_ai_chats(data.get("ai_chats", {})),
+            bookmarks=self._load_bookmarks(data.get("bookmarks")),
         )
         if merge:
             current = self.load()
@@ -460,6 +507,9 @@ class ProgressStore:
                 current.reviews.setdefault(task_id, review)
             for task_id, messages in imported.ai_chats.items():
                 current.ai_chats.setdefault(task_id, messages)
+            for task_id in imported.bookmarks:
+                if task_id not in current.bookmarks:
+                    current.bookmarks.append(task_id)
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)

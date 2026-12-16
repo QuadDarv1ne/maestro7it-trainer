@@ -189,6 +189,12 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_cancel": "Отмена",
         "binding_esc": "Назад",
         "running_code": "Запускаю код...",
+        "syntax_error_title": "Синтаксическая ошибка, строка {line}:",
+        "update_available_title": "Доступно обновление",
+        "update_available_body": (
+            "Установлена {current}, на PyPI — {latest}. "
+            "Обновление: pip install -U maestro7it-trainer"
+        ),
         "checking_task": "Проверяю задачу... (лимит времени: {limit} с)",
         "program_output": "Вывод программы:",
         "program_no_output": "Программа ничего не вывела.",
@@ -276,6 +282,20 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_support_email": "Почта",
         "menu_support_item": "♥ Поддержать автора",
         "menu_continue_item": "Продолжить",
+        "menu_bookmarks_item": "Закладки",
+        "binding_search": "Поиск по курсу",
+        "binding_bookmarks": "Закладки",
+        "binding_toggle_bookmark": "Закладка задачи",
+        "search_title": "Поиск по курсу",
+        "search_placeholder": "Название, id задачи (l12t3) или фрагмент теории",
+        "search_hint": "Enter — открыть задачу или урок; Esc — назад",
+        "search_type_query": "Введите запрос — список обновится автоматически",
+        "search_no_hits": "Ничего не найдено",
+        "bookmarks_title": "Закладки",
+        "bookmarks_hint": "Enter — открыть задачу; на экране задачи Ctrl+B — снять закладку",
+        "bookmarks_empty": "Пока пусто. На задаче нажмите Ctrl+B, чтобы добавить.",
+        "bookmark_added": "Задача добавлена в закладки",
+        "bookmark_removed": "Закладка снята",
         "binding_support": "Поддержать автора",
         # Экран справки
         "help_title": "Справка",
@@ -462,6 +482,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_language": "язык интерфейса: ru (русский), en (English), zh (中文)",
         "cli_help_no_color": (
             "запустить интерфейс без цветов (монохром); иначе NO_COLOR игнорируется"
+        ),
+        "cli_help_no_update_check": (
+            "не проверять обновления на PyPI при запуске (или M7T_NO_UPDATE_CHECK=1)"
         ),
         "cli_help_metavar_file": "ФАЙЛ",
         "cli_help_metavar_name": "ИМЯ",
@@ -731,6 +754,12 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_cancel": "Cancel",
         "binding_esc": "Back",
         "running_code": "Running code...",
+        "syntax_error_title": "Syntax error, line {line}:",
+        "update_available_title": "Update available",
+        "update_available_body": (
+            "Installed {current}, latest on PyPI is {latest}. "
+            "Upgrade: pip install -U maestro7it-trainer"
+        ),
         "checking_task": "Checking task... (time limit: {limit} s)",
         "program_output": "Program output:",
         "program_no_output": "The program printed nothing.",
@@ -817,6 +846,20 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_support_email": "Email",
         "menu_support_item": "♥ Support the author",
         "menu_continue_item": "Continue",
+        "menu_bookmarks_item": "Bookmarks",
+        "binding_search": "Search course",
+        "binding_bookmarks": "Bookmarks",
+        "binding_toggle_bookmark": "Toggle bookmark",
+        "search_title": "Course search",
+        "search_placeholder": "Title, task id (l12t3), or theory snippet",
+        "search_hint": "Enter — open task or lesson; Esc — back",
+        "search_type_query": "Type a query — results update as you type",
+        "search_no_hits": "No matches",
+        "bookmarks_title": "Bookmarks",
+        "bookmarks_hint": "Enter — open task; on a task screen Ctrl+B toggles the bookmark",
+        "bookmarks_empty": "Empty. Press Ctrl+B on a task to bookmark it.",
+        "bookmark_added": "Task bookmarked",
+        "bookmark_removed": "Bookmark removed",
         "binding_support": "Support the author",
         "help_title": "Help",
         "help_keys_header": "Keys",
@@ -992,6 +1035,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_language": "interface language: ru (Russian), en (English), zh (Chinese)",
         "cli_help_no_color": (
             "run the interface without colors (monochrome); otherwise NO_COLOR is ignored"
+        ),
+        "cli_help_no_update_check": (
+            "skip PyPI update check on startup (or set M7T_NO_UPDATE_CHECK=1)"
         ),
         "cli_help_metavar_file": "FILE",
         "cli_help_metavar_name": "NAME",
@@ -1247,6 +1293,11 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "binding_cancel": "取消",
         "binding_esc": "返回",
         "running_code": "正在运行代码...",
+        "syntax_error_title": "语法错误，第 {line} 行：",
+        "update_available_title": "有可用更新",
+        "update_available_body": (
+            "当前 {current}，PyPI 最新 {latest}。更新：pip install -U maestro7it-trainer"
+        ),
         "checking_task": "正在检查任务...（时间限制：{limit} 秒）",
         "program_output": "程序输出：",
         "program_no_output": "程序没有输出。",
@@ -1318,6 +1369,20 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_support_email": "邮箱",
         "menu_support_item": "♥ 支持作者",
         "menu_continue_item": "继续",
+        "menu_bookmarks_item": "书签",
+        "binding_search": "搜索课程",
+        "binding_bookmarks": "书签",
+        "binding_toggle_bookmark": "切换书签",
+        "search_title": "课程搜索",
+        "search_placeholder": "标题、任务 id（l12t3）或理论片段",
+        "search_hint": "Enter 打开；Esc 返回",
+        "search_type_query": "输入查询，列表会自动更新",
+        "search_no_hits": "未找到",
+        "bookmarks_title": "书签",
+        "bookmarks_hint": "Enter 打开任务；任务界面 Ctrl+B 切换书签",
+        "bookmarks_empty": "暂无书签。在任务界面按 Ctrl+B 添加。",
+        "bookmark_added": "已加入书签",
+        "bookmark_removed": "已取消书签",
         "binding_support": "支持作者",
         "help_title": "帮助",
         "help_keys_header": "快捷键",
@@ -1472,6 +1537,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_theme_schedule": "schedule 模式的深色主题时间区间（默认 19:00-07:00）",
         "cli_help_language": "界面语言：ru（俄语）、en（英语）、zh（中文）",
         "cli_help_no_color": "以无颜色（单色）模式运行界面；否则忽略 NO_COLOR",
+        "cli_help_no_update_check": "启动时不检查 PyPI 更新（或设 M7T_NO_UPDATE_CHECK=1）",
         "cli_help_metavar_file": "文件",
         "cli_help_metavar_name": "姓名",
         "cli_help_metavar_mode": "模式",
@@ -1676,6 +1742,9 @@ BINDING_KEYS = (
     "binding_ai_chat",
     "binding_ask_mentor",
     "binding_copy",
+    "binding_search",
+    "binding_bookmarks",
+    "binding_toggle_bookmark",
 )
 
 

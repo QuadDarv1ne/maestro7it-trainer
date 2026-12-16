@@ -33,7 +33,7 @@ from textual.widgets import (
 
 from .achievements import achievement_description, achievement_title
 from .ai_chat import AIChatScreen, build_failure_context, build_task_context
-from .checker import TIME_LIMIT, check_task, format_stderr_for_student, run_snippet
+from .checker import TIME_LIMIT, check_task, format_stderr_for_student, run_snippet, syntax_error
 from .content import LESSONS, lesson_solved_count
 from .content.localized import (
     hint_text,
@@ -46,7 +46,13 @@ from .content.localized import (
 )
 from .difficulty import difficulty_stars
 from .editor import CompletionEditor
-from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen
+from .extra_screens import (
+    AchievementsScreen,
+    BookmarksScreen,
+    CourseSearchScreen,
+    HelpScreen,
+    LanguageScreen,
+)
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
@@ -131,6 +137,9 @@ class LessonScreen(Screen):
         Binding("ctrl+l", "language", "binding_language", id="binding_language"),
         Binding("ctrl+a", "achievements", "binding_achievements", id="binding_achievements"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
+        Binding("f1", "help", "binding_help", id="binding_help"),
+        Binding("ctrl+f", "search", "binding_search", id="binding_search"),
+        Binding("ctrl+b", "bookmarks", "binding_bookmarks", id="binding_bookmarks"),
     ]
 
     DEFAULT_CSS = """
@@ -224,6 +233,15 @@ class LessonScreen(Screen):
     def action_themes(self) -> None:
         self.app.push_screen(ThemeScreen(self.store))
 
+    def action_help(self) -> None:
+        self.app.push_screen(HelpScreen())
+
+    def action_search(self) -> None:
+        self.app.push_screen(CourseSearchScreen(self.store))
+
+    def action_bookmarks(self) -> None:
+        self.app.push_screen(BookmarksScreen(self.store))
+
 
 class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
@@ -242,6 +260,8 @@ class TaskScreen(Screen):
         Binding("alt+left", "previous_task", "binding_previous", id="binding_previous"),
         Binding("alt+right", "next_task", "binding_next", id="binding_next"),
         Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
+        Binding("ctrl+f", "search", "binding_search", id="binding_search"),
+        Binding("ctrl+b", "toggle_bookmark", "binding_toggle_bookmark", id="binding_toggle_bookmark"),
     ]
 
     DEFAULT_CSS = """
@@ -391,7 +411,9 @@ class TaskScreen(Screen):
         self.solved_before_open = self.store.load().is_solved(self.current_task["id"])
         self.last_failure = None
 
+        bookmark_mark = "★ " if self.store.is_bookmarked(self.current_task["id"]) else ""
         self.sub_title = (
+            f"{bookmark_mark}"
             f"{t('task_n_of_m', n=self.task_index + 1, m=len(self.lesson['tasks']))}"
             f"  ·  {difficulty_stars(self.current_task)} {self.current_task['xp']} XP"
         )
@@ -591,6 +613,26 @@ class TaskScreen(Screen):
     def action_help(self) -> None:
         self.app.push_screen(HelpScreen())
 
+    def action_search(self) -> None:
+        self.app.push_screen(CourseSearchScreen(self.store))
+
+    def action_toggle_bookmark(self) -> None:
+        task_id = self.current_task["id"]
+        try:
+            added = self.store.toggle_bookmark(task_id)
+        except OSError:
+            return
+        if added:
+            self.app.notify(t("bookmark_added"), title=t("bookmarks_title"), severity="information")
+        else:
+            self.app.notify(t("bookmark_removed"), title=t("bookmarks_title"), severity="information")
+        bookmark_mark = "★ " if added else ""
+        self.sub_title = (
+            f"{bookmark_mark}"
+            f"{t('task_n_of_m', n=self.task_index + 1, m=len(self.lesson['tasks']))}"
+            f"  ·  {difficulty_stars(self.current_task)} {self.current_task['xp']} XP"
+        )
+
     def action_next_task(self) -> None:
         if self.task_index + 1 < len(self.lesson["tasks"]):
             self._save_code_draft()
@@ -690,8 +732,24 @@ class TaskScreen(Screen):
         for button_id in ("#btn_run", "#btn_check"):
             self.query_one(button_id, Button).disabled = busy
 
+    def _abort_on_syntax_error(self, code: str) -> bool:
+        """Показать синтаксическую ошибку без запуска процесса."""
+        problem = syntax_error(code)
+        if problem is None:
+            return False
+        line, message = problem
+        output = self.query_one("#output", RichLog)
+        output.clear()
+        output.write(
+            f"[red]{t('syntax_error_title', line=line)}[/] {escape_markup(message)}"
+        )
+        self._focus_error_line(line)
+        return True
+
     def action_run(self) -> None:
         editor = self.query_one("#code", TextArea)
+        if self._abort_on_syntax_error(editor.text):
+            return
         stdin_text = ""
         try:
             stdin_text = self.query_one("#stdin_area", TextArea).text
@@ -705,6 +763,8 @@ class TaskScreen(Screen):
 
     def action_check(self) -> None:
         editor = self.query_one("#code", TextArea)
+        if self._abort_on_syntax_error(editor.text):
+            return
         output = self.query_one("#output", RichLog)
         output.clear()
         output.write(f"[yellow]{t('checking_task', limit=TIME_LIMIT)}[/]")

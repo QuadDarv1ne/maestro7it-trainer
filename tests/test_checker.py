@@ -14,7 +14,17 @@ from maestro7it_trainer.checker import (
     format_stderr_for_student,
     pip_install_command,
     run_snippet,
+    syntax_error,
 )
+
+
+def test_syntax_error_before_run():
+    assert syntax_error("print('ok')\n") is None
+    problem = syntax_error("def f(\n")
+    assert problem is not None
+    line, message = problem
+    assert line >= 1
+    assert message
 
 
 def test_same_output_tolerates_whitespace():

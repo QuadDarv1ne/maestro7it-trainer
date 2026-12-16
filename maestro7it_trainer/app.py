@@ -9,7 +9,7 @@ import os
 from datetime import date, datetime, timedelta
 from typing import Any, ClassVar, List, Optional
 
-from textual import events
+from textual import events, work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal
@@ -28,7 +28,14 @@ from .content import (
 )
 from .content.localized import lesson_title, task_title
 from .editor import EditorContextMenu, TextContextMenu
-from .extra_screens import AchievementsScreen, HelpScreen, LanguageScreen, SupportScreen
+from .extra_screens import (
+    AchievementsScreen,
+    BookmarksScreen,
+    CourseSearchScreen,
+    HelpScreen,
+    LanguageScreen,
+    SupportScreen,
+)
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
 from .screens import LessonScreen, TaskScreen
@@ -76,6 +83,8 @@ class MainMenuScreen(Screen):
         Binding("ctrl+d", "support", "binding_support", id="binding_support"),
         Binding("ctrl+g", "ai_chat", "binding_ai_chat", id="binding_ai_chat"),
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
+        Binding("ctrl+f", "search", "binding_search", id="binding_search"),
+        Binding("ctrl+b", "bookmarks", "binding_bookmarks", id="binding_bookmarks"),
     ]
 
     DEFAULT_CSS = """
@@ -125,9 +134,10 @@ class MainMenuScreen(Screen):
     }
     """
 
-    def __init__(self, store: ProgressStore) -> None:
+    def __init__(self, store: ProgressStore, check_updates: bool = True) -> None:
         super().__init__()
         self.store = store
+        self._check_updates = check_updates
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
@@ -146,6 +156,39 @@ class MainMenuScreen(Screen):
         apply_binding_translations(self)
         apply_app_binding_translations(self.app)
         self.refresh_all()
+        if self._check_updates:
+            self.set_timer(1.5, self._start_update_check, name="pypi_update_check")
+
+    @work(thread=True, group="update_check", exclusive=True)
+    def _start_update_check(self) -> None:
+        from . import __version__
+        from .update_check import (
+            fetch_pypi_latest_version,
+            is_newer_version,
+            should_check_today,
+            update_checks_disabled,
+        )
+
+        if update_checks_disabled():
+            return
+        progress = self.store.load()
+        if not should_check_today(progress.pypi_check_date):
+            return
+        latest = fetch_pypi_latest_version()
+        self.store.mark_pypi_checked()
+        if not latest or not is_newer_version(latest, __version__):
+            return
+        self.app.call_from_thread(self._notify_new_version, latest)
+
+    def _notify_new_version(self, latest: str) -> None:
+        from . import __version__
+
+        self.app.notify(
+            t("update_available_body", current=__version__, latest=latest),
+            title=t("update_available_title"),
+            severity="information",
+            timeout=12,
+        )
 
     def on_screen_resume(self) -> None:
         apply_binding_translations(self)
@@ -270,6 +313,14 @@ class MainMenuScreen(Screen):
             item.unlocked = unlocked  # type: ignore[attr-defined]
             lesson_list.append(item)
 
+        bookmark_count = len(progress.bookmarks)
+        bm_label = t("menu_bookmarks_item")
+        if bookmark_count:
+            bm_label = f"★ {bm_label}  [dim]({bookmark_count})[/]"
+        bookmarks_item = ListItem(Static(bm_label, markup=True))
+        bookmarks_item.is_bookmarks = True  # type: ignore[attr-defined]
+        lesson_list.append(bookmarks_item)
+
         # Пункт "Поддержать автора" в конце списка уроков
         support_item = ListItem(Static(t("menu_support_item"), markup=True))
         support_item.is_support = True  # type: ignore[attr-defined]
@@ -282,6 +333,9 @@ class MainMenuScreen(Screen):
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         item = event.item
+        if getattr(item, "is_bookmarks", False):
+            self.action_bookmarks()
+            return
         if getattr(item, "is_support", False):
             self.app.push_screen(SupportScreen(self.store))
             return
@@ -339,6 +393,12 @@ class MainMenuScreen(Screen):
     def action_help(self) -> None:
         self.app.push_screen(HelpScreen())
 
+    def action_search(self) -> None:
+        self.app.push_screen(CourseSearchScreen(self.store))
+
+    def action_bookmarks(self) -> None:
+        self.app.push_screen(BookmarksScreen(self.store))
+
     def action_support(self) -> None:
         self.app.push_screen(SupportScreen(self.store))
 
@@ -384,6 +444,7 @@ class CoachApp(App):
         theme_schedule: Optional[str] = None,
         no_color: bool = False,
         language: Optional[str] = None,
+        no_update_check: bool = False,
     ) -> None:
         # NO_COLOR управляет монохромом Textual. Тренажёр — цветное
         # приложение, поэтому по умолчанию переменную убираем из окружения
@@ -399,6 +460,7 @@ class CoachApp(App):
         self._requested_mode = theme_mode
         self._requested_schedule = theme_schedule
         self._requested_language = language
+        self._no_update_check = no_update_check
 
     async def on_context_menu_requested(self, event: ContextMenuRequested) -> None:
         """Открыть общее контекстное меню по запросу текстового поля."""
@@ -511,7 +573,7 @@ class CoachApp(App):
         stored = self.store.ensure_language()
         set_language(self._requested_language or stored)
         self.theme = self._initial_theme()
-        self.push_screen(MainMenuScreen(self.store))
+        self.push_screen(MainMenuScreen(self.store, check_updates=not self._no_update_check))
         self.set_interval(THEME_CHECK_INTERVAL, self._apply_theme_mode)
 
     def _resolved_mode(self) -> str:
@@ -576,6 +638,7 @@ def run_app(
     theme_schedule: Optional[str] = None,
     no_color: bool = False,
     language: Optional[str] = None,
+    no_update_check: bool = False,
 ) -> None:
     """Запустить тренажёр в интерактивном режиме."""
     CoachApp(
@@ -585,4 +648,5 @@ def run_app(
         theme_schedule=theme_schedule,
         no_color=no_color,
         language=language,
+        no_update_check=no_update_check,
     ).run()

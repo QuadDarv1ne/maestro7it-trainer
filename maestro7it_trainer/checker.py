@@ -25,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .i18n import t
 from .student_packages import pip_install_command
@@ -62,6 +62,17 @@ class RunResult:
     stderr: str
     returncode: int
     timed_out: bool
+
+
+def syntax_error(code: str) -> Optional[Tuple[int, str]]:
+    """Синтаксическая ошибка до запуска: (номер строки 1-based, сообщение)."""
+    try:
+        compile(code, "<student>", "exec")
+    except SyntaxError as exc:
+        line = int(exc.lineno or 1)
+        message = exc.msg or "SyntaxError"
+        return line, message
+    return None
 
 
 @dataclass
