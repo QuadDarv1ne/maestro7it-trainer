@@ -132,6 +132,122 @@ QUIZZES_RU: Dict[str, List[dict]] = {
             "correct": 0,
         },
     ],
+    "l11": [
+        {
+            "id": "q1",
+            "prompt": "`lst.append(x)` …",
+            "choices": [
+                "Добавляет `x` в конец списка на месте",
+                "Возвращает новый список, не меняя `lst`",
+                "Удаляет `x` из списка",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l12": [
+        {
+            "id": "q1",
+            "prompt": "В срезе `lst[1:4]` включаются индексы…",
+            "choices": ["1, 2, 3 (4 не входит)", "1, 2, 3, 4", "0, 1, 2, 3"],
+            "correct": 0,
+        },
+    ],
+    "l13": [
+        {
+            "id": "q1",
+            "prompt": "Кортеж `(1, 2, 3)` в Python…",
+            "choices": [
+                "Неизменяем: нельзя заменить элемент на месте",
+                "Такой же изменяемый, как список",
+                "Может содержать только числа",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l14": [
+        {
+            "id": "q1",
+            "prompt": "В словаре `book[\"имя\"]` — это…",
+            "choices": [
+                "Доступ к значению по ключу «имя»",
+                "Добавление нового ключа без значения",
+                "Сортировка ключей",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l15": [
+        {
+            "id": "q1",
+            "prompt": "Множество `set` в Python хранит…",
+            "choices": [
+                "Уникальные элементы без фиксированного порядка",
+                "Пары ключ–значение",
+                "Только отсортированные числа",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l16": [
+        {
+            "id": "q1",
+            "prompt": "`return` внутри функции…",
+            "choices": [
+                "Завершает функцию и отдаёт результат вызывающему коду",
+                "Печатает результат на экран",
+                "Нужен только в `lambda`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l17": [
+        {
+            "id": "q1",
+            "prompt": "Параметр `p=2` в определении функции — …",
+            "choices": [
+                "Значение по умолчанию, если аргумент не передан",
+                "Обязательный второй аргумент",
+                "Константа, которую нельзя менять",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l18": [
+        {
+            "id": "q1",
+            "prompt": "`[x ** 2 for x in nums]` — это…",
+            "choices": [
+                "Генератор списка: новый список квадратов",
+                "Цикл `for`, который ничего не создаёт",
+                "Сортировка `nums`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l19": [
+        {
+            "id": "q1",
+            "prompt": "`import math` нужен, чтобы…",
+            "choices": [
+                "Использовать функции вроде `math.sqrt` и константы вроде `math.pi`",
+                "Ускорить любой цикл в два раза",
+                "Заменить все `print` на `math.print`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l20": [
+        {
+            "id": "q1",
+            "prompt": "Блок `try` / `except` нужен, чтобы…",
+            "choices": [
+                "Перехватить ошибку и продолжить работу программы",
+                "Ускорить код в 10 раз",
+                "Объявить функцию",
+            ],
+            "correct": 0,
+        },
+    ],
 }
 
 QUIZZES_EN: Dict[str, List[dict]] = {
@@ -255,6 +371,122 @@ QUIZZES_EN: Dict[str, List[dict]] = {
             "correct": 0,
         },
     ],
+    "l11": [
+        {
+            "id": "q1",
+            "prompt": "`lst.append(x)` …",
+            "choices": [
+                "Adds `x` to the end of the list in place",
+                "Returns a new list without changing `lst`",
+                "Removes `x` from the list",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l12": [
+        {
+            "id": "q1",
+            "prompt": "In the slice `lst[1:4]`, which indices are included?",
+            "choices": ["1, 2, 3 (4 is excluded)", "1, 2, 3, 4", "0, 1, 2, 3"],
+            "correct": 0,
+        },
+    ],
+    "l13": [
+        {
+            "id": "q1",
+            "prompt": "A tuple `(1, 2, 3)` in Python…",
+            "choices": [
+                "Is immutable: you cannot replace an element in place",
+                "Is mutable like a list",
+                "May contain only numbers",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l14": [
+        {
+            "id": "q1",
+            "prompt": "In a dict, `book[\"name\"]` is…",
+            "choices": [
+                "Access to the value for the key \"name\"",
+                "Adding a key without a value",
+                "Sorting keys",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l15": [
+        {
+            "id": "q1",
+            "prompt": "A Python `set` stores…",
+            "choices": [
+                "Unique elements with no fixed order",
+                "Key–value pairs",
+                "Only sorted numbers",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l16": [
+        {
+            "id": "q1",
+            "prompt": "`return` inside a function…",
+            "choices": [
+                "Ends the function and passes a result back to the caller",
+                "Prints the result to the screen",
+                "Is required only in `lambda`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l17": [
+        {
+            "id": "q1",
+            "prompt": "A parameter `p=2` in a function definition is…",
+            "choices": [
+                "A default used when the argument is omitted",
+                "A mandatory second argument",
+                "A constant that cannot change",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l18": [
+        {
+            "id": "q1",
+            "prompt": "`[x ** 2 for x in nums]` is…",
+            "choices": [
+                "A list comprehension: a new list of squares",
+                "A `for` loop that creates nothing",
+                "A sort of `nums`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l19": [
+        {
+            "id": "q1",
+            "prompt": "`import math` lets you…",
+            "choices": [
+                "Use functions like `math.sqrt` and constants like `math.pi`",
+                "Speed up any loop by 2×",
+                "Replace all `print` with `math.print`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l20": [
+        {
+            "id": "q1",
+            "prompt": "`try` / `except` is used to…",
+            "choices": [
+                "Catch an error and keep the program running",
+                "Make code 10× faster",
+                "Define a function",
+            ],
+            "correct": 0,
+        },
+    ],
 }
 
 QUIZZES_ZH: Dict[str, List[dict]] = {
@@ -371,6 +603,122 @@ QUIZZES_ZH: Dict[str, List[dict]] = {
             "id": "q1",
             "prompt": "Python 中空列表写作…",
             "choices": ["`[]`", "`{}`", "`()`"],
+            "correct": 0,
+        },
+    ],
+    "l11": [
+        {
+            "id": "q1",
+            "prompt": "`lst.append(x)` 会…",
+            "choices": [
+                "把 `x` 添加到列表末尾（原地修改）",
+                "返回新列表，不修改 `lst`",
+                "从列表中删除 `x`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l12": [
+        {
+            "id": "q1",
+            "prompt": "切片 `lst[1:4]` 包含的下标是…",
+            "choices": ["1、2、3（不含 4）", "1、2、3、4", "0、1、2、3"],
+            "correct": 0,
+        },
+    ],
+    "l13": [
+        {
+            "id": "q1",
+            "prompt": "元组 `(1, 2, 3)` 在 Python 中…",
+            "choices": [
+                "不可变：不能原地替换元素",
+                "和列表一样可变",
+                "只能放数字",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l14": [
+        {
+            "id": "q1",
+            "prompt": "字典中 `book[\"name\"]` 表示…",
+            "choices": [
+                "按键 «name» 取值",
+                "添加没有值的键",
+                "对键排序",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l15": [
+        {
+            "id": "q1",
+            "prompt": "Python 的 `set` 存放…",
+            "choices": [
+                "不重复的元素（无固定顺序）",
+                "键值对",
+                "只能是有序数字",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l16": [
+        {
+            "id": "q1",
+            "prompt": "函数里的 `return` …",
+            "choices": [
+                "结束函数并把结果返回给调用方",
+                "把结果打印到屏幕",
+                "只在 `lambda` 里需要",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l17": [
+        {
+            "id": "q1",
+            "prompt": "定义函数时参数 `p=2` 表示…",
+            "choices": [
+                "未传参时使用的默认值",
+                "必须的第二个参数",
+                "不能改的常量",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l18": [
+        {
+            "id": "q1",
+            "prompt": "`[x ** 2 for x in nums]` 是…",
+            "choices": [
+                "列表推导：生成平方的新列表",
+                "不创建结果的 for 循环",
+                "对 `nums` 排序",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l19": [
+        {
+            "id": "q1",
+            "prompt": "`import math` 用来…",
+            "choices": [
+                "使用 `math.sqrt`、`math.pi` 等",
+                "让任意循环快两倍",
+                "把所有 `print` 换成 `math.print`",
+            ],
+            "correct": 0,
+        },
+    ],
+    "l20": [
+        {
+            "id": "q1",
+            "prompt": "`try` / `except` 用来…",
+            "choices": [
+                "捕获错误并让程序继续运行",
+                "让代码快十倍",
+                "定义函数",
+            ],
             "correct": 0,
         },
     ],

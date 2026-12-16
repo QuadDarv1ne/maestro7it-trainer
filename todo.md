@@ -234,8 +234,8 @@
 * [x] **«Путь повторения»** — пункт меню после 100 % core;
   `repetition_path.py`, `repetition_path.json` в `M7T_HOME`, индекс в прогрессе.
 * [x] **Микро-квизы в теории** — `lesson_quizzes.py`, блок под intro на
-  `LessonScreen`; ответы в `lesson_quizzes` в `progress.json`; l01–l10
-  (ru/en), без влияния на XP и разблокировку.
+  `LessonScreen`; ответы в `lesson_quizzes` в `progress.json`; l01–l20
+  (ru/en/zh), без влияния на XP и разблокировку.
 
 ### Редактор и проверка (продолжение)
 

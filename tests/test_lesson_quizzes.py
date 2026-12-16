@@ -42,3 +42,9 @@ def test_l01_chinese():
     questions = lesson_quiz_questions("l01")
     assert len(questions) == 2
     assert "print" in questions[0].prompt
+
+
+def test_l11_through_l20_have_quizzes():
+    set_language("ru")
+    for lesson_id in [f"l{n}" for n in range(11, 21)]:
+        assert lesson_quiz_questions(lesson_id), lesson_id
