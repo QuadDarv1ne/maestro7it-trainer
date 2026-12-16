@@ -344,10 +344,12 @@ def _candidates(
             for name, hint_key in _MODULE_MEMBERS[base_lower]:
                 if name.lower().startswith(member_lower):
                     results.append(Completion(insert=f"{base}.{name}", hint=t(hint_key)))
-        # Методы любого объекта, в том числе сразу после точки ("items.").
-        # На голой точке известного модуля ("math.") их не подмешиваем:
-        # иначе append/clear вытеснят sqrt и pi из короткого списка.
-        if member_lower or not known_module:
+        # Методы объекта — только если известен тип (infer) или ученик
+        # уже набрал часть имени после точки ("items.ap"). На голой точке
+        # у неизвестной переменной список из десятков методов только шумит.
+        if known_module:
+            pass
+        elif type_name or member_lower:
             for method, hint_key in _METHOD_HINTS.items():
                 if type_name and method not in _TYPE_METHODS.get(type_name, set()):
                     continue

@@ -40,6 +40,12 @@ from .extra_screens import (
 )
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
 from .progress import ProgressStore
+from .repetition_path import (
+    load_path_task_ids,
+    path_available,
+    path_location,
+    path_progress_label,
+)
 from .screens import LessonScreen, TaskScreen
 from .theme_mode import (
     MODE_MANUAL,
@@ -294,6 +300,24 @@ class MainMenuScreen(Screen):
             resume_item.task_index = task_index  # type: ignore[attr-defined]
             lesson_list.append(resume_item)
 
+        if path_available(solved_ids):
+            path_ids = load_path_task_ids()
+            loc = path_location(progress)
+            if loc is not None and path_ids:
+                lesson_index, task_index = loc
+                task = LESSONS[lesson_index]["tasks"][task_index]
+                step = path_progress_label(progress.repetition_path_index, len(path_ids))
+                path_label = (
+                    f"[bold magenta]↻[/] {escape_markup(t('menu_repetition_path'))} "
+                    f"[dim]({step})[/]: {lesson_index + 1}.{task_index + 1} "
+                    f"{escape_markup(task_title(task))}"
+                )
+                path_item = ListItem(Static(path_label, markup=True))
+                path_item.is_repetition_path = True  # type: ignore[attr-defined]
+                path_item.lesson_index = lesson_index  # type: ignore[attr-defined]
+                path_item.task_index = task_index  # type: ignore[attr-defined]
+                lesson_list.append(path_item)
+
         for index, lesson in enumerate(LESSONS):
             solved = lesson_solved_count(lesson, solved_ids)
             total = len(lesson["tasks"])
@@ -366,6 +390,13 @@ class MainMenuScreen(Screen):
             lesson_index = getattr(item, "lesson_index", None)
             task_index = getattr(item, "task_index", None)
             if lesson_index is not None and task_index is not None:
+                self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
+            return
+        if getattr(item, "is_repetition_path", False):
+            lesson_index = getattr(item, "lesson_index", None)
+            task_index = getattr(item, "task_index", None)
+            if lesson_index is not None and task_index is not None:
+                self.app.notify(t("repetition_path_notify"), title=t("menu_repetition_path"))
                 self.app.push_screen(TaskScreen(self.store, lesson_index, task_index))
             return
         index = getattr(item, "lesson_index", None)

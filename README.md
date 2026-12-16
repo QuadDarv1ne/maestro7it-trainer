@@ -145,6 +145,8 @@ maestro7it-trainer        # интерактивный тренажёр
 ```bash
 maestro7it-trainer --stats     # прогресс ученика в терминале
 maestro7it-trainer --report    # подробный отчёт по урокам (для преподавателя)
+maestro7it-trainer --report --report-format html --report-output otchyot.html
+                               # HTML для печати в PDF из браузера
 maestro7it-trainer --lessons   # программа курса
 maestro7it-trainer --next      # следующая задача для решения
 maestro7it-trainer --daily-goal 5   # дневная цель: 5 задач в день

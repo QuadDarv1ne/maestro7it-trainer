@@ -343,6 +343,17 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_report"),
     )
     parser.add_argument(
+        "--report-format",
+        choices=("text", "html"),
+        default="text",
+        help=t("cli_help_report_format"),
+    )
+    parser.add_argument(
+        "--report-output",
+        metavar=t("cli_help_metavar_file"),
+        help=t("cli_help_report_output"),
+    )
+    parser.add_argument(
         "--class-report",
         metavar="DIR",
         help=t("cli_help_class_report"),
@@ -632,7 +643,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             return _print_class_report(args.class_report)
 
         if args.report:
-            _print_report(store)
+            if args.report_format == "html":
+                from .teacher_report import build_teacher_report_html
+
+                destination = args.report_output or "maestro7it-report.html"
+                meta = [
+                    f"{t('cli_level')}: {store.stats()['level']}",
+                ]
+                html_doc = build_teacher_report_html(
+                    store,
+                    title=t("cli_report_title"),
+                    meta_lines=meta,
+                )
+                Path(destination).write_text(html_doc, encoding="utf-8")
+                print(t("cli_report_html_saved", path=destination))
+            else:
+                if args.report_output:
+                    print(t("cli_help_report_format"), file=sys.stderr)
+                    return 2
+                _print_report(store)
             return 0
 
         if args.stats:

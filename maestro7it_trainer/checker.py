@@ -34,7 +34,7 @@ from .student_packages import pip_install_command
 TIME_LIMIT = 6
 
 #: Лимит памяти дочернего процесса на Unix (байт виртуальной памяти). На
-#: Windows не применяется — там нет простого аналога ``RLIMIT_AS``.
+#: На Windows — Job Object (см. ``win_process_limit.py``), см. CONTRIBUTING.
 _CHILD_MEM_BYTES = 256 * 1024 * 1024
 
 #: Маркер строки с результатами автотестов (для проверки ``func``).
@@ -99,18 +99,24 @@ def _run_python(code: str, stdin_text: str = "") -> RunResult:
     if sys.platform != "win32":
         run_kw["preexec_fn"] = _limit_child_resources
         run_kw["start_new_session"] = True
+    cmd = [sys.executable, "-B", "-X", "utf8", "-c", code]
+    run_args = dict(
+        input=stdin_text,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=TIME_LIMIT,
+        cwd=workdir,
+        env=_student_run_env(),
+        **run_kw,
+    )
     try:
-        proc = subprocess.run(
-            [sys.executable, "-B", "-X", "utf8", "-c", code],
-            input=stdin_text,
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=TIME_LIMIT,
-            cwd=workdir,
-            env=_student_run_env(),
-            **run_kw,
-        )
+        if sys.platform == "win32":
+            from .win_process_limit import subprocess_run_with_memory_limit
+
+            proc = subprocess_run_with_memory_limit(_CHILD_MEM_BYTES, cmd, **run_args)
+        else:
+            proc = subprocess.run(cmd, **run_args)
         return RunResult(proc.stdout, proc.stderr, proc.returncode, False)
     except subprocess.TimeoutExpired as exc:
         stdout = (

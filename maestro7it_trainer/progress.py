@@ -206,6 +206,8 @@ class Progress:
     bookmarks: List[str] = field(default_factory=list)
     #: Bell после успешной проверки (или ``M7T_BELL=1``)
     success_bell: bool = False
+    #: Индекс в curated-пути повторения (см. repetition_path.py)
+    repetition_path_index: int = 0
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -311,6 +313,7 @@ class ProgressStore:
                 pypi_check_date=raw.get("pypi_check_date"),
                 bookmarks=self._load_bookmarks(raw.get("bookmarks")),
                 success_bell=bool(raw.get("success_bell", False)),
+                repetition_path_index=int(raw.get("repetition_path_index", 0)),
             )
             if repaired:
                 try:
@@ -363,6 +366,7 @@ class ProgressStore:
             "pypi_check_date": progress.pypi_check_date,
             "bookmarks": list(progress.bookmarks),
             "success_bell": progress.success_bell,
+            "repetition_path_index": progress.repetition_path_index,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -447,6 +451,7 @@ class ProgressStore:
                 "ai_chats": progress.ai_chats,
                 "bookmarks": list(progress.bookmarks),
                 "success_bell": progress.success_bell,
+                "repetition_path_index": progress.repetition_path_index,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -493,6 +498,7 @@ class ProgressStore:
             ai_chats=self._load_ai_chats(data.get("ai_chats", {})),
             bookmarks=self._load_bookmarks(data.get("bookmarks")),
             success_bell=bool(data.get("success_bell", False)),
+            repetition_path_index=int(data.get("repetition_path_index", 0)),
         )
         if merge:
             current = self.load()
@@ -530,6 +536,10 @@ class ProgressStore:
                 if task_id not in current.bookmarks:
                     current.bookmarks.append(task_id)
             current.success_bell = current.success_bell or imported.success_bell
+            current.repetition_path_index = max(
+                current.repetition_path_index,
+                imported.repetition_path_index,
+            )
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)

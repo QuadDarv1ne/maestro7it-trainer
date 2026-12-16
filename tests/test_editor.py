@@ -54,10 +54,11 @@ def test_candidates_dot_member():
     assert "math.append" not in math_items
     random_items = [c.insert for c in _candidates("random.")]
     assert "random.randint" in random_items
-    # Сразу после точки у обычного объекта предлагаются методы
-    object_items = [c.insert for c in _candidates("items.")]
+    # Без известного типа на «items.» методы не показываем — только по префиксу
+    assert _candidates("items.") == []
+    object_items = [c.insert for c in _candidates("items.", variable_types={"items": "list"})]
     assert "items.append" in object_items
-    assert "items.get" not in object_items  # не влез в первые 12 по алфавиту
+    assert "items.get" not in object_items
     assert [c.insert for c in _candidates("items.ap")] == ["items.append"]
 
 

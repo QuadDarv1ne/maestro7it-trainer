@@ -1190,6 +1190,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "若 `import` 出现 `ModuleNotFoundError`，训练器会提示针对\n"
             "**当前** Python 的 `pip install` 命令。\n"
             "终端中可运行：`maestro7it-trainer --packages`。\n\n"
+            "**pcinfo 示例：** `examples/pcinfo/sysinfo.py` 与 `netinfo.py` —\n"
+            "仅用标准库的系统与网络报告。\n\n"
             '安装：`pip install "maestro7it-trainer[monitoring]"` — psutil；\n'
             '`pip install "maestro7it-trainer[gpu]"` — NVIDIA 显卡（pynvml）。\n\n'
             "**检查**任务不强制使用库：答案只由条件中的数字计算得出。"

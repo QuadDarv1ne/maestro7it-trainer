@@ -3598,7 +3598,9 @@ TRANSLATIONS: Dict[str, Any] = {
             "`socket.gethostbyname(host)`, and your machine name with\n"
             "`socket.gethostname()`.\n\n"
             "The tasks of this lesson do not need a real network: sockets\n"
-            "are checked on localhost addresses and by parsing strings."
+            "are checked on localhost addresses and by parsing strings.\n\n"
+            "**Repo example:** `examples/pcinfo/netinfo.py` — network\n"
+            "interfaces (`python examples/pcinfo/netinfo.py --offline`)."
         ),
     },
     "task.l32t1": {
@@ -5323,6 +5325,8 @@ TRANSLATIONS: Dict[str, Any] = {
             "If an `import` raises `ModuleNotFoundError`, the trainer\n"
             "suggests a `pip install` command for **this** Python.\n"
             "In the terminal: `maestro7it-trainer --packages`.\n\n"
+            "**pcinfo examples:** `examples/pcinfo/sysinfo.py` and `netinfo.py`\n"
+            "— system and network reports on stdlib only.\n\n"
             'Install: `pip install "maestro7it-trainer[monitoring]"` — psutil;\n'
             '`pip install "maestro7it-trainer[gpu]"` — NVIDIA GPU (pynvml).\n\n'
             "Libraries are **not required** for checking: every answer is\n"

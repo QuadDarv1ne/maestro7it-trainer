@@ -33,6 +33,13 @@ pytest
 ``pip install`` с путём к ``sys.executable``; extras: ``[monitoring]``,
 ``[gpu]`` (``pynvml``), ``[full]``. Диагностика: ``maestro7it-trainer --packages``.
 
+Код ученика ограничен по времени (6 с) и памяти (**256 МиБ**): на
+Linux/macOS — ``RLIMIT_AS`` / ``RLIMIT_DATA`` в дочернем процессе; на
+Windows — Job Object в ``win_process_limit.py`` (наследуется дочерним
+``python -c``). Если процесс тренажёра уже в чужом job (часть IDE/CI),
+лимит может не примениться — это нормально, проверка всё равно идёт
+в отдельном процессе.
+
 На Windows пути с пробелами и длинные каталоги иногда мешают venv —
 удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.
 

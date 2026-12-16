@@ -33,7 +33,10 @@ TRANSLATIONS: Dict[str, Any] = {
             "获取，本机名称用 `socket.gethostname()`。\n"
             "\n"
             "本课的任务不需要真实网络：套接字在 localhost 地址上\n"
-            "检查，并通过解析字符串来练习。"
+            "检查，并通过解析字符串来练习。\n"
+            "\n"
+            "**仓库示例：** `examples/pcinfo/netinfo.py` — 网络接口\n"
+            "（`python examples/pcinfo/netinfo.py --offline`）。"
         ),
     },
     "task.l32t1": {

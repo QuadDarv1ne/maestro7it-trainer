@@ -1004,6 +1004,9 @@ class TaskScreen(Screen):
             else:
                 try:
                     self.store.record_review(self.current_task["id"])
+                    from .repetition_path import advance_repetition_path
+
+                    advance_repetition_path(self.store, self.current_task["id"])
                 except OSError:
                     pass
                 output.write(f"[green]{t('already_solved')}[/]")

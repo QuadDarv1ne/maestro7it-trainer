@@ -128,6 +128,8 @@ Other commands:
 ```bash
 maestro7it-trainer --stats     # student progress in the terminal
 maestro7it-trainer --report    # detailed per-lesson report (for instructors)
+maestro7it-trainer --report --report-format html --report-output report.html
+                               # HTML for print-to-PDF in a browser
 maestro7it-trainer --lessons   # course syllabus
 maestro7it-trainer --next      # the next task to solve
 maestro7it-trainer --daily-goal 5   # daily goal: 5 tasks per day
