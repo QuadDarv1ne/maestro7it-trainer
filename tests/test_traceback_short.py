@@ -13,3 +13,8 @@ def test_shorten_trace_text():
     assert "omitted" in short
     assert "line 0" in short
     assert "line 29" in short
+
+
+def test_shorten_trace_unchanged_when_short():
+    text = "one line\n"
+    assert shorten_trace_text(text) == "one line"

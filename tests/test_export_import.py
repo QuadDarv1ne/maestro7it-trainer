@@ -125,6 +125,24 @@ def test_cli_import_broken_file():
 
 
 # --------------------------------------------------------------- отчёт
+def test_cli_report_html(tmp_path, monkeypatch):
+    store_path = tmp_path / "progress.json"
+    store = ProgressStore(path=str(store_path))
+    store.solve("l01t1", 20)
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    out = tmp_path / "report.html"
+    assert main(["--report", "--report-format", "html", "--report-output", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in text
+
+
+def test_cli_libraries_export(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    target = tmp_path / "libs.html"
+    assert main(["--libraries-export", str(target)]) == 0
+    assert target.is_file()
+
+
 def test_cli_report_runs(capsys):
     store_path = os.path.join(tempfile.mkdtemp(prefix="m7t_rep_"), "progress.json")
     store = ProgressStore(path=store_path)

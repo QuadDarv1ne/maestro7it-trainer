@@ -1,5 +1,6 @@
 """Тесты модуля прогресса: XP, уровни, серия занятий, сохранение."""
 
+import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -364,6 +365,40 @@ def test_task_drafts_export_import(tmp_path):
     source.export_progress(export_path)
     other.import_progress(export_path, merge=True)
     assert other.task_draft("l01t1") == "local\n"  # текущий черновик важнее
+
+
+def test_lesson_quizzes_roundtrip_and_merge(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.save_lesson_quiz_answer("l01", "q1", 2)
+    raw = json.loads((tmp_path / "progress.json").read_text(encoding="utf-8"))
+    assert raw["lesson_quizzes"]["l01"]["q1"] == 2
+
+    export_path = str(tmp_path / "export.json")
+    store.export_progress(export_path)
+    other = ProgressStore(path=str(tmp_path / "other.json"))
+    other.save_lesson_quiz_answer("l02", "q1", 0)
+    other.import_progress(export_path, merge=True)
+    assert other.lesson_quiz_choice("l01", "q1") == 2
+    assert other.lesson_quiz_choice("l02", "q1") == 0
+
+
+def test_lesson_quizzes_sanitized_on_load(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_text(
+        json.dumps(
+            {
+                "xp": 0,
+                "lesson_quizzes": {
+                    "l01": {"q1": 1, "bad": "x"},
+                    "oops": {"q1": 0},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    loaded = ProgressStore(str(path)).load()
+    assert loaded.lesson_quizzes["l01"] == {"q1": 1}
+    assert "bad" not in loaded.lesson_quizzes["l01"]
 
 
 def test_format_time_spent():

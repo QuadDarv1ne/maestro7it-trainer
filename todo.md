@@ -194,7 +194,7 @@
 
 * [x] **`pytest-asyncio`** — `asyncio_default_fixture_loop_scope = "function"`
   в `pyproject.toml`.
-* [x] **Порог coverage** — job в CI, `fail_under = 79` в `pyproject.toml`.
+* [x] **Порог coverage** — job в CI, `fail_under` в `pyproject.toml` (85%).
 * [x] **Smoke UI** — `tests/test_smoke_ui.py`: справка/темы, меню→задача→назад,
   бонус l41.
 * [x] **Проверка контента в CI** — job `content`: `test_content` +
@@ -273,8 +273,7 @@
 
 ### Качество (продолжение)
 
-* [ ] **Порог coverage** — `fail_under` поднят до **82**; дальше 85 после
-  тестов stream/`theme_mode` и новых экранов.
+* [x] **Порог coverage** — `fail_under` **85**; доп. тесты CLI, квизов, session_prefs.
 * [x] **Регрессия Textual** — `textual>=1.0.0,<2.0.0` в `pyproject.toml`.
 
 ### Долгосрочно (низкий приоритет)

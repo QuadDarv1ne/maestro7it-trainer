@@ -97,7 +97,7 @@ source = ["maestro7it_trainer"]
 omit = ["maestro7it_trainer/content/names.py"]
 
 [tool.coverage.report]
-fail_under = 82
+fail_under = 85
 show_missing = true
 skip_covered = true
 

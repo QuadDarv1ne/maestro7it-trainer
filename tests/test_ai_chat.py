@@ -158,6 +158,19 @@ def test_chat_complete_parses_reply(monkeypatch):
     assert headers["authorization"] == "Bearer k"
 
 
+def test_endpoint_configs_skips_duplicate_urls():
+    config = AIConfig(
+        base_url="https://primary/v1",
+        api_key="k",
+        model="m",
+        fallback_urls=["https://backup/v1", "https://primary/v1", "   "],
+    )
+    endpoints = config.endpoint_configs()
+    assert len(endpoints) == 2
+    assert endpoints[1].base_url == "https://backup/v1"
+    assert endpoints[1].api_key == "k"
+
+
 def test_chat_complete_fallback_on_503(monkeypatch):
     config = AIConfig(
         base_url="https://primary/v1",

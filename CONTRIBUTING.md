@@ -66,7 +66,7 @@ pre-commit run --all-files
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 запускает ruff, mypy, pytest на матрице ОС/Python, job **Content** (эталонные
-решения и lint переводов), проверку покрытия (не ниже 82%, `pytest --cov`,
+решения и lint переводов), проверку покрытия (не ниже 85%, `pytest --cov`,
 см. `[tool.coverage.report]` в `pyproject.toml`).
 
 ## Контент курса (задачи и переводы)
