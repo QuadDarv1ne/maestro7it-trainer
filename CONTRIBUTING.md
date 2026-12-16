@@ -165,12 +165,15 @@ pip install maestro7it-trainer
 
 ## Веб-витрина (read-only)
 
-Каталог `web_demo/` — статические HTML с теорией l01–l03 (ru и `en/`) для сайта школы.
+Каталог `web_demo/` — статические HTML с теорией l01–l05 (ru и `en/`) для сайта школы.
 Пересборка из актуального контента:
 
 ```bash
 python scripts/build_web_demo.py --locale all
 ```
+
+Публикация: workflow **Pages** (GitHub Pages). В настройках репозитория
+**Settings → Pages → Build and deployment: GitHub Actions**.
 
 ## Сборка в один файл (эксперимент)
 

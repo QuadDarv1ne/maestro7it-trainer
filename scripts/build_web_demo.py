@@ -25,7 +25,7 @@ from maestro7it_trainer.content import LESSONS
 from maestro7it_trainer.content.localized import lesson_intro, lesson_title
 from maestro7it_trainer.i18n import set_language
 
-SHOWCASE_IDS = ("l01", "l02", "l03")
+SHOWCASE_IDS = ("l01", "l02", "l03", "l04", "l05")
 OUT_DIR = ROOT / "web_demo"
 
 _LOCALE_UI: dict[str, dict[str, str]] = {
@@ -117,10 +117,13 @@ def intro_to_html(intro: str) -> str:
     return "\n".join(chunks)
 
 
+def _asset_prefix(ui: dict[str, str]) -> str:
+    return "../" if ui["html_lang"] == "en" else ""
+
+
 def _css_href(ui: dict[str, str]) -> str:
-    base = "../style.css" if ui["html_lang"] == "en" else "style.css"
     cache = __version__.replace(".", "")
-    return f"{base}?v={cache}"
+    return f"{_asset_prefix(ui)}style.css?v={cache}"
 
 
 def _site_domain() -> str:
@@ -144,11 +147,10 @@ def _page_shell(
     if not home:
         nav = f'<a class="back-link" href="index.html">{html.escape(ui["back"])}</a>'
     index_href = "index.html" if ui["html_lang"] == "ru" else "index.html"
-    meta = (
-        f'<meta name="description" content="{html.escape(meta_description)}"/>'
-        if meta_description
-        else ""
-    )
+    desc = meta_description or ui["samples_blurb"]
+    desc_esc = html.escape(desc)
+    og_title = html.escape(f"{title} — Maestro7IT Code Coach")
+    icon = f"{_asset_prefix(ui)}favicon.svg"
     domain = html.escape(_site_domain())
     return f"""<!DOCTYPE html>
 <html lang="{html.escape(ui["html_lang"])}">
@@ -156,8 +158,12 @@ def _page_shell(
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="light dark"/>
-{meta}
+<meta name="description" content="{desc_esc}"/>
+<meta property="og:title" content="{og_title}"/>
+<meta property="og:description" content="{desc_esc}"/>
+<meta property="og:type" content="website"/>
 <title>{html.escape(title)} — Maestro7IT</title>
+<link rel="icon" href="{icon}" type="image/svg+xml"/>
 <link rel="stylesheet" href="{_css_href(ui)}"/>
 </head>
 <body>
@@ -205,6 +211,7 @@ def build_locale(locale: str) -> None:
         title = lesson_title(lesson)
         intro_html = intro_to_html(lesson_intro(lesson))
         filename = f"{lesson_id}.html"
+        blurb = lesson_intro(lesson).strip().split("\n\n", maxsplit=1)[0][:180]
         page = _page_shell(
             title,
             f"<h2>{html.escape(title)}</h2>\n"
@@ -212,6 +219,7 @@ def build_locale(locale: str) -> None:
             f'<aside class="callout"><span>{ui["theory_callout"]}</span>'
             f'<a class="btn-primary" href="{html.escape(__site__)}">{html.escape(ui["cta_try"])}</a></aside>',
             ui,
+            meta_description=blurb,
         )
         (out / filename).write_text(page, encoding="utf-8")
         meta = html.escape(ui["lesson_id_label"].format(id=lesson_id))

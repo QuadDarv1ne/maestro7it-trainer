@@ -81,7 +81,7 @@ jobs:
       - name: Install package
         run: pip install -e .
       - name: Reference solutions and translation lint
-        run: pytest tests/test_content.py tests/test_content_i18n.py -v
+        run: pytest tests/test_content.py tests/test_content_i18n.py tests/test_web_demo.py -v
 
   pcinfo:
     name: PC Info examples

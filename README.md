@@ -99,6 +99,14 @@
   `M7T_NO_UPDATE_CHECK=1`).
 - **Совместимость с Python 3.9–3.14** на Windows, macOS и Linux.
 
+## Витрина в браузере
+
+Теория **первых пяти уроков** (l01–l05) без запуска кода — статический каталог
+в [`web_demo/`](web_demo/). После включения **GitHub Pages** (Settings → Pages →
+GitHub Actions) витрина публикуется workflow **Pages**:
+[quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).
+Полный тренажёр с задачами — в терминале (`pip install maestro7it-trainer`).
+
 ## Установка
 
 ```bash
@@ -548,7 +556,7 @@ maestro7it-trainer/
 ├── pyproject.toml              # метаданные пакета
 ├── examples/pcinfo/            # учебные sysinfo.py и netinfo.py (stdlib)
 ├── scripts/                    # quickstart, build_onefile, build_web_demo
-├── web_demo/                   # read-only витрина l01–l03 (ru/en HTML)
+├── web_demo/                   # read-only витрина l01–l05 (ru/en HTML)
 ├── .pre-commit-config.yaml     # хуки качества кода (ruff, mypy)
 ├── .bumpversion.cfg            # автоподъём версии (bump2version)
 ├── .github/workflows/          # CI и авто-релиз на PyPI по тегу v*

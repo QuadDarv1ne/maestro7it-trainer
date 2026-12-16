@@ -280,8 +280,8 @@
 
 ### Долгосрочно (низкий приоритет)
 
-* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l03, ru + `en/`), `style.css`,
-  `scripts/build_web_demo.py --locale all`; не полноценный порт тренажёра.
+* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l05, ru + `en/`), дизайн,
+  favicon, Open Graph; workflow **Pages** → GitHub Pages; не порт тренажёра.
 * [ ] **Импорт прогресса Stepik / Moodle** — только если появится стабильный
   обменный формат от школы; иначе не делать.
 

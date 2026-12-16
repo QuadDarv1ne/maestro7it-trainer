@@ -84,6 +84,14 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   PyPI update check can be disabled (`--no-update-check`, `M7T_NO_UPDATE_CHECK=1`).
 - **Compatible with Python 3.9-3.14** on Windows, macOS and Linux.
 
+## Browser showcase
+
+Read-only theory for the **first five lessons** (l01–l05) — static HTML in
+[`web_demo/`](web_demo/). Enable **GitHub Pages** (Settings → Pages → GitHub Actions);
+workflow **Pages** deploys to
+[quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).
+Tasks and auto-check stay in the terminal trainer (`pip install maestro7it-trainer`).
+
 ## Installation
 
 ```bash

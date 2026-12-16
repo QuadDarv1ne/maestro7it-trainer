@@ -1,0 +1,45 @@
+# Публикация read-only витрины web_demo на GitHub Pages.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web_demo/**"
+      - "scripts/build_web_demo.py"
+      - "maestro7it_trainer/content/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-deploy:
+    name: Deploy web demo
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Build static showcase
+        run: |
+          pip install -e .
+          python scripts/build_web_demo.py --locale all
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_demo
+      - id: deployment
+        uses: actions/deploy-pages@v4

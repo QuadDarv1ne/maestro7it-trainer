@@ -26,7 +26,16 @@ def test_intro_to_html_code_fence():
 def test_web_demo_pages_exist():
     root = Path(__file__).resolve().parents[1]
     demo = root / "web_demo"
-    for name in ("index.html", "l01.html", "l02.html", "l03.html", "style.css"):
+    for name in (
+        "index.html",
+        "l01.html",
+        "l02.html",
+        "l03.html",
+        "l04.html",
+        "l05.html",
+        "style.css",
+        "favicon.svg",
+    ):
         assert (demo / name).is_file(), name
     index = (demo / "index.html").read_text(encoding="utf-8")
     assert "maestro7it-trainer" in index
