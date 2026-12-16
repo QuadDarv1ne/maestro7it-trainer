@@ -2,8 +2,8 @@
 
 Язык выбирается флагом ``--language``, в меню ``Ctrl+L`` и хранится
 в прогрессе. Переводится интерфейс: меню, статистика, сообщения,
-уровни, достижения, сертификат. Содержание уроков (теория и задачи)
-пока на русском — перевод контента отдельная задача.
+уровни, достижения, сертификат. Теория и задачи курса — в ``content/``
+на ru/en/zh (см. ``test_content_i18n``).
 
 ``t(key)`` берёт строку из словаря активного языка; при отсутствии
 ключа используется русский, при отсутствии и там — сам ключ.
@@ -254,9 +254,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_saved": "Язык интерфейса: {name}",
         "language_hint": "Стрелки — выбрать · Enter — применить · Esc — отмена",
         "language_current": "Текущий",
-        "language_content_note": (
-            "Уроки переведены (RU/EN/ZH); часть строк интерфейса ещё уточняется."
-        ),
+        "language_content_note": "Курс и интерфейс: RU / EN / 中文.",
         # Экран достижений
         "achievements_title": "Достижения",
         "achievements_progress": "Открыто {unlocked} из {total}",
@@ -283,7 +281,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "menu_support_item": "♥ Поддержать автора",
         "menu_continue_item": "Продолжить",
         "menu_repetition_path": "Путь повторения",
-        "repetition_path_notify": "Задача из curated-пути разных модулей",
+        "repetition_path_notify": "Задача из пути повторения (разные модули)",
         "lesson_quiz_header": "Проверь себя",
         "lesson_quiz_no_xp": "без XP",
         "lesson_quiz_correct": "Верно!",
@@ -849,9 +847,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_saved": "Interface language: {name}",
         "language_hint": "Arrows — select · Enter — apply · Esc — cancel",
         "language_current": "Current",
-        "language_content_note": (
-            "Lessons are translated (RU/EN/ZH); some interface strings are still being refined."
-        ),
+        "language_content_note": "Course and UI: RU / EN / 中文.",
         "achievements_title": "Achievements",
         "achievements_progress": "Unlocked {unlocked} of {total}",
         "achievement_locked": "not earned yet",
@@ -1268,10 +1264,10 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "「我应该怎么做」的步骤或导师规则——只给学员一个完整连贯的回答。"
         ),
         "ai_error_no_key": (
-            "Выбранному провайдеру нужен API-ключ. Задайте переменную окружения "
-            "MAESTRO7IT_AI_API_KEY или введите команду /key 密钥（设置保存到 "
-            "ai_config.json）。默认的免费提供商无需密钥即可工作 — командой "
-            "/url https://text.pollinations.ai/openai 可以返回默认提供商。"
+            "所选提供商需要 API 密钥。请设置环境变量 MAESTRO7IT_AI_API_KEY，"
+            "或在此输入 /key 密钥 命令（设置将保存到 ai_config.json）。"
+            "默认的免费提供商无需密钥 — 使用 "
+            "/url https://text.pollinations.ai/openai 可恢复默认提供商。"
         ),
         "ai_error_auth": "授权错误 {status}：请检查 MAESTRO7IT_AI_API_KEY。",
         "ai_cmd_help": (
@@ -1408,7 +1404,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "language_saved": "界面语言：{name}",
         "language_hint": "箭头键选择 · Enter 应用 · Esc 取消",
         "language_current": "当前",
-        "language_content_note": "课程已翻译（RU/EN/ZH）；部分界面文案仍在完善中。",
+        "language_content_note": "课程与界面：RU / EN / 中文。",
         "achievements_title": "成就",
         "achievements_progress": "已解锁 {unlocked}/{total}",
         "achievement_locked": "尚未完成",
@@ -1421,7 +1417,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "support_recipient": "收款人",
         "support_bank": "银行",
         "support_account": "账户",
-        "support_bik": "БИК号",
+        "support_bik": "BIC（银行识别码）",
         "support_invoice_note": "付款用途：合同 №5225664399 Dupley Maxim，免增值税",
         "support_links_header": "作者在网络上",
         "support_hint_line": "Esc 返回菜单",

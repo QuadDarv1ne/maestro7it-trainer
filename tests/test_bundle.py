@@ -10,6 +10,8 @@ def test_build_scripts_exist():
     root = Path(__file__).resolve().parents[1]
     assert (root / "scripts" / "build_onefile.ps1").is_file()
     assert (root / "scripts" / "build_onefile.sh").is_file()
+    assert (root / "scripts" / "build_nuitka.ps1").is_file()
+    assert (root / "scripts" / "build_nuitka.sh").is_file()
 
 
 def test_pyinstaller_hidden_import_modules():

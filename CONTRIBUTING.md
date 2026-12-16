@@ -181,8 +181,26 @@ pip install -e ".[bundle,syntax]"
 Ограничения: размер файла больше, чем у чистого PyPI; подсветка
 синтаксиса требует `tree_sitter` внутри бандла; обновления — только
 новой сборкой. В GitHub: Actions → **Bundle (experimental)** →
-Run workflow (артефакт для Windows). **Nuitka** — по желанию позже, в
-отдельной ветке.
+Run workflow (артефакт для Windows).
+
+**Nuitka** (отдельно от PyInstaller, тот же сценарий «классный ПК без
+Python»):
+
+```powershell
+pip install -e ".[nuitka,syntax]"
+.\scripts\build_nuitka.ps1
+# dist\maestro7it-trainer-nuitka.exe
+```
+
+```bash
+pip install -e ".[nuitka,syntax]"
+./scripts/build_nuitka.sh
+# dist/maestro7it-trainer-nuitka
+```
+
+В GitHub: Actions → **Nuitka (experimental)**. Сравнение PyInstaller
+vs Nuitka — по месту (размер, время сборки, совместимость Textual);
+релиз на PyPI по-прежнему через `pip install`.
 
 ## Безопасность
 

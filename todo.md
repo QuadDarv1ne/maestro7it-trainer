@@ -140,9 +140,9 @@
 
 * [x] **Имена в en/zh** — пулы в `names.py`, прогон `--locale en|zh`,
   пост-ремонт в `name_task_repairs.py`; i18n-чекер зелёный.
-* [ ] **Доработка переводов** — точечная сверка UI (по желанию); регрессии
-  (pcinfo в intro l32/l42 — ru/en/zh готово)
-  ловит `test_content_i18n` (эталонные решения en/zh).
+* [x] **Доработка переводов** — UI en/zh: без кириллицы в `i18n` (zh
+  `ai_error_no_key`, `support_bik`), подсказка на экране языка; регрессии —
+  `test_content_i18n` и `test_en_zh_ui_strings_without_cyrillic`.
 * [x] **Скрипт имён** — `redistribute_names.py --locale ru|en|zh|all` и
   `name_task_repairs.py` для хрупких задач (множества, SQL `LIKE`,
   `DELETE … IN`, отчёт l25t3 и т.д.).
@@ -267,7 +267,9 @@
   `quickstart.ps1`: venv, `[full]`, `maestro7it-trainer --next`.
 * [x] **PyInstaller (эксперимент)** — `scripts/build_onefile.ps1` / `.sh`,
   extra `[bundle]`, workflow **Bundle (experimental)** (артефакт Windows).
-  Nuitka — по желанию позже.
+* [x] **Nuitka (эксперимент)** — `scripts/build_nuitka.ps1` / `.sh`,
+  extra `[nuitka]`, workflow **Nuitka (experimental)**; артефакт
+  `maestro7it-trainer-nuitka` (отдельно от PyInstaller).
 * [x] **examples/pcinfo в CI** — job **PC Info examples** (ubuntu),
   `examples/pcinfo/tests/test_parsers.py`.
 

@@ -1,0 +1,29 @@
+# Сборка one-file бинарника (Nuitka). Только вручную — не блокирует релиз.
+name: Nuitka (experimental)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nuitka-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nuitka-windows:
+    name: Nuitka (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Build one-file EXE (Nuitka)
+        shell: pwsh
+        run: ./scripts/build_nuitka.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maestro7it-trainer-windows-nuitka
+          path: dist/maestro7it-trainer-nuitka.exe
+          if-no-files-found: error

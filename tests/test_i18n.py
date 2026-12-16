@@ -97,6 +97,20 @@ def test_all_languages_have_same_keys():
         assert not extra, f"{code}: лишние ключи {sorted(extra)[:10]}"
 
 
+def test_en_zh_ui_strings_without_cyrillic():
+    """Строки интерфейса en/zh не должны содержать кириллицу."""
+    import unicodedata
+
+    from maestro7it_trainer.i18n import _STRINGS
+
+    for lang in ("en", "zh"):
+        for key, value in _STRINGS[lang].items():
+            cyrillic = [
+                ch for ch in value if "CYRILLIC" in unicodedata.name(ch, "")
+            ]
+            assert not cyrillic, f"{lang}/{key}: кириллица в {value[:80]!r}"
+
+
 def test_no_unfilled_placeholders():
     """Строки с {placeholders} корректно форматируются базовыми значениями."""
     samples = {

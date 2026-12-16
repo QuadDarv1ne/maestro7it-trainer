@@ -75,6 +75,10 @@ dev = [
 bundle = [
     "pyinstaller>=6.0",
 ]
+# Отдельно от PyInstaller: scripts/build_nuitka.*
+nuitka = [
+    "nuitka>=2.0",
+]
 
 [project.scripts]
 maestro7it-trainer = "maestro7it_trainer.cli:main"
