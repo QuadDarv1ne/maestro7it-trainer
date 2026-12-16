@@ -184,6 +184,8 @@ class Progress:
     theme_schedule: Optional[str] = None
     #: Имя ученика для сертификата (заполняется флагом --name)
     student_name: Optional[str] = None
+    #: Псевдоним для отчёта класса (без ФИО)
+    student_label: Optional[str] = None
     #: Язык интерфейса: ru / en / zh (см. i18n.py)
     language: str = DEFAULT_LANGUAGE
     #: Дневная цель: сколько задач решать в день (0 — выключено)
@@ -202,6 +204,8 @@ class Progress:
     pypi_check_date: Optional[str] = None
     #: task_id с закладкой (порядок как у ученика)
     bookmarks: List[str] = field(default_factory=list)
+    #: Bell после успешной проверки (или ``M7T_BELL=1``)
+    success_bell: bool = False
 
     @property
     def theme_schedule_times(self) -> Tuple[time, time]:
@@ -296,6 +300,7 @@ class ProgressStore:
                 theme_mode=raw.get("theme_mode") or MODE_MANUAL,
                 theme_schedule=raw.get("theme_schedule"),
                 student_name=raw.get("student_name"),
+                student_label=raw.get("student_label"),
                 language=raw.get("language") or DEFAULT_LANGUAGE,
                 daily_goal=int(raw.get("daily_goal", 0)),
                 time_spent_seconds=spent,
@@ -305,6 +310,7 @@ class ProgressStore:
                 ai_chats=self._load_ai_chats(raw.get("ai_chats", {})),
                 pypi_check_date=raw.get("pypi_check_date"),
                 bookmarks=self._load_bookmarks(raw.get("bookmarks")),
+                success_bell=bool(raw.get("success_bell", False)),
             )
             if repaired:
                 try:
@@ -346,6 +352,7 @@ class ProgressStore:
             "theme_mode": progress.theme_mode,
             "theme_schedule": progress.theme_schedule,
             "student_name": progress.student_name,
+            "student_label": progress.student_label,
             "language": progress.language,
             "daily_goal": progress.daily_goal,
             "time_spent_seconds": progress.time_spent_seconds,
@@ -355,6 +362,7 @@ class ProgressStore:
             "ai_chats": progress.ai_chats,
             "pypi_check_date": progress.pypi_check_date,
             "bookmarks": list(progress.bookmarks),
+            "success_bell": progress.success_bell,
         }
         tmp_path = self.path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -368,6 +376,11 @@ class ProgressStore:
             os.remove(self.path)
         except OSError:
             pass
+
+    def set_success_bell(self, enabled: bool) -> None:
+        progress = self.load()
+        progress.success_bell = bool(enabled)
+        self.save(progress)
 
     def is_bookmarked(self, task_id: str) -> bool:
         return task_id in self.load().bookmarks
@@ -424,6 +437,7 @@ class ProgressStore:
                 "theme_mode": progress.theme_mode,
                 "theme_schedule": progress.theme_schedule,
                 "student_name": progress.student_name,
+            "student_label": progress.student_label,
                 "language": progress.language,
                 "daily_goal": progress.daily_goal,
                 "time_spent_seconds": progress.time_spent_seconds,
@@ -432,6 +446,7 @@ class ProgressStore:
                 "reviews": progress.reviews,
                 "ai_chats": progress.ai_chats,
                 "bookmarks": list(progress.bookmarks),
+                "success_bell": progress.success_bell,
             },
         }
         with open(destination, "w", encoding="utf-8") as fh:
@@ -468,6 +483,7 @@ class ProgressStore:
             theme_mode=data.get("theme_mode") or MODE_MANUAL,
             theme_schedule=data.get("theme_schedule"),
             student_name=data.get("student_name"),
+            student_label=data.get("student_label"),
             language=data.get("language") or DEFAULT_LANGUAGE,
             daily_goal=int(data.get("daily_goal", 0)),
             time_spent_seconds=int(data.get("time_spent_seconds", 0)),
@@ -476,6 +492,7 @@ class ProgressStore:
             reviews=dict(data.get("reviews", {})),
             ai_chats=self._load_ai_chats(data.get("ai_chats", {})),
             bookmarks=self._load_bookmarks(data.get("bookmarks")),
+            success_bell=bool(data.get("success_bell", False)),
         )
         if merge:
             current = self.load()
@@ -488,6 +505,8 @@ class ProgressStore:
             # Имя ученика: приоритет у явно указанного в текущем прогрессе
             if imported.student_name and not current.student_name:
                 current.student_name = imported.student_name
+            if imported.student_label and not current.student_label:
+                current.student_label = imported.student_label
             # Язык интерфейса: переносим, если текущий не задан явно
             if imported.language in LANGUAGES and current.language == DEFAULT_LANGUAGE:
                 current.language = imported.language
@@ -510,6 +529,7 @@ class ProgressStore:
             for task_id in imported.bookmarks:
                 if task_id not in current.bookmarks:
                     current.bookmarks.append(task_id)
+            current.success_bell = current.success_bell or imported.success_bell
             # Даты: берём самые ранние (начало занятий) и поздние (активность)
             if current.first_run_date and imported.first_run_date:
                 current.first_run_date = min(current.first_run_date, imported.first_run_date)

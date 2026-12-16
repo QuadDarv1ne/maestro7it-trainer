@@ -31,8 +31,10 @@ from .editor import EditorContextMenu, TextContextMenu
 from .extra_screens import (
     AchievementsScreen,
     BookmarksScreen,
+    CheatSheetScreen,
     CourseSearchScreen,
     HelpScreen,
+    LibraryReferenceScreen,
     LanguageScreen,
     SupportScreen,
 )
@@ -85,6 +87,7 @@ class MainMenuScreen(Screen):
         Binding("ctrl+?", "help", "binding_help", id="binding_help"),
         Binding("ctrl+f", "search", "binding_search", id="binding_search"),
         Binding("ctrl+b", "bookmarks", "binding_bookmarks", id="binding_bookmarks"),
+        Binding("ctrl+k", "cheatsheet", "binding_cheatsheet", id="binding_cheatsheet"),
     ]
 
     DEFAULT_CSS = """
@@ -242,6 +245,8 @@ class MainMenuScreen(Screen):
             if done >= daily_goal:
                 line = f"[green]{line} ✓[/]"
             right.insert(1, f"[b]{t('daily_goal_label')}[/]        {line}")
+        if getattr(self.app, "exam_mode", False):
+            right.insert(0, f"[yellow bold]{t('exam_mode_active')}[/]")
         self.query_one("#stats_right", Static).update("\n".join(right))
 
     def _activity_heatmap(self, stats: dict) -> str:
@@ -321,6 +326,18 @@ class MainMenuScreen(Screen):
         bookmarks_item.is_bookmarks = True  # type: ignore[attr-defined]
         lesson_list.append(bookmarks_item)
 
+        exam_on = getattr(self.app, "exam_mode", False)
+        exam_label = t("menu_exam_off") if exam_on else t("menu_exam_on")
+        if exam_on:
+            exam_label = f"[yellow]{exam_label}[/]"
+        exam_item = ListItem(Static(exam_label, markup=True))
+        exam_item.is_exam_toggle = True  # type: ignore[attr-defined]
+        lesson_list.append(exam_item)
+
+        libref_item = ListItem(Static(t("menu_libraries_item"), markup=True))
+        libref_item.is_libraries = True  # type: ignore[attr-defined]
+        lesson_list.append(libref_item)
+
         # Пункт "Поддержать автора" в конце списка уроков
         support_item = ListItem(Static(t("menu_support_item"), markup=True))
         support_item.is_support = True  # type: ignore[attr-defined]
@@ -335,6 +352,12 @@ class MainMenuScreen(Screen):
         item = event.item
         if getattr(item, "is_bookmarks", False):
             self.action_bookmarks()
+            return
+        if getattr(item, "is_exam_toggle", False):
+            self.action_toggle_exam()
+            return
+        if getattr(item, "is_libraries", False):
+            self.action_libraries()
             return
         if getattr(item, "is_support", False):
             self.app.push_screen(SupportScreen(self.store))
@@ -399,10 +422,29 @@ class MainMenuScreen(Screen):
     def action_bookmarks(self) -> None:
         self.app.push_screen(BookmarksScreen(self.store))
 
+    def action_cheatsheet(self) -> None:
+        self.app.push_screen(CheatSheetScreen())
+
+    def action_libraries(self) -> None:
+        self.app.push_screen(LibraryReferenceScreen())
+
+    def action_toggle_exam(self) -> None:
+        app = self.app
+        if hasattr(app, "toggle_exam_mode"):
+            enabled = app.toggle_exam_mode()
+            if enabled:
+                self.app.notify(t("exam_mode_enabled"), title=t("exam_mode_title"), severity="warning")
+            else:
+                self.app.notify(t("exam_mode_disabled"), title=t("exam_mode_title"), severity="information")
+            self.refresh_all()
+
     def action_support(self) -> None:
         self.app.push_screen(SupportScreen(self.store))
 
     def action_ai_chat(self) -> None:
+        if getattr(self.app, "exam_mode", False):
+            self.app.notify(t("exam_mode_blocked"), title=t("exam_mode_title"), severity="warning")
+            return
         self.app.push_screen(AIChatScreen(self.store))
 
     def action_quit(self) -> None:
@@ -445,6 +487,7 @@ class CoachApp(App):
         no_color: bool = False,
         language: Optional[str] = None,
         no_update_check: bool = False,
+        exam_mode: bool = False,
     ) -> None:
         # NO_COLOR управляет монохромом Textual. Тренажёр — цветное
         # приложение, поэтому по умолчанию переменную убираем из окружения
@@ -461,6 +504,12 @@ class CoachApp(App):
         self._requested_schedule = theme_schedule
         self._requested_language = language
         self._no_update_check = no_update_check
+        self.exam_mode = exam_mode
+
+    def toggle_exam_mode(self) -> bool:
+        """Вкл./выкл. режим экзамена на время сессии."""
+        self.exam_mode = not self.exam_mode
+        return self.exam_mode
 
     async def on_context_menu_requested(self, event: ContextMenuRequested) -> None:
         """Открыть общее контекстное меню по запросу текстового поля."""
@@ -639,6 +688,7 @@ def run_app(
     no_color: bool = False,
     language: Optional[str] = None,
     no_update_check: bool = False,
+    exam_mode: bool = False,
 ) -> None:
     """Запустить тренажёр в интерактивном режиме."""
     CoachApp(
@@ -649,4 +699,5 @@ def run_app(
         no_color=no_color,
         language=language,
         no_update_check=no_update_check,
+        exam_mode=exam_mode,
     ).run()

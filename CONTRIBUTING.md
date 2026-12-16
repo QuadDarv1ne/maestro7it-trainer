@@ -127,6 +127,14 @@ git push origin main --tags
 4. Публикация на PyPI с **Trusted Publishing** (OIDC) и attestations PyPI.
 5. Прикрепление `dist/*` к **GitHub Release**.
 
+Чеклист после релиза:
+
+1. `CHANGELOG.md` — запись для версии (дата, заметные изменения).
+2. `README.md` / `README.en.md` — версия в шапке, при необходимости цифры курса.
+3. `pyproject.toml` description — согласован с числом уроков/задач.
+4. Тег на GitHub и статус workflow **release** / PyPI (пакет доступен).
+5. При изменении интерфейса — ключи `i18n` ru/en/zh и справка **Ctrl+?**.
+
 Проверка provenance (после релиза):
 
 ```bash

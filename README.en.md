@@ -145,6 +145,11 @@ maestro7it-trainer --certificate cert.html --name "Name"   # printable HTML cert
 maestro7it-trainer --class-report ./exports   # class summary from progress.json files
 maestro7it-trainer --no-color   # monochrome mode (NO_COLOR is ignored by default)
 maestro7it-trainer --no-update-check   # skip PyPI update check on TUI startup
+maestro7it-trainer --exam        # exam mode (no hints or AI)
+maestro7it-trainer --success-bell   # bell on successful check
+maestro7it-trainer --libraries      # library reference in the terminal
+maestro7it-trainer --libraries-export libref.md
+maestro7it-trainer --export p.json --student-label Ann
 maestro7it-trainer --version   # version
 ```
 
@@ -167,6 +172,8 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `F1` / `Ctrl+?` | keyboard help |
 | `Ctrl+F` | search the course (title, task id, theory) |
 | `Ctrl+B` | bookmarks menu / toggle bookmark on a task |
+| `Ctrl+K` | Python cheat sheet |
+| `Shift+Ctrl+S` | save task code to `exports/<id>.py` |
 | `Ctrl+T` | pick color theme |
 | `Ctrl+A` | achievements; in a text field — select all text |
 | `Shift+Ctrl+A` | select the text block under the mouse cursor |
@@ -391,7 +398,8 @@ Selectel — your own URL and key.
 Without environment variables the settings can be made right in the chat via
 slash commands: `/key KEY`, `/url URL`, `/model MODEL`, `/status` — settings
 are saved to the `ai_config.json` file in the trainer data directory
-(environment variables take priority over the file).
+(environment variables take priority over the file). Optional
+`"fallback_urls": ["https://…"]` tries another endpoint after 429/5xx.
 
 ## PC Info script examples
 

@@ -36,6 +36,7 @@ class OptionalPackage:
 OPTIONAL_PACKAGES: tuple[OptionalPackage, ...] = (
     OptionalPackage("psutil", "maestro7it-trainer[monitoring]"),
     OptionalPackage("pynvml", "maestro7it-trainer[gpu]"),
+    OptionalPackage("tree_sitter", "maestro7it-trainer[syntax]"),
 )
 
 

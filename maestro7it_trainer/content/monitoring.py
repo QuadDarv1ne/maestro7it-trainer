@@ -42,6 +42,8 @@ LESSONS_42 = [
             "Если при `import` появится `ModuleNotFoundError`, тренажёр\n"
             "подскажет команду `pip install` для **этого** Python.\n"
             "Список пакетов в терминале: `maestro7it-trainer --packages`.\n\n"
+            "**Примеры pcinfo:** `examples/pcinfo/sysinfo.py` и `netinfo.py` —\n"
+            "отчёты о системе и сети на stdlib (без pip).\n\n"
             'Установка: `pip install "maestro7it-trainer[monitoring]"` — psutil;\n'
             '`pip install "maestro7it-trainer[gpu]"` — видеокарта NVIDIA (pynvml).\n\n'
             "Для **проверки** задач библиотеки не обязательны: ответ считается\n"

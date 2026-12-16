@@ -162,6 +162,11 @@ maestro7it-trainer --certificate cert.html --name "Имя"   # HTML-сертиф
 maestro7it-trainer --class-report ./exports   # сводка по progress.json класса
 maestro7it-trainer --no-color   # монохромный режим (NO_COLOR игнорируется по умолчанию)
 maestro7it-trainer --no-update-check   # не проверять PyPI при запуске TUI
+maestro7it-trainer --exam        # режим экзамена (без подсказок и ИИ)
+maestro7it-trainer --success-bell   # включить bell после успешной проверки
+maestro7it-trainer --libraries      # справочник библиотек в терминале
+maestro7it-trainer --libraries-export libref.md   # сохранить справочник
+maestro7it-trainer --export p.json --student-label Аня   # псевдоним для класса
 maestro7it-trainer --version   # версия
 ```
 
@@ -184,6 +189,8 @@ maestro7it-trainer --version   # версия
 | `F1` / `Ctrl+?` | справка по клавишам |
 | `Ctrl+F` | поиск по курсу (название, id задачи, теория) |
 | `Ctrl+B` | закладки в меню / на задаче — вкл. и выкл. закладку |
+| `Ctrl+K` | шпаргалка Python |
+| `Shift+Ctrl+S` | сохранить код задачи в `exports/<id>.py` |
 | `Ctrl+T` | выбор темы оформления |
 | `Ctrl+A` | достижения; в поле ввода — выделить весь текст |
 | `Shift+Ctrl+A` | выделить текстовый блок под курсором мыши |
@@ -412,7 +419,9 @@ OpenAI-совместимого сервера (часто `http://127.0.0.1:123
 Без переменных окружения параметры можно задать прямо в чате
 слэш-командами: `/key КЛЮЧ`, `/url АДРЕС`, `/model МОДЕЛЬ`, `/status` —
 настройки сохраняются в файл `ai_config.json` в каталоге данных
-тренажёра (переменные окружения имеют приоритет над файлом).
+тренажёра (переменные окружения имеют приоритет над файлом). В файле можно
+указать запасные провайдеры: `"fallback_urls": ["https://api.groq.com/openai/v1"]`
+(при 429/5xx чат переключится автоматически).
 
 ## Примеры скриптов PC Info
 

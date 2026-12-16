@@ -32,7 +32,9 @@ LESSONS_32_34 = [
             "адрес хоста можно через `socket.gethostbyname(host)`, а имя\n"
             "своей машины — `socket.gethostname()`.\n\n"
             "В задачах этого урока реальная сеть не нужна: сокеты\n"
-            "проверяются на адресах localhost и разбором строк."
+            "проверяются на адресах localhost и разбором строк.\n\n"
+            "**Пример в репозитории:** `examples/pcinfo/netinfo.py` — сетевые\n"
+            "интерфейсы (`python examples/pcinfo/netinfo.py --offline`)."
         ),
         "tasks": [
             {

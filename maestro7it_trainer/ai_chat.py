@@ -30,8 +30,8 @@ import os
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
-from typing import Callable, ClassVar, List, Tuple
+from dataclasses import dataclass, field
+from typing import Callable, ClassVar, List, Optional, Tuple
 
 from rich.syntax import Syntax
 from rich.text import Text
@@ -66,6 +66,10 @@ class RateLimitError(RuntimeError):
     def __init__(self, message: str, retry_after: float) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+
+
+class RetryableProviderError(RuntimeError):
+    """Временная ошибка провайдера — можно попробовать fallback URL."""
 
 
 def _parse_retry_after(detail: str, error: urllib.error.HTTPError | None) -> float | None:
@@ -125,6 +129,10 @@ def save_config_file(config: AIConfig, path: str | None = None) -> str:
         data["api_key"] = config.api_key
     elif not existing.get("api_key"):
         data.pop("api_key", None)
+    if config.fallback_urls:
+        data["fallback_urls"] = list(config.fallback_urls)
+    elif not existing.get("fallback_urls"):
+        data.pop("fallback_urls", None)
     from .progress import ensure_private_dir, secure_file_permissions
 
     parent = os.path.dirname(path)
@@ -159,6 +167,27 @@ class AIConfig:
     base_url: str = DEFAULT_BASE_URL
     api_key: str = ""
     model: str = DEFAULT_MODEL
+    #: Запасные OpenAI-совместимые base_url (тот же ключ и модель).
+    fallback_urls: List[str] = field(default_factory=list)
+
+    def endpoint_configs(self) -> List[AIConfig]:
+        """Основной провайдер и fallback_urls по порядку."""
+        configs = [self]
+        seen = {self.base_url.rstrip("/")}
+        for url in self.fallback_urls:
+            clean = url.strip().rstrip("/")
+            if not clean or clean in seen:
+                continue
+            seen.add(clean)
+            configs.append(
+                AIConfig(
+                    base_url=clean,
+                    api_key=self.api_key,
+                    model=self.model,
+                    fallback_urls=[],
+                )
+            )
+        return configs
 
     @classmethod
     def from_env(cls, prefix: str = "MAESTRO7IT_AI") -> AIConfig:
@@ -181,6 +210,13 @@ class AIConfig:
             self.base_url = raw["base_url"].strip().rstrip("/") or DEFAULT_BASE_URL
         if self.model == DEFAULT_MODEL and isinstance(raw.get("model"), str):
             self.model = raw["model"].strip() or DEFAULT_MODEL
+        fb = raw.get("fallback_urls")
+        if isinstance(fb, list) and not self.fallback_urls:
+            self.fallback_urls = [
+                str(item).strip().rstrip("/")
+                for item in fb
+                if isinstance(item, str) and str(item).strip()
+            ]
 
     def is_configured(self) -> bool:
         """Чат доступен: ключ не нужен для дефолтного провайдера.
@@ -204,11 +240,34 @@ def chat_complete(
 ) -> str:
     """Отправить запрос в чат-комплеш и вернуть текст ответа.
 
-    Поднимает ``RuntimeError`` с понятным сообщением при ошибке сети,
-    авторизации или формате ответа.
+    При ``fallback_urls`` в конфиге пробует следующий URL после
+    лимита или 5xx/429. Поднимает ``RuntimeError`` при окончательной ошибке.
     """
     if not config.is_configured():
         raise RuntimeError(t("ai_error_no_key"))
+    last_error: Optional[BaseException] = None
+    for endpoint in config.endpoint_configs():
+        try:
+            return _chat_complete_once(endpoint, messages, timeout=timeout, on_chunk=on_chunk)
+        except (RateLimitError, RetryableProviderError, urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+            continue
+    if isinstance(last_error, RateLimitError):
+        raise last_error
+    if isinstance(last_error, BaseException):
+        if isinstance(last_error, (urllib.error.URLError, TimeoutError, OSError)):
+            raise RuntimeError(t("ai_error_network", error=str(last_error))) from last_error
+        raise last_error
+    raise RuntimeError(t("ai_error_no_key"))
+
+
+def _chat_complete_once(
+    config: AIConfig,
+    messages: List[ChatMessage],
+    timeout: int = REQUEST_TIMEOUT,
+    on_chunk: Callable[[str], None] | None = None,
+) -> str:
+    """Один запрос к конкретному base_url."""
     payload = {
         "model": config.model,
         "messages": [{"role": m.role, "content": m.content} for m in messages],
@@ -268,9 +327,13 @@ def chat_complete(
             raise RateLimitError(
                 t("ai_error_rate_limit", seconds=math.ceil(retry)), retry
             ) from error
+        if error.code == 429 or error.code >= 500:
+            raise RetryableProviderError(
+                t("ai_error_http", status=error.code, detail=detail)
+            ) from error
         raise RuntimeError(t("ai_error_http", status=error.code, detail=detail)) from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise RuntimeError(t("ai_error_network", error=str(error))) from error
+        raise error
 
     try:
         data = json.loads(body)
@@ -295,7 +358,10 @@ def build_task_context(title: str, statement: str, code: str) -> str:
 
 def build_failure_context(title: str, statement: str, code: str, failure: str) -> str:
     """Собрать контекст провала проверки: задача + код + результаты тестов."""
-    return t("ai_failure_message", title=title, statement=statement, code=code, failure=failure)
+    from .traceback_short import shorten_trace_text
+
+    compact = shorten_trace_text(failure)
+    return t("ai_failure_message", title=title, statement=statement, code=code, failure=compact)
 
 
 def _split_code_fences(text: str) -> List[Tuple[bool, str, str]]:

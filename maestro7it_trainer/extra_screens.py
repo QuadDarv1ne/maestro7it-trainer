@@ -33,7 +33,9 @@ from .i18n import (
     t,
 )
 from .progress import ProgressStore
-from .ui_widgets import M7TFooter, NonWrappingListView, escape_markup
+from .library_reference import reference_markdown
+from .python_cheatsheet import cheatsheet_markdown
+from .ui_widgets import CopyableMarkdown, M7TFooter, NonWrappingListView, escape_markup
 
 # -------------------------------------------------------------------
 # QR-код СБП (мерчант Т-Банка, ссылка tbank-online.com): матрица
@@ -369,6 +371,8 @@ class HelpScreen(Screen):
             f"  [b]Ctrl+F[/]  {escape_markup(t('binding_search'))}\n"
             f"  [b]Ctrl+B[/]  {escape_markup(t('binding_bookmarks'))} / "
             f"{escape_markup(t('binding_toggle_bookmark'))}\n"
+            f"  [b]Ctrl+K[/]  {escape_markup(t('binding_cheatsheet'))}\n"
+            f"  [b]Shift+Ctrl+S[/]  {escape_markup(t('binding_export_code'))}\n"
             f"  [b]Ctrl+G[/]  {escape_markup(t_ai_chat)} ({escape_markup(t_ask_mentor)})\n"
             f"  [b]Ctrl+T[/]  {escape_markup(t_themes)}\n"
             f"  [b]Ctrl+L[/]  {escape_markup(t_language)}\n"
@@ -502,6 +506,96 @@ class CourseSearchScreen(Screen):
             return
         self.app.pop_screen()
         _open_search_hit(self.app, self.store, hit)
+
+    def action_cancel(self) -> None:
+        self.app.pop_screen()
+
+
+class LibraryReferenceScreen(Screen):
+    """Справочник библиотек: stdlib и популярные pip-пакеты."""
+
+    BINDINGS: ClassVar[list] = [
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
+    ]
+
+    DEFAULT_CSS = """
+    #libref_header {
+        height: auto;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
+    }
+    #libref_body {
+        height: 1fr;
+        margin: 0 1;
+        border: round $accent;
+        background: $surface;
+        padding: 0 2;
+    }
+    """
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with Vertical():
+            yield Static(id="libref_header")
+            yield CopyableMarkdown("", id="libref_body")
+        yield M7TFooter()
+
+    def on_mount(self) -> None:
+        self.sub_title = t("libref_title")
+        apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
+        self.query_one("#libref_header", Static).update(f"[b]{t('libref_title')}[/]")
+        self.query_one("#libref_body", CopyableMarkdown).update(reference_markdown())
+
+    def on_screen_resume(self) -> None:
+        self.query_one("#libref_body", CopyableMarkdown).update(reference_markdown())
+
+    def action_cancel(self) -> None:
+        self.app.pop_screen()
+
+
+class CheatSheetScreen(Screen):
+    """Краткая шпаргалка по синтаксису Python."""
+
+    BINDINGS: ClassVar[list] = [
+        Binding("escape", "cancel", "binding_cancel", id="binding_cancel"),
+    ]
+
+    DEFAULT_CSS = """
+    #cheat_header {
+        height: auto;
+        padding: 1 2;
+        margin: 1 1 0 1;
+        border: round $primary;
+        background: $panel;
+    }
+    #cheat_body {
+        height: 1fr;
+        margin: 0 1;
+        border: round $accent;
+        background: $surface;
+        padding: 0 2;
+    }
+    """
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with Vertical():
+            yield Static(id="cheat_header")
+            yield CopyableMarkdown("", id="cheat_body")
+        yield M7TFooter()
+
+    def on_mount(self) -> None:
+        self.sub_title = t("cheatsheet_title")
+        apply_binding_translations(self)
+        apply_app_binding_translations(self.app)
+        self.query_one("#cheat_header", Static).update(f"[b]{t('cheatsheet_title')}[/]")
+        self.query_one("#cheat_body", CopyableMarkdown).update(cheatsheet_markdown())
+
+    def on_screen_resume(self) -> None:
+        self.query_one("#cheat_body", CopyableMarkdown).update(cheatsheet_markdown())
 
     def action_cancel(self) -> None:
         self.app.pop_screen()

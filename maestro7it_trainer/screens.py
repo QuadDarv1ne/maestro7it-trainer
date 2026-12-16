@@ -46,13 +46,16 @@ from .content.localized import (
 )
 from .difficulty import difficulty_stars
 from .editor import CompletionEditor
+from .code_export import export_task_code
 from .extra_screens import (
     AchievementsScreen,
     BookmarksScreen,
+    CheatSheetScreen,
     CourseSearchScreen,
     HelpScreen,
     LanguageScreen,
 )
+from .session_prefs import success_bell_enabled
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
 from .progress import ProgressStore
 from .theme_screen import ThemeScreen
@@ -140,6 +143,7 @@ class LessonScreen(Screen):
         Binding("f1", "help", "binding_help", id="binding_help"),
         Binding("ctrl+f", "search", "binding_search", id="binding_search"),
         Binding("ctrl+b", "bookmarks", "binding_bookmarks", id="binding_bookmarks"),
+        Binding("ctrl+k", "cheatsheet", "binding_cheatsheet", id="binding_cheatsheet"),
     ]
 
     DEFAULT_CSS = """
@@ -242,6 +246,9 @@ class LessonScreen(Screen):
     def action_bookmarks(self) -> None:
         self.app.push_screen(BookmarksScreen(self.store))
 
+    def action_cheatsheet(self) -> None:
+        self.app.push_screen(CheatSheetScreen())
+
 
 class TaskScreen(Screen):
     """Экран задачи: условие, редактор кода, запуск и проверка."""
@@ -262,6 +269,13 @@ class TaskScreen(Screen):
         Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
         Binding("ctrl+f", "search", "binding_search", id="binding_search"),
         Binding("ctrl+b", "toggle_bookmark", "binding_toggle_bookmark", id="binding_toggle_bookmark"),
+        Binding("ctrl+k", "cheatsheet", "binding_cheatsheet", id="binding_cheatsheet"),
+        Binding(
+            "ctrl+shift+s",
+            "export_code",
+            "binding_export_code",
+            id="binding_export_code",
+        ),
     ]
 
     DEFAULT_CSS = """
@@ -490,12 +504,20 @@ class TaskScreen(Screen):
             return f"  [yellow]· {t('draft_unsaved')}[/]"
         return f"  [cyan]· {t('draft_in_progress')}[/]"
 
+    def _exam_active(self) -> bool:
+        return bool(getattr(self.app, "exam_mode", False))
+
     def _update_buttons(self) -> None:
         """Обновить доступность кнопки "Далее"."""
         previous_button = self.query_one("#btn_previous", Button)
         previous_button.disabled = self.task_index <= 0
         next_button = self.query_one("#btn_next", Button)
         next_button.disabled = self.task_index + 1 >= len(self.lesson["tasks"])
+        try:
+            hint_button = self.query_one("#btn_hint", Button)
+            hint_button.disabled = self._exam_active()
+        except NoMatches:
+            pass
         self._update_explain_button()
 
     def _update_explain_button(self) -> None:
@@ -504,7 +526,7 @@ class TaskScreen(Screen):
             button = self.query_one("#btn_explain", Button)
         except NoMatches:
             return
-        button.disabled = self.last_failure is None
+        button.disabled = self.last_failure is None or self._exam_active()
 
     # ------------------------------------------------------------- действия
     def _normalize_editor_text(self, editor: TextArea, desired: str) -> None:
@@ -616,6 +638,32 @@ class TaskScreen(Screen):
     def action_search(self) -> None:
         self.app.push_screen(CourseSearchScreen(self.store))
 
+    def action_cheatsheet(self) -> None:
+        self.app.push_screen(CheatSheetScreen())
+
+    def action_export_code(self) -> None:
+        editor = self.query_one("#code", TextArea)
+        task_id = self.current_task["id"]
+        try:
+            path = export_task_code(
+                task_id,
+                editor.text,
+                title=task_title(self.current_task),
+            )
+        except OSError as exc:
+            self.app.notify(
+                t("export_code_failed", error=str(exc)),
+                title=t("export_code_title"),
+                severity="error",
+            )
+            return
+        self.app.notify(
+            t("export_code_saved", path=str(path)),
+            title=t("export_code_title"),
+            severity="information",
+            timeout=8,
+        )
+
     def action_toggle_bookmark(self) -> None:
         task_id = self.current_task["id"]
         try:
@@ -666,6 +714,13 @@ class TaskScreen(Screen):
 
     def action_hint(self) -> None:
         """Показать подсказку к задаче (не влияет на XP и попытки)."""
+        if self._exam_active():
+            self.app.notify(
+                t("exam_mode_blocked"),
+                title=t("exam_mode_title"),
+                severity="warning",
+            )
+            return
         output = self.query_one("#output", RichLog)
         text = hint_text(self.current_task["id"])
         if text:
@@ -676,6 +731,13 @@ class TaskScreen(Screen):
 
     def action_ask_mentor(self) -> None:
         """Открыть чат с наставником с контекстом текущей задачи и кода."""
+        if self._exam_active():
+            self.app.notify(
+                t("exam_mode_blocked"),
+                title=t("exam_mode_title"),
+                severity="warning",
+            )
+            return
         editor = self.query_one("#code", TextArea)
         code = editor.text
         statement = task_statement(self.current_task)
@@ -691,6 +753,13 @@ class TaskScreen(Screen):
 
     def action_explain_error(self) -> None:
         """Открыть чат с наставником с контекстом ошибки проверки."""
+        if self._exam_active():
+            self.app.notify(
+                t("exam_mode_blocked"),
+                title=t("exam_mode_title"),
+                severity="warning",
+            )
+            return
         assert self.last_failure is not None
         editor = self.query_one("#code", TextArea)
         code = editor.text
@@ -915,6 +984,8 @@ class TaskScreen(Screen):
                     title=t("task_solved_title"),
                     severity="information",
                 )
+                if success_bell_enabled(self.store):
+                    self.app.bell()
                 for achievement in outcome.get("new_achievements", []):  # type: ignore[attr-defined]
                     self.app.notify(
                         f"{achievement['icon']} {achievement_description(achievement)}",

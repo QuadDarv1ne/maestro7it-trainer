@@ -7,6 +7,7 @@ import asyncio
 import io
 import json
 import os
+import urllib.error
 import sys
 import tempfile
 from pathlib import Path
@@ -155,6 +156,39 @@ def test_chat_complete_parses_reply(monkeypatch):
     assert captured["payload"]["messages"][0]["content"] == "вопрос"
     headers = {k.lower(): v for k, v in captured["headers"].items()}
     assert headers["authorization"] == "Bearer k"
+
+
+def test_chat_complete_fallback_on_503(monkeypatch):
+    config = AIConfig(
+        base_url="https://primary/v1",
+        api_key="k",
+        model="m",
+        fallback_urls=["https://backup/v1"],
+    )
+    calls: list[str] = []
+
+    def fake_urlopen(request, timeout):
+        calls.append(request.full_url)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(
+                request.full_url,
+                503,
+                "bad",
+                None,
+                io.BytesIO(b""),
+            )
+        return _response({"choices": [{"message": {"content": "backup ok"}}]})
+
+    with patch("maestro7it_trainer.ai_chat.urllib.request.urlopen", fake_urlopen):
+        reply = chat_complete(config, [ChatMessage(role="user", content="q")], timeout=5)
+    assert reply == "backup ok"
+    assert len(calls) == 2
+
+
+def test_build_failure_context_trims_long_trace():
+    failure = "\n".join(f"line {index}" for index in range(40))
+    text = build_failure_context("T", "S", "print()", failure)
+    assert "omitted" in text
 
 
 def test_chat_complete_no_key_is_error():

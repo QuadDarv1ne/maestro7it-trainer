@@ -263,7 +263,7 @@ def _print_class_report(directory: str) -> int:
         stats = store.stats()
         drafts = count_open_drafts(progress)
         pending = len(tasks_in_progress(progress))
-        label = progress.student_name or path.name
+        label = progress.student_label or progress.student_name or path.stem
         print(
             t(
                 "cli_class_report_row",
@@ -444,6 +444,33 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=t("cli_help_no_update_check"),
     )
+    parser.add_argument(
+        "--exam",
+        action="store_true",
+        help=t("cli_help_exam"),
+    )
+    parser.add_argument(
+        "--success-bell",
+        action="store_true",
+        help=t("cli_help_success_bell"),
+    )
+    parser.add_argument(
+        "--libraries",
+        action="store_true",
+        help=t("cli_help_libraries"),
+    )
+    parser.add_argument(
+        "--libraries-export",
+        nargs="?",
+        const="-",
+        metavar=t("cli_help_metavar_file"),
+        help=t("cli_help_libraries_export"),
+    )
+    parser.add_argument(
+        "--student-label",
+        metavar=t("cli_help_metavar_name"),
+        help=t("cli_help_student_label"),
+    )
     return parser
 
 
@@ -526,7 +553,40 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(t("cli_reset_cancelled"))
             return 0
 
+        if args.libraries:
+            from .library_reference import reference_markdown
+
+            print(reference_markdown())
+            return 0
+
+        if args.libraries_export is not None:
+            from .library_reference import reference_html, reference_markdown
+
+            target = args.libraries_export
+            if target == "-":
+                print(reference_markdown())
+                return 0
+            text = (
+                reference_html()
+                if target.lower().endswith(".html")
+                else reference_markdown()
+            )
+            try:
+                Path(target).write_text(text, encoding="utf-8")
+            except OSError as exc:
+                print(t("cli_libraries_export_failed", path=target, error=exc), file=sys.stderr)
+                return 2
+            print(t("cli_libraries_exported", path=target))
+            return 0
+
         if args.export:
+            if args.student_label:
+                progress = store.load()
+                progress.student_label = args.student_label.strip()
+                try:
+                    store.save(progress)
+                except OSError:
+                    pass
             path = store.export_progress(args.export)
             stats = store.stats()
             print(t("cli_progress_saved", path=path))
@@ -613,6 +673,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             except OSError:
                 pass
 
+        if args.success_bell:
+            try:
+                store.set_success_bell(True)
+            except OSError:
+                pass
+
         from .terminal_env import interactive_terminal_issue
 
         term_issue = interactive_terminal_issue()
@@ -637,6 +703,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 no_color=args.no_color,
                 language=args.language,
                 no_update_check=args.no_update_check,
+                exam_mode=args.exam,
             )
         except KeyboardInterrupt:
             print(f"\n{t('cli_goodbye')}")
