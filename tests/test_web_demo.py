@@ -26,6 +26,17 @@ def test_intro_to_html_code_fence():
 def test_web_demo_pages_exist():
     root = Path(__file__).resolve().parents[1]
     demo = root / "web_demo"
-    for name in ("index.html", "l01.html", "l02.html", "style.css"):
+    for name in ("index.html", "l01.html", "l02.html", "l03.html", "style.css"):
         assert (demo / name).is_file(), name
     assert "maestro7it-trainer" in (demo / "index.html").read_text(encoding="utf-8")
+    en_index = demo / "en" / "index.html"
+    if en_index.is_file():
+        assert "Sample lessons" in en_index.read_text(encoding="utf-8")
+
+
+def test_build_web_demo_all_locales(tmp_path, monkeypatch):
+    mod = _build_module()
+    monkeypatch.setattr(mod, "OUT_DIR", tmp_path / "web_demo")
+    mod.build(locales=("ru", "en"))
+    assert (mod.OUT_DIR / "l03.html").is_file()
+    assert (mod.OUT_DIR / "en" / "l01.html").is_file()

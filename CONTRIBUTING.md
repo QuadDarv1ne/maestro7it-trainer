@@ -43,6 +43,18 @@ Windows — Job Object в ``win_process_limit.py`` (наследуется до�
 На Windows пути с пробелами и длинные каталоги иногда мешают venv —
 удобнее клонировать в короткий путь, например `D:\GitHub\maestro7it-trainer`.
 
+TUI требует **Textual 8.x** (см. `pyproject.toml`). Если при запуске
+ошибка ``No module named 'textual.selection'``, установлена устаревшая
+версия Textual (часто после жёсткого пина ``<2``). Переустановите из исходников:
+
+```powershell
+pip install -U -e ".[full,syntax]"
+python -m maestro7it_trainer --version
+```
+
+Запускайте тренажёр в **Windows Terminal** (или другом полноценном
+терминале), не в оболочке без TUI.
+
 На Linux/macOS системная тема (`theme_mode.detect_system_theme`) опирается
 на `gsettings` / `kreadconfig*` / `defaults`; без них тренажёр всё равно
 стартует, но по умолчанию считает тему тёмной. Проверка: `pytest tests/test_theme_mode.py`.
@@ -153,11 +165,11 @@ pip install maestro7it-trainer
 
 ## Веб-витрина (read-only)
 
-Каталог `web_demo/` — статические HTML со theory l01–l02 для сайта школы.
+Каталог `web_demo/` — статические HTML с теорией l01–l03 (ru и `en/`) для сайта школы.
 Пересборка из актуального контента:
 
 ```bash
-python scripts/build_web_demo.py
+python scripts/build_web_demo.py --locale all
 ```
 
 ## Сборка в один файл (эксперимент)

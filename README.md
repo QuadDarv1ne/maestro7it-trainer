@@ -548,7 +548,7 @@ maestro7it-trainer/
 ├── pyproject.toml              # метаданные пакета
 ├── examples/pcinfo/            # учебные sysinfo.py и netinfo.py (stdlib)
 ├── scripts/                    # quickstart, build_onefile, build_web_demo
-├── web_demo/                   # read-only витрина уроков l01–l02 (HTML)
+├── web_demo/                   # read-only витрина l01–l03 (ru/en HTML)
 ├── .pre-commit-config.yaml     # хуки качества кода (ruff, mypy)
 ├── .bumpversion.cfg            # автоподъём версии (bump2version)
 ├── .github/workflows/          # CI и авто-релиз на PyPI по тегу v*
