@@ -22,7 +22,7 @@ jobs:
       - name: Build one-file EXE
         shell: pwsh
         run: ./scripts/build_onefile.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: maestro7it-trainer-windows-onefile
           path: dist/maestro7it-trainer.exe
