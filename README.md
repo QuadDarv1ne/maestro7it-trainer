@@ -102,8 +102,8 @@
 
 ## Витрина в браузере
 
-Теория **вводных восьми уроков** (l01–l08) без запуска кода — статический каталог
-в [`web_demo/`](web_demo/). После включения **GitHub Pages** (Settings → Pages →
+Теория **первых двенадцати уроков** (l01–l12: от `print()` до срезов) без
+запуска кода — статический каталог в [`web_demo/`](web_demo/). После включения **GitHub Pages** (Settings → Pages →
 GitHub Actions) витрина публикуется workflow **Pages**:
 [quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).
 Полный тренажёр с задачами — в терминале (`pip install maestro7it-trainer`).
@@ -557,7 +557,7 @@ maestro7it-trainer/
 ├── pyproject.toml              # метаданные пакета
 ├── examples/pcinfo/            # учебные sysinfo.py и netinfo.py (stdlib)
 ├── scripts/                    # quickstart, build_onefile, build_web_demo
-├── web_demo/                   # read-only витрина l01–l08 (ru/en HTML)
+├─── web_demo/                   # read-only витрина l01–l12 (ru/en HTML)
 ├── .pre-commit-config.yaml     # хуки качества кода (ruff, mypy)
 ├── .bumpversion.cfg            # автоподъём версии (bump2version)
 ├── .github/workflows/          # CI и авто-релиз на PyPI по тегу v*

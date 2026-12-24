@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="description" content="У списков есть методы, которые изменяют их:"/>
+<meta property="og:title" content="Методы списков — Maestro7IT Code Coach"/>
+<meta property="og:description" content="У списков есть методы, которые изменяют их:"/>
+<meta property="og:type" content="website"/>
+<title>Методы списков — Maestro7IT</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="style.css?v=1710"/>
+</head>
+<body>
+<div class="layout">
+<header class="site-header">
+<a class="brand-link" href="index.html">
+<h1 class="brand-title">Maestro<span>7IT</span> Code Coach</h1>
+<span class="badge">read-only</span>
+</a>
+<p class="tagline">Maestro7IT Code Coach · v1.7.10</p>
+</header>
+<main class="content panel">
+<a class="back-link" href="index.html">← К каталогу</a>
+<h2>Методы списков</h2>
+<div class="lesson-body"><p>У списков есть методы, которые изменяют их:</p>
+<p>- <code>append(x)</code> — добавить элемент в конец;
+- <code>insert(i, x)</code> — вставить на позицию;
+- <code>remove(x)</code> — удалить первое вхождение значения;
+- <code>sort()</code> — отсортировать (у <code>sorted(lst)</code> есть и режим
+  <code>reverse=True</code> без изменения списка).</p>
+<pre><code>items = [3, 1]
+items.append(2)   # [3, 1, 2]
+items.sort()      # [1, 2, 3]
+</code></pre></div>
+<aside class="callout"><span><strong>Только теория.</strong> Задачи с автопроверкой — в терминале: <code>maestro7it-trainer</code>.</span><a class="btn-primary" href="https://school-maestro7it.ru/">Сайт школы</a></aside>
+</main>
+<footer class="site-footer">
+<div class="footer-row">
+<a class="lang-pill" href="en/index.html">English</a>
+<span class="footer-actions">
+<a class="btn-secondary" href="https://pypi.org/project/maestro7it-trainer/">PyPI</a>
+<a class="btn-primary" href="https://school-maestro7it.ru/">Сайт школы</a>
+</span>
+</div>
+<p>Тренажёр с автопроверкой: <a class="site-domain" href="https://school-maestro7it.ru/">school-maestro7it.ru</a></p>
+<p class="install-cta">pip install maestro7it-trainer</p>
+</footer>
+</div>
+</body>
+</html>

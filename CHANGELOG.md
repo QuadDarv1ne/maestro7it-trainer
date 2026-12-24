@@ -76,6 +76,9 @@
 
 ## Не выпущено
 
+- **Веб-витрина**: расширена с l01–l08 до **l01–l12** (от `print()` до срезов) —
+  `SHOWCASE_IDS` в `scripts/build_web_demo.py`, пересобраны страницы ru/en
+  (`web_demo/l09.html`–`l12.html`), обновлены README ru/en и `test_web_demo`.
 - **Кроссплатформенность (Windows / macOS / Linux)**:
   - CLI больше не падает с `UnicodeEncodeError` в консоли Windows с кодовой
     страницей cp1251/cp866: потоки вывода переключаются в режим

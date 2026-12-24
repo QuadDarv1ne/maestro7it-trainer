@@ -26,7 +26,7 @@ def test_intro_to_html_code_fence():
 def test_web_demo_pages_exist():
     root = Path(__file__).resolve().parents[1]
     demo = root / "web_demo"
-    lesson_pages = [f"l{i:02d}.html" for i in range(1, 9)]
+    lesson_pages = [f"l{i:02d}.html" for i in range(1, 13)]
     for name in ("index.html", *lesson_pages, "style.css", "favicon.svg", ".nojekyll"):
         assert (demo / name).is_file(), name
     index = (demo / "index.html").read_text(encoding="utf-8")

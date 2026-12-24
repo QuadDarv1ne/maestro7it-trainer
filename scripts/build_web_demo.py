@@ -25,7 +25,7 @@ from maestro7it_trainer.content import LESSONS  # noqa: E402
 from maestro7it_trainer.content.localized import lesson_intro, lesson_title  # noqa: E402
 from maestro7it_trainer.i18n import set_language  # noqa: E402
 
-SHOWCASE_IDS = tuple(f"l{i:02d}" for i in range(1, 9))  # l01–l08: вводный модуль
+SHOWCASE_IDS = tuple(f"l{i:02d}" for i in range(1, 13))  # l01–l12: вводный модуль
 OUT_DIR = ROOT / "web_demo"
 
 _LOCALE_UI: dict[str, dict[str, str]] = {

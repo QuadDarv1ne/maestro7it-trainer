@@ -87,8 +87,8 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 ## Browser showcase
 
-Read-only theory for the **first eight lessons** (l01–l08) — static HTML in
-[`web_demo/`](web_demo/). Enable **GitHub Pages** (Settings → Pages → GitHub Actions);
+Read-only theory for the **first twelve lessons** (l01–l12: from `print()` to
+slicing) — static HTML in [`web_demo/`](web_demo/). Enable **GitHub Pages** (Settings → Pages → GitHub Actions);
 workflow **Pages** deploys to
 [quaddarv1ne.github.io/maestro7it-trainer](https://quaddarv1ne.github.io/maestro7it-trainer/).
 Tasks and auto-check stay in the terminal trainer (`pip install maestro7it-trainer`).

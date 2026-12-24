@@ -10,7 +10,7 @@
 * **Зависимости:** `textual>=8.0.0,<9.0.0`, `textual_compat.py`.
 * **Витрина:** [GitHub Pages](https://quaddarv1ne.github.io/maestro7it-trainer/)
   (workflow **Pages**; включить Actions в Settings репозитория, если ещё не
-  включено), теория **l01–l08**, ru/en.
+  включено), теория **l01–l12**, ru/en.
 
 ## Функциональность
 
@@ -288,7 +288,7 @@
 
 ### Долгосрочно (низкий приоритет)
 
-* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l08, ru + `en/`), дизайн,
+* [x] **Веб-демо (read-only)** — `web_demo/` (l01–l12, ru + `en/`), дизайн,
   favicon, OG; workflow **Pages** + CI `git diff web_demo`; не порт тренажёра.
 * [ ] **Импорт прогресса Stepik / Moodle** — только если появится стабильный
   обменный формат от школы; иначе не делать.
@@ -302,8 +302,8 @@
   `bump2version` + тег `v*` и `release.yml`; сверить CHANGELOG.
 * [ ] **GitHub Pages в прод** — Settings → Pages → GitHub Actions; проверить
   деплой workflow **Pages**; по желанию **CNAME** на `school-maestro7it.ru`.
-* [ ] **Витрина: больше уроков** — расширить `SHOWCASE_IDS` (l09–l12, модульные
-  подборки) или отдельные лендинги модулей SQL/алгоритмы.
+* [x] **Витрина: больше уроков** — расширена с l01–l08 до **l01–l12**
+  (`SHOWCASE_IDS`, ru/en HTML, README, `test_web_demo`).
 * [ ] **Скриншоты и `docs/*.svg`** — переснять/перегенерировать (в SVG ещё
   `v1.3.1`; PNG в README — актуальное меню).
 * [ ] **Сравнение PyInstaller / Nuitka** — таблица размер/время/совместимость
