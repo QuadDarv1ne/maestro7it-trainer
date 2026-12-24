@@ -304,8 +304,8 @@
   деплой workflow **Pages**; по желанию **CNAME** на `school-maestro7it.ru`.
 * [x] **Витрина: больше уроков** — расширена с l01–l08 до **l01–l12**
   (`SHOWCASE_IDS`, ru/en HTML, README, `test_web_demo`).
-* [ ] **Скриншоты и `docs/*.svg`** — переснять/перегенерировать (в SVG ещё
-  `v1.3.1`; PNG в README — актуальное меню).
+* [x] **Скриншоты и `docs/*.svg`** — пересняты (01–06: v1.7.10, 164 задачи,
+  13 достижений), обновлены и PNG, и SVG (было v1.3.1).
 * [ ] **Сравнение PyInstaller / Nuitka** — таблица размер/время/совместимость
   Textual в `CONTRIBUTING.md` (после прогона workflow **Bundle** и **Nuitka**).
 * [ ] **Полный SLSA L3 build track** — опционально (provenance уже есть).
