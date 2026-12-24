@@ -19,12 +19,17 @@ FETCH_TIMEOUT = 4.0
 
 
 def version_tuple(version: str) -> Tuple[int, ...]:
-    """Сравнимый кортеж из строки версии (PEP 440 упрощённо)."""
-    base = version.strip().split("-", 1)[0]
+    """Сравнимый кортеж из строки версии (PEP 440 упрощённо).
+
+    Суффиксы предвыпуска отбрасываются: ``2.0.0rc1`` → ``(2, 0, 0)``,
+    префикс ``v`` допускается: ``v1.7.10`` → ``(1, 7, 10)``.
+    """
+    base = version.strip().lstrip("vV").split("-", 1)[0]
     parts: list[int] = []
     for chunk in re.split(r"[.+]", base):
-        if chunk.isdigit():
-            parts.append(int(chunk))
+        match = re.match(r"\d+", chunk)
+        if match:
+            parts.append(int(match.group(0)))
         elif parts:
             break
     return tuple(parts) if parts else (0,)

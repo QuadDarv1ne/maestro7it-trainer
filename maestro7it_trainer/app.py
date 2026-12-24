@@ -34,8 +34,8 @@ from .extra_screens import (
     CheatSheetScreen,
     CourseSearchScreen,
     HelpScreen,
-    LibraryReferenceScreen,
     LanguageScreen,
+    LibraryReferenceScreen,
     SupportScreen,
 )
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
@@ -464,9 +464,13 @@ class MainMenuScreen(Screen):
         if hasattr(app, "toggle_exam_mode"):
             enabled = app.toggle_exam_mode()
             if enabled:
-                self.app.notify(t("exam_mode_enabled"), title=t("exam_mode_title"), severity="warning")
+                self.app.notify(
+                    t("exam_mode_enabled"), title=t("exam_mode_title"), severity="warning"
+                )
             else:
-                self.app.notify(t("exam_mode_disabled"), title=t("exam_mode_title"), severity="information")
+                self.app.notify(
+                    t("exam_mode_disabled"), title=t("exam_mode_title"), severity="information"
+                )
             self.refresh_all()
 
     def action_support(self) -> None:

@@ -105,9 +105,7 @@ def test_en_zh_ui_strings_without_cyrillic():
 
     for lang in ("en", "zh"):
         for key, value in _STRINGS[lang].items():
-            cyrillic = [
-                ch for ch in value if "CYRILLIC" in unicodedata.name(ch, "")
-            ]
+            cyrillic = [ch for ch in value if "CYRILLIC" in unicodedata.name(ch, "")]
             assert not cyrillic, f"{lang}/{key}: кириллица в {value[:80]!r}"
 
 

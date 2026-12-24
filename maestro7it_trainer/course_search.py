@@ -51,7 +51,9 @@ def search_course(query: str, *, limit: int = 40) -> List[SearchHit]:
             or needle_fold in title_fold
             or (needle_norm and needle_norm in intro_fold)
         )
-        if lesson_match and not any(h.lesson_index == lesson_index and h.task_index is None for h in hits):
+        if lesson_match and not any(
+            h.lesson_index == lesson_index and h.task_index is None for h in hits
+        ):
             score = 80 if needle_fold in title_fold else 40
             hits.append(
                 SearchHit(
@@ -87,10 +89,7 @@ def search_course(query: str, *, limit: int = 40) -> List[SearchHit]:
                     lesson_index=lesson_index,
                     task_index=task_index,
                     score=score,
-                    label=(
-                        f"{lesson_index + 1}.{task_index + 1} "
-                        f"{t_title}  [dim]{task_id}[/]"
-                    ),
+                    label=(f"{lesson_index + 1}.{task_index + 1} {t_title}  [dim]{task_id}[/]"),
                 )
             )
 

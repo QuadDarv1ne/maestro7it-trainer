@@ -461,7 +461,7 @@ class ProgressStore:
                 "theme_mode": progress.theme_mode,
                 "theme_schedule": progress.theme_schedule,
                 "student_name": progress.student_name,
-            "student_label": progress.student_label,
+                "student_label": progress.student_label,
                 "language": progress.language,
                 "daily_goal": progress.daily_goal,
                 "time_spent_seconds": progress.time_spent_seconds,

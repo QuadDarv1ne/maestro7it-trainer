@@ -34,6 +34,7 @@ from textual.widgets import (
 from .achievements import achievement_description, achievement_title
 from .ai_chat import AIChatScreen, build_failure_context, build_task_context
 from .checker import TIME_LIMIT, check_task, format_stderr_for_student, run_snippet, syntax_error
+from .code_export import export_task_code
 from .content import LESSONS, lesson_solved_count
 from .content.localized import (
     hint_text,
@@ -46,8 +47,6 @@ from .content.localized import (
 )
 from .difficulty import difficulty_stars
 from .editor import CompletionEditor
-from .lesson_quizzes import QuizQuestion, lesson_quiz_questions
-from .code_export import export_task_code
 from .extra_screens import (
     AchievementsScreen,
     BookmarksScreen,
@@ -56,9 +55,10 @@ from .extra_screens import (
     HelpScreen,
     LanguageScreen,
 )
-from .session_prefs import success_bell_enabled
 from .i18n import apply_app_binding_translations, apply_binding_translations, t
+from .lesson_quizzes import QuizQuestion, lesson_quiz_questions
 from .progress import ProgressStore
+from .session_prefs import success_bell_enabled
 from .theme_screen import ThemeScreen
 from .ui_widgets import (
     ContextMenuTextArea,
@@ -254,9 +254,7 @@ class LessonScreen(Screen):
         for index, choice in enumerate(question.choices):
             marker = ""
             if chosen == index:
-                marker = (
-                    "[green]▸[/] " if index == question.correct else "[red]▸[/] "
-                )
+                marker = "[green]▸[/] " if index == question.correct else "[red]▸[/] "
             label = f"{marker}{escape_markup(choice)}"
             item = ListItem(Static(label, markup=True))
             item.quiz_question_id = question.id  # type: ignore[attr-defined]
@@ -360,7 +358,9 @@ class TaskScreen(Screen):
         Binding("alt+right", "next_task", "binding_next", id="binding_next"),
         Binding("escape", "back", "binding_back_tasks", id="binding_back_tasks"),
         Binding("ctrl+f", "search", "binding_search", id="binding_search"),
-        Binding("ctrl+b", "toggle_bookmark", "binding_toggle_bookmark", id="binding_toggle_bookmark"),
+        Binding(
+            "ctrl+b", "toggle_bookmark", "binding_toggle_bookmark", id="binding_toggle_bookmark"
+        ),
         Binding("ctrl+k", "cheatsheet", "binding_cheatsheet", id="binding_cheatsheet"),
         Binding(
             "ctrl+shift+s",
@@ -765,7 +765,9 @@ class TaskScreen(Screen):
         if added:
             self.app.notify(t("bookmark_added"), title=t("bookmarks_title"), severity="information")
         else:
-            self.app.notify(t("bookmark_removed"), title=t("bookmarks_title"), severity="information")
+            self.app.notify(
+                t("bookmark_removed"), title=t("bookmarks_title"), severity="information"
+            )
         bookmark_mark = "★ " if added else ""
         self.sub_title = (
             f"{bookmark_mark}"
@@ -901,9 +903,7 @@ class TaskScreen(Screen):
         line, message = problem
         output = self.query_one("#output", RichLog)
         output.clear()
-        output.write(
-            f"[red]{t('syntax_error_title', line=line)}[/] {escape_markup(message)}"
-        )
+        output.write(f"[red]{t('syntax_error_title', line=line)}[/] {escape_markup(message)}")
         self._focus_error_line(line)
         return True
 

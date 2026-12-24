@@ -24,6 +24,9 @@ def test_subprocess_run_delegates():
     result = subprocess_run_with_memory_limit(
         256 * 1024 * 1024,
         [sys.executable, "-c", "print(42)"],
+        # stdin=DEVNULL: не дублировать stdin pytest (при fd-захвате его
+        # дескриптор на Windows может оказаться уже закрытым — OSError).
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         timeout=10,

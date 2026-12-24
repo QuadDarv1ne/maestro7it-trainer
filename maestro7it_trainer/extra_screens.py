@@ -7,15 +7,11 @@ from __future__ import annotations
 
 from typing import ClassVar, Optional
 
-from textual.app import ComposeResult
+from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Header, Input, ListItem, ListView, Static
-
-from .content import LESSONS, task_by_id
-from .content.localized import lesson_title, task_title
-from .course_search import SearchHit, search_course
 
 from .achievements import (
     ACHIEVEMENTS,
@@ -23,6 +19,9 @@ from .achievements import (
     achievement_description,
     achievement_title,
 )
+from .content import LESSONS, task_by_id
+from .content.localized import task_title
+from .course_search import SearchHit, search_course
 from .i18n import (
     LANGUAGES,
     apply_app_binding_translations,
@@ -32,8 +31,8 @@ from .i18n import (
     set_language,
     t,
 )
-from .progress import ProgressStore
 from .library_reference import reference_markdown
+from .progress import ProgressStore
 from .python_cheatsheet import cheatsheet_markdown
 from .ui_widgets import CopyableMarkdown, M7TFooter, NonWrappingListView, escape_markup
 
@@ -402,7 +401,7 @@ class HelpScreen(Screen):
 # -------------------------------------------------------------------
 
 
-def _open_search_hit(app: object, store: ProgressStore, hit: SearchHit) -> None:
+def _open_search_hit(app: App, store: ProgressStore, hit: SearchHit) -> None:
     from .screens import LessonScreen, TaskScreen
 
     if hit.task_index is None:

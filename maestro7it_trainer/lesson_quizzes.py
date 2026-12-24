@@ -19,7 +19,7 @@ QUIZZES_RU: Dict[str, List[dict]] = {
     "l01": [
         {
             "id": "q1",
-            "prompt": "Что выводит команда `print(\"текст\")`?",
+            "prompt": 'Что выводит команда `print("текст")`?',
             "choices": [
                 "Строку «текст» на экран",
                 "Число, равное длине слова",
@@ -167,7 +167,7 @@ QUIZZES_RU: Dict[str, List[dict]] = {
     "l14": [
         {
             "id": "q1",
-            "prompt": "В словаре `book[\"имя\"]` — это…",
+            "prompt": 'В словаре `book["имя"]` — это…',
             "choices": [
                 "Доступ к значению по ключу «имя»",
                 "Добавление нового ключа без значения",
@@ -254,7 +254,7 @@ QUIZZES_EN: Dict[str, List[dict]] = {
     "l01": [
         {
             "id": "q1",
-            "prompt": "What does `print(\"text\")` do?",
+            "prompt": 'What does `print("text")` do?',
             "choices": [
                 'Prints the string "text" to the screen',
                 "Prints the length of the word as a number",
@@ -266,7 +266,7 @@ QUIZZES_EN: Dict[str, List[dict]] = {
             "id": "q2",
             "prompt": "How do you write a string literal in Python?",
             "choices": [
-                'In quotes: "..." or \'...\'',
+                "In quotes: \"...\" or '...'",
                 "In parentheses without quotes",
                 "Only in triple backticks ```",
             ],
@@ -406,9 +406,9 @@ QUIZZES_EN: Dict[str, List[dict]] = {
     "l14": [
         {
             "id": "q1",
-            "prompt": "In a dict, `book[\"name\"]` is…",
+            "prompt": 'In a dict, `book["name"]` is…',
             "choices": [
-                "Access to the value for the key \"name\"",
+                'Access to the value for the key "name"',
                 "Adding a key without a value",
                 "Sorting keys",
             ],
@@ -493,7 +493,7 @@ QUIZZES_ZH: Dict[str, List[dict]] = {
     "l01": [
         {
             "id": "q1",
-            "prompt": "`print(\"文本\")` 会做什么？",
+            "prompt": '`print("文本")` 会做什么？',
             "choices": [
                 "在屏幕上输出字符串「文本」",
                 "输出词的长度（数字）",
@@ -641,7 +641,7 @@ QUIZZES_ZH: Dict[str, List[dict]] = {
     "l14": [
         {
             "id": "q1",
-            "prompt": "字典中 `book[\"name\"]` 表示…",
+            "prompt": '字典中 `book["name"]` 表示…',
             "choices": [
                 "按键 «name» 取值",
                 "添加没有值的键",
@@ -723,6 +723,7 @@ QUIZZES_ZH: Dict[str, List[dict]] = {
         },
     ],
 }
+
 
 @dataclass(frozen=True)
 class QuizQuestion:

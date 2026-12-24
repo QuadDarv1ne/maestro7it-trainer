@@ -8,21 +8,21 @@
 from __future__ import annotations
 
 import html
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, cast
 
 from .content import LESSONS, lesson_solved_count, lesson_unlocked
 from .content.localized import lesson_title, task_title
 from .reporting import tasks_in_progress
 
 if TYPE_CHECKING:
-    from .progress import Progress, ProgressStore
+    from .progress import ProgressStore
 
 
 def _esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def build_teacher_report_html(store: "ProgressStore", title: str, meta_lines: List[str]) -> str:
+def build_teacher_report_html(store: ProgressStore, title: str, meta_lines: List[str]) -> str:
     """Сводная таблица уроков и задач в одном HTML-документе."""
     from . import __author__, __email__, __school__, __site__, __title__
     from .i18n import t
@@ -134,21 +134,21 @@ th {{ background: #f4f4f4; }}
 <p>{_esc(__title__)} · {_esc(__author__)} · {_esc(__school__)}</p>
 <p>{_esc(__site__)} · {_esc(__email__)}</p>
 {head_meta}
-<p><b>{_esc(t('cli_level'))}:</b> {stats['level']} ({_esc(str(stats['level_name']))}), {stats['xp']} XP</p>
-<p><b>{_esc(t('cli_solved'))}:</b> {stats['solved']} {_esc(t('of'))} {stats['total_tasks']}</p>
-<p><b>{_esc(t('cli_time_spent'))}:</b> {_esc(format_time_spent(int(stats['time_spent_seconds'])))}</p>
-<h2>{_esc(t('cli_report_title'))}</h2>
+<p><b>{_esc(t("cli_level"))}:</b> {stats["level"]} ({_esc(str(stats["level_name"]))}), {stats["xp"]} XP</p>
+<p><b>{_esc(t("cli_solved"))}:</b> {stats["solved"]} {_esc(t("of"))} {stats["total_tasks"]}</p>
+<p><b>{_esc(t("cli_time_spent"))}:</b> {_esc(format_time_spent(cast(int, stats["time_spent_seconds"])))}</p>
+<h2>{_esc(t("cli_report_title"))}</h2>
 <table>
-<thead><tr><th>#</th><th>{_esc(t('cli_lessons_count'))}</th><th>✓</th><th></th></tr></thead>
+<thead><tr><th>#</th><th>{_esc(t("cli_lessons_count"))}</th><th>✓</th><th></th></tr></thead>
 <tbody>{"".join(rows)}</tbody>
 </table>
-<h2>{_esc(t('cli_tasks_count'))}</h2>
+<h2>{_esc(t("cli_tasks_count"))}</h2>
 <table>
-<thead><tr><th>#</th><th>{_esc(t('cli_tasks_count'))}</th><th></th><th></th></tr></thead>
+<thead><tr><th>#</th><th>{_esc(t("cli_tasks_count"))}</th><th></th><th></th></tr></thead>
 <tbody>{"".join(task_rows)}</tbody>
 </table>
 {work_section}
-<p><small>{_esc(t('cli_certificate_html_print'))}</small></p>
+<p><small>{_esc(t("cli_certificate_html_print"))}</small></p>
 </body>
 </html>
 """

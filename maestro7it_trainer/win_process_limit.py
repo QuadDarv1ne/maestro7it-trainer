@@ -11,7 +11,9 @@ from typing import Any, Optional
 
 if sys.platform == "win32":
     import ctypes
-    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+
+    # getattr: у ctypes.windll нет заглушек на не-Windows, а mypy в CI идёт на Linux.
+    kernel32 = ctypes.windll.kernel32
 
     JobObjectExtendedLimitInformation = 9
     JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x100

@@ -48,9 +48,5 @@ def test_all_lessons_have_quizzes():
     from maestro7it_trainer.content import LESSONS
 
     set_language("ru")
-    missing = [
-        lesson["id"]
-        for lesson in LESSONS
-        if not lesson_quiz_questions(str(lesson["id"]))
-    ]
+    missing = [lesson["id"] for lesson in LESSONS if not lesson_quiz_questions(str(lesson["id"]))]
     assert missing == [], missing

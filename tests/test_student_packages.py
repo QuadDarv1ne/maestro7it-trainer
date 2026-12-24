@@ -15,7 +15,7 @@ from maestro7it_trainer.student_packages import (
 
 def test_optional_packages_include_psutil_and_pynvml():
     names = {p.module for p in OPTIONAL_PACKAGES}
-    assert names == {"psutil", "pynvml"}
+    assert names == {"psutil", "pynvml", "tree_sitter"}
 
 
 def test_pip_spec_for_unknown_module_uses_name():

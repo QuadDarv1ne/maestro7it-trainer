@@ -13,8 +13,9 @@ from typing import Any, ClassVar, Union
 from textual import events
 from textual.binding import Binding
 from textual.message import Message
-from .textual_compat import Selection
 from textual.widgets import Footer, Input, ListView, Markdown, RichLog, Static, TextArea
+
+from .textual_compat import Selection
 
 TextInputWidget = Union[Input, TextArea]
 #: Виджеты, для которых доступно копирование текста правой кнопкой мыши.

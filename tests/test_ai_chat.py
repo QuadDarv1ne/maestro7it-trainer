@@ -7,9 +7,9 @@ import asyncio
 import io
 import json
 import os
-import urllib.error
 import sys
 import tempfile
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -616,39 +616,56 @@ def test_context_menu_works_in_chat_input(tmp_path, monkeypatch):
 
 
 def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
-    """Ctrl+G на экране задачи открывает чат с контекстом задачи и кода."""
+    """Ctrl+G на экране задачи открывает чат с контекстом задачи и кода.
+
+    Ответ наставника приходит уже после Esc: воркер обязан пережить
+    закрытый экран без NoMatches/WorkerFailed (регрессия ai_chat._chat_log).
+    """
     monkeypatch.setenv("M7T_HOME", str(tmp_path))
     for var in ("MAESTRO7IT_AI_API_KEY", "MAESTRO7IT_AI_BASE_URL", "MAESTRO7IT_AI_MODEL"):
         monkeypatch.delenv(var, raising=False)
 
     async def _scenario() -> dict:
+        import time
+
+        from maestro7it_trainer import ai_chat
         from maestro7it_trainer.app import CoachApp
         from maestro7it_trainer.screens import TaskScreen
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
         app = CoachApp(store=store)
         facts = {}
-        async with app.run_test(size=(100, 40)) as pilot:
-            await pilot.pause()
-            from nav_helpers import open_first_task_from_menu
 
-            await open_first_task_from_menu(pilot)
-            await pilot.pause()
-            assert isinstance(app.screen, TaskScreen)
-            task_screen = app.screen
-            assert isinstance(task_screen, TaskScreen)
-            editor = task_screen.query_one("#code")
-            editor.text = "print('мой код')"
-            await pilot.press("ctrl+g")
-            await pilot.pause()
-            facts["is_chat"] = isinstance(app.screen, AIChatScreen)
-            if facts["is_chat"]:
-                chat = app.screen
-                assert isinstance(chat, AIChatScreen)
-                facts["context"] = chat.initial_context or ""
-                await pilot.pause(0.2)
-            await pilot.press("escape")
-            await pilot.pause()
+        def slow_chat_complete(config, messages, on_chunk=None, timeout=60):
+            time.sleep(0.5)
+            if on_chunk is not None:
+                on_chunk("ответ")
+            return "ответ"
+
+        with patch.object(ai_chat, "chat_complete", slow_chat_complete):
+            async with app.run_test(size=(100, 40)) as pilot:
+                await pilot.pause()
+                from nav_helpers import open_first_task_from_menu
+
+                await open_first_task_from_menu(pilot)
+                await pilot.pause()
+                assert isinstance(app.screen, TaskScreen)
+                task_screen = app.screen
+                assert isinstance(task_screen, TaskScreen)
+                editor = task_screen.query_one("#code")
+                editor.text = "print('мой код')"
+                await pilot.press("ctrl+g")
+                await pilot.pause()
+                facts["is_chat"] = isinstance(app.screen, AIChatScreen)
+                if facts["is_chat"]:
+                    chat = app.screen
+                    assert isinstance(chat, AIChatScreen)
+                    facts["context"] = chat.initial_context or ""
+                    await pilot.pause(0.2)
+                await pilot.press("escape")
+                await pilot.pause()
+                # Дождаться воркера при закрытом экране: он не должен упасть
+                await pilot.pause(0.8)
         return facts
 
     facts = asyncio.run(_scenario())

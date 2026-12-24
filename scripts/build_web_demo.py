@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from maestro7it_trainer import __site__, __title__, __version__
-from maestro7it_trainer.content import LESSONS
-from maestro7it_trainer.content.localized import lesson_intro, lesson_title
-from maestro7it_trainer.i18n import set_language
+from maestro7it_trainer import __site__, __title__, __version__  # noqa: E402
+from maestro7it_trainer.content import LESSONS  # noqa: E402
+from maestro7it_trainer.content.localized import lesson_intro, lesson_title  # noqa: E402
+from maestro7it_trainer.i18n import set_language  # noqa: E402
 
 SHOWCASE_IDS = tuple(f"l{i:02d}" for i in range(1, 9))  # l01–l08: вводный модуль
 OUT_DIR = ROOT / "web_demo"
@@ -34,9 +34,7 @@ _LOCALE_UI: dict[str, dict[str, str]] = {
         "back": "← К каталогу",
         "catalog_title": "Витрина курса",
         "samples_heading": "Уроки-образцы",
-        "samples_blurb": (
-            "Фрагмент курса Python для ознакомления. Код не выполняется в браузере."
-        ),
+        "samples_blurb": ("Фрагмент курса Python для ознакомления. Код не выполняется в браузере."),
         "footer_trainer": "Тренажёр с автопроверкой:",
         "lang_href": "en/index.html",
         "lang_label": "English",
@@ -150,7 +148,7 @@ def _page_shell(
     nav = ""
     if not home:
         nav = f'<a class="back-link" href="index.html">{html.escape(ui["back"])}</a>'
-    index_href = "index.html" if ui["html_lang"] == "ru" else "index.html"
+    index_href = "index.html"
     desc = meta_description or ui["samples_blurb"]
     desc_esc = html.escape(desc)
     og_title = html.escape(f"{title} — Maestro7IT Code Coach")
@@ -240,14 +238,14 @@ def build_locale(locale: str) -> None:
     lesson_count = len(LESSONS)
     task_count = sum(len(lesson["tasks"]) for lesson in LESSONS)
     stats = (
-        "<ul class=\"hero-stats\">"
+        '<ul class="hero-stats">'
         f"<li>{html.escape(ui['stat_lessons'].format(n=lesson_count))}</li>"
         f"<li>{html.escape(ui['stat_tasks'].format(n=task_count))}</li>"
         "</ul>"
     )
     index_body = (
         f"<h2>{html.escape(ui['samples_heading'])}</h2>"
-        f"<p class=\"lead\">{html.escape(ui['samples_blurb'])}</p>"
+        f'<p class="lead">{html.escape(ui["samples_blurb"])}</p>'
         f"{stats}"
         f'<ul class="lesson-grid">{"".join(links)}</ul>'
     )

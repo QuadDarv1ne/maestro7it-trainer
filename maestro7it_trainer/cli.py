@@ -311,7 +311,11 @@ def _issue_certificate(store: ProgressStore, args: argparse.Namespace) -> int:
             store.save(progress)
         except OSError:
             pass
-    result = issue_certificate(store, name=args.name, save_as=args.certificate)
+    try:
+        result = issue_certificate(store, name=args.name, save_as=args.certificate)
+    except OSError as exc:
+        print(t("cli_write_failed", path=args.certificate, error=exc), file=sys.stderr)
+        return 2
     if args.certificate == "-":
         print(result.text)
     elif result.saved_path and result.html:
@@ -502,7 +506,29 @@ def _prescan_language(argv: Optional[List[str]]) -> Optional[str]:
     return None
 
 
+def _safe_console_streams(streams: Optional[Tuple[object, ...]] = None) -> None:
+    """Не дать CLI упасть с UnicodeEncodeError в консоли Windows (cp1251/cp866).
+
+    В старых кодовых страницах консоли Windows нет символов ✓, ✔, ★, ♥ и
+    иероглифов из локализованных строк — ``print()`` бросил бы
+    ``UnicodeEncodeError``. Режим ``errors="replace"`` заменяет такие
+    символы на ``?`` и не меняет поведение в UTF-8 терминалах (Linux, macOS,
+    Windows Terminal, перенаправленный вывод). Строки без ``reconfigure``
+    (захват pytest, StringIO) пропускаются.
+    """
+    targets = (sys.stdout, sys.stderr) if streams is None else streams
+    for stream in targets:
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="replace")
+        except (OSError, ValueError):
+            pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    _safe_console_streams()
     if argv is None:
         argv = sys.argv[1:]
     store = ProgressStore()
@@ -577,11 +603,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if target == "-":
                 print(reference_markdown())
                 return 0
-            text = (
-                reference_html()
-                if target.lower().endswith(".html")
-                else reference_markdown()
-            )
+            text = reference_html() if target.lower().endswith(".html") else reference_markdown()
             try:
                 Path(target).write_text(text, encoding="utf-8")
             except OSError as exc:
@@ -598,7 +620,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                     store.save(progress)
                 except OSError:
                     pass
-            path = store.export_progress(args.export)
+            try:
+                path = store.export_progress(args.export)
+            except OSError as exc:
+                print(t("cli_write_failed", path=args.export, error=exc), file=sys.stderr)
+                return 2
             stats = store.stats()
             print(t("cli_progress_saved", path=path))
             print(
@@ -655,7 +681,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                     title=t("cli_report_title"),
                     meta_lines=meta,
                 )
-                Path(destination).write_text(html_doc, encoding="utf-8")
+                try:
+                    Path(destination).write_text(html_doc, encoding="utf-8")
+                except OSError as exc:
+                    print(
+                        t("cli_write_failed", path=destination, error=exc),
+                        file=sys.stderr,
+                    )
+                    return 2
                 print(t("cli_report_html_saved", path=destination))
             else:
                 if args.report_output:
@@ -743,7 +776,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
     except BrokenPipeError:
         # Вывод обрезан получателем (например, | head) — выходим тихо
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            try:
+                os.dup2(devnull, sys.stdout.fileno())
+            finally:
+                os.close(devnull)
+        except (OSError, ValueError, AttributeError):
+            pass
         return 0
     except KeyboardInterrupt:
         print(f"\n{t('cli_interrupted')}")

@@ -8,7 +8,7 @@ QUIZZES_RU_EXT: Dict[str, List[dict]] = {
     "l21": [
         {
             "id": "q1",
-            "prompt": "`with open(..., encoding=\"utf-8\")` нужно, чтобы…",
+            "prompt": '`with open(..., encoding="utf-8")` нужно, чтобы…',
             "choices": [
                 "Корректно читать и писать русский текст",
                 "Ускорить диск в 2 раза",
@@ -198,7 +198,7 @@ QUIZZES_RU_EXT: Dict[str, List[dict]] = {
             "id": "q1",
             "prompt": "При записи JSON в файл обычно используют…",
             "choices": [
-                "`json.dump` и файл, открытый с `encoding=\"utf-8\"`",
+                '`json.dump` и файл, открытый с `encoding="utf-8"`',
                 "Только `print` в консоль",
                 "`os.system` без файла",
             ],
@@ -271,7 +271,7 @@ QUIZZES_EN_EXT: Dict[str, List[dict]] = {
     "l21": [
         {
             "id": "q1",
-            "prompt": "`with open(..., encoding=\"utf-8\")` helps…",
+            "prompt": '`with open(..., encoding="utf-8")` helps…',
             "choices": [
                 "Read and write Unicode text correctly",
                 "Make the disk 2× faster",
@@ -461,7 +461,7 @@ QUIZZES_EN_EXT: Dict[str, List[dict]] = {
             "id": "q1",
             "prompt": "Writing JSON to a file usually uses…",
             "choices": [
-                "`json.dump` and a file opened with `encoding=\"utf-8\"`",
+                '`json.dump` and a file opened with `encoding="utf-8"`',
                 "Only `print` to the console",
                 "`os.system` without a file",
             ],
@@ -534,7 +534,7 @@ QUIZZES_ZH_EXT: Dict[str, List[dict]] = {
     "l21": [
         {
             "id": "q1",
-            "prompt": "`with open(..., encoding=\"utf-8\")` 用于…",
+            "prompt": '`with open(..., encoding="utf-8")` 用于…',
             "choices": ["正确读写中文等 Unicode 文本", "让磁盘快两倍", "只能二进制读取"],
             "correct": 0,
         },
@@ -664,7 +664,7 @@ QUIZZES_ZH_EXT: Dict[str, List[dict]] = {
             "id": "q1",
             "prompt": "写 JSON 到文件常用…",
             "choices": [
-                "`json.dump` 与 `encoding=\"utf-8\"` 打开的文件",
+                '`json.dump` 与 `encoding="utf-8"` 打开的文件',
                 "只用 print",
                 "无文件的 os.system",
             ],

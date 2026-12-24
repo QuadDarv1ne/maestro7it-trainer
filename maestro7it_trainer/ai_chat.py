@@ -249,7 +249,13 @@ def chat_complete(
     for endpoint in config.endpoint_configs():
         try:
             return _chat_complete_once(endpoint, messages, timeout=timeout, on_chunk=on_chunk)
-        except (RateLimitError, RetryableProviderError, urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (
+            RateLimitError,
+            RetryableProviderError,
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+        ) as exc:
             last_error = exc
             continue
     if isinstance(last_error, RateLimitError):
@@ -661,11 +667,26 @@ class AIChatScreen(Screen):
         else:
             self.app.call_from_thread(self._on_reply, reply)
 
+    def _chat_log(self) -> Optional[VerticalScroll]:
+        """Лента чата, если экран ещё на экране; иначе None.
+
+        Колбэки воркера приходят через call_from_thread и могут дойти
+        после Esc (экран закрыт, а запрос ещё выполняется) — тогда
+        ``query_one`` бросил бы NoMatches в рабочем потоке.
+        """
+        try:
+            return self.query_one("#chat_log", VerticalScroll)
+        except NoMatches:
+            return None
+
     def _on_stream_begin(self) -> None:
         """Создать строку ответа и обновлять её по мере поступления чанков."""
         self._stream_reply = ""
         self._stream_widget = Static(Text("", style=""), classes="chat-line")
-        log = self.query_one("#chat_log", VerticalScroll)
+        log = self._chat_log()
+        if log is None:
+            self._stream_widget = None
+            return
         log.mount(self._stream_widget)
         self._scroll_to_bottom()
 
@@ -707,7 +728,9 @@ class AIChatScreen(Screen):
     def _remove_stream_placeholder(self) -> None:
         """Убрать временную строку потока перед форматированным выводом."""
         if self._stream_widget is not None:
-            self._stream_widget.remove()
+            # Экран мог быть закрыт: удалять виджет вне DOM не нужно
+            if self._stream_widget.is_mounted:
+                self._stream_widget.remove()
             self._stream_widget = None
         self._stream_reply = ""
 
@@ -761,17 +784,23 @@ class AIChatScreen(Screen):
 
     def _mount(self, widget: Widget) -> None:
         """Добавить виджет в конец ленты и прокрутить вниз."""
-        log = self.query_one("#chat_log", VerticalScroll)
+        log = self._chat_log()
+        if log is None:
+            return
         log.mount(widget)
         self._scroll_to_bottom()
 
     def _scroll_to_bottom(self) -> None:
-        log = self.query_one("#chat_log", VerticalScroll)
+        log = self._chat_log()
+        if log is None:
+            return
         log.scroll_end(animate=False, force=True)
 
     def _clear_log(self) -> None:
         """Очистить ленту переписки."""
-        self.query_one("#chat_log", VerticalScroll).remove_children()
+        log = self._chat_log()
+        if log is not None:
+            log.remove_children()
 
     def _set_status(self, message: str) -> None:
         """Показать служебный статус под полем ввода (пусто — очистить)."""

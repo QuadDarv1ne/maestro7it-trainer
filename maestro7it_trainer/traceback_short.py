@@ -14,5 +14,5 @@ def shorten_trace_text(text: str, *, head: int = 5, tail: int = 8, max_lines: in
     omitted = len(lines) - head - tail
     if omitted < 1:
         return text.strip()
-    snippet = lines[:head] + [f"... ({omitted} lines omitted) ..."] + lines[-tail:]
+    snippet = [*lines[:head], f"... ({omitted} lines omitted) ...", *lines[-tail:]]
     return "\n".join(snippet)
