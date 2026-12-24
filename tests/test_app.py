@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from nav_helpers import open_first_task_from_menu
+from nav_helpers import open_first_task_from_menu, open_lesson_from_menu
 from textual.widgets import ListView, RichLog, Static, TextArea
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
@@ -25,7 +25,7 @@ from maestro7it_trainer.screens import LessonScreen, TaskScreen
 async def _scenario() -> dict:
     tmpdir = tempfile.mkdtemp(prefix="m7t_test_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
 
     async with app.run_test(size=(150, 45)) as pilot:
@@ -101,12 +101,15 @@ async def _scenario() -> dict:
         await pilot.pause()
         assert isinstance(app.screen, MainMenuScreen)
 
-        # Урок 2 должен быть разблокирован (решено 2 из 3 в уроке 1)
+        # Курсор после возврата остаётся на прежнем пункте (урок 1) —
+        # список не сбрасывается к первому элементу; один шаг вниз даёт
+        # разблокированный урок 2 (решено 2 из 3 в уроке 1).
         lesson_list = app.screen.query_one("#lesson_list", ListView)
         lesson_list.focus()
         await pilot.pause()
-        await pilot.press("down")  # пропуск «Продолжить»
-        await pilot.press("down")  # урок 2
+        assert lesson_list.index is not None
+        assert lesson_list.children[lesson_list.index].lesson_index == 0  # type: ignore[attr-defined]
+        await pilot.press("down")
         await pilot.pause()
         await pilot.press("enter")
         await pilot.pause()
@@ -123,7 +126,7 @@ def test_app_flow():
     facts = asyncio.run(_scenario())
 
     # продолжить + все уроки + закладки + экзамен + справочник + поддержка
-    assert facts["lessons_shown"] == len(LESSONS) + 5
+    assert facts["lessons_shown"] == len(LESSONS) + 6
     assert facts["tasks_shown"] == 3
     assert facts["run_output_lines"] > 0
     assert facts["attempts_after_wrong"] == 1
@@ -142,7 +145,9 @@ def test_context_menu_works_in_stdin_text_area():
     from maestro7it_trainer.editor import EditorContextMenu
 
     tmpdir = tempfile.mkdtemp(prefix="m7t_context_menu_")
-    app = CoachApp(store=ProgressStore(path=os.path.join(tmpdir, "progress.json")))
+    app = CoachApp(
+        store=ProgressStore(path=os.path.join(tmpdir, "progress.json")), no_update_check=True
+    )
 
     async def _scenario() -> None:
         async with app.run_test(size=(150, 45)) as pilot:
@@ -199,7 +204,7 @@ def test_main_menu_activity_heatmap():
     progress.solved["x7"] = (today - td(days=7)).isoformat()
     store.save(progress)
 
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _grab() -> str:
         async with app.run_test(size=(120, 40)) as pilot:
@@ -231,7 +236,7 @@ def test_no_color_controls_monochrome():
         tmpdir = tempfile.mkdtemp(prefix="m7t_nocolor_")
         store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
 
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         assert "NO_COLOR" not in os.environ
         assert app.no_color is False
 
@@ -253,7 +258,7 @@ def test_task_code_draft_survives_leave_and_reopen():
     from maestro7it_trainer.content.localized import task_starter
 
     task = LESSONS[0]["tasks"][0]
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> tuple[str | None, str]:
         async with app.run_test(size=(120, 40)) as pilot:
@@ -283,7 +288,7 @@ def test_hint_keeps_index_brackets():
     tmpdir = tempfile.mkdtemp(prefix="m7t_hint_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
     lesson_index = next(i for i, lesson in enumerate(LESSONS) if lesson["id"] == "l14")
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _grab() -> str:
         async with app.run_test(size=(120, 40)) as pilot:
@@ -298,3 +303,33 @@ def test_hint_keeps_index_brackets():
     text = asyncio.run(_grab())
     assert "phones[name]" in text
     assert "numbers[0]" in text or "phones[name]" in text
+
+
+def test_lesson_task_list_keeps_cursor_after_task():
+    """Возврат с экрана задачи не сбрасывает курсор списка к первому."""
+    tmpdir = tempfile.mkdtemp(prefix="m7t_scroll_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store, no_update_check=True)
+
+    async def _scenario() -> int:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await open_lesson_from_menu(pilot, lesson_offset=0)
+            await pilot.pause()
+            assert isinstance(app.screen, LessonScreen)
+            task_list = app.screen.query_one("#task_list", ListView)
+            task_list.focus()
+            await pilot.pause()
+            await pilot.press("down")
+            await pilot.pause()
+            assert getattr(task_list.children[task_list.index], "task_index", None) == 1
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, TaskScreen)
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, LessonScreen)
+            refreshed = app.screen.query_one("#task_list", ListView)
+            return int(getattr(refreshed.children[refreshed.index], "task_index", -1))
+
+    assert asyncio.run(_scenario()) == 1

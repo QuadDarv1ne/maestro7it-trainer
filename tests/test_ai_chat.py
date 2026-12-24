@@ -376,7 +376,7 @@ def test_ai_chat_screen_opens_and_rejects_empty_key():
 
         tmpdir = tempfile.mkdtemp(prefix="m7t_ai_")
         store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         async with app.run_test(size=(100, 40)) as pilot:
             await pilot.press("ctrl+g")
@@ -422,7 +422,7 @@ def test_ai_chat_screen_slash_commands(tmp_path, monkeypatch):
         from maestro7it_trainer.app import CoachApp
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         async with app.run_test(size=(100, 40)) as pilot:
             await pilot.press("ctrl+g")
@@ -528,7 +528,7 @@ def test_ai_chat_screen_rate_limit_and_context(tmp_path, monkeypatch):
         from maestro7it_trainer.app import CoachApp
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         replies = ["ответ-1", "ответ-2"]
 
@@ -579,7 +579,7 @@ def test_context_menu_works_in_chat_input(tmp_path, monkeypatch):
         from maestro7it_trainer.editor import EditorContextMenu
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         async with app.run_test(size=(100, 40)) as pilot:
             screen = AIChatScreen(store)
             app.push_screen(screen)
@@ -633,7 +633,8 @@ def test_task_screen_ask_mentor_binding(tmp_path, monkeypatch):
         from maestro7it_trainer.screens import TaskScreen
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        # сетевые запросы обновления не нужны, а тест и так под нагрузкой
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
 
         def slow_chat_complete(config, messages, on_chunk=None, timeout=60):
@@ -685,7 +686,7 @@ def test_ai_chat_screen_copy_last_reply(tmp_path, monkeypatch):
         from maestro7it_trainer.app import CoachApp
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         async with app.run_test(size=(100, 40)) as pilot:
             await pilot.press("ctrl+g")
@@ -730,7 +731,7 @@ def test_ai_chat_screen_code_copy_button(tmp_path, monkeypatch):
         from maestro7it_trainer.app import CoachApp
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         reply = "Идея:\n```python\nprint('привет')\n```\nПопробуй."
         async with app.run_test(size=(100, 40)) as pilot:
@@ -778,7 +779,7 @@ def test_ai_chat_screen_retries_after_402(tmp_path, monkeypatch):
         from maestro7it_trainer.app import CoachApp
 
         store = ProgressStore(path=os.path.join(str(tmp_path), "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         calls = {"n": 0}
 

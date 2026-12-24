@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
+import tempfile
+import threading
+import time as _time
 from dataclasses import dataclass, field
 from datetime import date, time, timedelta
 from typing import Dict, List, Optional, Tuple
@@ -252,6 +256,20 @@ class ProgressStore:
         if path is None:
             path = os.path.join(default_data_dir(), "progress.json")
         self.path = path
+        #: Один store могут трогать и основной поток, и воркеры (проверка
+        #: обновлений, автосохранение черновиков). Замок не даёт двум
+        #: записям идти одновременно.
+        self._lock = threading.RLock()
+
+    @property
+    def backup_path(self) -> str:
+        """Путь резервной копии последней удачной записи."""
+        return self.path + ".bak"
+
+    @property
+    def corrupt_path(self) -> str:
+        """Путь, куда переезжает повреждённый файл (данные не теряем)."""
+        return self.path + ".corrupt"
 
     @staticmethod
     def _load_bookmarks(raw: object) -> List[str]:
@@ -301,47 +319,79 @@ class ProgressStore:
         return result
 
     # ------------------------------------------------------------------ I/O
-    def load(self) -> Progress:
-        """Прочитать прогресс с диска; при ошибке вернуть свежий."""
+    def _read_raw(self, path: str) -> Optional[dict]:
+        """Прочитать JSON-словарь; None если файла нет или он битый."""
         try:
-            with open(self.path, encoding="utf-8") as fh:
+            with open(path, encoding="utf-8") as fh:
                 raw = json.load(fh)
-            spent, repaired = clamp_time_spent(int(raw.get("time_spent_seconds", 0)))
-            progress = Progress(
-                xp=int(raw.get("xp", 0)),
-                solved=dict(raw.get("solved", {})),
-                attempts=dict(raw.get("attempts", {})),
-                achievements=dict(raw.get("achievements", {})),
-                streak_days=int(raw.get("streak_days", 0)),
-                best_streak_days=int(raw.get("best_streak_days", 0)),
-                last_solved_date=raw.get("last_solved_date"),
-                first_run_date=raw.get("first_run_date"),
-                theme=raw.get("theme"),
-                theme_mode=raw.get("theme_mode") or MODE_MANUAL,
-                theme_schedule=raw.get("theme_schedule"),
-                student_name=raw.get("student_name"),
-                student_label=raw.get("student_label"),
-                language=raw.get("language") or DEFAULT_LANGUAGE,
-                daily_goal=int(raw.get("daily_goal", 0)),
-                time_spent_seconds=spent,
-                drafts=dict(raw.get("drafts", {})),
-                last_task_id=raw.get("last_task_id"),
-                reviews=dict(raw.get("reviews", {})),
-                ai_chats=self._load_ai_chats(raw.get("ai_chats", {})),
-                pypi_check_date=raw.get("pypi_check_date"),
-                bookmarks=self._load_bookmarks(raw.get("bookmarks")),
-                success_bell=bool(raw.get("success_bell", False)),
-                repetition_path_index=int(raw.get("repetition_path_index", 0)),
-                lesson_quizzes=self._load_lesson_quizzes(raw.get("lesson_quizzes", {})),
-            )
+        except (OSError, ValueError):
+            return None
+        return raw if isinstance(raw, dict) else None
+
+    def _quarantine(self, path: str) -> None:
+        """Убрать битый файл в сторону, чтобы следующий save его не затёр."""
+        try:
+            os.replace(path, self.corrupt_path)
+        except OSError:
+            pass
+
+    def load(self) -> Progress:
+        """Прочитать прогресс с диска; при ошибке вернуть свежий.
+
+        Если основной файл повреждён (сбой ОС, антивирус, облачная
+        синхронизация), восстанавливаем резервную копию .bak, а битый файл
+        сохраняем как .corrupt — иначе прогресс ученика пропадал бы молча.
+        """
+        with self._lock:
+            raw = self._read_raw(self.path)
+            if raw is None and os.path.exists(self.path):
+                backup = self._read_raw(self.backup_path)
+                self._quarantine(self.path)
+                if backup is not None:
+                    try:
+                        self._write_json(self.path, backup)
+                    except OSError:
+                        pass
+                    raw = backup
+            if raw is None:
+                return Progress()
+            try:
+                spent, repaired = clamp_time_spent(int(raw.get("time_spent_seconds", 0)))
+                progress = Progress(
+                    xp=int(raw.get("xp", 0)),
+                    solved=dict(raw.get("solved", {})),
+                    attempts=dict(raw.get("attempts", {})),
+                    achievements=dict(raw.get("achievements", {})),
+                    streak_days=int(raw.get("streak_days", 0)),
+                    best_streak_days=int(raw.get("best_streak_days", 0)),
+                    last_solved_date=raw.get("last_solved_date"),
+                    first_run_date=raw.get("first_run_date"),
+                    theme=raw.get("theme"),
+                    theme_mode=raw.get("theme_mode") or MODE_MANUAL,
+                    theme_schedule=raw.get("theme_schedule"),
+                    student_name=raw.get("student_name"),
+                    student_label=raw.get("student_label"),
+                    language=raw.get("language") or DEFAULT_LANGUAGE,
+                    daily_goal=int(raw.get("daily_goal", 0)),
+                    time_spent_seconds=spent,
+                    drafts=dict(raw.get("drafts", {})),
+                    last_task_id=raw.get("last_task_id"),
+                    reviews=dict(raw.get("reviews", {})),
+                    ai_chats=self._load_ai_chats(raw.get("ai_chats", {})),
+                    pypi_check_date=raw.get("pypi_check_date"),
+                    bookmarks=self._load_bookmarks(raw.get("bookmarks")),
+                    success_bell=bool(raw.get("success_bell", False)),
+                    repetition_path_index=int(raw.get("repetition_path_index", 0)),
+                    lesson_quizzes=self._load_lesson_quizzes(raw.get("lesson_quizzes", {})),
+                )
+            except (ValueError, TypeError):
+                return Progress()
             if repaired:
                 try:
                     self.save(progress)
                 except OSError:
                     pass
             return progress
-        except (OSError, ValueError, TypeError):
-            return Progress()
 
     def add_time_spent(self, seconds: int) -> None:
         """Добавить секунды, проведённые на текущей задаче (секундомер).
@@ -388,18 +438,58 @@ class ProgressStore:
             "repetition_path_index": progress.repetition_path_index,
             "lesson_quizzes": progress.lesson_quizzes,
         }
-        tmp_path = self.path + ".tmp"
-        with open(tmp_path, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, ensure_ascii=False, indent=2)
-        os.replace(tmp_path, self.path)
+        with self._lock:
+            self._write_json(self.path, payload)
         secure_file_permissions(self.path)
+
+    def _write_json(self, path: str, payload: dict) -> None:
+        """Атомарная запись: уникальный .tmp + fsync + replace с повтором.
+
+        Прежнее фиксированное имя ".tmp" ломалось при одновременной записи
+        из двух потоков (проверка обновлений и сохранение решения): файл
+        превращался в битый JSON, и прогресс сбрасывался в ноль.
+        """
+        directory = os.path.dirname(path) or "."
+        ensure_private_dir(directory)
+        fd, tmp_path = tempfile.mkstemp(prefix=".progress-", suffix=".tmp", dir=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh, ensure_ascii=False, indent=2)
+                fh.flush()
+                os.fsync(fh.fileno())
+            self._replace_with_retry(tmp_path, path)
+            # Резервная копия актуального состояния: если основной файл
+            # потом повредят (антивирус, сбой ОС), восстановим его.
+            try:
+                shutil.copyfile(path, self.backup_path)
+            except OSError:
+                pass
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+
+    @staticmethod
+    def _replace_with_retry(tmp_path: str, path: str, attempts: int = 5) -> None:
+        """os.replace с повтором: антивирус и индексация держат файл."""
+        for attempt in range(attempts):
+            try:
+                os.replace(tmp_path, path)
+                return
+            except OSError:
+                if attempt >= attempts - 1:
+                    raise
+                _time.sleep(0.02 * (attempt + 1))
 
     def reset(self) -> None:
         """Полностью сбросить прогресс."""
-        try:
-            os.remove(self.path)
-        except OSError:
-            pass
+        for path in (self.path, self.backup_path, self.corrupt_path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
 
     def set_success_bell(self, enabled: bool) -> None:
         progress = self.load()

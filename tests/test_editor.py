@@ -209,7 +209,7 @@ def _run_headless(scenario) -> None:
     """Запустить headless-сценарий: CoachApp с временным хранилищем."""
     tmpdir = tempfile.mkdtemp(prefix="m7t_editor_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     asyncio.run(scenario(app))
 
 

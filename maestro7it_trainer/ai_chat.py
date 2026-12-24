@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -138,9 +139,22 @@ def save_config_file(config: AIConfig, path: str | None = None) -> str:
     parent = os.path.dirname(path)
     if parent:
         ensure_private_dir(parent)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    # Атомарная запись: сбой питания или облачная синхронизация не должны
+    # оставить обрезанный ai_config.json.
+    fd, tmp_path = tempfile.mkstemp(prefix=".ai_config-", suffix=".tmp", dir=parent or ".")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    except OSError:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
     secure_file_permissions(path)
     return path
 

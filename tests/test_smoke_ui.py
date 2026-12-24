@@ -36,7 +36,7 @@ async def _open_bonus_l41(pilot, app) -> None:
 def test_smoke_list_navigation_stops_at_boundaries():
     tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_bounds_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> None:
         async with app.run_test(size=(120, 40)) as pilot:
@@ -63,7 +63,7 @@ def test_smoke_list_navigation_stops_at_boundaries():
 def test_smoke_help_and_theme_screens():
     tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> None:
         async with app.run_test(size=(120, 40)) as pilot:
@@ -89,7 +89,7 @@ def test_smoke_help_and_theme_screens():
 def test_smoke_menu_lesson_task_and_back():
     tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_nav_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> None:
         async with app.run_test(size=(140, 45)) as pilot:
@@ -115,7 +115,7 @@ def test_smoke_menu_lesson_task_and_back():
 def test_smoke_task_previous_next_navigation():
     tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_task_nav_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> None:
         async with app.run_test(size=(140, 45)) as pilot:
@@ -147,7 +147,7 @@ def test_smoke_task_previous_next_navigation():
 def test_smoke_bonus_lesson_l41_unlocked():
     tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_l41_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
 
     async def _run() -> None:
         async with app.run_test(size=(120, 50)) as pilot:

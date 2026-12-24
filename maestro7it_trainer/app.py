@@ -39,6 +39,8 @@ from .extra_screens import (
     SupportScreen,
 )
 from .i18n import apply_app_binding_translations, apply_binding_translations, set_language, t
+from .music import MusicPlayer
+from .music_screen import MusicScreen
 from .progress import ProgressStore
 from .repetition_path import (
     load_path_task_ids,
@@ -94,6 +96,7 @@ class MainMenuScreen(Screen):
         Binding("ctrl+f", "search", "binding_search", id="binding_search"),
         Binding("ctrl+b", "bookmarks", "binding_bookmarks", id="binding_bookmarks"),
         Binding("ctrl+k", "cheatsheet", "binding_cheatsheet", id="binding_cheatsheet"),
+        Binding("ctrl+n", "music", "binding_music", id="binding_music"),
     ]
 
     DEFAULT_CSS = """
@@ -184,7 +187,9 @@ class MainMenuScreen(Screen):
         if not should_check_today(progress.pypi_check_date):
             return
         latest = fetch_pypi_latest_version()
-        self.store.mark_pypi_checked()
+        # Запись из фонового потока — на главный поток: иначе гонка с
+        # сохранением решения задачи (два load-modify-save одновременно).
+        self.app.call_from_thread(self.store.mark_pypi_checked)
         if not latest or not is_newer_version(latest, __version__):
             return
         self.app.call_from_thread(self._notify_new_version, latest)
@@ -281,8 +286,33 @@ class MainMenuScreen(Screen):
         weeks = [cells[i : i + 7] for i in range(0, 28, 7)]
         return f"[dim]{t('activity_heatmap')}[/] " + " ".join("".join(w) for w in weeks)
 
+    @staticmethod
+    def _lesson_item_key(item: object) -> tuple:
+        """Ключ пункта меню — чтобы вернуть курсор после перестройки списка."""
+        if getattr(item, "is_continue", False):
+            return ("continue",)
+        if getattr(item, "is_repetition_path", False):
+            return ("path",)
+        if getattr(item, "is_bookmarks", False):
+            return ("bookmarks",)
+        if getattr(item, "is_exam_toggle", False):
+            return ("exam",)
+        if getattr(item, "is_libraries", False):
+            return ("libraries",)
+        if getattr(item, "is_music", False):
+            return ("music",)
+        if getattr(item, "is_support", False):
+            return ("support",)
+        return ("lesson", getattr(item, "lesson_index", None))
+
     def _refresh_lessons(self, solved_ids: list) -> None:
         lesson_list = self.query_one("#lesson_list", NonWrappingListView)
+        # Запомнить выбранный пункт и прокрутку: возврат с другого экрана
+        # перестраивает список, но не должен сбрасывать курсор на первый.
+        previous_key = None
+        if lesson_list.index is not None and lesson_list.children:
+            previous_key = self._lesson_item_key(lesson_list.children[lesson_list.index])
+        previous_scroll = lesson_list.scroll_offset.y
         lesson_list.clear()
         progress = self.store.load()
         resume = continue_task(solved_ids, progress.last_task_id)
@@ -362,15 +392,27 @@ class MainMenuScreen(Screen):
         libref_item.is_libraries = True  # type: ignore[attr-defined]
         lesson_list.append(libref_item)
 
+        music_item = ListItem(Static(t("menu_music_item"), markup=True))
+        music_item.is_music = True  # type: ignore[attr-defined]
+        lesson_list.append(music_item)
+
         # Пункт "Поддержать автора" в конце списка уроков
         support_item = ListItem(Static(t("menu_support_item"), markup=True))
         support_item.is_support = True  # type: ignore[attr-defined]
         lesson_list.append(support_item)
 
-        # Курсор на первый элемент — иначе Enter не сработает,
-        # пока пользователь не нажмёт стрелку
-        if lesson_list.index is None and lesson_list.children:
-            lesson_list.index = 0
+        # Вернуть курсор на прежний пункт (или на первый, если список
+        # изменился) — иначе Enter не сработает до нажатия стрелки.
+        restore = 0
+        if previous_key is not None:
+            for pos, candidate in enumerate(lesson_list.children):
+                if self._lesson_item_key(candidate) == previous_key:
+                    restore = pos
+                    break
+        if lesson_list.children:
+            lesson_list.index = restore
+            if previous_scroll:
+                lesson_list.scroll_to(y=previous_scroll, animate=False)
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         item = event.item
@@ -382,6 +424,9 @@ class MainMenuScreen(Screen):
             return
         if getattr(item, "is_libraries", False):
             self.action_libraries()
+            return
+        if getattr(item, "is_music", False):
+            self.action_music()
             return
         if getattr(item, "is_support", False):
             self.app.push_screen(SupportScreen(self.store))
@@ -482,6 +527,10 @@ class MainMenuScreen(Screen):
             return
         self.app.push_screen(AIChatScreen(self.store))
 
+    def action_music(self) -> None:
+        """Открыть экран «Музыка и радио» (фоновое прослушивание)."""
+        self.app.push_screen(MusicScreen(self.store))
+
     def action_quit(self) -> None:
         self.app.exit()
 
@@ -540,6 +589,16 @@ class CoachApp(App):
         self._requested_language = language
         self._no_update_check = no_update_check
         self.exam_mode = exam_mode
+        #: Общий проигрыватель на всё приложение: музыка продолжает играть
+        #: в фоне при переходах между экранами и останавливается при выходе.
+        self.music_player = MusicPlayer()
+
+    def on_unmount(self) -> None:
+        """Остановить фоновую музыку при закрытии тренажёра."""
+        try:
+            self.music_player.shutdown()
+        except Exception:
+            pass
 
     def toggle_exam_mode(self) -> bool:
         """Вкл./выкл. режим экзамена на время сессии."""

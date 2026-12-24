@@ -21,7 +21,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 **Email:** maksimqwe42@mail.ru
 
-**Version:** 1.7.10
+**Version:** 1.7.11
 
 > 🇷🇺 Русская документация: [README.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 
@@ -54,6 +54,18 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   On the task screen `Ctrl+G` attaches the statement and your code to
   the question; after a failed check an "Explain error" button sends
   the test results to the chat.
+- **Background music and radio** (`Ctrl+N` or the "Music and radio" menu
+  item) — listen to internet radio
+  (Radio Paradise: Main/Mellow/Rock/Global/AAC 320) or local music folders
+  while you code. On the "Music and radio" screen: Enter to play a station,
+  `Space` — play/stop, `N`/`P` — track, `+`/`−` — volume. Music keeps
+  playing while you switch screens and stops when the app exits — including
+  when you close the terminal window. No extra
+  dependencies — uses the player already installed on your system
+  (`ffplay`/`mpv`/`mplayer`; plus `afplay` on macOS). Volume and the last
+  source are stored in `music.json`.
+
+  ![Music and radio screen: Radio Paradise stations and playlist](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/08_music.png)
 - **Activity heatmap** on the main menu — 4 weeks of practice shown
   as GitHub-style squares. `--stats` and `--report` also show the total
   time spent on tasks.
@@ -184,6 +196,7 @@ Running as a module also works: `python -m maestro7it_trainer`.
 | `Ctrl+F` | search the course (title, task id, theory) |
 | `Ctrl+B` | bookmarks menu / toggle bookmark on a task |
 | `Ctrl+K` | Python cheat sheet |
+| `Ctrl+N` | music and radio (background listening) |
 | `Shift+Ctrl+S` | save task code to `exports/<id>.py` |
 | `Ctrl+T` | pick color theme |
 | `Ctrl+A` | achievements; in a text field — select all text |

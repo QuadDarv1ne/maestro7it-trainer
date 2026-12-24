@@ -110,7 +110,7 @@ def test_theme_persisted_in_progress():
 async def _theme_scenario() -> dict:
     tmpdir = tempfile.mkdtemp(prefix="m7t_theme_ui_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
 
     async with app.run_test(size=(140, 45)) as pilot:
@@ -165,7 +165,7 @@ async def _startup_theme_scenario() -> dict:
     tmpdir = tempfile.mkdtemp(prefix="m7t_theme_start_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
     store.save_theme("m7t-violet")
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
     async with app.run_test(size=(140, 45)) as pilot:
         await pilot.pause()
@@ -183,7 +183,7 @@ async def _schedule_mode_scenario() -> dict:
     tmpdir = tempfile.mkdtemp(prefix="m7t_mode_ui_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
     store.save_theme_mode("schedule", "00:00-23:59")  # тёмная всегда
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
     async with app.run_test(size=(140, 45)) as pilot:
         await pilot.pause()
@@ -202,7 +202,7 @@ async def _system_mode_scenario() -> dict:
     tmpdir = tempfile.mkdtemp(prefix="m7t_sys_ui_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
     store.save_theme_mode("system")
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
     async with app.run_test(size=(140, 45)) as pilot:
         await pilot.pause()
@@ -219,7 +219,7 @@ async def _theme_screen_mode_buttons_scenario() -> dict:
     """Сценарий: кнопки режима темы на экране Ctrl+T работают."""
     tmpdir = tempfile.mkdtemp(prefix="m7t_btn_ui_")
     store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-    app = CoachApp(store=store)
+    app = CoachApp(store=store, no_update_check=True)
     facts = {}
     async with app.run_test(size=(140, 45)) as pilot:
         await pilot.pause()
@@ -235,7 +235,10 @@ async def _theme_screen_mode_buttons_scenario() -> dict:
         facts["mode_after_click"] = store.load_theme_mode()
         facts["theme_after_system"] = app.theme
 
-        # Кнопка активного режима подсвечена зелёным
+        # Кнопка активного режима подсвечена зелёным.
+        # после нажатия экран перестраивает заголовок; даём event loop время,
+        # чтобы обновление кнопки дошло до DOM (иначе гонка в полном прогоне)
+        await pilot.pause(0.2)
         system_button = app.screen.query_one("#mode_system", Button)
         facts["system_variant"] = system_button.variant
 

@@ -61,7 +61,7 @@ def test_support_screen_opens_and_shows_qr():
 
         tmpdir = tempfile.mkdtemp(prefix="m7t_qr_")
         store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
-        app = CoachApp(store=store)
+        app = CoachApp(store=store, no_update_check=True)
         facts = {}
         async with app.run_test(size=(80, 40)) as pilot:
             await pilot.press("ctrl+d")

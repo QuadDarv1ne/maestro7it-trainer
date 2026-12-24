@@ -17,6 +17,9 @@ if sys.platform == "win32":
 
     JobObjectExtendedLimitInformation = 9
     JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x100
+    #: Убить все процессы job, когда закрывается последний хэндл job.
+    #: Именно это гасит фоновый плеер, если терминал закрыли крестиком.
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
     PROCESS_SET_QUOTA = 0x0100
     PROCESS_TERMINATE = 0x0001
 
@@ -106,4 +109,60 @@ def subprocess_run_with_memory_limit(
     return subprocess.run(*args, **kwargs)
 
 
-__all__ = ["assign_current_process_to_job", "subprocess_run_with_memory_limit"]
+_MUSIC_JOB_HANDLE: Optional[int] = None
+
+
+def music_job_handle() -> Optional[int]:
+    """Job object с флагом KILL_ON_JOB_CLOSE для фонового плеера.
+
+    Когда процесс тренажёра завершается (в том числе при закрытии окна
+    терминала), ОС закрывает хэндл job — и все процессы внутри него
+    получают SIGKILL. Так радио не остаётся играть сиротой.
+    """
+    global _MUSIC_JOB_HANDLE
+    if sys.platform != "win32":
+        return None
+    if _MUSIC_JOB_HANDLE is not None:
+        return _MUSIC_JOB_HANDLE
+    job = kernel32.CreateJobObjectW(None, None)
+    if not job:
+        return None
+    info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+    info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not kernel32.SetInformationJobObject(
+        job,
+        JobObjectExtendedLimitInformation,
+        ctypes.byref(info),
+        ctypes.sizeof(info),
+    ):
+        kernel32.CloseHandle(job)
+        return None
+    _MUSIC_JOB_HANDLE = job
+    return job
+
+
+def assign_pid_to_music_job(pid: int) -> bool:
+    """Привязать уже запущенный процесс плеера к job с KILL_ON_JOB_CLOSE."""
+    if sys.platform != "win32" or pid <= 0:
+        return False
+    job = music_job_handle()
+    if not job:
+        return False
+    access = PROCESS_SET_QUOTA | PROCESS_TERMINATE
+    handle = kernel32.OpenProcess(access, False, pid)
+    if not handle:
+        return False
+    try:
+        return bool(kernel32.AssignProcessToJobObject(job, handle))
+    except OSError:
+        return False
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+__all__ = [
+    "assign_current_process_to_job",
+    "assign_pid_to_music_job",
+    "music_job_handle",
+    "subprocess_run_with_memory_limit",
+]

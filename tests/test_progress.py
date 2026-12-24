@@ -102,6 +102,40 @@ def test_corrupted_file_returns_fresh(tmp_path):
     path.write_text("{битый json", encoding="utf-8")
     store = ProgressStore(path=str(path))
     assert store.load().xp == 0
+    # Битый файл не удаляется молча, а откладывается в сторону.
+    assert (tmp_path / "progress.json.corrupt").exists()
+
+
+def test_save_creates_backup(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("t1", 20)
+    store.solve("t2", 30)
+    backup = tmp_path / "progress.json.bak"
+    assert backup.exists()
+    # Резервная копия синхронна с актуальным состоянием.
+    assert json.loads(backup.read_text(encoding="utf-8"))["xp"] == 70
+
+
+def test_load_recovers_from_backup(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("t1", 20)
+    store.solve("t2", 30)
+    assert (tmp_path / "progress.json.bak").exists()
+    # Имитируем повреждение основного файла (сбой ОС, антивирус и т.п.)
+    (tmp_path / "progress.json").write_text("{оборвано", encoding="utf-8")
+    progress = store.load()
+    assert progress.xp == 70
+    assert progress.is_solved("t1") and progress.is_solved("t2")
+    # Основной файл восстановлен и снова валиден.
+    assert json.loads((tmp_path / "progress.json").read_text(encoding="utf-8"))["xp"] == 70
+
+
+def test_save_leaves_no_tmp_files(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    for index in range(5):
+        store.solve(f"t{index}", 20)
+    leftovers = [p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")]
+    assert leftovers == []
 
 
 def test_reset(tmp_path):

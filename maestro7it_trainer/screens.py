@@ -274,10 +274,17 @@ class LessonScreen(Screen):
             f"   [dim]{t('lesson_done_in', solved=solved, total=total)}[/]"
         )
 
+        # Запомнить выбранную задачу и прокрутку: перестройка списка при
+        # возврате с экрана задачи не должна сбрасывать курсор к первой.
+        previous_task = None
+        if task_list.index is not None and task_list.children:
+            previous_task = getattr(task_list.children[task_list.index], "task_index", None)
+        previous_scroll = task_list.scroll_offset.y
+
         task_list.clear()
         for task_index, task in enumerate(self.lesson["tasks"]):
             if task["id"] in solved_ids:
-                marker = "[green]✓[/]"
+                marker = "[green]✔[/]"
             else:
                 marker = "[cyan]•[/]"
             label = (
@@ -288,10 +295,18 @@ class LessonScreen(Screen):
             item.task_index = task_index  # type: ignore[attr-defined]
             task_list.append(item)
 
-        # Курсор на первый элемент — иначе Enter не сработает,
-        # пока пользователь не нажмёт стрелку
-        if task_list.index is None and task_list.children:
-            task_list.index = 0
+        # Восстановить курсор на ту же задачу; если её нет — первый элемент,
+        # иначе Enter не сработает, пока пользователь не нажмёт стрелку.
+        restore = 0
+        if previous_task is not None:
+            for pos, candidate in enumerate(task_list.children):
+                if getattr(candidate, "task_index", None) == previous_task:
+                    restore = pos
+                    break
+        if task_list.children:
+            task_list.index = restore
+            if previous_scroll:
+                task_list.scroll_to(y=previous_scroll, animate=False)
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         question_id = getattr(event.item, "quiz_question_id", None)
@@ -1039,7 +1054,12 @@ class TaskScreen(Screen):
             self._focus_error_line(self._first_error_line(result))
 
         if result.ok:
-            outcome = self.store.solve(task["id"], task["xp"])
+            try:
+                outcome = self.store.solve(task["id"], task["xp"])
+            except OSError as exc:
+                # Диск недоступен или переполнен — не роняем экран проверки.
+                output.write(f"[red]{t('progress_save_failed', error=exc)}[/]")
+                return
             gained = outcome["gained"]
             if gained:
                 lines = [

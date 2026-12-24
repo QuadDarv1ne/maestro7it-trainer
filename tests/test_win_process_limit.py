@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from maestro7it_trainer.win_process_limit import (
     assign_current_process_to_job,
+    assign_pid_to_music_job,
+    music_job_handle,
     subprocess_run_with_memory_limit,
 )
 
@@ -18,6 +20,13 @@ def test_assign_job_noop_off_windows():
     if sys.platform == "win32":
         return
     assert assign_current_process_to_job(256 * 1024 * 1024) is False
+
+
+def test_music_job_noop_off_windows():
+    if sys.platform == "win32":
+        return
+    assert music_job_handle() is None
+    assert assign_pid_to_music_job(1234) is False
 
 
 def test_subprocess_run_delegates():
