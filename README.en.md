@@ -56,9 +56,12 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   the test results to the chat.
 - **Background music and radio** (`Ctrl+N` or the "Music and radio" menu
   item) — listen to internet radio
-  (Radio Paradise: Main/Mellow/Rock/Global/AAC 320) or local music folders
-  while you code. On the "Music and radio" screen: Enter to play a station,
-  `Space` — play/stop, `N`/`P` — track, `+`/`−` — volume. Music keeps
+  (Radio Paradise: Main/Mellow/Rock/Global/AAC 320; Evropa Plus, Avtoradio,
+  Radio Romantika, Radio Vera, Radio Maria, Dorozhnoe Radio, Radio Chanson)
+  or local music folders while you code. On the "Music and radio" screen:
+  Enter to play a station, `Space` — play/stop, `N`/`P` — track,
+  `+`/`−` — volume, `S` — sleep timer (15/30/60 min), `F` — favorites
+  (★, stored in `music.json`). Music keeps
   playing while you switch screens and stops when the app exits — including
   when you close the terminal window. No extra
   dependencies — uses the player already installed on your system

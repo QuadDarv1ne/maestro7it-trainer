@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
+import math
 import os
+import time
 from typing import ClassVar, List, Optional
 
 from textual.app import ComposeResult
@@ -44,7 +46,12 @@ class MusicScreen(Screen):
         Binding(
             "minus", "volume_down", "binding_music_volume_down", id="binding_music_volume_down"
         ),
+        Binding("s", "sleep_timer", "binding_music_sleep", id="binding_music_sleep"),
+        Binding("f", "favorite", "binding_music_favorite", id="binding_music_favorite"),
     ]
+
+    #: Варианты таймера сна, минут (0 — выключен).
+    SLEEP_STEPS: ClassVar[tuple] = (0, 15, 30, 60)
 
     DEFAULT_CSS = """
     #music_status {
@@ -80,9 +87,12 @@ class MusicScreen(Screen):
         self._volume = int(prefs["volume"])  # type: ignore[call-overload]
         self._last_source: Optional[str] = prefs["last_source"]  # type: ignore[assignment]
         self._folder: Optional[str] = prefs["folder"]  # type: ignore[assignment]
+        self._favorites: List[str] = list(prefs["favorites"])  # type: ignore[call-overload]
         self._playlist: List[str] = []
         self._index = 0
         self._station: Optional[RadioStation] = None
+        self._sleep_minutes = 0
+        self._sleep_deadline: Optional[float] = None
 
     @property
     def player(self) -> MusicPlayer:
@@ -123,8 +133,9 @@ class MusicScreen(Screen):
         music_list = self.query_one("#music_list", ListView)
         music_list.clear()
         for station in RADIO_STATIONS:
+            star = "[yellow]★[/] " if station.id in self._favorites else ""
             label = (
-                f"[cyan]▶[/] {escape_markup(station.name)}"
+                f"[cyan]▶[/] {star}{escape_markup(station.name)}"
                 f"  [dim]{escape_markup(t(station.genre_key))}[/]"
             )
             item = ListItem(Static(label, markup=True))
@@ -155,7 +166,14 @@ class MusicScreen(Screen):
                 index=self._index + 1,
                 count=len(self._playlist),
             )
-        status.update(f"[b]{escape_markup(t('music_title'))}[/]\n{escape_markup(body)}{playlist}")
+        sleep = ""
+        if self._sleep_deadline is not None:
+            seconds_left = self._sleep_deadline - time.monotonic()
+            minutes_left = max(1, math.ceil(seconds_left / 60))
+            sleep = "\n" + escape_markup(t("music_sleep_active", minutes=minutes_left))
+        status.update(
+            f"[b]{escape_markup(t('music_title'))}[/]\n{escape_markup(body)}{playlist}{sleep}"
+        )
 
     @staticmethod
     def _source_label(source: str) -> str:
@@ -186,6 +204,13 @@ class MusicScreen(Screen):
 
     def _tick(self) -> None:
         """Трек доиграл сам — включаем следующий из плейлиста."""
+        if self._sleep_deadline is not None and time.monotonic() >= self._sleep_deadline:
+            self._sleep_deadline = None
+            self._sleep_minutes = 0
+            self.player.stop()
+            self._refresh_status()
+            self.app.notify(t("music_sleep_done"))
+            return
         if not self._playlist:
             return
         if self.player.finished():
@@ -242,7 +267,31 @@ class MusicScreen(Screen):
         self._refresh_status()
 
     def _persist(self) -> None:
-        self._music_store.save(self._volume, self._last_source, self._folder)
+        self._music_store.save(
+            self._volume, self._last_source, self._folder, favorites=self._favorites
+        )
+
+    def action_favorite(self) -> None:
+        """F — добавить/убрать станцию под курсором в избранное."""
+        music_list = self.query_one("#music_list", ListView)
+        index = music_list.index
+        station = None
+        if index is not None and 0 <= index < len(music_list.children):
+            station = getattr(music_list.children[index], "station", None)
+        if station is None:
+            return
+        if station.id in self._favorites:
+            self._favorites.remove(station.id)
+            self.app.notify(t("music_favorite_removed", name=station.name))
+        else:
+            self._favorites.append(station.id)
+            self.app.notify(t("music_favorite_added", name=station.name))
+        self._persist()
+        previous_index = music_list.index
+        self._fill_list()
+        if previous_index is not None and 0 <= previous_index < len(music_list.children):
+            music_list.index = previous_index
+        music_list.focus()
 
     def action_back(self) -> None:
         # Музыка продолжает играть в фоне — останавливаем только при выходе.
@@ -298,6 +347,25 @@ class MusicScreen(Screen):
 
     def action_volume_down(self) -> None:
         self._change_volume(-VOLUME_STEP)
+
+    def action_sleep_timer(self) -> None:
+        """Таймер сна: выключен → 15 → 30 → 60 минут → выключен."""
+        steps = self.SLEEP_STEPS
+        try:
+            index = steps.index(self._sleep_minutes)
+        except ValueError:
+            index = 0
+        minutes = steps[(index + 1) % len(steps)]
+        if not minutes:
+            self._sleep_minutes = 0
+            self._sleep_deadline = None
+            self._refresh_status()
+            self.app.notify(t("music_sleep_off"))
+            return
+        self._sleep_minutes = minutes
+        self._sleep_deadline = time.monotonic() + minutes * 60
+        self._refresh_status()
+        self.app.notify(t("music_sleep_set", minutes=minutes))
 
     def on_unmount(self) -> None:
         # Экран закрыт по Esc — музыка играет дальше (фон). Останавливаем

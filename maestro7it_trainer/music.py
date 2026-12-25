@@ -87,6 +87,49 @@ RADIO_STATIONS: List[RadioStation] = [
         "https://stream.radioparadise.com/aac-320",
         "radio_genre_hq",
     ),
+    # Спокойные и популярные российские станции (потоки проверены).
+    RadioStation(
+        "evropa_plus",
+        "Европа Плюс",
+        "https://ep128.hostingradio.ru:8030/ep128",
+        "radio_genre_ru",
+    ),
+    RadioStation(
+        "avtoradio",
+        "Авторадио",
+        "https://gpm.hostingradio.ru/gpm-avtoradio495.aacp",
+        "radio_genre_ru",
+    ),
+    RadioStation(
+        "romantika",
+        "Радио Романтика",
+        "https://gpm.hostingradio.ru/gpm-romantika495.aacp",
+        "radio_genre_romance",
+    ),
+    RadioStation(
+        "vera",
+        "Радио Вера",
+        "https://radiovera.hostingradio.ru:8007/radiovera_128",
+        "radio_genre_christian",
+    ),
+    RadioStation(
+        "maria",
+        "Радио Мария",
+        "https://radiomaria.hostingradio.ru/radiomaria192.aacp",
+        "radio_genre_christian",
+    ),
+    RadioStation(
+        "dorognoe",
+        "Дорожное радио",
+        "https://dorognoe.hostingradio.ru:8000/radio",
+        "radio_genre_ru",
+    ),
+    RadioStation(
+        "chanson",
+        "Радио Шансон",
+        "https://chanson.hostingradio.ru:8041/chanson128.mp3",
+        "radio_genre_chanson",
+    ),
 ]
 
 #: Кандидаты в плееры по платформам: (имя команды, тип управления).
@@ -290,7 +333,7 @@ class MusicPlayer:
 
 
 class MusicStore:
-    """Небольшие настройки плеера: громкость, последний источник, папка."""
+    """Небольшие настройки плеера: громкость, последний источник, папка, избранное."""
 
     def __init__(self, path: str) -> None:
         self.path = path
@@ -301,6 +344,7 @@ class MusicStore:
             "volume": DEFAULT_VOLUME,
             "last_source": None,
             "folder": None,
+            "favorites": [],
         }
         try:
             with open(self.path, encoding="utf-8") as fh:
@@ -316,20 +360,35 @@ class MusicStore:
             volume = DEFAULT_VOLUME
         last_source = raw.get("last_source")
         folder = raw.get("folder")
+        raw_favorites = raw.get("favorites")
+        favorites = (
+            [item for item in raw_favorites if isinstance(item, str)]
+            if isinstance(raw_favorites, list)
+            else []
+        )
         return {
             "volume": volume,
             "last_source": last_source if isinstance(last_source, str) else None,
             "folder": folder if isinstance(folder, str) else None,
+            "favorites": favorites,
         }
 
-    def save(self, volume: int, last_source: Optional[str], folder: Optional[str]) -> None:
+    def save(
+        self,
+        volume: int,
+        last_source: Optional[str],
+        folder: Optional[str],
+        favorites: Optional[List[str]] = None,
+    ) -> None:
         """Сохранить настройки (ошибки записи не должны ронять экран)."""
         directory = os.path.dirname(self.path)
-        payload = {
+        payload: Dict[str, object] = {
             "volume": max(MIN_VOLUME, min(MAX_VOLUME, int(volume))),
             "last_source": last_source,
             "folder": folder,
         }
+        if favorites is not None:
+            payload["favorites"] = favorites
         try:
             if directory:
                 os.makedirs(directory, exist_ok=True)

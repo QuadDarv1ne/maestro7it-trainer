@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -62,14 +63,23 @@ def test_scan_audio_folder(tmp_path):
 def test_music_store_roundtrip_and_defaults(tmp_path):
     path = str(tmp_path / "music.json")
     store = MusicStore(path)
-    assert store.load() == {"volume": 60, "last_source": None, "folder": None}
-    store.save(999, "https://stream", "/music")
+    assert store.load() == {
+        "volume": 60,
+        "last_source": None,
+        "folder": None,
+        "favorites": [],
+    }
+    store.save(999, "https://stream", "/music", favorites=["vera", "romantika"])
     data = store.load()
     assert data["volume"] == MAX_VOLUME
     assert data["last_source"] == "https://stream"
     assert data["folder"] == "/music"
+    assert data["favorites"] == ["vera", "romantika"]
     Path(path).write_text("{битый", encoding="utf-8")
     assert store.load()["volume"] == 60
+    # Мусор в favorites не роняет загрузку.
+    Path(path).write_text('{"favorites": [1, null, "vera"]}', encoding="utf-8")
+    assert store.load()["favorites"] == ["vera"]
 
 
 def test_player_without_backend_cannot_play(monkeypatch):
@@ -242,6 +252,102 @@ def test_music_screen_volume_and_custom_url(tmp_path):
             saved = json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))
             assert saved["volume"] == 50
             assert saved["last_source"] == "https://example.test/stream"
+
+    asyncio.run(_scenario())
+
+
+def test_music_screen_sleep_timer(tmp_path):
+    app = _music_app(tmp_path)
+
+    async def _scenario() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await pilot.press("ctrl+n")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, MusicScreen)
+            # Станция играет, включаем таймер сна.
+            music_list = screen.query_one("#music_list", ListView)
+            music_list.focus()
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.press("s")
+            await pilot.pause()
+            assert screen._sleep_minutes == 15
+            assert screen._sleep_deadline is not None
+            status = str(screen.query_one("#music_status", Static).render())
+            assert "15" in status
+            # Следующее нажатие — 30 минут, затем 60, затем выключение.
+            await pilot.press("s")
+            await pilot.pause()
+            assert screen._sleep_minutes == 30
+            await pilot.press("s")
+            await pilot.pause()
+            assert screen._sleep_minutes == 60
+            await pilot.press("s")
+            await pilot.pause()
+            assert screen._sleep_minutes == 0
+            assert screen._sleep_deadline is None
+            assert app.music_player.is_playing()
+
+    asyncio.run(_scenario())
+
+
+def test_music_screen_sleep_timer_stops_player(tmp_path):
+    app = _music_app(tmp_path)
+
+    async def _scenario() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await pilot.press("ctrl+n")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, MusicScreen)
+            music_list = screen.query_one("#music_list", ListView)
+            music_list.focus()
+            await pilot.press("enter")
+            await pilot.pause()
+            assert app.music_player.is_playing()
+            # Таймер уже наступил — тик должен остановить плеер.
+            screen._sleep_deadline = time.monotonic() - 1
+            screen._sleep_minutes = 15
+            await pilot.pause(0.7)
+            assert not app.music_player.is_playing()
+            assert screen._sleep_deadline is None
+            assert screen._sleep_minutes == 0
+
+    asyncio.run(_scenario())
+
+
+def test_music_screen_favorite_station(tmp_path):
+    app = _music_app(tmp_path)
+
+    async def _scenario() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await pilot.press("ctrl+n")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, MusicScreen)
+            music_list = screen.query_one("#music_list", ListView)
+            music_list.focus()
+            await pilot.press("f")
+            await pilot.pause()
+            first_id = RADIO_STATIONS[0].id
+            assert first_id in screen._favorites
+            saved = json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))
+            assert saved["favorites"] == [first_id]
+            first_item = music_list.children[0]
+            label = str(first_item.children[0].render())
+            assert "★" in label
+            # Повторное F убирает станцию из избранного.
+            await pilot.press("f")
+            await pilot.pause()
+            assert first_id not in screen._favorites
+            saved = json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))
+            assert saved["favorites"] == []
+            label = str(music_list.children[0].children[0].render())
+            assert "★" not in label
 
     asyncio.run(_scenario())
 
