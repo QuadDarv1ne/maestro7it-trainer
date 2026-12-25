@@ -147,13 +147,31 @@ class CopyOnRightClick:
 class CopyableStatic(CopyOnRightClick, Static):
     """Статический текст с копированием правой кнопкой мыши."""
 
+    DEFAULT_CSS = """
+    CopyableStatic {
+        overflow-y: auto;
+    }
+    """
+
 
 class CopyableMarkdown(CopyOnRightClick, Markdown):
     """Markdown-текст (условие задачи, интро урока) с копированием правым кликом."""
 
+    DEFAULT_CSS = """
+    CopyableMarkdown {
+        overflow-y: auto;
+    }
+    """
+
 
 class CopyableRichLog(CopyOnRightClick, RichLog):
     """Лог вывода программы с копированием правой кнопкой мыши."""
+
+    DEFAULT_CSS = """
+    CopyableRichLog {
+        overflow-y: auto;
+    }
+    """
 
 
 def escape_markup(text: str) -> str:

@@ -127,6 +127,21 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 - `docs: …` / `docs(todo): …` — документация;
 - `ci: …` — GitHub Actions.
 
+## Перенос прогресса (экспорт/импорт)
+
+`ProgressStore.export_progress` пишет JSON с полем `format`:
+`maestro7it-trainer-progress`. CLI `--export FILE` дополнительно копирует
+`music.json` и `ai_config.json` из каталога данных в
+`<имя FILE без .json>.music.json` и `.ai_config.json` рядом с `FILE`.
+
+`--import FILE` загружает прогресс; если sidecar-файлы есть в том же
+каталоге, они восстанавливаются в каталог данных (и при `--merge`).
+
+`--export-bundle DIR` / `--import-bundle DIR` — тот же набор в одной
+папке: `progress.export.json`, `music.json`, `ai_config.json` (без префиксов
+в имени) и `README-transfer.txt` с командой восстановления. Тесты:
+`tests/test_export_import.py`, `tests/test_scroll_screens.py`.
+
 ## Релизы и PyPI (для сопровождающих)
 
 Версия в `pyproject.toml`, `maestro7it_trainer/__init__.py` и `.bumpversion.cfg`
@@ -146,13 +161,18 @@ git push origin main --tags
 4. Публикация на PyPI с **Trusted Publishing** (OIDC) и attestations PyPI.
 5. Прикрепление `dist/*` к **GitHub Release**.
 
+Чеклист **перед** тегом: `pytest`, `tests/test_metadata.py` (версия в README/
+`pyproject.toml`/`.bumpversion.cfg`). При смене URL радио — опционально
+`python scripts/check_radio_streams.py` (не в CI).
+
 Чеклист после релиза:
 
 1. `CHANGELOG.md` — запись для версии (дата, заметные изменения).
 2. `README.md` / `README.en.md` — версия в шапке, при необходимости цифры курса.
 3. `pyproject.toml` description — согласован с числом уроков/задач.
 4. Тег на GitHub и статус workflow **release** / PyPI (пакет доступен).
-5. При изменении интерфейса — ключи `i18n` ru/en/zh и справка **Ctrl+?**.
+5. При изменении интерфейса — ключи `i18n` ru/en/zh и справка **Ctrl+?** / **F1**
+   (включая новые флаги CLI, например `--radio`).
 
 Проверка provenance (после релиза):
 
@@ -165,7 +185,7 @@ pip install maestro7it-trainer
 
 ## Веб-витрина (read-only)
 
-Каталог `web_demo/` — статические HTML с теорией l01–l08 (ru и `en/`) для сайта школы.
+Каталог `web_demo/` — статические HTML с теорией l01–l12 (ru и `en/`) для сайта школы.
 Пересборка из актуального контента:
 
 ```bash
@@ -213,9 +233,30 @@ pip install -e ".[nuitka,syntax]"
 # dist/maestro7it-trainer-nuitka
 ```
 
-В GitHub: Actions → **Nuitka (experimental)**. Сравнение PyInstaller
-vs Nuitka — по месту (размер, время сборки, совместимость Textual);
-релиз на PyPI по-прежнему через `pip install`.
+В GitHub: Actions → **Nuitka (experimental)**. После сборки в логе job
+печатается размер артефакта — ориентир для таблицы ниже.
+
+### PyInstaller и Nuitka — сравнение (Windows one-file, эксперимент)
+
+Оба варианта — для ПК **без** установленного Python; основной способ
+установки остаётся `pip install maestro7it-trainer` с PyPI.
+
+| | PyInstaller | Nuitka |
+| --- | --- | --- |
+| Extra в `pyproject.toml` | `[bundle,syntax]` | `[nuitka,syntax]` |
+| Скрипт (Windows) | `scripts/build_onefile.ps1` | `scripts/build_nuitka.ps1` |
+| CI workflow | **Bundle (experimental)** | **Nuitka (experimental)** |
+| Артефакт | `dist/maestro7it-trainer.exe` | `dist/maestro7it-trainer-nuitka.exe` |
+| Время сборки в CI | Обычно **короче** (упаковка + `collect-all`) | Обычно **дольше** (компиляция в C) |
+| Размер one-file | Смотрите шаг *Report artifact size* в логе CI; порядок **~50–90 МиБ** с Textual и `tree_sitter` | Аналогично; разница по сборке, не гарантирована |
+| Textual 8.x | `--collect-all textual` в PyInstaller | `--include-package=textual` |
+| Локали курса en/zh | Явные `--hidden-import` для `content.en`, `zh_*` | Весь пакет `maestro7it_trainer` |
+| Linux / macOS | `build_onefile.sh` | `build_nuitka.sh` |
+| Отладка «не стартует» | Проще пересобрать, чаще ложные срабатывания AV | Дольше цикл сборки |
+| Совместимость TUI | Smoke: `--version`, главное меню; при сбоях — `pip install` | То же |
+
+Если бинарник не запускается или антивирус его блокирует — используйте
+venv + PyPI; для класса удобнее `scripts/quickstart.ps1` / `.sh`.
 
 ## Безопасность
 

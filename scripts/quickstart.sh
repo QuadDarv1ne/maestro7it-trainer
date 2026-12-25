@@ -17,3 +17,4 @@ echo ""
 maestro7it-trainer --next
 echo ""
 echo "Запуск: maestro7it-trainer"
+echo "Без интерфейса: --next | --export-bundle ./backup/ | --libraries | --radio"

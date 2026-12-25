@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from textual.widgets import Input, ListView, Static
 
+from maestro7it_trainer import __title__
 from maestro7it_trainer.app import CoachApp
 from maestro7it_trainer.music import (
     MAX_VOLUME,
@@ -22,6 +23,9 @@ from maestro7it_trainer.music import (
     _player_command,
     format_source_label,
     is_stream_url,
+    normalize_favorites,
+    ordered_radio_stations,
+    radio_stations_text,
     scan_audio_folder,
 )
 from maestro7it_trainer.music_screen import MusicScreen
@@ -48,6 +52,36 @@ def test_is_stream_url_and_labels():
     assert not is_stream_url("C:/music/track.mp3")
     assert format_source_label("C:/music/track.mp3") == "track.mp3"
     assert format_source_label("https://a.example/x") == "https://a.example/x"
+
+
+def test_radio_stations_text_lists_all():
+    text = radio_stations_text(__title__)
+    assert "26" in text
+    for station in RADIO_STATIONS:
+        assert station.id in text
+        assert station.url in text
+
+
+def test_radio_stations_include_new_genres():
+    genres = {station.genre_key for station in RADIO_STATIONS}
+    for key in (
+        "radio_genre_jazz",
+        "radio_genre_chill",
+        "radio_genre_dance",
+        "radio_genre_classical",
+    ):
+        assert key in genres
+    assert len(RADIO_STATIONS) == 26
+    assert len({station.id for station in RADIO_STATIONS}) == 26
+    assert any(station.id == "nashe" for station in RADIO_STATIONS)
+
+
+def test_ordered_radio_stations_respects_favorite_order():
+    # chanson идёт в каталоге после rp_main — в избранном порядок обратный.
+    favorites = ["chanson", "rp_main"]
+    ordered = ordered_radio_stations(favorites)
+    assert [station.id for station in ordered[:2]] == favorites
+    assert len(ordered) == len(RADIO_STATIONS)
 
 
 def test_scan_audio_folder(tmp_path):
@@ -80,6 +114,30 @@ def test_music_store_roundtrip_and_defaults(tmp_path):
     # Мусор в favorites не роняет загрузку.
     Path(path).write_text('{"favorites": [1, null, "vera"]}', encoding="utf-8")
     assert store.load()["favorites"] == ["vera"]
+    Path(path).write_text(
+        '{"favorites": ["removed_station", "vera", "vera", "rp_main"]}',
+        encoding="utf-8",
+    )
+    assert store.load()["favorites"] == ["vera", "rp_main"]
+    saved = json.loads(Path(path).read_text(encoding="utf-8"))
+    assert saved["favorites"] == ["vera", "rp_main"]
+
+
+def test_music_store_save_keeps_favorites_when_omitted(tmp_path):
+    path = str(tmp_path / "music.json")
+    store = MusicStore(path)
+    store.save(50, None, None, favorites=["vera"])
+    store.save(70, None, None)
+    data = store.load()
+    assert data["volume"] == 70
+    assert data["favorites"] == ["vera"]
+
+
+def test_normalize_favorites_dedupes_and_unknown():
+    assert normalize_favorites(["chanson", "bogus", "chanson", "rp_main"]) == [
+        "chanson",
+        "rp_main",
+    ]
 
 
 def test_player_without_backend_cannot_play(monkeypatch):
@@ -331,23 +389,60 @@ def test_music_screen_favorite_station(tmp_path):
             assert isinstance(screen, MusicScreen)
             music_list = screen.query_one("#music_list", ListView)
             music_list.focus()
+            # Переходим на 5-ю станцию (индекс 4) и добавляем в избранное.
+            music_list.index = 4
             await pilot.press("f")
             await pilot.pause()
-            first_id = RADIO_STATIONS[0].id
-            assert first_id in screen._favorites
+            favorite_id = RADIO_STATIONS[4].id
+            assert favorite_id in screen._favorites
+            # Избранная станция переехала наверх списка.
+            assert music_list.children[0].station.id == favorite_id
             saved = json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))
-            assert saved["favorites"] == [first_id]
+            assert saved["favorites"] == [favorite_id]
             first_item = music_list.children[0]
             label = str(first_item.children[0].render())
             assert "★" in label
             # Повторное F убирает станцию из избранного.
+            music_list.index = 0
             await pilot.press("f")
             await pilot.pause()
-            assert first_id not in screen._favorites
+            assert favorite_id not in screen._favorites
             saved = json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))
             assert saved["favorites"] == []
+            assert music_list.children[0].station.id == RADIO_STATIONS[0].id
             label = str(music_list.children[0].children[0].render())
             assert "★" not in label
+
+    asyncio.run(_scenario())
+
+
+def test_music_screen_two_favorites_order(tmp_path):
+    app = _music_app(tmp_path)
+
+    async def _scenario() -> None:
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            await pilot.press("ctrl+n")
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, MusicScreen)
+            music_list = screen.query_one("#music_list", ListView)
+            music_list.focus()
+            music_list.index = 4
+            await pilot.press("f")
+            await pilot.pause()
+            first_id = RADIO_STATIONS[4].id
+            second_id = RADIO_STATIONS[0].id
+            for index, child in enumerate(music_list.children):
+                station = getattr(child, "station", None)
+                if station is not None and station.id == second_id:
+                    music_list.index = index
+                    break
+            await pilot.press("f")
+            await pilot.pause()
+            assert screen._favorites == [first_id, second_id]
+            assert music_list.children[0].station.id == first_id
+            assert music_list.children[1].station.id == second_id
 
     asyncio.run(_scenario())
 

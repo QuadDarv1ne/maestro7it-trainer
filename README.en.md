@@ -21,7 +21,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
 
 **Email:** maksimqwe42@mail.ru
 
-**Version:** 1.7.11
+**Version:** 1.7.12
 
 > 🇷🇺 Русская документация: [README.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.md)
 
@@ -56,8 +56,9 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   the test results to the chat.
 - **Background music and radio** (`Ctrl+N` or the "Music and radio" menu
   item) — listen to internet radio
-  (Radio Paradise: Main/Mellow/Rock/Global/AAC 320; Evropa Plus, Avtoradio,
-  Radio Romantika, Radio Vera, Radio Maria, Dorozhnoe Radio, Radio Chanson)
+  (**26** internet stations: Radio Paradise, SomaFM; Evropa Plus, Hit FM,
+  MAXIMUM, DFM, Avtoradio, Romantika, Jazz, Retro FM, Monte Carlo, Vera,
+  Maria, Dorozhnoe, Chanson, Nashe Radio, Record, Energy, Love Radio, Orfey)
   or local music folders while you code. On the "Music and radio" screen:
   Enter to play a station, `Space` — play/stop, `N`/`P` — track,
   `+`/`−` — volume, `S` — sleep timer (15/30/60 min), `F` — favorites
@@ -67,6 +68,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   dependencies — uses the player already installed on your system
   (`ffplay`/`mpv`/`mplayer`; plus `afplay` on macOS). Volume and the last
   source are stored in `music.json`.
+  Station list in the terminal: `maestro7it-trainer --radio`.
 
   ![Music and radio screen: Radio Paradise stations and playlist](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/08_music.png)
 - **Activity heatmap** on the main menu — 4 weeks of practice shown
@@ -163,9 +165,11 @@ maestro7it-trainer --theme ocean   # start in the "Ocean" theme
 maestro7it-trainer --theme-mode system   # follow the OS theme
 maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
                                # dark theme at night on a custom schedule
-maestro7it-trainer --export backup.json       # save progress to a file
-maestro7it-trainer --import backup.json       # load progress from a file
-maestro7it-trainer --import backup.json --merge   # merge with current
+maestro7it-trainer --export backup.json       # progress; also backup.music.json, backup.ai_config.json if present
+maestro7it-trainer --import backup.json       # progress; restores backup.music.json, backup.ai_config.json if present
+maestro7it-trainer --import backup.json --merge   # merge progress; sidecars still restored when present
+maestro7it-trainer --export-bundle ./my-backup/   # folder: progress.export.json, music.json, ai_config.json, README-transfer.txt
+maestro7it-trainer --import-bundle ./my-backup/   # restore from folder (handy on a USB stick)
 maestro7it-trainer --certificate   # course completion certificate
 maestro7it-trainer --certificate cert.html --name "Name"   # printable HTML certificate
 maestro7it-trainer --class-report ./exports   # class summary from progress.json files
@@ -175,6 +179,7 @@ maestro7it-trainer --exam        # exam mode (no hints or AI)
 maestro7it-trainer --success-bell   # bell on successful check
 maestro7it-trainer --libraries      # library reference in the terminal
 maestro7it-trainer --libraries-export libref.md
+maestro7it-trainer --radio          # catalog of 26 internet stations (id, genre, URL)
 maestro7it-trainer --export p.json --student-label Ann
 maestro7it-trainer --version   # version
 ```
@@ -351,8 +356,10 @@ resets after a missed day. Progress is stored as JSON in the user data directory
 overrides the path). Defaults: Linux —
 `~/.local/share/maestro7it-trainer/`, macOS —
 `~/Library/Application Support/maestro7it-trainer/` (Unix dirs are
-created with owner-only permissions). `ai_config.json` lives in the same
-folder.
+created with owner-only permissions). The same folder holds `ai_config.json`,
+`music.json` (radio and volume). Moving to another PC: `--export-bundle folder/` and `--import-bundle folder/`
+(preferred), or `--export` / `--import` with `backup.music.json` and
+`backup.ai_config.json` next to the JSON file.
 
 ## Hints and achievements
 

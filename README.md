@@ -35,7 +35,7 @@
 
 **Почта:** maksimqwe42@mail.ru
 
-**Версия:** 1.7.11
+**Версия:** 1.7.12
 
 > 🇬🇧 English documentation: [README.en.md](https://github.com/QuadDarv1ne/maestro7it-trainer/blob/main/README.en.md)
 
@@ -70,8 +70,9 @@
   результаты тестов.
 - **Музыка и радио в фоне** (`Ctrl+N` или пункт «Музыка и радио» в меню) —
   прослушивание интернет-радио
-  (Radio Paradise: Main/Mellow/Rock/Global/AAC 320; Европа Плюс, Авторадио,
-  Радио Романтика, Радио Вера, Радио Мария, Дорожное радио, Радио Шансон)
+  (**26** интернет-станций: Radio Paradise, SomaFM; Европа Плюс, Хит FM,
+  MAXIMUM, DFM, Авторадио, Романтика, Jazz, Ретро FM, Монте-Карло, Вера,
+  Мария, Дорожное, Шансон, Наше Радио, Record, Energy, Love Radio, «Орфей»)
   и локальных папок с музыкой во время программирования. Экран «Музыка и
   радио»: Enter по станции, `Пробел` — играть/стоп, `N`/`P` — трек,
   `+`/`−` — громкость, `S` — таймер сна (15/30/60 мин), `F` — избранное
@@ -81,6 +82,7 @@
   Внешних зависимостей нет — используется установленный в
   системе плеер (`ffplay`/`mpv`/`mplayer`; на macOS ещё `afplay`).
   Громкость и последний источник сохраняются в `music.json`.
+  Список станций в терминале: `maestro7it-trainer --radio`.
 
   ![Экран «Музыка и радио»: станции Radio Paradise и плейлист](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/08_music.png)
 - **Теплокарта активности** на главном экране — 4 недели занятий
@@ -180,9 +182,11 @@ maestro7it-trainer --theme ocean   # запуск в теме "Океан"
 maestro7it-trainer --theme-mode system   # тема следует за ОС
 maestro7it-trainer --theme-mode schedule --theme-schedule 20:00-08:00
                                # тёмная тема ночью по своему расписанию
-maestro7it-trainer --export backup.json       # сохранить прогресс в файл
-maestro7it-trainer --import backup.json       # загрузить прогресс из файла
-maestro7it-trainer --import backup.json --merge   # объединить с текущим
+maestro7it-trainer --export backup.json       # прогресс; при наличии — backup.music.json, backup.ai_config.json
+maestro7it-trainer --import backup.json       # прогресс; при наличии — backup.music.json, backup.ai_config.json
+maestro7it-trainer --import backup.json --merge   # объединить прогресс; sidecar-файлы всё равно восстанавливаются
+maestro7it-trainer --export-bundle ./my-backup/   # каталог: progress.export.json, music.json, ai_config.json, README-transfer.txt
+maestro7it-trainer --import-bundle ./my-backup/   # восстановление из каталога (удобно для флешки)
 maestro7it-trainer --certificate   # сертификат о прохождении курса
 maestro7it-trainer --certificate cert.html --name "Имя"   # HTML-сертификат
 maestro7it-trainer --class-report ./exports   # сводка по progress.json класса
@@ -192,6 +196,7 @@ maestro7it-trainer --exam        # режим экзамена (без подс�
 maestro7it-trainer --success-bell   # включить bell после успешной проверки
 maestro7it-trainer --libraries      # справочник библиотек в терминале
 maestro7it-trainer --libraries-export libref.md   # сохранить справочник
+maestro7it-trainer --radio          # каталог из 26 интернет-радиостанций (id, жанр, URL)
 maestro7it-trainer --export p.json --student-label Аня   # псевдоним для класса
 maestro7it-trainer --version   # версия
 ```
@@ -370,7 +375,10 @@ maestro7it-trainer --version   # версия
 `M7T_HOME` переопределяет путь целиком). По умолчанию: Linux —
 `~/.local/share/maestro7it-trainer/`, macOS —
 `~/Library/Application Support/maestro7it-trainer/`, каталог создаётся с
-правами только для владельца (Unix). Туда же пишется `ai_config.json`.
+правами только для владельца (Unix). Там же `ai_config.json`, `music.json`
+(радио и громкость). Перенос на другой ПК: `--export-bundle папка/` и
+`--import-bundle папка/` (удобнее) или `--export` / `--import` с файлами
+`backup.music.json` и `backup.ai_config.json` в одной папке с JSON.
 
 ## Подсказки и достижения
 

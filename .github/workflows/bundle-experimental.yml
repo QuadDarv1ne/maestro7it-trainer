@@ -22,6 +22,12 @@ jobs:
       - name: Build one-file EXE
         shell: pwsh
         run: ./scripts/build_onefile.ps1
+      - name: Report artifact size
+        shell: pwsh
+        run: |
+          $path = "dist/maestro7it-trainer.exe"
+          $mb = [math]::Round((Get-Item $path).Length / 1MB, 1)
+          Write-Host "PyInstaller one-file size: $mb MiB ($path)"
       - uses: actions/upload-artifact@v4
         with:
           name: maestro7it-trainer-windows-onefile

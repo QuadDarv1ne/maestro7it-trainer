@@ -141,9 +141,10 @@ for path in Path("project").rglob("*.py"):
 maestro7it-trainer --libraries                    # показать в терминале
 maestro7it-trainer --libraries-export ref.md      # сохранить Markdown
 maestro7it-trainer --libraries-export ref.html    # сохранить HTML
+maestro7it-trainer --radio                        # список интернет-радио
 ```
 
-Экран "Справочник библиотек" открывается из главного меню.
+Экран "Справочник библиотек" открывается из главного меню; радио — **Ctrl+N**.
 """,
     "en": """\
 # Library reference
@@ -236,9 +237,10 @@ print(result.stdout.strip())
 maestro7it-trainer --libraries                    # show in the terminal
 maestro7it-trainer --libraries-export ref.md      # save as Markdown
 maestro7it-trainer --libraries-export ref.html    # save as HTML
+maestro7it-trainer --radio                        # internet radio station list
 ```
 
-The "Library reference" screen is available from the main menu.
+The "Library reference" screen is available from the main menu; radio — **Ctrl+N**.
 """,
     "zh": """\
 # 库参考
@@ -328,9 +330,10 @@ print(result.stdout.strip())
 maestro7it-trainer --libraries                    # 在终端显示
 maestro7it-trainer --libraries-export ref.md      # 保存为 Markdown
 maestro7it-trainer --libraries-export ref.html    # 保存为 HTML
+maestro7it-trainer --radio                        # 电台列表
 ```
 
-"库参考" 屏幕可从主菜单打开。
+"库参考" 屏幕可从主菜单打开；电台 — **Ctrl+N**。
 """,
 }
 

@@ -27,6 +27,7 @@ def test_export_creates_file_with_data():
     result = store.export_progress(export_path)
     assert result == os.path.normpath(export_path)
     assert os.path.isfile(export_path)
+    assert store.copy_export_sidecars(export_path) == []
 
     with open(export_path, encoding="utf-8") as fh:
         raw = json.load(fh)
@@ -35,6 +36,105 @@ def test_export_creates_file_with_data():
     assert raw["data"]["xp"] > 0
     assert "l01t1" in raw["data"]["solved"]
     assert raw["data"]["attempts"]["l01t2"] == 1
+
+
+def test_export_import_bundle_roundtrip(tmp_path):
+    data_dir = tmp_path / "from"
+    source = ProgressStore(path=str(data_dir / "progress.json"))
+    source.solve("l01t1", 20)
+    (data_dir / "music.json").write_text('{"volume": 55, "favorites": []}', encoding="utf-8")
+    bundle = tmp_path / "bundle"
+    main_path, copied = source.export_bundle(str(bundle))
+    assert main_path == str(bundle / "progress.export.json")
+    assert len(copied) == 1
+    assert json.loads((bundle / "music.json").read_text(encoding="utf-8"))["volume"] == 55
+
+    target = ProgressStore(path=str(tmp_path / "to" / "progress.json"))
+    result, restored = target.import_bundle(str(bundle))
+    assert result["solved"] == 1
+    assert len(restored) == 1
+    assert json.loads((tmp_path / "to" / "music.json").read_text(encoding="utf-8"))["volume"] == 55
+    assert (bundle / ProgressStore.BUNDLE_README_FILENAME).is_file()
+
+
+def test_cli_export_import_bundle(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("l01t1", 20)
+    bundle = tmp_path / "class_backup"
+    assert main(["--export-bundle", str(bundle)]) == 0
+    assert (bundle / "progress.export.json").is_file()
+    store.solve("l01t2", 20)
+    assert main(["--import-bundle", str(bundle)]) == 0
+    stats = store.stats()
+    assert stats["solved"] == 1
+
+
+def test_export_copies_music_and_ai_sidecars(tmp_path):
+    store_path = tmp_path / "progress.json"
+    store = ProgressStore(path=str(store_path))
+    (tmp_path / "music.json").write_text('{"volume": 55}', encoding="utf-8")
+    (tmp_path / "ai_config.json").write_text("{}", encoding="utf-8")
+    export_path = tmp_path / "backup.json"
+    store.export_progress(str(export_path))
+    copied = store.copy_export_sidecars(str(export_path))
+    assert len(copied) == 2
+    assert (tmp_path / "backup.music.json").read_text(encoding="utf-8") == '{"volume": 55}'
+    assert (tmp_path / "backup.ai_config.json").is_file()
+
+
+def test_import_restores_sidecars_from_export_bundle(tmp_path):
+    pack = tmp_path / "pack.json"
+    source = ProgressStore(path=str(tmp_path / "from" / "progress.json"))
+    source.solve("l01t1", 20)
+    source.export_progress(str(pack))
+    (tmp_path / "pack.music.json").write_text('{"volume": 42, "favorites": []}', encoding="utf-8")
+
+    target = ProgressStore(path=str(tmp_path / "to" / "progress.json"))
+    target.import_progress(str(pack))
+    restored = target.restore_import_sidecars(str(pack))
+    assert len(restored) == 1
+    music_path = tmp_path / "to" / "music.json"
+    assert music_path.is_file()
+    assert json.loads(music_path.read_text(encoding="utf-8"))["volume"] == 42
+
+
+def test_cli_import_merge_still_restores_sidecars(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    pack = tmp_path / "pack.json"
+    donor = ProgressStore(path=str(tmp_path / "donor.json"))
+    donor.solve("l01t1", 20)
+    donor.export_progress(str(pack))
+    (tmp_path / "pack.music.json").write_text('{"volume": 33, "favorites": []}', encoding="utf-8")
+    local = ProgressStore(path=str(tmp_path / "progress.json"))
+    local.solve("l01t2", 20)
+    assert main(["--import", str(pack), "--merge"]) == 0
+    assert json.loads((tmp_path / "music.json").read_text(encoding="utf-8"))["volume"] == 33
+
+
+def test_cli_import_restores_sidecars(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    pack = tmp_path / "pack.json"
+    donor = ProgressStore(path=str(tmp_path / "donor.json"))
+    donor.solve("l01t1", 20)
+    donor.export_progress(str(pack))
+    (tmp_path / "pack.music.json").write_text("{}", encoding="utf-8")
+    assert main(["--import", str(pack)]) == 0
+    out = capsys.readouterr().out
+    assert "music.json" in out
+    assert (tmp_path / "music.json").is_file()
+
+
+def test_cli_export_prints_sidecar_names(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("M7T_HOME", str(tmp_path))
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    store.solve("l01t1", 20)
+    (tmp_path / "music.json").write_text("{}", encoding="utf-8")
+    target = tmp_path / "pack.json"
+    assert main(["--export", str(target)]) == 0
+    out = capsys.readouterr().out
+    assert "pack.music.json" in out
+    assert (tmp_path / "pack.music.json").is_file()
 
 
 def test_export_file_private_on_unix():
@@ -141,6 +241,44 @@ def test_cli_libraries_export(tmp_path, monkeypatch, capsys):
     target = tmp_path / "libs.html"
     assert main(["--libraries-export", str(target)]) == 0
     assert target.is_file()
+
+
+def test_cli_radio_list(capsys):
+    from maestro7it_trainer.music import RADIO_STATIONS
+
+    assert main(["--radio", "--language", "en"]) == 0
+    out = capsys.readouterr().out
+    assert "26 stations in catalog" in out
+    for station in RADIO_STATIONS:
+        assert station.id in out
+        assert station.url in out
+    assert "Ctrl+N" in out
+
+
+def test_build_parser_radio_flag():
+    from maestro7it_trainer.cli import build_parser
+
+    args = build_parser().parse_args(["--radio"])
+    assert args.radio is True
+    assert args.libraries is False
+
+
+def test_build_parser_export_bundle_flag():
+    from maestro7it_trainer.cli import build_parser
+
+    args = build_parser().parse_args(["--export-bundle", "./bak"])
+    assert args.export_bundle == "./bak"
+    assert args.import_bundle is None
+
+
+def test_cli_conflicting_export_modes(capsys):
+    assert main(["--export", "a.json", "--export-bundle", "dir"]) == 2
+    err = capsys.readouterr().err
+    assert "--export" in err or "export" in err.lower()
+
+
+def test_cli_conflicting_import_modes(capsys):
+    assert main(["--import", "a.json", "--import-bundle", "dir"]) == 2
 
 
 def test_cli_report_runs(capsys):

@@ -9,11 +9,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from nav_helpers import open_lesson_from_menu
-from textual.widgets import Button, ListView
+from textual.widgets import Button, ListView, Static
 
 from maestro7it_trainer.app import CoachApp, MainMenuScreen
 from maestro7it_trainer.content import LESSONS
-from maestro7it_trainer.extra_screens import HelpScreen
+from maestro7it_trainer.extra_screens import HelpScreen, LibraryReferenceScreen
 from maestro7it_trainer.progress import ProgressStore
 from maestro7it_trainer.screens import LessonScreen, TaskScreen
 from maestro7it_trainer.theme_screen import ThemeScreen
@@ -72,6 +72,10 @@ def test_smoke_help_and_theme_screens():
             await pilot.press("f1")
             await pilot.pause()
             assert isinstance(app.screen, HelpScreen)
+            help_keys = app.screen.query_one("#help_keys", Static)
+            help_text = str(help_keys.render())
+            assert "--radio" in help_text
+            assert "--export" in help_text
             await pilot.press("escape")
             await pilot.pause()
             assert isinstance(app.screen, MainMenuScreen)
@@ -140,6 +144,30 @@ def test_smoke_task_previous_next_navigation():
             await pilot.pause()
             assert app.screen.current_task["id"] == "l01t1"
             assert app.screen.query_one("#btn_previous", Button).disabled
+
+    asyncio.run(_run())
+
+
+def test_smoke_library_reference_from_menu():
+    tmpdir = tempfile.mkdtemp(prefix="m7t_smoke_lib_")
+    store = ProgressStore(path=os.path.join(tmpdir, "progress.json"))
+    app = CoachApp(store=store, no_update_check=True)
+
+    async def _run() -> None:
+        async with app.run_test(size=(120, 45)) as pilot:
+            await pilot.pause()
+            lesson_list = app.screen.query_one("#lesson_list", ListView)
+            lesson_list.focus()
+            lib_index = next(
+                index
+                for index, child in enumerate(lesson_list.children)
+                if getattr(child, "is_libraries", False)
+            )
+            lesson_list.index = lib_index
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, LibraryReferenceScreen)
+            assert app.screen.query_one("#libref_scroll")
 
     asyncio.run(_run())
 

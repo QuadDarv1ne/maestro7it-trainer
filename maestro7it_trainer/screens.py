@@ -158,6 +158,7 @@ class LessonScreen(Screen):
     #lesson_intro {
         height: auto;
         max-height: 55%;
+        overflow-y: auto;
         border: round $secondary;
         background: $surface;
         padding: 0 2;
@@ -393,6 +394,7 @@ class TaskScreen(Screen):
     #statement {
         width: 42%;
         height: 100%;
+        overflow-y: auto;
         padding: 0 2;
         border: round $primary;
         background: $surface;

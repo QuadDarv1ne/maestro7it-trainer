@@ -9,7 +9,7 @@ from typing import ClassVar, Optional
 
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Header, Input, ListItem, ListView, Static
 
@@ -293,14 +293,23 @@ class HelpScreen(Screen):
         border: round $primary;
         background: $panel;
     }
-    #help_keys {
+    #help_scroll {
         height: 1fr;
         margin: 0 1;
         border: round $accent;
         background: $surface;
+    }
+    #help_keys {
+        height: auto;
+        width: 100%;
         padding: 1 2;
     }
     #help_hint {
+        height: auto;
+        padding: 0 2;
+        color: $text-muted;
+    }
+    .scroll_hint {
         height: auto;
         padding: 0 2;
         color: $text-muted;
@@ -318,7 +327,9 @@ class HelpScreen(Screen):
         yield Header(show_clock=False)
         with Vertical():
             yield Static(id="help_header")
-            yield Static(id="help_keys", markup=True)
+            with VerticalScroll(id="help_scroll"):
+                yield Static(id="help_keys", markup=True)
+            yield Static(t("scroll_hint"), classes="scroll_hint")
             yield Static(id="help_hint")
         yield M7TFooter()
 
@@ -390,10 +401,12 @@ class HelpScreen(Screen):
             f"  {t('help_author')}: {escape_markup(__author__)} · {escape_markup(__school__)}\n"
             f"  {escape_markup(__site__)} · {escape_markup(__email__)}\n"
             f"  {escape_markup(t('help_time_limit', limit=TIME_LIMIT))}\n"
-            f"  {escape_markup(t('help_pip_libs', python=student_python_executable()))}"
+            f"  {escape_markup(t('help_pip_libs', python=student_python_executable()))}\n"
+            f"  {escape_markup(t('help_cli_offline'))}"
         )
         hint = self.query_one("#help_hint", Static)
         hint.update(t("help_esc"))
+        self.query_one("#help_scroll", VerticalScroll).focus(scroll_visible=False)
 
     def action_back(self) -> None:
         self.app.pop_screen()
@@ -444,6 +457,7 @@ class CourseSearchScreen(Screen):
         margin: 0 1;
         border: round $accent;
         background: $surface;
+        overflow-y: auto;
     }
     #search_hint {
         height: auto;
@@ -528,12 +542,17 @@ class LibraryReferenceScreen(Screen):
         border: round $primary;
         background: $panel;
     }
-    #libref_body {
+    #libref_scroll {
         height: 1fr;
         margin: 0 1;
         border: round $accent;
         background: $surface;
+    }
+    #libref_body {
+        height: auto;
+        width: 100%;
         padding: 0 2;
+        background: transparent;
     }
     """
 
@@ -541,7 +560,9 @@ class LibraryReferenceScreen(Screen):
         yield Header(show_clock=False)
         with Vertical():
             yield Static(id="libref_header")
-            yield CopyableMarkdown("", id="libref_body")
+            with VerticalScroll(id="libref_scroll"):
+                yield CopyableMarkdown("", id="libref_body")
+            yield Static(t("scroll_hint"), classes="scroll_hint")
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -550,6 +571,7 @@ class LibraryReferenceScreen(Screen):
         apply_app_binding_translations(self.app)
         self.query_one("#libref_header", Static).update(f"[b]{t('libref_title')}[/]")
         self.query_one("#libref_body", CopyableMarkdown).update(reference_markdown())
+        self.query_one("#libref_scroll", VerticalScroll).focus(scroll_visible=False)
 
     def on_screen_resume(self) -> None:
         self.query_one("#libref_body", CopyableMarkdown).update(reference_markdown())
@@ -573,12 +595,17 @@ class CheatSheetScreen(Screen):
         border: round $primary;
         background: $panel;
     }
-    #cheat_body {
+    #cheat_scroll {
         height: 1fr;
         margin: 0 1;
         border: round $accent;
         background: $surface;
+    }
+    #cheat_body {
+        height: auto;
+        width: 100%;
         padding: 0 2;
+        background: transparent;
     }
     """
 
@@ -586,7 +613,9 @@ class CheatSheetScreen(Screen):
         yield Header(show_clock=False)
         with Vertical():
             yield Static(id="cheat_header")
-            yield CopyableMarkdown("", id="cheat_body")
+            with VerticalScroll(id="cheat_scroll"):
+                yield CopyableMarkdown("", id="cheat_body")
+            yield Static(t("scroll_hint"), classes="scroll_hint")
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -595,6 +624,7 @@ class CheatSheetScreen(Screen):
         apply_app_binding_translations(self.app)
         self.query_one("#cheat_header", Static).update(f"[b]{t('cheatsheet_title')}[/]")
         self.query_one("#cheat_body", CopyableMarkdown).update(cheatsheet_markdown())
+        self.query_one("#cheat_scroll", VerticalScroll).focus(scroll_visible=False)
 
     def on_screen_resume(self) -> None:
         self.query_one("#cheat_body", CopyableMarkdown).update(cheatsheet_markdown())
@@ -623,6 +653,7 @@ class BookmarksScreen(Screen):
         margin: 0 1;
         border: round $accent;
         background: $surface;
+        overflow-y: auto;
     }
     #bm_hint {
         height: auto;
@@ -741,8 +772,10 @@ class SupportScreen(Screen):
     }
     #support_details {
         width: 1fr;
+        height: 1fr;
         padding: 1 2;
         border-left: round $accent;
+        overflow-y: auto;
     }
     #support_hint {
         height: auto;

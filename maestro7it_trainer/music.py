@@ -130,7 +130,113 @@ RADIO_STATIONS: List[RadioStation] = [
         "https://chanson.hostingradio.ru:8041/chanson128.mp3",
         "radio_genre_chanson",
     ),
+    RadioStation(
+        "hit_fm",
+        "Хит FM",
+        "https://hitfm.hostingradio.ru/hitfm96.aacp",
+        "radio_genre_ru",
+    ),
+    RadioStation(
+        "maximum",
+        "Радио MAXIMUM",
+        "https://maximum.hostingradio.ru/maximum96.aacp",
+        "radio_genre_rock",
+    ),
+    RadioStation(
+        "dfm",
+        "DFM",
+        "https://dfm.hostingradio.ru/dfm128.mp3",
+        "radio_genre_dance",
+    ),
+    RadioStation(
+        "jazz_fm",
+        "Радио Jazz",
+        "http://jazz.streamr.ru/jazz-128.mp3",
+        "radio_genre_jazz",
+    ),
+    RadioStation(
+        "retro_fm",
+        "Ретро FM",
+        "https://retro.hostingradio.ru:8043/retro256.mp3",
+        "radio_genre_retro",
+    ),
+    RadioStation(
+        "montecarlo",
+        "Монте-Карло",
+        "https://montecarlo.hostingradio.ru/montecarlo128.mp3",
+        "radio_genre_jazz",
+    ),
+    RadioStation(
+        "soma_groovesalad",
+        "SomaFM · Groove Salad",
+        "https://ice2.somafm.com/groovesalad-128-mp3",
+        "radio_genre_chill",
+    ),
+    RadioStation(
+        "soma_indiepop",
+        "SomaFM · Indie Pop",
+        "https://ice2.somafm.com/indiepop-128-mp3",
+        "radio_genre_indie",
+    ),
+    RadioStation(
+        "soma_dronezone",
+        "SomaFM · Drone Zone",
+        "https://ice2.somafm.com/dronezone-128-mp3",
+        "radio_genre_chill",
+    ),
+    RadioStation(
+        "nashe",
+        "Наше Радио",
+        "http://nashe1.hostingradio.ru/nashe-128.mp3",
+        "radio_genre_rock",
+    ),
+    RadioStation(
+        "record",
+        "Radio Record",
+        "https://radiorecord.hostingradio.ru/rr_main96.aacp",
+        "radio_genre_dance",
+    ),
+    RadioStation(
+        "energy",
+        "Radio Energy",
+        "https://srv02.gpmradio.ru:8443/stream/air/aac/64/99",
+        "radio_genre_dance",
+    ),
+    RadioStation(
+        "loveradio",
+        "Love Radio",
+        "http://vmg33.ru:8000/lovemskmain",
+        "radio_genre_romance",
+    ),
+    RadioStation(
+        "orfey",
+        "Радио «Орфей»",
+        "http://orfeyfm.hostingradio.ru:8034/orfeyfm128.mp3",
+        "radio_genre_classical",
+    ),
 ]
+
+
+def normalize_favorites(favorites: List[str]) -> List[str]:
+    """Избранное из ``music.json``: только известные id, без дубликатов, порядок сохранён."""
+    known = {station.id for station in RADIO_STATIONS}
+    seen: set[str] = set()
+    result: List[str] = []
+    for fid in favorites:
+        if fid in known and fid not in seen:
+            seen.add(fid)
+            result.append(fid)
+    return result
+
+
+def ordered_radio_stations(favorites: List[str]) -> List[RadioStation]:
+    """Станции для UI: избранные в порядке ``favorites``, затем остальные."""
+    known = {station.id: station for station in RADIO_STATIONS}
+    favorite_ids = set(favorites)
+    head = [known[fid] for fid in favorites if fid in known]
+    tail = [station for station in RADIO_STATIONS if station.id not in favorite_ids]
+    return head + tail
+
 
 #: Кандидаты в плееры по платформам: (имя команды, тип управления).
 _PLAYER_CANDIDATES: Dict[str, List[str]] = {
@@ -361,15 +467,20 @@ class MusicStore:
         last_source = raw.get("last_source")
         folder = raw.get("folder")
         raw_favorites = raw.get("favorites")
-        favorites = (
+        raw_list = (
             [item for item in raw_favorites if isinstance(item, str)]
             if isinstance(raw_favorites, list)
             else []
         )
+        favorites = normalize_favorites(raw_list)
+        last_src = last_source if isinstance(last_source, str) else None
+        fold = folder if isinstance(folder, str) else None
+        if raw_list != favorites:
+            self.save(volume, last_src, fold, favorites=favorites)
         return {
             "volume": volume,
-            "last_source": last_source if isinstance(last_source, str) else None,
-            "folder": folder if isinstance(folder, str) else None,
+            "last_source": last_src,
+            "folder": fold,
             "favorites": favorites,
         }
 
@@ -382,13 +493,18 @@ class MusicStore:
     ) -> None:
         """Сохранить настройки (ошибки записи не должны ронять экран)."""
         directory = os.path.dirname(self.path)
+        if favorites is None:
+            favorites = normalize_favorites(
+                [item for item in self.load()["favorites"] if isinstance(item, str)]  # type: ignore[index]
+            )
+        else:
+            favorites = normalize_favorites(favorites)
         payload: Dict[str, object] = {
             "volume": max(MIN_VOLUME, min(MAX_VOLUME, int(volume))),
             "last_source": last_source,
             "folder": folder,
+            "favorites": favorites,
         }
-        if favorites is not None:
-            payload["favorites"] = favorites
         try:
             if directory:
                 os.makedirs(directory, exist_ok=True)
@@ -406,6 +522,24 @@ class MusicStore:
                     pass
         except OSError:
             pass
+
+
+def radio_stations_text(title: str) -> str:
+    """Текстовый список станций для ``--radio`` в CLI."""
+    from .i18n import t
+
+    lines = [
+        f"{title} — {t('cli_radio_header')}",
+        t("cli_radio_count").format(n=len(RADIO_STATIONS)),
+        "",
+    ]
+    for station in RADIO_STATIONS:
+        genre = t(station.genre_key)
+        lines.append(f"- {station.name}  ({genre})  [{station.id}]")
+        lines.append(f"  {station.url}")
+    lines.append("")
+    lines.append(t("cli_radio_tui_hint"))
+    return "\n".join(lines) + "\n"
 
 
 def format_source_label(source: str) -> str:

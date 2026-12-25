@@ -40,3 +40,8 @@ def test_reference_html_wraps_content():
     html = reference_html("ru")
     assert "<pre>" in html and "</pre>" in html
     assert "Справочник библиотек" in html
+
+
+def test_reference_mentions_radio_cli():
+    for lang, needle in (("ru", "--radio"), ("en", "--radio"), ("zh", "--radio")):
+        assert needle in reference_markdown(lang)

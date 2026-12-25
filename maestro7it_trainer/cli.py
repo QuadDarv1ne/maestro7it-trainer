@@ -368,10 +368,21 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_export"),
     )
     parser.add_argument(
+        "--export-bundle",
+        metavar=t("cli_help_metavar_dir"),
+        help=t("cli_help_export_bundle"),
+    )
+    parser.add_argument(
         "--import",
         metavar=t("cli_help_metavar_file"),
         dest="import_file",
         help=t("cli_help_import"),
+    )
+    parser.add_argument(
+        "--import-bundle",
+        metavar=t("cli_help_metavar_dir"),
+        dest="import_bundle",
+        help=t("cli_help_import_bundle"),
     )
     parser.add_argument(
         "--merge",
@@ -475,6 +486,11 @@ def build_parser() -> argparse.ArgumentParser:
         help=t("cli_help_libraries"),
     )
     parser.add_argument(
+        "--radio",
+        action="store_true",
+        help=t("cli_help_radio"),
+    )
+    parser.add_argument(
         "--libraries-export",
         nargs="?",
         const="-",
@@ -525,6 +541,17 @@ def _safe_console_streams(streams: Optional[Tuple[object, ...]] = None) -> None:
             reconfigure(errors="replace")
         except (OSError, ValueError):
             pass
+
+
+def _maybe_save_student_label(store: ProgressStore, label: Optional[str]) -> None:
+    if not label:
+        return
+    progress = store.load()
+    progress.student_label = label.strip()
+    try:
+        store.save(progress)
+    except OSError:
+        pass
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -596,6 +623,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(reference_markdown())
             return 0
 
+        if args.radio:
+            from .music import radio_stations_text
+
+            print(radio_stations_text(__title__))
+            return 0
+
         if args.libraries_export is not None:
             from .library_reference import reference_html, reference_markdown
 
@@ -612,16 +645,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(t("cli_libraries_exported", path=target))
             return 0
 
+        if args.export and args.export_bundle:
+            print(t("cli_conflict_export"), file=sys.stderr)
+            return 2
+        if args.import_file and args.import_bundle:
+            print(t("cli_conflict_import"), file=sys.stderr)
+            return 2
+
         if args.export:
-            if args.student_label:
-                progress = store.load()
-                progress.student_label = args.student_label.strip()
-                try:
-                    store.save(progress)
-                except OSError:
-                    pass
+            _maybe_save_student_label(store, args.student_label)
             try:
                 path = store.export_progress(args.export)
+                sidecars = store.copy_export_sidecars(path)
             except OSError as exc:
                 print(t("cli_write_failed", path=args.export, error=exc), file=sys.stderr)
                 return 2
@@ -635,6 +670,32 @@ def main(argv: Optional[List[str]] = None) -> int:
                     solved=stats["solved"],
                 )
             )
+            if sidecars:
+                names = ", ".join(os.path.basename(item) for item in sidecars)
+                print(t("cli_export_sidecars", files=names))
+            return 0
+
+        if args.export_bundle:
+            _maybe_save_student_label(store, args.student_label)
+            try:
+                _, sidecars = store.export_bundle(args.export_bundle)
+            except OSError as exc:
+                print(t("cli_write_failed", path=args.export_bundle, error=exc), file=sys.stderr)
+                return 2
+            bundle_path = os.path.abspath(args.export_bundle)
+            stats = store.stats()
+            print(t("cli_export_bundle_saved", path=bundle_path))
+            print(
+                t(
+                    "cli_progress_saved_stats",
+                    level=stats["level"],
+                    xp=stats["xp"],
+                    solved=stats["solved"],
+                )
+            )
+            if sidecars:
+                names = ", ".join(os.path.basename(item) for item in sidecars)
+                print(t("cli_export_sidecars", files=names))
             return 0
 
         if args.import_file:
@@ -646,8 +707,31 @@ def main(argv: Optional[List[str]] = None) -> int:
             except ValueError as exc:
                 print(t("cli_corrupted_export", error=exc), file=sys.stderr)
                 return 2
+            restored = store.restore_import_sidecars(args.import_file)
             mode = t("cli_progress_merged") if args.merge else t("cli_progress_replaced")
             print(t("cli_progress_imported", mode=mode, solved=result["solved"], xp=result["xp"]))
+            if restored:
+                names = ", ".join(os.path.basename(item) for item in restored)
+                print(t("cli_import_sidecars", files=names))
+            return 0
+
+        if args.import_bundle:
+            try:
+                result, restored = store.import_bundle(args.import_bundle, merge=args.merge)
+            except FileNotFoundError:
+                print(
+                    t("cli_bundle_not_found", path=os.path.abspath(args.import_bundle)),
+                    file=sys.stderr,
+                )
+                return 2
+            except ValueError as exc:
+                print(t("cli_corrupted_export", error=exc), file=sys.stderr)
+                return 2
+            mode = t("cli_progress_merged") if args.merge else t("cli_progress_replaced")
+            print(t("cli_progress_imported", mode=mode, solved=result["solved"], xp=result["xp"]))
+            if restored:
+                names = ", ".join(os.path.basename(item) for item in restored)
+                print(t("cli_import_sidecars", files=names))
             return 0
 
         if args.themes:

@@ -26,6 +26,7 @@ from .music import (
     MusicStore,
     RadioStation,
     format_source_label,
+    ordered_radio_stations,
     is_stream_url,
     player_install_hint,
     scan_audio_folder,
@@ -66,6 +67,7 @@ class MusicScreen(Screen):
         margin: 0 1;
         border: round $accent;
         background: $surface;
+        overflow-y: auto;
     }
     #music_url, #music_folder {
         margin: 0 1;
@@ -110,7 +112,11 @@ class MusicScreen(Screen):
             yield NonWrappingListView(id="music_list")
             yield Input(placeholder=t("music_url_placeholder"), id="music_url")
             yield Input(placeholder=t("music_folder_placeholder"), id="music_folder")
-            yield Static(t("music_hint"), id="music_hint", markup=False)
+            yield Static(
+                f"{t('music_hint')}\n{t('scroll_hint')}",
+                id="music_hint",
+                markup=False,
+            )
         yield M7TFooter()
 
     def on_mount(self) -> None:
@@ -132,8 +138,10 @@ class MusicScreen(Screen):
     def _fill_list(self) -> None:
         music_list = self.query_one("#music_list", ListView)
         music_list.clear()
-        for station in RADIO_STATIONS:
-            star = "[yellow]★[/] " if station.id in self._favorites else ""
+        favorites = set(self._favorites)
+        ordered = ordered_radio_stations(self._favorites)
+        for station in ordered:
+            star = "[yellow]★[/] " if station.id in favorites else ""
             label = (
                 f"[cyan]▶[/] {star}{escape_markup(station.name)}"
                 f"  [dim]{escape_markup(t(station.genre_key))}[/]"

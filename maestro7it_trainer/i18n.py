@@ -330,6 +330,13 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "radio_genre_romance": "романтика",
         "radio_genre_christian": "христианское",
         "radio_genre_chanson": "шансон",
+        "radio_genre_chill": "чилл / эмбиент",
+        "radio_genre_indie": "инди",
+        "radio_genre_jazz": "джаз",
+        "radio_genre_retro": "ретро",
+        "radio_genre_dance": "танцевальная",
+        "radio_genre_classical": "классика",
+        "scroll_hint": "Прокрутка: колёсико мыши или ↑↓ / PgUp·PgDn при фокусе на тексте",
         "binding_music_sleep": "Таймер сна",
         "music_sleep_set": "Таймер сна: {minutes} мин",
         "music_sleep_done": "Таймер сна: музыка остановлена",
@@ -355,6 +362,10 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "menu_libraries_item": "📚 Справочник библиотек",
         "menu_music_item": "🎵 Музыка и радио",
         "cli_help_libraries": "показать справочник библиотек в терминале и выйти",
+        "cli_help_radio": "показать список радиостанций и выйти",
+        "cli_radio_header": "Радиостанции",
+        "cli_radio_count": "{n} станций в каталоге",
+        "cli_radio_tui_hint": "В тренажёре: Ctrl+N или пункт «Музыка и радио» — воспроизведение в фоне.",
         "cli_help_libraries_export": "сохранить справочник в .md или .html",
         "cli_libraries_exported": "Справочник сохранён: {path}",
         "cli_libraries_export_failed": "Не удалось записать {path}: {error}",
@@ -369,6 +380,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "help_esc": "Esc — вернуться назад",
         "help_author": "Автор",
         "help_time_limit": "Лимит выполнения задачи: {limit} с",
+        "help_cli_offline": (
+            "Без интерфейса: --next, --export, --export-bundle, --libraries, --radio (см. README)"
+        ),
         # Темы
         "theme_screen_title": "Тема оформления",
         "theme_mode_manual": "Ручная",
@@ -448,10 +462,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_reset_cancelled": "Сброс отменён.",
         "cli_progress_saved": "Прогресс сохранён: {path}",
         "cli_progress_saved_stats": ("В файле: уровень {level}, {xp} XP, решено {solved} задач."),
+        "cli_export_sidecars": "Дополнительно: {files}",
+        "cli_import_sidecars": "Восстановлены настройки: {files}",
         "cli_progress_merged": "объединён с текущим",
         "cli_progress_replaced": "заменён",
         "cli_progress_imported": "Прогресс {mode}: решено {solved} задач, {xp} XP.",
         "cli_file_not_found": "Файл не найден: {path}",
+        "cli_conflict_export": "Нельзя указывать --export и --export-bundle одновременно",
+        "cli_conflict_import": "Нельзя указывать --import и --import-bundle одновременно",
         "cli_corrupted_export": "Повреждённый файл экспорта: {error}",
         "cli_unknown_theme": "Неизвестная тема: {name}. Доступны: {themes}",
         "cli_bad_interval": (
@@ -523,9 +541,28 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_class_report": (
             "сводный отчёт по каталогу с progress.json (по файлу на ученика) и выход"
         ),
-        "cli_help_export": "сохранить прогресс в JSON-файл (перенос между машинами) и выйти",
-        "cli_help_import": "загрузить прогресс из файла экспорта (заменяет текущий) и выйти",
-        "cli_help_merge": "с --import: объединить импортируемый прогресс с текущим",
+        "cli_help_export": (
+            "сохранить прогресс в JSON (перенос между машинами); при наличии — "
+            "копии music.json и ai_config.json с тем же префиксом имени"
+        ),
+        "cli_help_import": (
+            "загрузить прогресс из экспорта; при наличии рядом — "
+            "<имя>.music.json и <имя>.ai_config.json в каталог данных"
+        ),
+        "cli_help_export_bundle": (
+            "сохранить прогресс в каталог: progress.export.json, music.json, ai_config.json"
+        ),
+        "cli_help_import_bundle": "загрузить прогресс из каталога --export-bundle",
+        "cli_export_bundle_saved": "Бэкап сохранён в каталог: {path}",
+        "cli_bundle_not_found": "В каталоге нет progress.export.json: {path}",
+        "bundle_readme": (
+            "Каталог бэкапа Maestro7IT Code Coach.\n"
+            "Файлы: progress.export.json, music.json, ai_config.json (если были в профиле).\n\n"
+            "Восстановление:\n"
+            "  maestro7it-trainer --import-bundle <путь_к_этому_каталогу>\n\n"
+            "Объединить с текущим прогрессом: добавьте --merge.\n"
+        ),
+        "cli_help_merge": "с --import / --import-bundle: объединить импортируемый прогресс с текущим",
         "cli_help_certificate": (
             "сертификат о прохождении курса: без значения — показать в терминале, "
             "с ФАЙЛ — сохранить (.html — для печати, иначе текст)"
@@ -554,6 +591,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "не проверять обновления на PyPI при запуске (или M7T_NO_UPDATE_CHECK=1)"
         ),
         "cli_help_metavar_file": "ФАЙЛ",
+        "cli_help_metavar_dir": "КАТАЛОГ",
         "cli_help_metavar_name": "ИМЯ",
         "cli_help_metavar_mode": "РЕЖИМ",
         "cli_help_metavar_time": "ЧЧ:ММ-ЧЧ:ММ",
@@ -961,6 +999,13 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "radio_genre_romance": "romance",
         "radio_genre_christian": "Christian",
         "radio_genre_chanson": "chanson",
+        "radio_genre_chill": "chill / ambient",
+        "radio_genre_indie": "indie",
+        "radio_genre_jazz": "jazz",
+        "radio_genre_retro": "retro",
+        "radio_genre_dance": "dance",
+        "radio_genre_classical": "classical",
+        "scroll_hint": "Scroll: mouse wheel or ↑↓ / PgUp·PgDn when the text area is focused",
         "binding_music_sleep": "Sleep timer",
         "music_sleep_set": "Sleep timer: {minutes} min",
         "music_sleep_done": "Sleep timer: music stopped",
@@ -986,6 +1031,10 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "menu_libraries_item": "📚 Library reference",
         "menu_music_item": "🎵 Music and radio",
         "cli_help_libraries": "print the library reference and exit",
+        "cli_help_radio": "print the radio stations and exit",
+        "cli_radio_header": "Radio stations",
+        "cli_radio_count": "{n} stations in catalog",
+        "cli_radio_tui_hint": "In the trainer: Ctrl+N or Music and radio — background playback.",
         "cli_help_libraries_export": "save the reference as .md or .html",
         "cli_libraries_exported": "Reference saved: {path}",
         "cli_libraries_export_failed": "Could not write {path}: {error}",
@@ -999,6 +1048,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "help_esc": "Esc — go back",
         "help_author": "Author",
         "help_time_limit": "Task time limit: {limit} s",
+        "help_cli_offline": (
+            "Headless CLI: --next, --export, --export-bundle, --libraries, --radio (see README)"
+        ),
         "theme_screen_title": "Theme",
         "theme_mode_manual": "Manual",
         "theme_mode_system": "System",
@@ -1070,10 +1122,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_reset_cancelled": "Reset cancelled.",
         "cli_progress_saved": "Progress saved: {path}",
         "cli_progress_saved_stats": "In the file: level {level}, {xp} XP, {solved} tasks solved.",
+        "cli_export_sidecars": "Also saved: {files}",
+        "cli_import_sidecars": "Settings restored: {files}",
         "cli_progress_merged": "merged with the current one",
         "cli_progress_replaced": "replaced",
         "cli_progress_imported": "Progress {mode}: {solved} tasks solved, {xp} XP.",
         "cli_file_not_found": "File not found: {path}",
+        "cli_conflict_export": "Cannot use --export and --export-bundle together",
+        "cli_conflict_import": "Cannot use --import and --import-bundle together",
         "cli_corrupted_export": "Corrupted export file: {error}",
         "cli_unknown_theme": "Unknown theme: {name}. Available: {themes}",
         "cli_bad_interval": "Invalid interval: {value}. Expected HH:MM-HH:MM, e.g. 19:00-07:00.",
@@ -1143,9 +1199,28 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_class_report": (
             "summary report for a folder of progress.json files (one per student) and exit"
         ),
-        "cli_help_export": "save progress to a JSON file (transfer between machines) and exit",
-        "cli_help_import": "load progress from an export file (replaces current) and exit",
-        "cli_help_merge": "with --import: merge the imported progress with the current one",
+        "cli_help_export": (
+            "save progress to JSON (transfer between machines); also copies "
+            "music.json and ai_config.json with the same name prefix when present"
+        ),
+        "cli_help_import": (
+            "load progress from export; if present nearby, restores "
+            "<name>.music.json and <name>.ai_config.json into the data directory"
+        ),
+        "cli_help_export_bundle": (
+            "save progress into a folder: progress.export.json, music.json, ai_config.json"
+        ),
+        "cli_help_import_bundle": "load progress from an --export-bundle folder",
+        "cli_export_bundle_saved": "Backup written to folder: {path}",
+        "cli_bundle_not_found": "No progress.export.json in folder: {path}",
+        "bundle_readme": (
+            "Maestro7IT Code Coach backup folder.\n"
+            "Files: progress.export.json, music.json, ai_config.json (if present).\n\n"
+            "Restore:\n"
+            "  maestro7it-trainer --import-bundle <path_to_this_folder>\n\n"
+            "Merge with current progress: add --merge.\n"
+        ),
+        "cli_help_merge": "with --import / --import-bundle: merge imported progress with current",
         "cli_help_certificate": (
             "course completion certificate: no value — show in the terminal, "
             "with FILE — save (.html for printing, otherwise text)"
@@ -1174,6 +1249,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
             "skip PyPI update check on startup (or set M7T_NO_UPDATE_CHECK=1)"
         ),
         "cli_help_metavar_file": "FILE",
+        "cli_help_metavar_dir": "DIR",
         "cli_help_metavar_name": "NAME",
         "cli_help_metavar_mode": "MODE",
         "cli_help_metavar_time": "HH:MM-HH:MM",
@@ -1553,6 +1629,13 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "radio_genre_romance": "浪漫",
         "radio_genre_christian": "基督教",
         "radio_genre_chanson": "香颂",
+        "radio_genre_chill": "chill / 氛围",
+        "radio_genre_indie": "独立",
+        "radio_genre_jazz": "爵士",
+        "radio_genre_retro": "复古",
+        "radio_genre_dance": "舞曲",
+        "radio_genre_classical": "古典",
+        "scroll_hint": "滚动：鼠标滚轮或 ↑↓ / PgUp·PgDn（焦点在文本区域时）",
         "binding_music_sleep": "睡眠定时",
         "music_sleep_set": "睡眠定时：{minutes} 分钟",
         "music_sleep_done": "睡眠定时：音乐已停止",
@@ -1578,6 +1661,10 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "menu_libraries_item": "📚 库参考",
         "menu_music_item": "🎵 音乐与电台",
         "cli_help_libraries": "在终端显示库参考并退出",
+        "cli_help_radio": "显示电台列表并退出",
+        "cli_radio_header": "电台列表",
+        "cli_radio_count": "目录中共 {n} 个电台",
+        "cli_radio_tui_hint": "在训练器中：Ctrl+N 或菜单「音乐与电台」— 后台播放。",
         "cli_help_libraries_export": "保存为 .md 或 .html",
         "cli_libraries_exported": "已保存：{path}",
         "cli_libraries_export_failed": "无法写入 {path}：{error}",
@@ -1591,6 +1678,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "help_esc": "Esc 返回",
         "help_author": "作者",
         "help_time_limit": "任务时间限制：{limit} 秒",
+        "help_cli_offline": (
+            "无界面命令：--next、--export、--export-bundle、--libraries、--radio（见 README）"
+        ),
         "theme_screen_title": "界面主题",
         "theme_mode_manual": "手动",
         "theme_mode_system": "跟随系统",
@@ -1656,10 +1746,14 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_reset_cancelled": "已取消重置。",
         "cli_progress_saved": "进度已保存：{path}",
         "cli_progress_saved_stats": "文件内容：等级 {level}，{xp} XP，已解决 {solved} 个任务。",
+        "cli_export_sidecars": "另存：{files}",
+        "cli_import_sidecars": "已恢复设置：{files}",
         "cli_progress_merged": "已与当前进度合并",
         "cli_progress_replaced": "已替换",
         "cli_progress_imported": "进度{mode}：已解决 {solved} 个任务，{xp} XP。",
         "cli_file_not_found": "文件未找到：{path}",
+        "cli_conflict_export": "不能同时使用 --export 与 --export-bundle",
+        "cli_conflict_import": "不能同时使用 --import 与 --import-bundle",
         "cli_corrupted_export": "导出文件损坏：{error}",
         "cli_unknown_theme": "未知主题：{name}。可用主题：{themes}",
         "cli_bad_interval": "无效时间间隔：{value}。应为 HH:MM-HH:MM，例如 19:00-07:00。",
@@ -1720,9 +1814,26 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_report_output": "HTML 报告输出文件（可在浏览器中打印为 PDF）",
         "cli_report_html_saved": "HTML 报告已保存：{path}",
         "cli_help_class_report": "对一个目录中的 progress.json 文件（每生一个）生成汇总报告并退出",
-        "cli_help_export": "将进度保存到 JSON 文件（跨设备迁移）并退出",
-        "cli_help_import": "从导出文件加载进度（替换当前进度）并退出",
-        "cli_help_merge": "与 --import 一起使用：将导入的进度与当前进度合并",
+        "cli_help_export": (
+            "将进度保存为 JSON（跨设备迁移）；如有则复制同名前缀的 music.json 与 ai_config.json"
+        ),
+        "cli_help_import": (
+            "从导出文件加载进度；若同目录有 <名>.music.json / <名>.ai_config.json — 写入数据目录"
+        ),
+        "cli_help_export_bundle": (
+            "将进度保存到目录：progress.export.json、music.json、ai_config.json"
+        ),
+        "cli_help_import_bundle": "从 --export-bundle 目录加载进度",
+        "cli_export_bundle_saved": "备份已写入目录：{path}",
+        "cli_bundle_not_found": "目录中无 progress.export.json：{path}",
+        "bundle_readme": (
+            "Maestro7IT Code Coach 备份目录。\n"
+            "文件：progress.export.json、music.json、ai_config.json（如有）。\n\n"
+            "恢复：\n"
+            "  maestro7it-trainer --import-bundle <本目录路径>\n\n"
+            "与当前进度合并：加上 --merge。\n"
+        ),
+        "cli_help_merge": "与 --import / --import-bundle 一起使用：合并进度",
         "cli_help_certificate": (
             "课程结业证书：不带值——在终端显示；带文件——保存（.html 用于打印，否则为文本）"
         ),
@@ -1742,6 +1853,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "cli_help_no_color": "以无颜色（单色）模式运行界面；否则忽略 NO_COLOR",
         "cli_help_no_update_check": "启动时不检查 PyPI 更新（或设 M7T_NO_UPDATE_CHECK=1）",
         "cli_help_metavar_file": "文件",
+        "cli_help_metavar_dir": "目录",
         "cli_help_metavar_name": "姓名",
         "cli_help_metavar_mode": "模式",
         "cli_help_metavar_time": "时:分-时:分",

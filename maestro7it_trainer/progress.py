@@ -524,6 +524,118 @@ class ProgressStore:
             pass
 
     # ---------------------------------------------------- экспорт/импорт
+    #: Локальные настройки рядом с ``progress.json``, копируемые при ``--export``.
+    _EXPORT_SIDECARS: Tuple[str, ...] = ("music.json", "ai_config.json")
+    #: Имя файла прогресса внутри каталога ``--export-bundle``.
+    BUNDLE_PROGRESS_FILENAME: str = "progress.export.json"
+    BUNDLE_README_FILENAME: str = "README-transfer.txt"
+
+    @staticmethod
+    def _sidecar_prefix(export_or_import_path: str) -> Tuple[str, str]:
+        """Каталог и имя (без расширения) JSON-файла экспорта/импорта."""
+        path_abs = os.path.abspath(export_or_import_path)
+        directory = os.path.dirname(path_abs) or os.getcwd()
+        stem = os.path.splitext(os.path.basename(path_abs))[0]
+        return directory, stem
+
+    def copy_export_sidecars(self, export_destination: str) -> List[str]:
+        """Скопировать ``music.json`` / ``ai_config.json`` к файлу экспорта.
+
+        Имя: ``<stem экспорта>.music.json`` в том же каталоге, что и экспорт.
+        Отсутствующие файлы пропускаются без ошибки.
+        """
+        data_dir = os.path.dirname(os.path.abspath(self.path))
+        dest_dir, stem = self._sidecar_prefix(export_destination)
+        copied: List[str] = []
+        for name in self._EXPORT_SIDECARS:
+            source = os.path.join(data_dir, name)
+            if not os.path.isfile(source):
+                continue
+            target = os.path.join(dest_dir, f"{stem}.{name}")
+            try:
+                shutil.copy2(source, target)
+                secure_file_permissions(target)
+                copied.append(target)
+            except OSError:
+                continue
+        return copied
+
+    def restore_import_sidecars(self, import_source: str) -> List[str]:
+        """Восстановить sidecar-файлы из каталога импорта в каталог данных.
+
+        Ищет ``<имя_экспорта>.music.json`` и ``<имя_экспорта>.ai_config.json``
+        рядом с ``import_source`` и копирует в каталог ``progress.json``.
+        """
+        data_dir = os.path.dirname(os.path.abspath(self.path))
+        if data_dir:
+            ensure_private_dir(data_dir)
+        src_dir, stem = self._sidecar_prefix(import_source)
+        restored: List[str] = []
+        for name in self._EXPORT_SIDECARS:
+            source = os.path.join(src_dir, f"{stem}.{name}")
+            if not os.path.isfile(source):
+                continue
+            target = os.path.join(data_dir, name)
+            try:
+                shutil.copy2(source, target)
+                secure_file_permissions(target)
+                restored.append(target)
+            except OSError:
+                continue
+        return restored
+
+    def export_bundle(self, directory: str) -> Tuple[str, List[str]]:
+        """Экспорт в каталог: ``progress.export.json`` и sidecar-файлы без префикса."""
+        bundle_dir = os.path.abspath(directory)
+        ensure_private_dir(bundle_dir)
+        main_path = os.path.join(bundle_dir, self.BUNDLE_PROGRESS_FILENAME)
+        self.export_progress(main_path)
+        data_dir = os.path.dirname(os.path.abspath(self.path))
+        copied: List[str] = []
+        for name in self._EXPORT_SIDECARS:
+            source = os.path.join(data_dir, name)
+            if not os.path.isfile(source):
+                continue
+            target = os.path.join(bundle_dir, name)
+            try:
+                shutil.copy2(source, target)
+                secure_file_permissions(target)
+                copied.append(target)
+            except OSError:
+                continue
+        readme_path = os.path.join(bundle_dir, self.BUNDLE_README_FILENAME)
+        try:
+            with open(readme_path, "w", encoding="utf-8") as fh:
+                fh.write(t("bundle_readme"))
+            secure_file_permissions(readme_path)
+        except OSError:
+            pass
+        return main_path, copied
+
+    def import_bundle(self, directory: str, merge: bool = False) -> Tuple[Dict[str, int], List[str]]:
+        """Импорт из каталога ``--export-bundle``."""
+        bundle_dir = os.path.abspath(directory)
+        main_path = os.path.join(bundle_dir, self.BUNDLE_PROGRESS_FILENAME)
+        if not os.path.isfile(main_path):
+            raise FileNotFoundError(main_path)
+        result = self.import_progress(main_path, merge=merge)
+        data_dir = os.path.dirname(os.path.abspath(self.path))
+        if data_dir:
+            ensure_private_dir(data_dir)
+        restored: List[str] = []
+        for name in self._EXPORT_SIDECARS:
+            source = os.path.join(bundle_dir, name)
+            if not os.path.isfile(source):
+                continue
+            target = os.path.join(data_dir, name)
+            try:
+                shutil.copy2(source, target)
+                secure_file_permissions(target)
+                restored.append(target)
+            except OSError:
+                continue
+        return result, restored
+
     def export_progress(self, destination: str) -> str:
         """Экспортировать прогресс в JSON-файл (перенос между машинами).
 

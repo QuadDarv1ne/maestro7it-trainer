@@ -16,3 +16,4 @@ Write-Host ""
 & $exe --next
 Write-Host ""
 Write-Host "Запуск тренажёра: $exe" -ForegroundColor Green
+Write-Host "Без интерфейса: --next, --export-bundle .\backup\, --libraries, --radio" -ForegroundColor DarkGray

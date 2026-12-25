@@ -99,6 +99,7 @@ class ThemeScreen(Screen):
         margin: 0 1;
         border: round $accent;
         background: $surface;
+        overflow-y: auto;
     }
     #theme_hint {
         height: auto;
