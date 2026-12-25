@@ -60,6 +60,19 @@ def test_cli_export_write_error(tmp_path, monkeypatch, capsys):
     assert "Не удалось записать" in err or "Could not write" in err
 
 
+def test_main_module_exits_with_cli_code():
+    import runpy
+    from unittest.mock import patch
+
+    with patch("maestro7it_trainer.cli.main", return_value=42):
+        try:
+            runpy.run_module("maestro7it_trainer.__main__", run_name="__main__")
+        except SystemExit as exc:
+            assert exc.code == 42
+        else:
+            raise AssertionError("expected SystemExit from __main__")
+
+
 def test_cli_certificate_write_error(tmp_path, monkeypatch, capsys):
     from unittest.mock import patch
 

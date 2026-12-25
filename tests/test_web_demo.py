@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+from maestro7it_trainer import __version__
+
 
 def _build_module():
     root = Path(__file__).resolve().parents[1]
@@ -35,6 +37,9 @@ def test_web_demo_pages_exist():
     assert "lesson-card" in index
     assert "hero-stats" in index
     assert "panel" in index
+    cache = __version__.replace(".", "")
+    assert f"style.css?v={cache}" in index
+    assert f"v{__version__}" in index
     en_index = demo / "en" / "index.html"
     if en_index.is_file():
         assert "Sample lessons" in en_index.read_text(encoding="utf-8")

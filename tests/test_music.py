@@ -21,10 +21,12 @@ from maestro7it_trainer.music import (
     MusicPlayer,
     MusicStore,
     _player_command,
+    find_player,
     format_source_label,
     is_stream_url,
     normalize_favorites,
     ordered_radio_stations,
+    player_install_hint,
     radio_stations_text,
     scan_audio_folder,
 )
@@ -45,6 +47,21 @@ def test_player_command_flags():
 
     afplay = _player_command("afplay", "/music/track.mp3", 0)
     assert afplay[0] == "afplay" and afplay[2] == "0.00"
+
+    mplayer = _player_command("mplayer", "http://example/stream", 40)
+    assert mplayer[:2] == ["mplayer", "-really-quiet"]
+    assert mplayer[-1] == "http://example/stream"
+
+    cvlc = _player_command("cvlc", "/music/track.mp3", 50)
+    assert cvlc[0] == "cvlc" and "--play-and-exit" in cvlc
+
+
+def test_find_player_and_install_hint(monkeypatch):
+    monkeypatch.setattr("maestro7it_trainer.music.shutil.which", lambda name: "mpv" if name == "mpv" else None)
+    assert find_player() == "mpv"
+
+    monkeypatch.setattr("maestro7it_trainer.music.sys.platform", "darwin", raising=False)
+    assert "brew" in player_install_hint()
 
 
 def test_is_stream_url_and_labels():

@@ -55,6 +55,20 @@ def test_export_import_bundle_roundtrip(tmp_path):
     assert len(restored) == 1
     assert json.loads((tmp_path / "to" / "music.json").read_text(encoding="utf-8"))["volume"] == 55
     assert (bundle / ProgressStore.BUNDLE_README_FILENAME).is_file()
+    readme = (bundle / ProgressStore.BUNDLE_README_FILENAME).read_text(encoding="utf-8")
+    assert "--import-bundle" in readme
+
+
+def test_import_bundle_missing_progress_raises(tmp_path):
+    store = ProgressStore(path=str(tmp_path / "progress.json"))
+    empty = tmp_path / "empty_bundle"
+    empty.mkdir()
+    try:
+        store.import_bundle(str(empty))
+    except FileNotFoundError as exc:
+        assert "progress.export.json" in str(exc)
+    else:
+        raise AssertionError("expected FileNotFoundError")
 
 
 def test_cli_export_import_bundle(tmp_path, monkeypatch, capsys):
