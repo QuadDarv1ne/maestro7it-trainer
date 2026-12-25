@@ -494,9 +494,11 @@ class MusicStore:
         """Сохранить настройки (ошибки записи не должны ронять экран)."""
         directory = os.path.dirname(self.path)
         if favorites is None:
-            favorites = normalize_favorites(
-                [item for item in self.load()["favorites"] if isinstance(item, str)]  # type: ignore[index]
-            )
+            loaded_favs = self.load().get("favorites", [])
+            raw: List[str] = []
+            if isinstance(loaded_favs, list):
+                raw = [item for item in loaded_favs if isinstance(item, str)]
+            favorites = normalize_favorites(raw)
         else:
             favorites = normalize_favorites(favorites)
         payload: Dict[str, object] = {

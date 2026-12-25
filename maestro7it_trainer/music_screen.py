@@ -26,8 +26,8 @@ from .music import (
     MusicStore,
     RadioStation,
     format_source_label,
-    ordered_radio_stations,
     is_stream_url,
+    ordered_radio_stations,
     player_install_hint,
     scan_audio_folder,
 )

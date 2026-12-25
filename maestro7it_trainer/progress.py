@@ -612,7 +612,9 @@ class ProgressStore:
             pass
         return main_path, copied
 
-    def import_bundle(self, directory: str, merge: bool = False) -> Tuple[Dict[str, int], List[str]]:
+    def import_bundle(
+        self, directory: str, merge: bool = False
+    ) -> Tuple[Dict[str, int], List[str]]:
         """Импорт из каталога ``--export-bundle``."""
         bundle_dir = os.path.abspath(directory)
         main_path = os.path.join(bundle_dir, self.BUNDLE_PROGRESS_FILENAME)
