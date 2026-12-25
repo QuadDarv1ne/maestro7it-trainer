@@ -83,6 +83,7 @@
   системе плеер (`ffplay`/`mpv`/`mplayer`; на macOS ещё `afplay`).
   Громкость и последний источник сохраняются в `music.json`.
   Список станций в терминале: `maestro7it-trainer --radio`.
+  Краткий каталог: [docs/radio-stations.md](docs/radio-stations.md).
 
   ![Экран «Музыка и радио»: станции Radio Paradise и плейлист](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/08_music.png)
 - **Теплокарта активности** на главном экране — 4 недели занятий

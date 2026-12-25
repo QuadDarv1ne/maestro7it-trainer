@@ -69,6 +69,7 @@ Solve tasks, run your code, get instant feedback, earn XP and keep a daily learn
   (`ffplay`/`mpv`/`mplayer`; plus `afplay` on macOS). Volume and the last
   source are stored in `music.json`.
   Station list in the terminal: `maestro7it-trainer --radio`.
+  Short catalog: [docs/radio-stations.md](docs/radio-stations.md).
 
   ![Music and radio screen: Radio Paradise stations and playlist](https://raw.githubusercontent.com/QuadDarv1ne/maestro7it-trainer/main/docs/08_music.png)
 - **Activity heatmap** on the main menu — 4 weeks of practice shown

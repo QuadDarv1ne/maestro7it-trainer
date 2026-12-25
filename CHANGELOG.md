@@ -30,6 +30,8 @@
 - **Скрипт** `scripts/check_radio_streams.py` — ручная проверка URL потоков перед релизом.
 - **Радио**: обновлены URL потоков (Хит FM, DFM, Jazz, Ретро FM, Наше, Energy, Love, Орфей).
 - **Витрина** `web_demo/`: версия и cache-bust синхронизированы с пакетом.
+- **Документация:** [docs/radio-stations.md](docs/radio-stations.md) — каталог 26 станций;
+  текст GitHub Release — [docs/release-v1.7.12.md](docs/release-v1.7.12.md).
 
 ## 1.7.10 — 2026-12-12 (дополнения в `main`, 2026-12-16)
 
